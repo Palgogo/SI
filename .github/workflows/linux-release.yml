@@ -1,0 +1,51 @@
+name: SIGame for Linux
+
+on:
+  push:
+    tags: [ "linux-v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - run: deploy/linux/build-archive.sh
+    - uses: actions/upload-artifact@v4
+      with:
+        name: archive
+        path: deploy/linux/*.tar.gz
+
+  package:
+    needs: archive
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: archive
+        path: deploy/linux
+    - name: Build the Arch package
+      run: |
+        useradd -m build
+        chown -R build deploy/linux
+        cd deploy/linux
+        sed -i "s/^sha256sums=.*/sha256sums=('$(sha256sum *.tar.gz | cut -d' ' -f1)')/" PKGBUILD
+        su build -c 'makepkg --nodeps --noconfirm'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: package
+        path: deploy/linux/*.pkg.tar.zst
+    - if: startsWith(github.ref, 'refs/tags/')
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        pacman -Sy --noconfirm github-cli
+        gh release create "$GITHUB_REF_NAME" deploy/linux/*.tar.gz deploy/linux/*.pkg.tar.zst deploy/linux/PKGBUILD --prerelease --title "SIGame for Linux ${GITHUB_REF_NAME#linux-v}" --notes-file docs/linux/RELEASE_NOTES.md --repo "$GITHUB_REPOSITORY"

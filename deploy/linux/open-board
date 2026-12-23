@@ -1,0 +1,35 @@
+#!/bin/bash
+# Opens the SIGame board: fullscreen on the monitor without the host window, sound allowed, media keys and headphone pause ignored.
+set -u
+profile=${SIGAME_BROWSER_PROFILE:-${XDG_DATA_HOME:-$HOME/.local/share}/sigame/browser}
+
+# Close the board of the previous game first
+if old=$(pgrep -o -f -- "--user-data-dir=$profile"); then
+  kill "$old"
+  for _ in $(seq 50); do kill -0 "$old" 2>/dev/null || break; sleep 0.1; done
+fi
+
+setsid chromium --user-data-dir="$profile" --no-first-run --no-default-browser-check \
+  --autoplay-policy=no-user-gesture-required --disable-features=HardwareMediaKeyHandling --app="$1" >/dev/null 2>&1 &
+
+clients=$(hyprctl clients -j 2>/dev/null) || exit 0
+host=$(jq -r '[.[] | select(.class == "SImulator")][0].monitor // 0' <<<"$clients")
+monitor=$(hyprctl monitors -j | jq -r --argjson h "$host" '[.[] | select(.id != $h)][0].name // empty')
+focused=$(hyprctl activewindow -j | jq -r '.address // empty')
+
+for _ in $(seq 100); do
+  board=$(hyprctl clients -j | jq -r '[.[] | select(.class | startswith("chrome-127.0.0.1"))][0].address // empty')
+  [ -n "$board" ] && break
+  sleep 0.1
+done
+[ -n "$board" ] || exit 1
+
+# With a single monitor the board stays an ordinary window
+[ -n "$monitor" ] || exit 0
+
+dispatch() { hyprctl dispatch "hl.dsp.$1" >/dev/null; }
+dispatch "focus({ monitor = '$monitor' })"
+dispatch "focus({ workspace = '19' })"
+dispatch "window.move({ workspace = '19', follow = false, window = 'address:$board' })"
+dispatch "window.fullscreen({ mode = 'fullscreen', action = 'set', window = 'address:$board' })"
+[ -z "$focused" ] || dispatch "focus({ window = 'address:$focused' })"

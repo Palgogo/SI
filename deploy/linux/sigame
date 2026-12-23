@@ -1,0 +1,40 @@
+#!/bin/bash
+# SIGame launcher: starts the SImulator host window. Optional argument: a .siq pack.
+set -u
+lib=${SIGAME_LIB:-/usr/lib/sigame}
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/sigame
+settings=$data/Khil-soft/SImulator/Settings/user.config
+
+if pgrep -x SImulator >/dev/null; then
+  hyprctl dispatch "hl.dsp.focus({ window = 'class:SImulator' })" >/dev/null 2>&1
+  notify-send -a SIGame "SIGame" "SIGame is already open."
+  exit 0
+fi
+
+# Packs are unpacked to disk: /tmp is kept in memory, and packs may be larger than 1 GB.
+mkdir -p "$(dirname "$settings")" "$cache"
+rm -rf "$cache/SImulator"
+export TMPDIR=$cache
+export SIMULATOR_BOARD_OPENER=$lib/open-board SIGAME_BROWSER_PROFILE=$data/sigame/browser
+
+if monitors=$(hyprctl monitors -j 2>/dev/null) && jq -e 'length > 0' <<<"$monitors" >/dev/null 2>&1; then
+  # Hyprland shows X11 windows unscaled, so the app has to apply the screen scale and the desktop text size itself.
+  text=$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null) || text=1
+  AVALONIA_SCREEN_SCALE_FACTORS=$(jq -r --argjson t "${text:-1}" '[.[] | "\(.name)=\(.scale * $t)"] | join(";")' <<<"$monitors")
+  export AVALONIA_SCREEN_SCALE_FACTORS
+
+  # The app remembers the board screen by its number, which changes with the number of monitors. "Browser" is always the last one.
+  [ -s "$settings" ] || echo '{"PlayerCount":10,"ShowPlayers":true}' >"$settings"
+  if updated=$(jq -c --argjson n "$(jq 'length + 1' <<<"$monitors")" '.ScreenNumber = $n' "$settings"); then
+    printf '%s\n' "$updated" >"$settings"
+  fi
+fi
+
+if [ $# -gt 0 ]; then set -- "$(realpath -- "$1")"; fi
+"$lib/app/SImulator" "$@" >"$cache/last-run.log" 2>&1
+status=$?
+
+pkill -TERM -o -f -- "--user-data-dir=$SIGAME_BROWSER_PROFILE"
+rm -rf "$cache/SImulator"
+exit $status
