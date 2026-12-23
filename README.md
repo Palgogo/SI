@@ -1,5 +1,8 @@
 # SI
 
+> **This fork adds SIGame for Linux**: an offline quiz host with the board on a second screen.
+> [Install and use](docs/linux/README.md) · [По-русски](docs/linux/README.ru.md) · [Plans](docs/linux/ROADMAP.md)
+
 Desktop applications and shared libraries for the SI family of projects:
 
 - **SIGame** — desktop game client and host UI

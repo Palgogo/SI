@@ -1,0 +1,61 @@
+# SIGame for Linux
+
+[По-русски](README.ru.md) · [Plans](ROADMAP.md) · [Downloads](https://github.com/Palgogo/SI/releases)
+
+An unofficial Linux build of **SImulator**, the offline SIGame host app by [Vladimir Khil](https://github.com/VladimirKhil/SI).
+The host controls the game on the laptop, and the players see the board on a second monitor or a projector. No internet is needed.
+
+![Host window during a video question](screenshots/host-video.png)
+![Board for the players](screenshots/board-table.png)
+
+## Install on Arch Linux or Omarchy
+
+Download `sigame-bin-*-x86_64.pkg.tar.zst` from [Releases](https://github.com/Palgogo/SI/releases), then run in the download folder:
+
+```bash
+sudo pacman -U sigame-bin-*-x86_64.pkg.tar.zst
+```
+
+Start **SIGame** from the app menu. To remove it: `sudo pacman -R sigame-bin`.
+
+On other distributions, unpack `sigame-*-linux-x64.tar.gz` and run `SIGAME_LIB="$PWD" ./sigame` in the unpacked folder.
+Chromium and `jq` are required. This way has not been tested.
+
+## Host a game
+
+1. Connect the projector **before** starting SIGame.
+2. Choose a `.siq` pack, the number of players and the times, then press **START GAME**.
+3. Click a price to open a question. **NEXT** moves on; after a question it may have to be pressed twice to show the answer.
+4. Press **+** or **−** next to a player to give or take the points.
+5. In the final, click themes to remove them until one is left.
+
+| During the game | |
+|---|---|
+| Previous / Next round | Jump between rounds at any time |
+| +5 min to round | More time for the round, even when it has just run out |
+| +10 s to answer | More time for the timer that is running now |
+| Timers | Times for the next questions |
+| Bottom bar | Pause and rewind video or music |
+
+## Changes compared with upstream
+
+- New host window: large buttons, all settings on one page, sizes that follow the screen scale.
+- Pause and rewind for video and music, round buttons, time that can be changed during the game.
+- Ending a game while a large video is loading takes about 1.5 s instead of 20-30 s.
+- App menu entry, icon, `.siq` file type, Arch package.
+
+Based on upstream commit `b5a50fb7`.
+
+## Known limits
+
+- Tested on one laptop with Omarchy (Hyprland). Phones as buttons and a real projector have not been tested.
+- The board is placed on the second monitor automatically only on Hyprland. This script was rewritten and still needs a check with two screens.
+  Elsewhere, move the board window yourself and press F11.
+- A change of the screen scale needs a restart of the app.
+
+## Build
+
+With the .NET 10 SDK: `deploy/linux/build-archive.sh`, then `makepkg -f` in `deploy/linux`.
+A pushed tag `linux-v<version>` builds both files on GitHub and publishes a release.
+
+All screenshots are in [`screenshots`](screenshots). They use a demo pack made for this page.
