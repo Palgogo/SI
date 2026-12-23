@@ -1190,6 +1190,39 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         ActiveRoundCommand = RunRoundTimer;
     }
 
+    /// <summary>
+    /// Extends the round time limit. A round timer that has already run out continues.
+    /// </summary>
+    /// <param name="seconds">Seconds to add.</param>
+    public void AddRoundTime(int seconds)
+    {
+        var hasExpired = RoundTimeMax > 0 && RoundTime >= RoundTimeMax;
+        RoundTimeMax += seconds;
+
+        if (hasExpired && RoundTime < RoundTimeMax)
+        {
+            RunRoundTimer.Execute(null);
+        }
+    }
+
+    /// <summary>
+    /// Gives more time to the timer that is active now: the answering player or players, otherwise the button press timer.
+    /// </summary>
+    /// <param name="seconds">Seconds to add.</param>
+    public void AddAnswerTime(int seconds)
+    {
+        if (_isThinking)
+        {
+            ThinkingTimeMax += seconds;
+            PresentationController.SetPlayerTimerMaxTime(ThinkingTimeMax * 10);
+        }
+        else if (ActiveQuestionCommand != null)
+        {
+            QuestionTimeMax += seconds;
+            PresentationController.SetTimerMaxTime(QuestionTimeMax * 10);
+        }
+    }
+
     private void RunQuestionTimer_Executed(object? arg)
     {
         if (arg != null)

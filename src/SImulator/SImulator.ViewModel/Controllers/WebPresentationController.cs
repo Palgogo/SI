@@ -120,6 +120,13 @@ public sealed class WebPresentationController : IPresentationController, IWebInt
         TimerPersonIndex = playerIndex
     });
 
+    public void SetPlayerTimerMaxTime(int maxTime) => SendMessage(new
+    {
+        Type = "timerMaximum",
+        TimerIndex = 2,
+        Maximum = maxTime
+    });
+
     public void PauseTimer(int currentTime) => SendMessage(new
     {
         Type = "timerPause",

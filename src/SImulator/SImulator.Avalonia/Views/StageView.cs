@@ -77,6 +77,7 @@ internal sealed class StageView : ContentControl
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(30),
+        FontSize = 24,
     };
 
     private static TextBlock BoundHint(object source, string path)
@@ -99,7 +100,8 @@ internal sealed class StageView : ContentControl
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                FontSize = 12,
+                FontSize = 18,
+                FontWeight = FontWeight.SemiBold,
                 Margin = new Thickness(2),
             });
 
@@ -116,7 +118,9 @@ internal sealed class StageView : ContentControl
                     VerticalAlignment = VerticalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Center,
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(1),
+                    Margin = new Thickness(2),
+                    FontSize = 26,
+                    FontWeight = FontWeight.Bold,
                 };
 
                 void update()
@@ -150,8 +154,8 @@ internal sealed class StageView : ContentControl
                 CommandParameter = theme,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
-                Height = 28,
-                Margin = new Thickness(0, 1),
+                FontSize = 20,
+                Margin = new Thickness(0, 3),
             };
 
             void update()
@@ -201,13 +205,14 @@ internal sealed class StageView : ContentControl
             new TextBlock
             {
                 TextWrapping = TextWrapping.Wrap,
+                FontSize = 20,
                 Text = item == null ? "" : item.Type == SIPackages.Core.ContentTypes.Text ? item.Value : $"[{item.Type}] {item.Value}",
             });
         panel.Children.Add(content);
 
         panel.Children.Add(new TextBlock { Text = Properties.Resources.Answer, Foreground = Brushes.Gray, Margin = new Thickness(0, 8, 0, 0) });
 
-        var answers = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold };
+        var answers = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, FontSize = 24 };
         answers.Bind(TextBlock.TextProperty, new Binding(nameof(GameViewModel.QuestionAnswers)) { Source = game, Converter = Converters.JoinLines });
         panel.Children.Add(answers);
 

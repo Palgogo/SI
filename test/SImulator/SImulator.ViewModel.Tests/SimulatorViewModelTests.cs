@@ -27,6 +27,39 @@ public sealed class SimulatorViewModelTests
         };
     }
 
+    [Test]
+    public async Task AddRoundTime_AfterExpiration_ShouldExtendLimitAndContinueTimer()
+    {
+        var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
+        await main.Start.ExecuteAsync(null);
+        var game = main.Game!;
+
+        game.RoundTimeMax = 600;
+        game.RoundTime = 600;
+        game.StopRoundTimer.Execute(null);
+
+        game.AddRoundTime(300);
+
+        Assert.That(game.RoundTimeMax, Is.EqualTo(900));
+        Assert.That(game.RoundTime, Is.EqualTo(600));
+        Assert.That(game.ActiveRoundCommand, Is.EqualTo(game.StopRoundTimer), "Round timer should be running");
+    }
+
+    [Test]
+    public async Task AddAnswerTime_WithRunningQuestionTimer_ShouldExtendOnlyCurrentTimer()
+    {
+        var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
+        await main.Start.ExecuteAsync(null);
+        var game = main.Game!;
+
+        game.StartQuestionTimer();
+        game.AddAnswerTime(10);
+        Assert.That(game.QuestionTimeMax, Is.EqualTo(_appSettings.ThinkingTime + 10));
+
+        game.StartQuestionTimer();
+        Assert.That(game.QuestionTimeMax, Is.EqualTo(_appSettings.ThinkingTime), "The next question should use the setting");
+    }
+
     /// <summary>
     /// Tests basic game flow with simple package - verifies game starts, processes rounds and questions.
     /// </summary>

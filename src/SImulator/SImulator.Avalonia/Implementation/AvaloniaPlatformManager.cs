@@ -37,8 +37,8 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
     /// Controls package media on the active board.
     /// </summary>
     /// <param name="action">pause, resume or restart.</param>
-    internal void ControlMedia(string action) =>
-        (_boardWindow?.Server ?? RemoteBoardHost.Instance.Server)?.ControlMedia(action);
+    internal void ControlMedia(string action, double value = 0) =>
+        (_boardWindow?.Server ?? RemoteBoardHost.Instance.Server)?.ControlMedia(action, value);
 
     public override ButtonManagerFactory ButtonManagerFactory => _buttonManagerFactory;
 

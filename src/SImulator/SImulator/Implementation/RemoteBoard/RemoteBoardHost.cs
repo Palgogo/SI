@@ -104,7 +104,12 @@ public sealed class RemoteBoardHost : INotifyPropertyChanged
 
         try
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            // A launcher may provide its own command that opens the board (e.g. fullscreen on the second monitor)
+            var opener = Environment.GetEnvironmentVariable("SIMULATOR_BOARD_OPENER");
+
+            Process.Start(string.IsNullOrEmpty(opener)
+                ? new ProcessStartInfo(url) { UseShellExecute = true }
+                : new ProcessStartInfo(opener, [url]) { UseShellExecute = false });
         }
         catch (Exception exc)
         {

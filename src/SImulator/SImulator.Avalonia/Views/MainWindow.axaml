@@ -7,158 +7,196 @@
     xmlns:core="clr-namespace:SImulator.ViewModel.Core;assembly=SImulator.ViewModel"
     x:Class="SImulator.Views.MainWindow"
     Title="SImulator"
-    Width="900"
-    Height="680"
-    MinWidth="760"
-    MinHeight="520">
-    <TabControl TabStripPlacement="Left" SelectedIndex="{Binding SelectedIndex}" Padding="12,8">
-        <!-- Start -->
-        <TabItem Header="{x:Static p:Resources.Start}" IsVisible="{Binding Mode, Converter={x:Static v:Converters.IsStartMode}}">
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                    <Button
-                        DockPanel.Dock="Right"
-                        Content="{x:Static p:Resources.StartGame}"
-                        Command="{Binding Start}"
-                        FontSize="16"
-                        Padding="24,8"
-                        Classes="accent" />
-                    <ProgressBar IsIndeterminate="True" Height="8" Margin="0,0,20,0" IsVisible="{Binding IsStarting}" VerticalAlignment="Center" />
-                </DockPanel>
-
-                <StackPanel Spacing="6">
-                    <TextBlock Text="{x:Static p:Resources.GamePackage}" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding PackageSource.Name, FallbackValue={x:Static p:Resources.NotSelected}, TargetNullValue={x:Static p:Resources.NotSelected}}" TextTrimming="CharacterEllipsis" FontSize="14" />
-
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Button Content="{x:Static p:Resources.SelectFile}" Command="{Binding SelectPackage}" CommandParameter="0" />
-                        <Button Content="{x:Static p:Resources.SelectLibrary}" Command="{Binding SelectPackage}" CommandParameter="1" />
-                        <DropDownButton Content="{x:Static p:Resources.RecentFiles}" IsEnabled="{Binding Settings.Recent.Count}">
-                            <DropDownButton.Flyout>
-                                <MenuFlyout ItemsSource="{Binding Settings.Recent}">
-                                    <MenuFlyout.ItemContainerTheme>
-                                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                                            <Setter Property="Header" Value="{Binding}" />
-                                            <Setter Property="Command" Value="{Binding $parent[Window].DataContext.SelectPackage}" />
-                                            <Setter Property="CommandParameter" Value="{Binding}" />
-                                        </ControlTheme>
-                                    </MenuFlyout.ItemContainerTheme>
-                                </MenuFlyout>
-                            </DropDownButton.Flyout>
-                        </DropDownButton>
-                    </StackPanel>
-
-                    <TextBlock Text="{x:Static p:Resources.Screen}" FontSize="18" FontWeight="SemiBold" Margin="0,14,0,0" />
-                    <ComboBox Width="280" ItemsSource="{Binding Screens}" SelectedIndex="{Binding Settings.ScreenNumber}" IsEnabled="{Binding CanSelectScreens}">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Name}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-
-                    <TextBlock Text="{x:Static p:Resources.Players}" FontSize="18" FontWeight="SemiBold" Margin="0,14,0,0" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Slider Width="240" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Settings.PlayerCount}" />
-                        <TextBlock Text="{Binding Settings.PlayerCount}" FontSize="16" VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <CheckBox Content="{x:Static p:Resources.ShowPlayersList}" IsChecked="{Binding Settings.ShowPlayers}" Margin="0,8,0,0" />
-                </StackPanel>
+    Width="1280"
+    Height="800"
+    MinWidth="900"
+    MinHeight="560"
+    FontSize="16">
+    <Window.Styles>
+        <Style Selector="Button"><Setter Property="MinHeight" Value="44" /><Setter Property="Padding" Value="16,8" /><Setter Property="FontSize" Value="16" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="HorizontalContentAlignment" Value="Center" /></Style>
+        <Style Selector="Button.small"><Setter Property="MinHeight" Value="32" /><Setter Property="Padding" Value="10,2" /><Setter Property="FontSize" Value="14" /><Setter Property="MinWidth" Value="96" /></Style>
+        <Style Selector="Button.danger"><Setter Property="Background" Value="#8B1E1E" /><Setter Property="Foreground" Value="White" /></Style>
+        <Style Selector="ToggleButton"><Setter Property="MinHeight" Value="44" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Padding" Value="16,8" /></Style>
+        <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="20" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,0,0,6" /></Style>
+        <Style Selector="TextBlock.label"><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+        <Style Selector="ProgressBar"><Setter Property="MinWidth" Value="40" /></Style>
+        <Style Selector="Border.card"><Setter Property="Background" Value="#18808080" /><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="18,14" /></Style>
+    </Window.Styles>
+    <Panel>
+        <!-- Before the game -->
+        <DockPanel Margin="20" IsVisible="{Binding Mode, Converter={x:Static v:Converters.IsStartMode}}">
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Button DockPanel.Dock="Right" x:Name="startButton" Content="{x:Static p:AvaloniaResources.StartBig}" Command="{Binding Start}" Classes="accent" FontSize="22" FontWeight="Bold" MinHeight="64" MinWidth="280" />
+                <ProgressBar IsIndeterminate="True" Height="10" Margin="0,0,20,0" IsVisible="{Binding IsStarting}" VerticalAlignment="Center" />
             </DockPanel>
-        </TabItem>
-
-        <!-- Game -->
-        <TabItem Header="{x:Static p:Resources.Game}" IsVisible="{Binding Mode, Converter={x:Static v:Converters.IsModeratorMode}}">
-            <Grid DataContext="{Binding Game}" RowDefinitions="Auto,*,Auto,Auto,Auto">
-                <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="{x:Static p:Resources.Game}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <ToggleButton Content="⏸" ToolTip.Tip="{x:Static p:Resources.Pause}" IsChecked="{Binding IsPaused}" />
-                    <StackPanel Orientation="Horizontal" Spacing="4" Margin="12,0,0,0">
-                        <TextBlock Text="{x:Static p:AvaloniaResources.Media}" VerticalAlignment="Center" Margin="0,0,4,0" />
-                        <Button Content="⏸" Tag="pause" Click="MediaControl_Click" ToolTip.Tip="{x:Static p:AvaloniaResources.MediaPause}" Width="36" HorizontalContentAlignment="Center" />
-                        <Button Content="▶" Tag="resume" Click="MediaControl_Click" ToolTip.Tip="{x:Static p:AvaloniaResources.MediaResume}" Width="36" HorizontalContentAlignment="Center" />
-                        <Button Content="⟲" Tag="restart" Click="MediaControl_Click" ToolTip.Tip="{x:Static p:AvaloniaResources.MediaRestart}" Width="36" HorizontalContentAlignment="Center" />
+            <ScrollViewer>
+                <Grid ColumnDefinitions="*,20,*" Margin="0,0,18,0">
+                    <StackPanel Spacing="12">
+                        <Border Classes="card"><StackPanel Spacing="8">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.PackSection}" />
+                            <TextBlock Text="{Binding PackageSource.Name, Converter={x:Static v:Converters.FileName}, FallbackValue={x:Static p:Resources.NotSelected}, TargetNullValue={x:Static p:Resources.NotSelected}}" TextTrimming="CharacterEllipsis" FontSize="18" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="{x:Static p:Resources.SelectFile}" Command="{Binding SelectPackage}" CommandParameter="0" />
+                                <DropDownButton x:Name="recentFiles" MinHeight="44" Content="{x:Static p:Resources.RecentFiles}" IsEnabled="{Binding Settings.Recent.Count}">
+                                    <DropDownButton.Flyout>
+                                        <Flyout>
+                                            <ItemsControl ItemsSource="{Binding Settings.Recent}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Content="{Binding Converter={x:Static v:Converters.FileName}}" Tag="{Binding}" ToolTip.Tip="{Binding}" Click="RecentPackage_Click" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Flyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
+                            </StackPanel>
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="8">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.ScreenSection}" />
+                            <ComboBox HorizontalAlignment="Stretch" MinHeight="44" ItemsSource="{Binding Screens}" SelectedIndex="{Binding Settings.ScreenNumber}" IsEnabled="{Binding CanSelectScreens}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="8">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.PlayersSection}" />
+                            <NumericUpDown Value="{Binding Settings.PlayerCount}" Minimum="0" Maximum="20" FormatString="0" HorizontalAlignment="Left" Width="180" />
+                            <CheckBox Content="{x:Static p:Resources.ShowPlayersList}" IsChecked="{Binding Settings.ShowPlayers}" />
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="6">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.ButtonsSection}" />
+                            <RadioButton GroupName="keys" Content="{x:Static p:AvaloniaResources.KeysNone}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.None}}" />
+                            <RadioButton GroupName="keys" Content="{x:Static p:AvaloniaResources.KeysPhones}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.WebNew}}" />
+                            <StackPanel Margin="28,0,0,4" Spacing="4" IsVisible="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.WebNew}}">
+                                <TextBlock Text="{x:Static p:AvaloniaResources.PhonesHint}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="phoneAddress" FontSize="20" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding Settings.WebPort}" FontSize="20" FontWeight="Bold" />
+                                </StackPanel>
+                            </StackPanel>
+                            <RadioButton GroupName="keys" Content="{x:Static p:AvaloniaResources.KeysKeyboard}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.Keyboard}}" />
+                            <RadioButton GroupName="keys" Content="{x:Static p:AvaloniaResources.KeysExternal}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.External}}" />
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="8">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.LanguageSection}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <ComboBox MinHeight="40" Width="160" SelectedValueBinding="{Binding Tag}" SelectedValue="{Binding Settings.Language}">
+                                    <ComboBoxItem Content="English" Tag="en-US" /><ComboBoxItem Content="Русский" Tag="ru-RU" />
+                                </ComboBox>
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.LanguageHint}" Foreground="Gray" FontSize="13" />
+                            </StackPanel>
+                        </StackPanel></Border>
                     </StackPanel>
-                    <Button
-                        DataContext="{x:Static rb:RemoteBoardHost.Instance}"
-                        Content="{x:Static p:AvaloniaResources.OpenBoard}"
-                        ToolTip.Tip="{Binding Url}"
-                        Command="{Binding Open}"
-                        IsVisible="{Binding IsRunning}" />
-                </StackPanel>
-
-                <DockPanel Grid.Row="1" Margin="0,8">
-                    <Button DockPanel.Dock="Left" ToolTip.Tip="{x:Static p:Resources.Back}" Command="{Binding Back}" VerticalAlignment="Stretch" Width="44" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-                        <Path Data="M5,0 L0,5 L5,10" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="3" Stretch="Uniform" Width="12" />
-                    </Button>
-                    <Button DockPanel.Dock="Right" ToolTip.Tip="{x:Static p:Resources.Next}" Command="{Binding Next}" VerticalAlignment="Stretch" Width="44" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
-                        <Path Data="M0,0 L5,5 L0,10" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="3" Stretch="Uniform" Width="12" />
-                    </Button>
-                    <DockPanel Margin="8,0">
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding ShowmanReplic}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4" IsVisible="{Binding ShowmanReplic, Converter={x:Static v:Converters.NotEmpty}}" />
-                        <v:StageView />
-                    </DockPanel>
-                </DockPanel>
-
-                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{x:Static p:Resources.Players}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <RadioButton GroupName="playersView" Content="—" ToolTip.Tip="Hidden" IsChecked="{Binding Settings.Model.PlayersView, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayersViewMode.Hidden}}" />
-                    <RadioButton GroupName="playersView" Content="▦" ToolTip.Tip="Visible" IsChecked="{Binding Settings.Model.PlayersView, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayersViewMode.Visible}}" />
-                    <RadioButton GroupName="playersView" Content="↗" ToolTip.Tip="Separate" IsChecked="{Binding Settings.Model.PlayersView, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayersViewMode.Separate}}" />
-                </StackPanel>
-
-                <v:PlayersTable
-                    Grid.Row="3"
-                    MaxHeight="220"
-                    Margin="0,4"
-                    IsVisible="{Binding Settings.Model.PlayersView, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayersViewMode.Visible}}" />
-
-                <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto,Auto" Margin="0,6,0,0">
-                    <TextBlock Text="{x:Static p:Resources.Round}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <ProgressBar Grid.Column="1" Maximum="{Binding Settings.Model.RoundTime}" Value="{Binding RoundTime}" Height="10" />
-                    <Button
-                        Grid.Column="2"
-                        Width="36"
-                        Margin="6,2,0,2"
-                        HorizontalContentAlignment="Center"
-                        Command="{Binding ActiveRoundCommand}"
-                        IsEnabled="{Binding ActiveRoundCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        Content="{Binding ActiveRoundCommand, Converter={x:Static v:Converters.TimerCommandGlyph}}"
-                        ToolTip.Tip="{Binding ActiveRoundCommand, Converter={x:Static v:Converters.TimerCommandName}}" />
-                    <TextBlock Grid.Row="1" Text="{x:Static p:Resources.Question}" VerticalAlignment="Center" Margin="0,4,10,0" />
-                    <ProgressBar Grid.Row="1" Grid.Column="1" Maximum="{Binding QuestionTimeMax}" Value="{Binding QuestionTime}" Height="10" Margin="0,4,0,0" />
-                    <Button
-                        Grid.Row="1"
-                        Grid.Column="2"
-                        Width="36"
-                        Margin="6,2,0,2"
-                        HorizontalContentAlignment="Center"
-                        Command="{Binding ActiveQuestionCommand}"
-                        IsEnabled="{Binding ActiveQuestionCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        Content="{Binding ActiveQuestionCommand, Converter={x:Static v:Converters.TimerCommandGlyph}}"
-                        ToolTip.Tip="{Binding ActiveQuestionCommand, Converter={x:Static v:Converters.TimerCommandName}}" />
-                    <TextBlock Grid.Row="2" Text="{x:Static p:Resources.Thinking}" VerticalAlignment="Center" Margin="0,4,10,0" />
-                    <ProgressBar Grid.Row="2" Grid.Column="1" Maximum="{Binding ThinkingTimeMax}" Value="{Binding ThinkingTime}" Height="10" Margin="0,4,0,0" />
-                    <Button Grid.Column="3" Grid.RowSpan="3" Content="■" ToolTip.Tip="{x:Static p:Resources.StopGame}" Command="{Binding Stop}" Margin="10,0,0,0" Width="40" Height="40" Foreground="DarkRed" />
+                    <StackPanel Grid.Column="2" Spacing="12">
+                        <Border Classes="card"><StackPanel Spacing="8">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.TimeSection}" />
+                            <UniformGrid Columns="2" RowSpacing="6">
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.RoundTimeLabel}" />
+                                <NumericUpDown Value="{Binding Settings.RoundTime}" Minimum="10" Maximum="7200" Increment="60" FormatString="0.#" />
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.PressTimeLabel}" />
+                                <NumericUpDown Value="{Binding Settings.ThinkingTime}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.AnswerTimeLabel}" />
+                                <NumericUpDown Value="{Binding Settings.ThinkingTime2}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.SpecialTimeLabel}" />
+                                <NumericUpDown Value="{Binding Settings.SpecialQuestionThinkingTime}" Minimum="1" Maximum="600" Increment="5" FormatString="0.#" />
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.FinalTimeLabel}" />
+                                <NumericUpDown Value="{Binding Settings.FinalQuestionThinkingTime}" Minimum="1" Maximum="600" Increment="5" FormatString="0.#" />
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.BlockTimeLabel}" />
+                                <NumericUpDown Value="{Binding Settings.BlockingTime}" Minimum="0" Maximum="30" Increment="0.5" FormatString="0.#" />
+                            </UniformGrid>
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="2">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.RulesSection}" />
+                            <CheckBox Content="{x:Static p:Resources.SubstractOnWrong}" IsChecked="{Binding Settings.SubstractOnWrong}" />
+                            <CheckBox Content="{x:Static p:Resources.EndQuestionOnRightAnswer}" IsChecked="{Binding Settings.EndQuestionOnRightAnswer}" />
+                            <CheckBox Content="{x:Static p:Resources.PlaySpecials}" IsChecked="{Binding Settings.PlaySpecials}" />
+                            <CheckBox Content="{x:Static p:Resources.FalseStartGame}" IsChecked="{Binding Settings.FalseStart}" ToolTip.Tip="{x:Static p:Resources.FalseStartGameHint}" />
+                            <CheckBox Content="{x:Static p:Resources.FalseStartMultimedia}" IsChecked="{Binding Settings.FalseStartMultimedia}" ToolTip.Tip="{x:Static p:Resources.FalseStartMultimediaHint}" />
+                            <CheckBox Content="{x:Static p:Resources.DropStatsOnBack}" IsChecked="{Binding Settings.DropStatsOnBack}" ToolTip.Tip="{x:Static p:Resources.DropStatsOnBackHint}" />
+                            <CheckBox Content="{x:Static p:Resources.AutomaticGame}" IsChecked="{Binding Settings.AutomaticGame}" />
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="2">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.DisplaySection}" />
+                            <CheckBox Content="{x:Static p:Resources.ShowRightAnswers}" IsChecked="{Binding Settings.ShowRight}" />
+                            <CheckBox Content="{x:Static p:Resources.OralText}" IsChecked="{Binding Settings.OralText}" ToolTip.Tip="{x:Static p:Resources.OralTextHint}" />
+                            <CheckBox Content="{x:Static p:Resources.ShowLostButtonPlayers}" IsChecked="{Binding Settings.ShowLostButtonPlayers}" />
+                            <CheckBox Content="{x:Static p:Resources.PlaySounds}" IsChecked="{Binding Settings.PlaySounds}" />
+                        </StackPanel></Border>
+                    </StackPanel>
                 </Grid>
-            </Grid>
-        </TabItem>
+            </ScrollViewer>
+        </DockPanel>
 
-        <!-- Buttons -->
-        <TabItem Header="{x:Static p:Resources.Buttons}" IsVisible="{Binding Mode, Converter={x:Static v:Converters.IsStartMode}}">
-            <StackPanel Spacing="8">
-                <TextBlock Text="{x:Static p:Resources.Buttons}" FontSize="18" FontWeight="SemiBold" />
-                <RadioButton GroupName="keys" Content="{x:Static p:Resources.ButtonTypesNone}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.None}}" />
-                <RadioButton GroupName="keys" Content="{x:Static p:Resources.ButtonTypesExternal}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.External}}" />
-                <RadioButton GroupName="keys" Content="{x:Static p:Resources.ButtonTypesKeyboard}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.Keyboard}}" />
-                <TextBlock Text="{x:Static p:AvaloniaResources.KeyboardButtonsHint}" Foreground="Gray" Margin="28,0,0,0" TextWrapping="Wrap" />
-                <RadioButton GroupName="keys" Content="{x:Static p:Resources.ButtonTypesWeb}" IsChecked="{Binding Settings.UsePlayersKeys, Converter={x:Static v:Converters.Equality}, ConverterParameter={x:Static core:PlayerKeysModes.WebNew}}" />
-                <StackPanel Orientation="Horizontal" Spacing="6" Margin="28,0,0,0">
-                    <TextBlock Text="Port" VerticalAlignment="Center" />
-                    <TextBox Text="{Binding Settings.WebPort}" Width="80" />
+        <!-- During the game -->
+        <Grid Margin="12" DataContext="{Binding Game}" RowDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding $parent[Window].DataContext.Mode, Converter={x:Static v:Converters.IsModeratorMode}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="17*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="10*" MinWidth="380" MaxWidth="440" />
+            </Grid.ColumnDefinitions>
+            <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Classes="danger" Content="{x:Static p:Resources.StopGame}" Command="{Binding Stop}" />
+                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                    <Button Content="{x:Static p:AvaloniaResources.PrevRoundButton}" Command="{Binding PreviousRound}" />
+                    <Button Content="{x:Static p:AvaloniaResources.NextRoundButton}" Command="{Binding NextRound}" />
+                    <ToggleButton Content="{x:Static p:AvaloniaResources.PauseGame}" IsChecked="{Binding IsPaused}" Margin="16,0,0,0" />
+                    <Button Content="{x:Static p:AvaloniaResources.TimeButton}">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Width="400" Spacing="8" Margin="4">
+                                <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.TimeHint}" />
+                                <UniformGrid Columns="2" RowSpacing="6">
+                                    <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.PressTimeLabel}" />
+                                    <NumericUpDown Value="{Binding Settings.Model.ThinkingTime}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
+                                    <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.AnswerTimeLabel}" />
+                                    <NumericUpDown Value="{Binding Settings.Model.ThinkingTime2}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
+                                    <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.SpecialTimeLabel}" />
+                                    <NumericUpDown Value="{Binding Settings.Model.SpecialQuestionThinkingTime}" Minimum="1" Maximum="600" Increment="5" FormatString="0.#" />
+                                    <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.FinalTimeLabel}" />
+                                    <NumericUpDown Value="{Binding Settings.Model.FinalQuestionThinkingTime}" Minimum="1" Maximum="600" Increment="5" FormatString="0.#" />
+                                </UniformGrid>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button DataContext="{x:Static rb:RemoteBoardHost.Instance}" Content="{x:Static p:AvaloniaResources.OpenBoard}" ToolTip.Tip="{Binding Url}" Command="{Binding Open}" IsVisible="{Binding IsRunning}" />
+                </WrapPanel>
+            </DockPanel>
+
+            <DockPanel Grid.Row="1">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding ShowmanReplic}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,8" IsVisible="{Binding ShowmanReplic, Converter={x:Static v:Converters.NotEmpty}}" />
+                <v:StageView />
+            </DockPanel>
+            <v:PlayersTable Grid.Row="1" Grid.Column="2" />
+
+            <DockPanel Grid.Row="2" Grid.ColumnSpan="3" x:Name="mediaBar" Margin="0,10,0,0" IsEnabled="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+                    <Button Content="{x:Static p:AvaloniaResources.SkipBack}" Click="SkipBack_Click" />
+                    <Button x:Name="playPause" Content="{x:Static p:AvaloniaResources.PlayShort}" MinWidth="110" Click="PlayPause_Click" />
+                    <Button Content="{x:Static p:AvaloniaResources.SkipForward}" Click="SkipForward_Click" />
                 </StackPanel>
-            </StackPanel>
-        </TabItem>
-    </TabControl>
+                <Button DockPanel.Dock="Right" Content="{x:Static p:AvaloniaResources.RestartShort}" ToolTip.Tip="{x:Static p:AvaloniaResources.MediaRestart}" Click="Restart_Click" />
+                <TextBlock DockPanel.Dock="Right" x:Name="mediaTime" Text="{x:Static p:AvaloniaResources.NoMedia}" FontSize="18" MinWidth="120" TextAlignment="Center" VerticalAlignment="Center" Margin="12,0" />
+                <Slider x:Name="mediaPosition" Minimum="0" VerticalAlignment="Center" Margin="16,0,0,0" ValueChanged="MediaPosition_ValueChanged" />
+            </DockPanel>
+
+            <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4" Margin="0,0,20,0">
+                        <TextBlock Grid.Row="0" Text="{x:Static p:Resources.Round}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ProgressBar Grid.Row="0" Grid.Column="1" Maximum="{Binding RoundTimeMax}" Value="{Binding RoundTime}" Height="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="RoundTime" /><Binding Path="RoundTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <Button Grid.Row="0" Grid.Column="4" Classes="small" Content="{x:Static p:AvaloniaResources.AddRoundTime}" HorizontalAlignment="Stretch" Click="AddRoundTime_Click" />
+                        <Button Grid.Row="0" Grid.Column="3" Classes="small" Command="{Binding ActiveRoundCommand}" IsVisible="{Binding ActiveRoundCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Content="{Binding ActiveRoundCommand, Converter={x:Static v:Converters.TimerCommandName}}" />
+                        <TextBlock Grid.Row="1" Text="{x:Static p:Resources.Question}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ProgressBar Grid.Row="1" Grid.Column="1" Maximum="{Binding QuestionTimeMax}" Value="{Binding QuestionTime}" Height="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="QuestionTime" /><Binding Path="QuestionTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <Button Grid.Row="1" Grid.Column="4" Classes="small" Content="{x:Static p:AvaloniaResources.AddAnswerTime}" HorizontalAlignment="Stretch" Click="AddAnswerTime_Click" />
+                        <Button Grid.Row="1" Grid.Column="3" Classes="small" Command="{Binding ActiveQuestionCommand}" IsVisible="{Binding ActiveQuestionCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Content="{Binding ActiveQuestionCommand, Converter={x:Static v:Converters.TimerCommandName}}" />
+                        <TextBlock Grid.Row="2" Text="{x:Static p:Resources.Thinking}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ProgressBar Grid.Row="2" Grid.Column="1" Maximum="{Binding ThinkingTimeMax}" Value="{Binding ThinkingTime}" Height="12" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="ThinkingTime" /><Binding Path="ThinkingTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
+                </Grid>
+                <Button Grid.Column="1" Content="{x:Static p:AvaloniaResources.BackBig}" Command="{Binding Back}" FontSize="20" MinWidth="130" VerticalAlignment="Stretch" Margin="0,0,10,0" />
+                <Button Grid.Column="2" Content="{x:Static p:AvaloniaResources.NextBig}" Command="{Binding Next}" Classes="accent" FontSize="26" FontWeight="Bold" MinWidth="300" MinHeight="84" VerticalAlignment="Stretch" />
+            </Grid>
+        </Grid>
+    </Panel>
 </Window>

@@ -18,5 +18,8 @@ public partial class PlayersTable : UserControl
         _ => "",
     });
 
+    public static readonly IValueConverter HasDecisionHint = new FuncValueConverter<DecisionMode, bool>(mode =>
+        mode is DecisionMode.StarterChoosing or DecisionMode.SelectDeleter or DecisionMode.AnswererChoosing);
+
     public PlayersTable() => InitializeComponent();
 }

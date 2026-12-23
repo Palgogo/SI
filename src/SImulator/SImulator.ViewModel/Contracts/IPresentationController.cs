@@ -102,6 +102,8 @@ public interface IPresentationController : IDisposable
 
     void RunPlayerTimer(int playerIndex, int maxTime) { }
 
+    void SetPlayerTimerMaxTime(int maxTime) { }
+
     void PauseTimer(int currentTime);
 
     void StopTimer();

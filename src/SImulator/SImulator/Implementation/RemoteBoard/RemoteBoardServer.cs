@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using SImulator.Properties;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -62,20 +63,130 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
                 if ((this.currentSrc || this.src || '').indexOf('/media/') >= 0) { packageMedia.add(this); }
                 return originalPlay.apply(this, arguments);
             };
+            // The board plays package audio through Web Audio, which cannot be paused or rewound.
+            // Such audio is recognized by its size and played by a controllable track instead
+            var packageAudioSizes = new Set();
+            var packageBuffers = new WeakSet();
+            var savedPositions = new WeakMap();
+            var track = null;
+            var originalFetch = window.fetch;
+            window.fetch = function (resource) {
+                var url = String((resource && resource.url) || resource);
+                return originalFetch.apply(this, arguments).then(function (response) {
+                    if (url.indexOf('/media/') >= 0) {
+                        var readBuffer = response.arrayBuffer.bind(response);
+                        response.arrayBuffer = function () {
+                            return readBuffer().then(function (data) { packageAudioSizes.add(data.byteLength); return data; });
+                        };
+                    }
+                    return response;
+                });
+            };
+            var originalDecode = BaseAudioContext.prototype.decodeAudioData;
+            BaseAudioContext.prototype.decodeAudioData = function (data) {
+                var isPackageAudio = packageAudioSizes.has(data.byteLength);
+                return originalDecode.apply(this, arguments).then(function (buffer) {
+                    if (isPackageAudio) { packageBuffers.add(buffer); }
+                    return buffer;
+                });
+            };
+            var sourcePrototype = AudioBufferSourceNode.prototype;
+            var originalStart = sourcePrototype.start;
+            var originalStop = sourcePrototype.stop;
+            sourcePrototype.connect = function (output) {
+                this.__siOutput = output;
+                return AudioNode.prototype.connect.apply(this, arguments);
+            };
+            function createTrack(node, position) {
+                var source = null, startedAt = 0, notified = false;
+                var t = {
+                    duration: node.buffer.duration,
+                    ended: false,
+                    isPlaying: function () { return source !== null; },
+                    now: function () { return source ? Math.min(t.duration, position + node.context.currentTime - startedAt) : position; },
+                    play: function () {
+                        if (source) { return; }
+                        if (t.ended) { position = 0; t.ended = false; }
+                        var s = source = node.context.createBufferSource();
+                        s.buffer = node.buffer;
+                        s.connect(node.__siOutput || node.context.destination);
+                        s.onended = function () {
+                            if (source !== s) { return; }
+                            source = null; position = t.duration; t.ended = true;
+                            if (!notified && node.onended) { notified = true; node.onended(); }
+                        };
+                        startedAt = node.context.currentTime;
+                        originalStart.call(s, 0, position);
+                    },
+                    pause: function () {
+                        if (!source) { return; }
+                        var s = source;
+                        position = t.now(); source = null;
+                        originalStop.call(s);
+                    },
+                    seek: function (value) {
+                        var play = source !== null || t.ended;
+                        t.pause();
+                        t.ended = false;
+                        position = Math.max(0, Math.min(t.duration - 0.05, value));
+                        if (play) { t.play(); }
+                    }
+                };
+                return t;
+            }
+            sourcePrototype.start = function (when, offset) {
+                if (!this.buffer || !packageBuffers.has(this.buffer)) { return originalStart.apply(this, arguments); }
+                if (track) { track.pause(); }
+                track = this.__siTrack = createTrack(this, offset > 0 && savedPositions.has(this.buffer) ? savedPositions.get(this.buffer) : offset || 0);
+                track.play();
+            };
+            sourcePrototype.stop = function () {
+                if (!this.__siTrack) { return originalStop.apply(this, arguments); }
+                this.__siTrack.pause();
+                savedPositions.set(this.buffer, this.__siTrack.now());
+                if (track === this.__siTrack) { track = null; }
+            };
             function forEachMedia(action) {
                 document.querySelectorAll('video, audio').forEach(function (m) {
                     if ((m.currentSrc || m.src || '').indexOf('/media/') >= 0) { packageMedia.add(m); }
                 });
                 packageMedia.forEach(function (m) { try { action(m); } catch (e) { } });
             }
-            function controlMedia(action) {
-                if (action === 'pause') { forEachMedia(function (m) { m.pause(); }); }
-                else if (action === 'resume') { forEachMedia(function (m) { if (m.isConnected || !m.ended) { m.play(); } }); }
-                else if (action === 'restart') { forEachMedia(function (m) { if (m.isConnected) { m.currentTime = 0; m.play(); } }); }
+            function seekElement(m, value) {
+                if (!m.isConnected || !isFinite(m.duration)) { return; }
+                var play = m.ended;
+                m.currentTime = Math.max(0, Math.min(m.duration - 0.05, value));
+                if (play) { m.play(); }
             }
+            function controlMedia(action, value) {
+                if (action === 'pause') { forEachMedia(function (m) { m.pause(); }); if (track) { track.pause(); } }
+                else if (action === 'resume') { forEachMedia(function (m) { if (m.isConnected || !m.ended) { m.play(); } }); if (track) { track.play(); } }
+                else if (action === 'restart') {
+                    forEachMedia(function (m) { if (m.isConnected) { m.currentTime = 0; m.play(); } });
+                    if (track) { track.seek(0); track.play(); }
+                }
+                else if (action === 'seek') { forEachMedia(function (m) { seekElement(m, value); }); if (track) { track.seek(value); } }
+                else if (action === 'skip') { forEachMedia(function (m) { seekElement(m, m.currentTime + value); }); if (track) { track.seek(track.now() + value); } }
+                reportMedia();
+            }
+            // Tells SImulator what is being played
+            var lastState = '';
+            function reportMedia() {
+                var current = null;
+                forEachMedia(function (m) { if (m.isConnected && isFinite(m.duration) && (!current || current.ended)) { current = m; } });
+                var state = { type: '__siMediaState', position: 0, duration: 0, playing: false };
+                if (current && !(current.ended && track && track.isPlaying())) {
+                    state.position = current.currentTime; state.duration = current.duration; state.playing = !current.paused && !current.ended;
+                } else if (track) {
+                    state.position = track.now(); state.duration = track.duration; state.playing = track.isPlaying();
+                }
+                var text = JSON.stringify(state);
+                if (text !== lastState && ws.readyState === 1) { lastState = text; ws.send(text); }
+            }
+            setInterval(reportMedia, 250);
             ws.onmessage = function (e) {
                 var data = JSON.parse(e.data);
-                if (data && data.type === '__siMediaControl') { controlMedia(data.action); return; }
+                if (data && data.type === '__siMediaControl') { controlMedia(data.action, data.value); return; }
                 listeners.slice().forEach(function (l) { l({ data: data }); });
             };
             ws.onclose = function (e) { showMessage(e.code === __BUSY__ ? texts.alreadyOpened : texts.disconnected); };
@@ -91,6 +202,20 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
         })();
         </script>
         """;
+
+    private const string MediaStatePrefix = "{\"type\":\"__siMediaState\"";
+
+    private static readonly JsonSerializerOptions MediaStateOptions = new(JsonSerializerDefaults.Web);
+
+    /// <summary>
+    /// Package media being played on the board. Zero duration means that there is no media.
+    /// </summary>
+    internal sealed record MediaState(double Position = 0, double Duration = 0, bool Playing = false);
+
+    /// <summary>
+    /// Raised (on a background thread) when the played media or its position changes.
+    /// </summary>
+    internal static event Action<MediaState>? MediaStateChanged;
 
     private readonly WebApplication _app;
     private readonly IWebInterop _interop;
@@ -225,6 +350,8 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
             {
                 _client = null;
             }
+
+            MediaStateChanged?.Invoke(new MediaState());
         }
     }
 
@@ -254,6 +381,12 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
                 var text = Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length);
                 message.SetLength(0);
 
+                if (text.StartsWith(MediaStatePrefix, StringComparison.Ordinal))
+                {
+                    MediaStateChanged?.Invoke(JsonSerializer.Deserialize<MediaState>(text, MediaStateOptions) ?? new MediaState());
+                    continue;
+                }
+
                 // WebView2 raises WebMessageReceived on the UI thread; keep the same contract
                 await UI.ExecuteAsync(
                     () =>
@@ -272,14 +405,15 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
     /// <summary>
     /// Controls package media (video and audio) on the board.
     /// </summary>
-    /// <param name="action">pause, resume or restart.</param>
-    public void ControlMedia(string action)
+    /// <param name="action">pause, resume, restart, seek (to a position) or skip (relative to the current position).</param>
+    /// <param name="value">Seconds for seek and skip.</param>
+    public void ControlMedia(string action, double value = 0)
     {
         var client = _client;
 
         if (client != null)
         {
-            _ = SendAsync(client, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { type = "__siMediaControl", action })));
+            _ = SendAsync(client, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { type = "__siMediaControl", action, value })));
         }
     }
 
@@ -423,7 +557,8 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
         _interop.SendJsonMessage -= OnSendJsonMessage;
         _client?.Abort();
 
-        await _app.StopAsync();
+        // Do not wait for a video that is still being sent to the board (the default timeout is 30 s)
+        await _app.StopAsync(TimeSpan.FromSeconds(1));
         await _app.DisposeAsync();
     }
 }

@@ -19,6 +19,8 @@ internal static class Converters
     /// </summary>
     public static readonly IValueConverter Equality = new EqualityConverter();
 
+    public static readonly IValueConverter FileName = new FuncValueConverter<string?, string?>(path => string.IsNullOrEmpty(path) ? null : Path.GetFileName(path));
+
     public static readonly IValueConverter NotEmpty = new FuncValueConverter<object?, bool>(value => value switch
     {
         null => false,
@@ -37,6 +39,12 @@ internal static class Converters
     /// </summary>
     public static readonly IValueConverter TimerCommandName = new FuncValueConverter<object?, string>(command =>
         command is ViewModel.SimpleUICommand { Name: var name } ? name : "");
+
+    /// <summary>
+    /// Timer value and limit in seconds as "3:12 / 10:00". Empty until the limit is set.
+    /// </summary>
+    public static readonly IMultiValueConverter TimerText = new FuncMultiValueConverter<int, string>(values =>
+        values.Contains(int.MaxValue) ? "" : string.Join(" / ", values.Select(seconds => $"{seconds / 60}:{seconds % 60:00}")));
 
     public static readonly IValueConverter JoinLines = new FuncValueConverter<IEnumerable<string>?, string>(values => values != null ? string.Join(Environment.NewLine, values) : "");
 
