@@ -8,6 +8,8 @@ The host controls the game on the laptop, and the players see the board on a sec
 ![Host window during a video question](screenshots/host-video.png)
 ![Board for the players](screenshots/board-table.png)
 
+Players on phones, or a host who runs the game from a phone? Use the [web version](https://github.com/Palgogo/SIGame.SelfHost).
+
 ## Install on Arch Linux or Omarchy
 
 Download `sigame-bin-*-x86_64.pkg.tar.zst` from [Releases](https://github.com/Palgogo/SI/releases), then run in the download folder:

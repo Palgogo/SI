@@ -8,6 +8,8 @@
 ![Окно ведущего](screenshots/host-table.png)
 ![Табло для игроков](screenshots/board-video.png)
 
+Нужны ответы с телефонов или управление игрой с телефона? Для этого есть [веб-версия](https://github.com/Palgogo/SIGame.SelfHost).
+
 ## Установка на Arch Linux или Omarchy
 
 Скачайте `sigame-bin-*-x86_64.pkg.tar.zst` со страницы [Releases](https://github.com/Palgogo/SI/releases) и выполните в папке загрузки:
