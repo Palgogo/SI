@@ -54,7 +54,7 @@ Based on upstream commit `b5a50fb7`.
 ## Known limits
 
 - Tested on one laptop with Omarchy (Hyprland). Phones as buttons and a real projector have not been tested.
-- The board is placed on the second monitor automatically only on Hyprland. This script was rewritten and still needs a check with two screens.
+- The board is placed on the second monitor automatically only on Hyprland. Checked with a virtual second screen.
   Elsewhere, move the board window yourself and press F11.
 - A change of the screen scale needs a restart of the app.
 
