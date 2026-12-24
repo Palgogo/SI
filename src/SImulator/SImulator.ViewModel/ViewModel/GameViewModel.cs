@@ -48,6 +48,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     private readonly Timer _roundTimer;
     private readonly Timer _questionTimer;
     private readonly Timer _thinkingTimer;
+    private readonly Timer _selectionTimer;
 
     private bool _timerStopped;
     private bool _mediaStopped;
@@ -718,6 +719,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         _roundTimer = new Timer(RoundTimer_Elapsed, null, Timeout.Infinite, Timeout.Infinite);
         _questionTimer = new Timer(QuestionTimer_Elapsed, null, Timeout.Infinite, Timeout.Infinite);
         _thinkingTimer = new Timer(ThinkingTimer_Elapsed, null, Timeout.Infinite, Timeout.Infinite);
+        _selectionTimer = new Timer(SelectionTimer_Elapsed, null, Timeout.Infinite, Timeout.Infinite);
 
         settings.Model.SIUISettings.PropertyChanged += Default_PropertyChanged;
         settings.SIUISettings.PropertyChanged += Default_PropertyChanged;
@@ -947,6 +949,11 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
         switch (e.PropertyName)
         {
+            case nameof(AppSettings.SelectionTime):
+                _selectionTime = 0;
+                UpdateSelectionTimeLeft();
+                break;
+
             case nameof(AppSettings.ShowPlayers):
                 PresentationController.UpdateShowPlayers(settings.ShowPlayers);
                 break;
@@ -1163,6 +1170,103 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
         SelectQuestion(themeIndex, questionIndex);
     }
+
+    private static readonly TimeSpan SelectionGuardTime = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// Questions that can be selected now. Null when the engine does not wait for a selection.
+    /// </summary>
+    private IReadOnlyCollection<(int ThemeIndex, int QuestionIndex)>? _selectionOptions;
+
+    /// <summary>
+    /// When the table was shown or Next was pressed there for the last time.
+    /// </summary>
+    private DateTime _selectionStart;
+    private int _selectionTime;
+
+    /// <summary>
+    /// Questions returned to the table with Back. Next opens them again, so nothing is random until then.
+    /// </summary>
+    private int _restoredQuestionCount;
+    private bool _isReopening;
+
+    private bool _isRandomSelection;
+
+    /// <summary>
+    /// Does Next open a random question now.
+    /// </summary>
+    public bool IsRandomSelection
+    {
+        get => _isRandomSelection;
+        private set { if (_isRandomSelection != value) { _isRandomSelection = value; OnPropertyChanged(); } }
+    }
+
+    private int _selectionTimeLeft;
+
+    /// <summary>
+    /// Seconds left before a random question is opened. Zero when there is no limit.
+    /// </summary>
+    public int SelectionTimeLeft
+    {
+        get => _selectionTimeLeft;
+        private set { if (_selectionTimeLeft != value) { _selectionTimeLeft = value; OnPropertyChanged(); } }
+    }
+
+    /// <summary>
+    /// Called when the engine starts waiting for a question selection.
+    /// </summary>
+    internal void OnSelectionStart(IReadOnlyCollection<(int, int)> options)
+    {
+        _selectionOptions = options;
+        _selectionStart = DateTime.UtcNow;
+        _selectionTime = 0;
+        IsRandomSelection = _restoredQuestionCount == 0;
+        UpdateSelectionTimeLeft();
+        _selectionTimer.Change(1000, 1000);
+    }
+
+    private void StopSelection()
+    {
+        _selectionTimer.Change(Timeout.Infinite, Timeout.Infinite);
+        _selectionOptions = null;
+        IsRandomSelection = false;
+        UpdateSelectionTimeLeft();
+    }
+
+    private void UpdateSelectionTimeLeft() =>
+        SelectionTimeLeft = IsRandomSelection ? Math.Max(0, Settings.Model.SelectionTime - _selectionTime) : 0;
+
+    private void SelectionTimer_Elapsed(object? state) => UI.Execute(
+        () =>
+        {
+            // A question returned with Back, a pause and the choice of the first player stop the countdown
+            if (!IsRandomSelection || IsPaused || DecisionMode != DecisionMode.None || Settings.Model.SelectionTime == 0)
+            {
+                return;
+            }
+
+            _selectionTime++;
+            UpdateSelectionTimeLeft();
+
+            if (SelectionTimeLeft == 0)
+            {
+                SelectRandomQuestion();
+            }
+        },
+        exc => OnError(exc.ToString()));
+
+    private void SelectRandomQuestion()
+    {
+        if (_selectionOptions is not { Count: > 0 } options)
+        {
+            return;
+        }
+
+        var (themeIndex, questionIndex) = options.ElementAt(Random.Shared.Next(options.Count));
+        SelectQuestion(themeIndex, questionIndex);
+    }
+
+    internal void OnQuestionRestoredByBack() => _restoredQuestionCount++;
 
     private void SelectQuestion(int themeIndex, int questionIndex)
     {
@@ -1553,6 +1657,26 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
                 return;
             }
 
+            if (_selectionOptions != null && _restoredQuestionCount > 0)
+            {
+                _restoredQuestionCount--;
+                _isReopening = true;
+            }
+
+            if (IsRandomSelection)
+            {
+                // A quick second press on the way back to the table must not open a question
+                var isQuickPress = DateTime.UtcNow - _selectionStart < SelectionGuardTime;
+                _selectionStart = DateTime.UtcNow;
+
+                if (!isQuickPress)
+                {
+                    SelectRandomQuestion();
+                }
+
+                return;
+            }
+
             _gameActions.MoveNext();
         }
         catch (Exception exc)
@@ -1655,6 +1779,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     internal void OnRound(string roundName, QuestionSelectionStrategyType selectionStrategyType)
     {
         ActiveRoundName = roundName;
+        StopSelection();
+        _restoredQuestionCount = 0;
 
         PresentationController.SetRound(roundName, selectionStrategyType);
         LocalInfo.TStage = TableStage.Round;
@@ -1823,6 +1949,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     internal void OnEndRound()
     {
         ClearState();
+        StopSelection();
+        _restoredQuestionCount = 0;
         StopRoundTimer.Execute(0);
         ActiveRoundCommand = null;
         PresentationController.ClearState();
@@ -1974,6 +2102,9 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             StopThinkingTimer_Executed(0);
             _thinkingTimer.Dispose();
 
+            StopSelection();
+            _selectionTimer.Dispose();
+
             Settings.Model.SIUISettings.PropertyChanged -= Default_PropertyChanged;
             Settings.SIUISettings.PropertyChanged -= Default_PropertyChanged;
 
@@ -2098,6 +2229,14 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     {
         try
         {
+            StopSelection();
+
+            if (!_isReopening)
+            {
+                _restoredQuestionCount = 0;
+            }
+
+            _isReopening = false;
             _answeringHistory.Push(null);
 
             CurrentTheme = LocalInfo.RoundInfo[themeIndex].Name;

@@ -107,6 +107,73 @@ public sealed class SimulatorViewModelTests
         Assert.That(game.ActiveRoundCommand, Is.Null, "The round timer should not run");
     }
 
+    private async Task<GameViewModel> OpenTableAsync()
+    {
+        var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
+        await main.Start.ExecuteAsync(null);
+        var game = main.Game!;
+
+        for (var i = 0; i < 30 && !game.IsRandomSelection; i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(200);
+        }
+
+        Assert.That(game.IsRandomSelection, Is.True, "The table should wait for a selection");
+        return game;
+    }
+
+    private static int CountQuestions(GameViewModel game) =>
+        game.LocalInfo.RoundInfo.SelectMany(theme => theme.Questions).Count(q => q.Price > -1);
+
+    [Test]
+    public async Task Next_AtTable_ShouldOpenOneRandomQuestion()
+    {
+        var game = await OpenTableAsync();
+        var count = CountQuestions(game);
+
+        for (var i = 0; i < 8; i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(300);
+        }
+
+        Assert.That(CountQuestions(game), Is.EqualTo(count), "Quick presses should not open a question");
+
+        await Task.Delay(1000);
+        game.Next.Execute(null);
+        await Task.Delay(1000);
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 1));
+        Assert.That(game.IsRandomSelection, Is.False);
+    }
+
+    [Test]
+    public async Task SelectionTime_ShouldOpenRandomQuestionButNotDuringPause()
+    {
+        _appSettings.SelectionTime = 2;
+        var game = await OpenTableAsync();
+        var count = CountQuestions(game);
+
+        game.IsPaused = true;
+        await Task.Delay(3500);
+        Assert.That(CountQuestions(game), Is.EqualTo(count), "The countdown should stop during a pause");
+
+        game.IsPaused = false;
+        await Task.Delay(3500);
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 1));
+    }
+
+    [Test]
+    public async Task SelectionTimeZero_ShouldNotOpenAnything()
+    {
+        var game = await OpenTableAsync();
+        var count = CountQuestions(game);
+
+        await Task.Delay(3000);
+        Assert.That(CountQuestions(game), Is.EqualTo(count));
+        Assert.That(game.SelectionTimeLeft, Is.EqualTo(0));
+    }
+
     /// <summary>
     /// Tests basic game flow with simple package - verifies game starts, processes rounds and questions.
     /// </summary>

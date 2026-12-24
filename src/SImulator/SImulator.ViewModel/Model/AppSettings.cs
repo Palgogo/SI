@@ -38,6 +38,25 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
     }
 
+    private int _selectionTime = 0;
+
+    /// <summary>
+    /// Time for selecting a question, after which a random one is opened. Zero means no limit.
+    /// </summary>
+    [DefaultValue(0)]
+    public int SelectionTime
+    {
+        get => _selectionTime;
+        set
+        {
+            if (_selectionTime != value && value >= 0)
+            {
+                _selectionTime = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
     private const int ThinkingTimeDefaultValue = 5;
 
     private int _thinkingTime = ThinkingTimeDefaultValue;

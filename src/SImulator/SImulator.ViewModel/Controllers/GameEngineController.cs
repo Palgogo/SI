@@ -440,6 +440,7 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         PresentationController.SetRoundTable();
         PresentationController.AskToSelectQuestion();
         GameViewModel.LocalInfo.TStage = TableStage.RoundTable;
+        GameViewModel.OnSelectionStart(options);
         GameViewModel.ApplyPendingSelection();
     }
 
@@ -502,6 +503,7 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
     {
         GameViewModel.LocalInfo.RoundInfo[themeIndex].Questions[questionIndex].Price = price;
         PresentationController.RestoreQuestion(themeIndex, questionIndex, price);
+        GameViewModel.OnQuestionRestoredByBack();
     }
 
     public void OnQuestionType(string typeName, bool isDefault) => GameViewModel.OnQuestionType(typeName, isDefault);

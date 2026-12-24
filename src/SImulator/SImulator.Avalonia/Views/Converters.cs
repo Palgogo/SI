@@ -46,6 +46,14 @@ internal static class Converters
     public static readonly IMultiValueConverter TimerText = new FuncMultiValueConverter<int, string>(values =>
         values.Contains(int.MaxValue) ? "" : string.Join(" / ", values.Select(seconds => $"{seconds / 60}:{seconds % 60:00}")));
 
+    /// <summary>
+    /// Hint on the Next button at the question table, with the seconds left if the time is limited.
+    /// </summary>
+    public static readonly IValueConverter RandomQuestionHint = new FuncValueConverter<int, string>(seconds =>
+        seconds > 0
+            ? string.Format(SImulator.Properties.AvaloniaResources.RandomQuestionIn, seconds)
+            : SImulator.Properties.AvaloniaResources.RandomQuestion);
+
     public static readonly IValueConverter IsPositive = new FuncValueConverter<int, bool>(value => value > 0);
 
     public static readonly IValueConverter IsZero = new FuncValueConverter<int, bool>(value => value == 0);
