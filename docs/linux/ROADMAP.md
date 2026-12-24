@@ -17,6 +17,7 @@ Open questions: whether TV browsers play the videos, and sound that starts witho
 ## Board without a browser
 
 Show the board in the app's own window instead of Chromium. An embedded WebKit window exists already, but it did not show the start logo in tests.
+On Omarchy it also needs `gst-plugins-good` and `gst-libav`, and videos still stay paused with them (checked 2026-12-24).
 Smooth 4K video is the main thing to measure.
 
 ## Demo in the browser
