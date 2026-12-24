@@ -9,7 +9,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
             <TextBlock Text="{x:Static p:AvaloniaResources.PriceLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
             <TextBox Text="{Binding Price}" IsEnabled="{Binding IsCommonPrice}" Width="90" FontSize="18" VerticalAlignment="Center" />
-            <TextBlock Text="{x:Static p:AvaloniaResources.ScoreHint}" Foreground="Gray" VerticalAlignment="Center" Margin="12,0,0,0" />
+            <TextBlock Text="{x:Static p:AvaloniaResources.ScoreHint}" Foreground="Gray" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0,0,0" />
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4" Text="{Binding DecisionMode, Converter={x:Static v:PlayersTable.DecisionHint}}" IsVisible="{Binding DecisionMode, Converter={x:Static v:PlayersTable.HasDecisionHint}}" />
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
@@ -20,7 +20,7 @@
             <ItemsControl x:Name="players" ItemsSource="{Binding Players}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="m:PlayerInfo">
-                        <Grid ColumnDefinitions="40,*,84,48,48,32" ColumnSpacing="4" RowDefinitions="Auto,Auto" Margin="0,2,10,2">
+                        <Grid ColumnDefinitions="38,*,78,44,44,28" ColumnSpacing="4" RowDefinitions="Auto,Auto" Margin="0,2,10,2">
                             <Button Content="●" Padding="0" HorizontalAlignment="Stretch" ToolTip.Tip="{x:Static p:Resources.GiveTurn}" Command="{Binding #players.DataContext.GiveTurn}" CommandParameter="{Binding}" />
                             <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="{x:Static p:Resources.Name}" VerticalContentAlignment="Center" MinWidth="0" />
                             <TextBox Grid.Column="2" Text="{Binding Sum}" FontSize="18" FontWeight="Bold" VerticalContentAlignment="Center" MinWidth="0" />

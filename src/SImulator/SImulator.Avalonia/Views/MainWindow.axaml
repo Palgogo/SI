@@ -9,8 +9,8 @@
     Title="SImulator"
     Width="1280"
     Height="800"
-    MinWidth="900"
-    MinHeight="560"
+    MinWidth="360"
+    MinHeight="300"
     FontSize="16">
     <Window.Styles>
         <Style Selector="Button"><Setter Property="MinHeight" Value="44" /><Setter Property="Padding" Value="16,8" /><Setter Property="FontSize" Value="16" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="HorizontalContentAlignment" Value="Center" /></Style>
@@ -20,17 +20,38 @@
         <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="20" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,0,0,6" /></Style>
         <Style Selector="TextBlock.label"><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
         <Style Selector="ProgressBar"><Setter Property="MinWidth" Value="40" /></Style>
+        <Style Selector="CheckBox, RadioButton"><Setter Property="ContentTemplate"><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate></Setter></Style>
+        <Style Selector="TextBlock.compact"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Button#nextButton"><Setter Property="MinWidth" Value="300" /><Setter Property="MinHeight" Value="84" /></Style>
+        <Style Selector="Button#backButton"><Setter Property="MinWidth" Value="130" /><Setter Property="FontSize" Value="20" /></Style>
+        <Style Selector="Button#playPause"><Setter Property="MinWidth" Value="110" /></Style>
+        <Style Selector="TextBlock#nextText"><Setter Property="FontSize" Value="26" /></Style>
+        <!-- The window sets these classes from its size: a tiling window manager gives it half of the screen or less -->
+        <Style Selector="Window.narrow TextBlock.compact"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="Window.narrow TextBlock.wide"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Window.narrow Button#nextButton"><Setter Property="MinWidth" Value="200" /></Style>
+        <Style Selector="Window.narrow Button#backButton"><Setter Property="MinWidth" Value="90" /></Style>
+        <Style Selector="Window.narrow :is(Button).bar"><Setter Property="Padding" Value="10,4" /><Setter Property="FontSize" Value="15" /><Setter Property="MinHeight" Value="36" /></Style>
+        <Style Selector="Window.short :is(Button).bar"><Setter Property="Padding" Value="10,4" /><Setter Property="FontSize" Value="15" /><Setter Property="MinHeight" Value="32" /></Style>
+        <Style Selector="Window.short Button#nextButton"><Setter Property="MinHeight" Value="52" /></Style>
+        <Style Selector="Window.short TextBlock#nextText"><Setter Property="FontSize" Value="20" /></Style>
+        <Style Selector="Window.short TextBlock#nextKeys"><Setter Property="FontSize" Value="12" /></Style>
+        <Style Selector="Window.short DockPanel#mediaBar:disabled"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Window.tiny.short Grid#timers"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="Window.tiny Grid#timers ProgressBar"><Setter Property="MinWidth" Value="0" /></Style>
+        <Style Selector="Window.tiny Grid#timers Button"><Setter Property="Padding" Value="5,2" /><Setter Property="FontSize" Value="13" /><Setter Property="MinWidth" Value="0" /></Style>
+        <Style Selector="Window.tiny Button#playPause"><Setter Property="MinWidth" Value="84" /></Style>
         <Style Selector="Border.card"><Setter Property="Background" Value="#18808080" /><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="18,14" /></Style>
     </Window.Styles>
     <Panel>
         <!-- Before the game -->
-        <DockPanel Margin="20" IsVisible="{Binding Mode, Converter={x:Static v:Converters.IsStartMode}}">
+        <DockPanel x:Name="startPage" Margin="20" IsVisible="{Binding Mode, Converter={x:Static v:Converters.IsStartMode}}">
             <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
                 <Button DockPanel.Dock="Right" x:Name="startButton" Content="{x:Static p:AvaloniaResources.StartBig}" Command="{Binding Start}" Classes="accent" FontSize="22" FontWeight="Bold" MinHeight="64" MinWidth="280" />
                 <ProgressBar IsIndeterminate="True" Height="10" Margin="0,0,20,0" IsVisible="{Binding IsStarting}" VerticalAlignment="Center" />
             </DockPanel>
             <ScrollViewer>
-                <Grid ColumnDefinitions="*,20,*" Margin="0,0,18,0">
+                <Grid x:Name="settingsGrid" ColumnDefinitions="*,20,*" RowDefinitions="Auto,Auto" Margin="0,0,18,0">
                     <StackPanel Spacing="12">
                         <Border Classes="card"><StackPanel Spacing="8">
                             <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.PackSection}" />
@@ -81,15 +102,15 @@
                         </StackPanel></Border>
                         <Border Classes="card"><StackPanel Spacing="8">
                             <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.LanguageSection}" />
-                            <StackPanel Orientation="Horizontal" Spacing="12">
+                            <WrapPanel ItemSpacing="12" LineSpacing="6">
                                 <ComboBox MinHeight="40" Width="160" SelectedValueBinding="{Binding Tag}" SelectedValue="{Binding Settings.Language}">
                                     <ComboBoxItem Content="English" Tag="en-US" /><ComboBoxItem Content="Русский" Tag="ru-RU" />
                                 </ComboBox>
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.LanguageHint}" Foreground="Gray" FontSize="13" />
-                            </StackPanel>
+                            </WrapPanel>
                         </StackPanel></Border>
                     </StackPanel>
-                    <StackPanel Grid.Column="2" Spacing="12">
+                    <StackPanel x:Name="moreSettings" Grid.Column="2" Spacing="12">
                         <Border Classes="card"><StackPanel Spacing="8">
                             <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.TimeSection}" />
                             <UniformGrid Columns="2" RowSpacing="6">
@@ -130,17 +151,17 @@
         </DockPanel>
 
         <!-- During the game -->
-        <Grid Margin="12" DataContext="{Binding Game}" RowDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding $parent[Window].DataContext.Mode, Converter={x:Static v:Converters.IsModeratorMode}}">
+        <Grid x:Name="gameGrid" Margin="12" DataContext="{Binding Game}" RowDefinitions="Auto,*,Auto,Auto,Auto" IsVisible="{Binding $parent[Window].DataContext.Mode, Converter={x:Static v:Converters.IsModeratorMode}}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="17*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="10*" MinWidth="380" MaxWidth="440" />
             </Grid.ColumnDefinitions>
-            <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
-                <Button DockPanel.Dock="Right" Classes="danger" Content="{x:Static p:Resources.StopGame}" Command="{Binding Stop}" />
+            <DockPanel x:Name="topBar" Grid.ColumnSpan="3" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Classes="danger bar" VerticalAlignment="Top" Margin="8,0,0,0" AutomationProperties.Name="{x:Static p:Resources.StopGame}" Command="{Binding Stop}"><Panel><TextBlock Classes="wide" Text="{x:Static p:Resources.StopGame}" /><TextBlock Classes="compact" Text="{x:Static p:AvaloniaResources.StopShort}" /></Panel></Button>
                 <WrapPanel ItemSpacing="8" LineSpacing="6">
-                    <Button Content="{x:Static p:AvaloniaResources.PrevRoundButton}" Command="{Binding PreviousRound}" />
-                    <Button Content="{x:Static p:AvaloniaResources.NextRoundButton}" Command="{Binding NextRound}" />
-                    <ToggleButton Content="{x:Static p:AvaloniaResources.PauseGame}" IsChecked="{Binding IsPaused}" Margin="16,0,0,0" />
-                    <Button Content="{x:Static p:AvaloniaResources.TimeButton}">
+                    <Button Classes="bar" AutomationProperties.Name="{x:Static p:AvaloniaResources.PrevRoundButton}" Command="{Binding PreviousRound}"><Panel><TextBlock Classes="wide" Text="{x:Static p:AvaloniaResources.PrevRoundButton}" /><TextBlock Classes="compact" Text="{x:Static p:AvaloniaResources.PrevRoundShort}" /></Panel></Button>
+                    <Button Classes="bar" AutomationProperties.Name="{x:Static p:AvaloniaResources.NextRoundButton}" Command="{Binding NextRound}"><Panel><TextBlock Classes="wide" Text="{x:Static p:AvaloniaResources.NextRoundButton}" /><TextBlock Classes="compact" Text="{x:Static p:AvaloniaResources.NextRoundShort}" /></Panel></Button>
+                    <ToggleButton Classes="bar" Content="{x:Static p:AvaloniaResources.PauseGame}" IsChecked="{Binding IsPaused}" />
+                    <Button Classes="bar" Content="{x:Static p:AvaloniaResources.TimeButton}">
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedLeft">
                                 <StackPanel Width="400" Spacing="8" Margin="4">
@@ -159,8 +180,8 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button Content="{x:Static p:AvaloniaResources.AddShort}" Command="{Binding AddPlayer}" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsZero}, FallbackValue=False}" />
-                    <Button DataContext="{x:Static rb:RemoteBoardHost.Instance}" Content="{x:Static p:AvaloniaResources.OpenBoard}" ToolTip.Tip="{Binding Url}" Command="{Binding Open}" IsVisible="{Binding IsRunning}" />
+                    <Button Classes="bar" Content="{x:Static p:AvaloniaResources.AddShort}" Command="{Binding AddPlayer}" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsZero}, FallbackValue=False}" />
+                    <Button Classes="bar" DataContext="{x:Static rb:RemoteBoardHost.Instance}" Content="{x:Static p:AvaloniaResources.OpenBoard}" ToolTip.Tip="{Binding Url}" Command="{Binding Open}" IsVisible="{Binding IsRunning}" />
                 </WrapPanel>
             </DockPanel>
 
@@ -168,21 +189,21 @@
                 <TextBlock DockPanel.Dock="Top" Text="{Binding ShowmanReplic}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,8" IsVisible="{Binding ShowmanReplic, Converter={x:Static v:Converters.NotEmpty}}" />
                 <v:StageView />
             </DockPanel>
-            <v:PlayersTable Grid.Row="1" Grid.Column="2" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}, FallbackValue=True}" />
+            <v:PlayersTable x:Name="playersTable" Grid.Row="1" Grid.Column="2" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}, FallbackValue=True}" />
 
-            <DockPanel Grid.Row="2" Grid.ColumnSpan="3" x:Name="mediaBar" Margin="0,10,0,0" IsEnabled="False">
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
-                    <Button Content="{x:Static p:AvaloniaResources.SkipBack}" Click="SkipBack_Click" />
-                    <Button x:Name="playPause" Content="{x:Static p:AvaloniaResources.PlayShort}" MinWidth="110" Click="PlayPause_Click" />
-                    <Button Content="{x:Static p:AvaloniaResources.SkipForward}" Click="SkipForward_Click" />
+            <DockPanel Grid.Row="3" Grid.ColumnSpan="3" x:Name="mediaBar" Margin="0,10,0,0" IsEnabled="False">
+                <StackPanel x:Name="mediaButtons" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="bar" Content="{x:Static p:AvaloniaResources.SkipBack}" Click="SkipBack_Click" />
+                    <Button Classes="bar" x:Name="playPause" Content="{x:Static p:AvaloniaResources.PlayShort}" Click="PlayPause_Click" />
+                    <Button Classes="bar" Content="{x:Static p:AvaloniaResources.SkipForward}" Click="SkipForward_Click" />
                 </StackPanel>
-                <Button DockPanel.Dock="Right" Content="{x:Static p:AvaloniaResources.RestartShort}" ToolTip.Tip="{x:Static p:AvaloniaResources.MediaRestart}" Click="Restart_Click" />
+                <Button x:Name="restartMedia" Classes="bar" DockPanel.Dock="Right" Content="{x:Static p:AvaloniaResources.RestartShort}" ToolTip.Tip="{x:Static p:AvaloniaResources.MediaRestart}" Click="Restart_Click" />
                 <TextBlock DockPanel.Dock="Right" x:Name="mediaTime" Text="{x:Static p:AvaloniaResources.NoMedia}" FontSize="18" MinWidth="120" TextAlignment="Center" VerticalAlignment="Center" Margin="12,0" />
                 <Slider x:Name="mediaPosition" Minimum="0" VerticalAlignment="Center" Margin="16,0,0,0" ValueChanged="MediaPosition_ValueChanged" />
             </DockPanel>
 
-            <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
-                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4" Margin="0,0,20,0">
+            <Grid x:Name="bottomBar" Grid.Row="4" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0,10,0,0">
+                <Grid x:Name="timers" ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4" Margin="0,0,20,0">
                         <TextBlock IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Text="{x:Static p:Resources.Round}" VerticalAlignment="Center" Margin="0,0,12,0" />
                         <ProgressBar IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Grid.Column="1" Maximum="{Binding RoundTimeMax}" Value="{Binding RoundTime}" Height="12" VerticalAlignment="Center" />
                         <TextBlock IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="RoundTime" /><Binding Path="RoundTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
@@ -197,11 +218,11 @@
                         <ProgressBar IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Grid.Column="1" Maximum="{Binding ThinkingTimeMax}" Value="{Binding ThinkingTime}" Height="12" VerticalAlignment="Center" />
                         <TextBlock IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="ThinkingTime" /><Binding Path="ThinkingTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
                 </Grid>
-                <Button Grid.Column="1" Content="{x:Static p:AvaloniaResources.BackBig}" ClickMode="Press" Command="{Binding Back}" FontSize="20" MinWidth="130" VerticalAlignment="Stretch" Margin="0,0,10,0" />
-                <Button Grid.Column="2" AutomationProperties.Name="{x:Static p:AvaloniaResources.NextBig}" ClickMode="Press" Command="{Binding Next}" Classes="accent" MinWidth="300" MinHeight="84" VerticalAlignment="Stretch">
+                <Button x:Name="backButton" Grid.Column="1" Content="{x:Static p:AvaloniaResources.BackBig}" ClickMode="Press" Command="{Binding Back}" VerticalAlignment="Stretch" Margin="0,0,10,0" />
+                <Button x:Name="nextButton" Grid.Column="2" AutomationProperties.Name="{x:Static p:AvaloniaResources.NextBig}" ClickMode="Press" HorizontalAlignment="Stretch" Command="{Binding Next}" Classes="accent" VerticalAlignment="Stretch">
                     <StackPanel>
-                        <TextBlock Text="{x:Static p:AvaloniaResources.NextBig}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
-                        <TextBlock Text="{x:Static p:AvaloniaResources.NextKeys}" FontSize="14" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="nextText" Text="{x:Static p:AvaloniaResources.NextBig}" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="nextKeys" Text="{x:Static p:AvaloniaResources.NextKeys}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Grid>

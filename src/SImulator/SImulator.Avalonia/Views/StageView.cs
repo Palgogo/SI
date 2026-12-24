@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using SImulator.Properties;
 using SImulator.ViewModel;
 using SIUI.ViewModel;
@@ -17,6 +18,9 @@ namespace SImulator.Views;
 /// </summary>
 internal sealed class StageView : ContentControl
 {
+    private const double MaxThemeFontSize = 18;
+    private const double MinThemeFontSize = 7;
+
     private GameViewModel? _game;
     private TableInfoViewModel? _localInfo;
 
@@ -95,16 +99,19 @@ internal sealed class StageView : ContentControl
         foreach (var theme in info.RoundInfo)
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("2*,5*") };
-            row.Children.Add(new TextBlock
+            var name = new TextBlock
             {
                 Text = theme.Name,
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                FontSize = 18,
+                FontSize = MaxThemeFontSize,
                 FontWeight = FontWeight.SemiBold,
                 Margin = new Thickness(2),
-            });
+            };
+
+            row.Children.Add(name);
+            row.SizeChanged += (_, e) => FitText(name, e.NewSize.Width * 2 / 7 - 8, e.NewSize.Height - 8);
 
             var questions = new UniformGrid { Rows = 1 };
             Grid.SetColumn(questions, 1);
@@ -122,7 +129,8 @@ internal sealed class StageView : ContentControl
                     HorizontalContentAlignment = HorizontalAlignment.Center,
                     VerticalContentAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(2),
-                    Padding = new Thickness(4),
+                    Padding = new Thickness(1, 2),
+                    MinHeight = 0,
                     FontSize = 26,
                     FontWeight = FontWeight.Bold,
                 };
@@ -151,6 +159,33 @@ internal sealed class StageView : ContentControl
         return grid;
     }
 
+    /// <summary>
+    /// Selects the largest font size at which the whole text fits and no word is broken.
+    /// The caller leaves a few units free: with a fractional screen scale the block rounds its size and drops the last line.
+    /// </summary>
+    private static void FitText(TextBlock block, double width, double height)
+    {
+        if (width <= 0 || height <= 0 || string.IsNullOrEmpty(block.Text))
+        {
+            return;
+        }
+
+        var typeface = new Typeface(block.FontFamily, block.FontStyle, block.FontWeight);
+        var size = MaxThemeFontSize;
+
+        for (; size > MinThemeFontSize; size--)
+        {
+            using var layout = new TextLayout(block.Text, typeface, size, null, textWrapping: TextWrapping.WrapWithOverflow, maxWidth: width);
+
+            if (layout.Height <= height && layout.WidthIncludingTrailingWhitespace <= width)
+            {
+                break;
+            }
+        }
+
+        block.FontSize = size;
+    }
+
     private static Control FinalTable(TableInfoViewModel info)
     {
         var panel = new StackPanel { Margin = new Thickness(5) };
@@ -172,7 +207,8 @@ internal sealed class StageView : ContentControl
             void update()
             {
                 var available = !string.IsNullOrEmpty(theme.Name);
-                button.Content = available ? theme.Name : "";
+                button.Content = new TextBlock { Text = available ? theme.Name : "", TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+                AutomationProperties.SetName(button, available ? theme.Name : "");
                 button.IsEnabled = available;
             }
 

@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private bool _isUpdatingPosition;
     private bool _isNextKeyDown;
     private DateTime _lastSeek;
+    private (bool, bool, bool)? _layout;
 
     public MainWindow()
     {
@@ -40,6 +41,64 @@ public partial class MainWindow : Window
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         Closing += OnClosing;
+        SizeChanged += (_, e) => ApplyLayout(e.NewSize);
+        ApplyLayout(new Size(Width, Height));
+    }
+
+    /// <summary>
+    /// Adapts the layout to the window size: a tiling window manager may give the window half of the screen or less.
+    /// </summary>
+    private void ApplyLayout(Size size)
+    {
+        var isNarrow = size.Width < 1150;
+        var isTiny = size.Width < 640;
+        var isShort = size.Height < 640;
+        var layout = (isNarrow, isTiny, isShort);
+
+        if (_layout != layout)
+        {
+            _layout = layout;
+            Classes.Set("narrow", isNarrow);
+            Classes.Set("tiny", isTiny);
+            Classes.Set("short", isShort);
+
+            startPage.Margin = new Thickness(isNarrow || isShort ? 10 : 20);
+            gameGrid.Margin = new Thickness(isNarrow || isShort ? 8 : 12);
+
+            var gap = isShort ? 6 : 10;
+            topBar.Margin = new Thickness(0, 0, 0, gap);
+            mediaBar.Margin = bottomBar.Margin = new Thickness(0, gap, 0, 0);
+
+            // Settings: two columns or one
+            settingsGrid.ColumnDefinitions = new ColumnDefinitions(isNarrow ? "*" : "*,20,*");
+            Grid.SetColumn(moreSettings, isNarrow ? 0 : 2);
+            Grid.SetRow(moreSettings, isNarrow ? 1 : 0);
+            moreSettings.Margin = new Thickness(0, isNarrow ? 12 : 0, 0, 0);
+
+            // Players: beside the questions or below them
+            var isStacked = isTiny || isNarrow && !isShort;
+            var columns = gameGrid.ColumnDefinitions;
+            columns[1].Width = new GridLength(isStacked ? 0 : 12);
+            columns[2].MinWidth = isStacked ? 0 : isNarrow ? 320 : 380;
+            columns[2].Width = isStacked ? new GridLength(0) : new GridLength(10, GridUnitType.Star);
+            columns[2].MaxWidth = 440;
+            Grid.SetColumn(playersTable, isStacked ? 0 : 2);
+            Grid.SetRow(playersTable, isStacked ? 2 : 1);
+            playersTable.Margin = new Thickness(0, isStacked ? 8 : 0, 0, 0);
+
+            // Media: the position slider gets its own line
+            DockPanel.SetDock(mediaButtons, isTiny ? Dock.Top : Dock.Left);
+            mediaButtons.Margin = new Thickness(0, 0, 0, isTiny ? 4 : 0);
+
+            // Timers: beside the main buttons or above them
+            bottomBar.ColumnDefinitions = new ColumnDefinitions(isNarrow ? "0,Auto,*" : "*,Auto,Auto");
+            Grid.SetColumnSpan(timers, isNarrow ? 3 : 1);
+            Grid.SetRow(backButton, isNarrow ? 1 : 0);
+            Grid.SetRow(nextButton, isNarrow ? 1 : 0);
+            timers.Margin = isNarrow ? new Thickness(0, 0, 0, isShort ? 0 : 6) : new Thickness(0, 0, 20, 0);
+        }
+
+        playersTable.MaxHeight = Grid.GetRow(playersTable) == 2 ? Math.Max(120, size.Height * 0.35) : double.PositiveInfinity;
     }
 
     /// <summary>
