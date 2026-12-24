@@ -41,8 +41,13 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
     private const int BoardAlreadyOpenedCloseStatus = 4001;
 
     private const string ShimTemplate = """
+        <style>html, html * { cursor: none !important; }</style>
         <script>
         (function () {
+            // The board only shows the game: everything is selected in the host window
+            ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchend'].forEach(function (name) {
+                window.addEventListener(name, function (e) { e.stopImmediatePropagation(); e.preventDefault(); }, { capture: true, passive: false });
+            });
             var texts = __TEXTS__;
             var token = new URLSearchParams(location.hash.substring(1)).get('token') || '';
             var listeners = [];
