@@ -395,7 +395,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
             IsPressMode = options.FalseStart && options.UsePlayersKeys != PlayerKeysModes.None,
             IsMultimediaPressMode = options.FalseStart && options.FalseStartMultimedia && options.UsePlayersKeys != PlayerKeysModes.None,
             ShowRight = options.ShowRight,
-            PlaySpecials = options.PlaySpecials
+            // Secrets and stakes make no sense without players
+            PlaySpecials = options.PlaySpecials && options.PlayerCount > 0
         };
     }
 

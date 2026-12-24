@@ -22,7 +22,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private int _roundTime = RoundTimeDefaultValue;
 
     /// <summary>
-    /// Maximum round time.
+    /// Maximum round time. Zero means no limit.
     /// </summary>
     [DefaultValue(RoundTimeDefaultValue)]
     public int RoundTime
@@ -30,7 +30,7 @@ public sealed class AppSettings : INotifyPropertyChanged
         get => _roundTime;
         set
         {
-            if (_roundTime != value && value > 0)
+            if (_roundTime != value && value >= 0)
             {
                 _roundTime = value;
                 OnPropertyChanged();

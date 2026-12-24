@@ -1512,6 +1512,27 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     private void Stop_Executed(object? arg = null) => RequestStop?.Invoke();
 
     /// <summary>
+    /// The host has pressed Next since the last question content was shown.
+    /// </summary>
+    private bool _isHostMove;
+
+    /// <summary>
+    /// Nobody can answer in a game without players, so there is nothing to wait for between the question and the answer.
+    /// The step is skipped only after Next: the answer must not appear by itself when timed content ends.
+    /// </summary>
+    internal bool TrySkipAnswering()
+    {
+        if (Players.Count > 0 || !_isHostMove)
+        {
+            return false;
+        }
+
+        _isHostMove = false;
+        _gameActions.MoveNext();
+        return true;
+    }
+
+    /// <summary>
     /// Moves game to next stage.
     /// </summary>
     private void Next_Executed(object? arg = null)
@@ -1522,6 +1543,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             {
                 IsPaused = false;
             }
+
+            _isHostMove = true;
 
             if (_continuation != null)
             {
@@ -2413,6 +2436,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     internal void OnContentStart()
     {
+        _isHostMove = false;
         LocalInfo.TStage = TableStage.Question;
     }
 

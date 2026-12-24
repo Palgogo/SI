@@ -87,6 +87,26 @@ public sealed class SimulatorViewModelTests
         Assert.That(questions.Count(q => q.Price > -1), Is.EqualTo(count - 1), "The second click should not take another question");
     }
 
+    [Test]
+    public async Task RoundTimeZero_ShouldMeanNoLimit()
+    {
+        _appSettings.RoundTime = 0;
+        Assert.That(_appSettings.RoundTime, Is.EqualTo(0));
+
+        var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
+        await main.Start.ExecuteAsync(null);
+        var game = main.Game!;
+
+        for (var i = 0; i < 20 && game.LocalInfo.TStage != SIUI.ViewModel.TableStage.RoundTable; i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(150);
+        }
+
+        Assert.That(game.RoundTimeMax, Is.EqualTo(0));
+        Assert.That(game.ActiveRoundCommand, Is.Null, "The round timer should not run");
+    }
+
     /// <summary>
     /// Tests basic game flow with simple package - verifies game starts, processes rounds and questions.
     /// </summary>

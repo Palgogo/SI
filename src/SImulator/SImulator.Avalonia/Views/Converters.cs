@@ -46,6 +46,15 @@ internal static class Converters
     public static readonly IMultiValueConverter TimerText = new FuncMultiValueConverter<int, string>(values =>
         values.Contains(int.MaxValue) ? "" : string.Join(" / ", values.Select(seconds => $"{seconds / 60}:{seconds % 60:00}")));
 
+    public static readonly IValueConverter IsPositive = new FuncValueConverter<int, bool>(value => value > 0);
+
+    public static readonly IValueConverter IsZero = new FuncValueConverter<int, bool>(value => value == 0);
+
+    /// <summary>
+    /// Without players the game stage takes the place of the players table.
+    /// </summary>
+    public static readonly IValueConverter StageColumnSpan = new FuncValueConverter<int, int>(playerCount => playerCount > 0 ? 1 : 3);
+
     public static readonly IValueConverter JoinLines = new FuncValueConverter<IEnumerable<string>?, string>(values => values != null ? string.Join(Environment.NewLine, values) : "");
 
     private sealed class EqualityConverter : IValueConverter

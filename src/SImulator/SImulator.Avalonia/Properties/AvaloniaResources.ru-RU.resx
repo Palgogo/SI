@@ -187,7 +187,7 @@
     <value>Применится после перезапуска</value>
   </data>
   <data name="RoundTimeLabel" xml:space="preserve">
-    <value>Раунд</value>
+    <value>Раунд (0 = без лимита)</value>
   </data>
   <data name="PressTimeLabel" xml:space="preserve">
     <value>На нажатие кнопки</value>
@@ -287,5 +287,8 @@
   </data>
   <data name="ScreenHint" xml:space="preserve">
     <value>Выбирайте «Браузер». На других экранах может не быть звука и музыки.</value>
+  </data>
+  <data name="NoPlayersHint" xml:space="preserve">
+    <value>0 = только вопросы: без очков, секретов и ставок. ДАЛЬШЕ сразу показывает ответ.</value>
   </data>
 </root>

@@ -62,6 +62,7 @@
                         <Border Classes="card"><StackPanel Spacing="8">
                             <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.PlayersSection}" />
                             <NumericUpDown Value="{Binding Settings.PlayerCount}" Minimum="0" Maximum="20" FormatString="0" HorizontalAlignment="Left" Width="180" />
+                            <TextBlock Classes="label" TextWrapping="Wrap" Text="{x:Static p:AvaloniaResources.NoPlayersHint}" />
                             <CheckBox Content="{x:Static p:Resources.ShowPlayersList}" IsChecked="{Binding Settings.ShowPlayers}" />
                         </StackPanel></Border>
                         <Border Classes="card"><StackPanel Spacing="6">
@@ -93,7 +94,7 @@
                             <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.TimeSection}" />
                             <UniformGrid Columns="2" RowSpacing="6">
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.RoundTimeLabel}" />
-                                <NumericUpDown Value="{Binding Settings.RoundTime}" Minimum="10" Maximum="7200" Increment="60" FormatString="0.#" />
+                                <NumericUpDown Value="{Binding Settings.RoundTime}" Minimum="0" Maximum="7200" Increment="60" FormatString="0.#" />
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.PressTimeLabel}" />
                                 <NumericUpDown Value="{Binding Settings.ThinkingTime}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.AnswerTimeLabel}" />
@@ -158,15 +159,16 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+                    <Button Content="{x:Static p:AvaloniaResources.AddShort}" Command="{Binding AddPlayer}" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsZero}, FallbackValue=False}" />
                     <Button DataContext="{x:Static rb:RemoteBoardHost.Instance}" Content="{x:Static p:AvaloniaResources.OpenBoard}" ToolTip.Tip="{Binding Url}" Command="{Binding Open}" IsVisible="{Binding IsRunning}" />
                 </WrapPanel>
             </DockPanel>
 
-            <DockPanel Grid.Row="1">
+            <DockPanel Grid.Row="1" Grid.ColumnSpan="{Binding Players.Count, Converter={x:Static v:Converters.StageColumnSpan}, FallbackValue=1}">
                 <TextBlock DockPanel.Dock="Top" Text="{Binding ShowmanReplic}" FontSize="18" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,8" IsVisible="{Binding ShowmanReplic, Converter={x:Static v:Converters.NotEmpty}}" />
                 <v:StageView />
             </DockPanel>
-            <v:PlayersTable Grid.Row="1" Grid.Column="2" />
+            <v:PlayersTable Grid.Row="1" Grid.Column="2" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}, FallbackValue=True}" />
 
             <DockPanel Grid.Row="2" Grid.ColumnSpan="3" x:Name="mediaBar" Margin="0,10,0,0" IsEnabled="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
@@ -181,19 +183,19 @@
 
             <Grid Grid.Row="3" Grid.ColumnSpan="3" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4" Margin="0,0,20,0">
-                        <TextBlock Grid.Row="0" Text="{x:Static p:Resources.Round}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <ProgressBar Grid.Row="0" Grid.Column="1" Maximum="{Binding RoundTimeMax}" Value="{Binding RoundTime}" Height="12" VerticalAlignment="Center" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="RoundTime" /><Binding Path="RoundTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
-                        <Button Grid.Row="0" Grid.Column="4" Classes="small" Content="{x:Static p:AvaloniaResources.AddRoundTime}" HorizontalAlignment="Stretch" Click="AddRoundTime_Click" />
+                        <TextBlock IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Text="{x:Static p:Resources.Round}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ProgressBar IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Grid.Column="1" Maximum="{Binding RoundTimeMax}" Value="{Binding RoundTime}" Height="12" VerticalAlignment="Center" />
+                        <TextBlock IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="RoundTime" /><Binding Path="RoundTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <Button IsVisible="{Binding RoundTimeMax, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="0" Grid.Column="4" Classes="small" Content="{x:Static p:AvaloniaResources.AddRoundTime}" HorizontalAlignment="Stretch" Click="AddRoundTime_Click" />
                         <Button Grid.Row="0" Grid.Column="3" Classes="small" Command="{Binding ActiveRoundCommand}" IsVisible="{Binding ActiveRoundCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Content="{Binding ActiveRoundCommand, Converter={x:Static v:Converters.TimerCommandName}}" />
-                        <TextBlock Grid.Row="1" Text="{x:Static p:Resources.Question}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <ProgressBar Grid.Row="1" Grid.Column="1" Maximum="{Binding QuestionTimeMax}" Value="{Binding QuestionTime}" Height="12" VerticalAlignment="Center" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="QuestionTime" /><Binding Path="QuestionTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
-                        <Button Grid.Row="1" Grid.Column="4" Classes="small" Content="{x:Static p:AvaloniaResources.AddAnswerTime}" HorizontalAlignment="Stretch" Click="AddAnswerTime_Click" />
+                        <TextBlock IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="1" Text="{x:Static p:Resources.Question}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ProgressBar IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="1" Grid.Column="1" Maximum="{Binding QuestionTimeMax}" Value="{Binding QuestionTime}" Height="12" VerticalAlignment="Center" />
+                        <TextBlock IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="QuestionTime" /><Binding Path="QuestionTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <Button IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="1" Grid.Column="4" Classes="small" Content="{x:Static p:AvaloniaResources.AddAnswerTime}" HorizontalAlignment="Stretch" Click="AddAnswerTime_Click" />
                         <Button Grid.Row="1" Grid.Column="3" Classes="small" Command="{Binding ActiveQuestionCommand}" IsVisible="{Binding ActiveQuestionCommand, Converter={x:Static ObjectConverters.IsNotNull}}" Content="{Binding ActiveQuestionCommand, Converter={x:Static v:Converters.TimerCommandName}}" />
-                        <TextBlock Grid.Row="2" Text="{x:Static p:Resources.Thinking}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <ProgressBar Grid.Row="2" Grid.Column="1" Maximum="{Binding ThinkingTimeMax}" Value="{Binding ThinkingTime}" Height="12" VerticalAlignment="Center" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="ThinkingTime" /><Binding Path="ThinkingTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
+                        <TextBlock IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Text="{x:Static p:Resources.Thinking}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ProgressBar IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Grid.Column="1" Maximum="{Binding ThinkingTimeMax}" Value="{Binding ThinkingTime}" Height="12" VerticalAlignment="Center" />
+                        <TextBlock IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="ThinkingTime" /><Binding Path="ThinkingTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
                 </Grid>
                 <Button Grid.Column="1" Content="{x:Static p:AvaloniaResources.BackBig}" Command="{Binding Back}" FontSize="20" MinWidth="130" VerticalAlignment="Stretch" Margin="0,0,10,0" />
                 <Button Grid.Column="2" Content="{x:Static p:AvaloniaResources.NextBig}" Command="{Binding Next}" Classes="accent" FontSize="26" FontWeight="Bold" MinWidth="300" MinHeight="84" VerticalAlignment="Stretch" />

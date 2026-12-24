@@ -106,6 +106,11 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
             GameViewModel.ActiveMediaCommand = null;
         }
 
+        if (GameViewModel.TrySkipAnswering())
+        {
+            return;
+        }
+
         switch (mode)
         {
             case StepParameterValues.AskAnswerMode_Button:
