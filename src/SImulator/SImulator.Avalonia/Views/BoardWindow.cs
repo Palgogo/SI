@@ -16,7 +16,10 @@ namespace SImulator.Views;
 /// </summary>
 internal sealed class BoardWindow : Window
 {
-    private const int Port = 8090;
+    /// <summary>
+    /// Local port of the board. A second copy of the app needs another one.
+    /// </summary>
+    private static readonly int Port = int.TryParse(Environment.GetEnvironmentVariable("SIMULATOR_BOARD_PORT"), out var port) ? port : 8090;
 
     private readonly NativeWebView _webView = new();
     private readonly AvaloniaScreenDescriptor? _screen;

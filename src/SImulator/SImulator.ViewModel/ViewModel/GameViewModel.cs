@@ -1120,13 +1120,13 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         PresentationController.DeletionCallback?.Invoke(themeIndex);
     }
 
+    /// <summary>
+    /// Question selected by the host while the board was still showing the round themes.
+    /// </summary>
+    private (int ThemeIndex, int QuestionIndex)? _pendingSelection;
+
     private void QuestionInfo_Selected(QuestionInfoViewModel question)
     {
-        if (_continuation != null)
-        {
-            return;
-        }
-
         int questionIndex = -1;
         int themeIndex;
 
@@ -1149,13 +1149,44 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             }
         }
 
-        if (PresentationController.SelectionCallback == null)
+        if (_continuation != null)
         {
-            OnError("Cannot select the question");
+            // The host already sees the table, so finish the round themes and open the selected question
+            if (_continuation == AfterRoundThemes)
+            {
+                _pendingSelection = (themeIndex, questionIndex);
+                AfterRoundThemes();
+            }
+
             return;
         }
 
-        PresentationController.SelectionCallback.Invoke(themeIndex, questionIndex);
+        SelectQuestion(themeIndex, questionIndex);
+    }
+
+    private void SelectQuestion(int themeIndex, int questionIndex)
+    {
+        // The table stays visible for a while after the selection; a second click must not take another question
+        var selectionCallback = PresentationController.SelectionCallback;
+        PresentationController.SelectionCallback = null;
+        selectionCallback?.Invoke(themeIndex, questionIndex);
+    }
+
+    /// <summary>
+    /// Opens the question selected during the round themes. Called when the engine starts waiting for a selection.
+    /// </summary>
+    internal async void ApplyPendingSelection()
+    {
+        if (_pendingSelection is not { } selection)
+        {
+            return;
+        }
+
+        _pendingSelection = null;
+
+        // The engine must enter the waiting state first, and the board needs a moment to show the table
+        await Task.Delay(300);
+        UI.Execute(() => SelectQuestion(selection.ThemeIndex, selection.QuestionIndex), exc => OnError(exc.Message));
     }
 
     #endregion
@@ -1774,6 +1805,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         PresentationController.ClearState();
         LocalInfo.TStage = TableStage.Sign;
         Continuation = null;
+        _pendingSelection = null;
     }
 
     private void ClearState()

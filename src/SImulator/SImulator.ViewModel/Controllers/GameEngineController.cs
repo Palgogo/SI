@@ -435,6 +435,7 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         PresentationController.SetRoundTable();
         PresentationController.AskToSelectQuestion();
         GameViewModel.LocalInfo.TStage = TableStage.RoundTable;
+        GameViewModel.ApplyPendingSelection();
     }
 
     public void OnQuestionSelected(int themeIndex, int questionIndex) => GameViewModel.OnQuestionSelected(themeIndex, questionIndex);

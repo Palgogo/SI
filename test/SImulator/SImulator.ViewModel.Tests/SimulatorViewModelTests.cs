@@ -60,6 +60,33 @@ public sealed class SimulatorViewModelTests
         Assert.That(game.QuestionTimeMax, Is.EqualTo(_appSettings.ThinkingTime), "The next question should use the setting");
     }
 
+    [Test]
+    public async Task HostSelection_DuringRoundThemes_ShouldOpenOnlySelectedQuestion()
+    {
+        var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
+        await main.Start.ExecuteAsync(null);
+        var game = main.Game!;
+
+        // The host sees the table as soon as the board starts showing the round themes
+        for (var i = 0; i < 20 && game.LocalInfo.TStage != SIUI.ViewModel.TableStage.RoundTable; i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(150);
+        }
+
+        Assert.That(game.PresentationController.SelectionCallback, Is.Null, "The board should still show the round themes");
+
+        var questions = game.LocalInfo.RoundInfo.SelectMany(theme => theme.Questions).Where(q => q.Price > -1).ToArray();
+        var count = questions.Length;
+
+        game.LocalInfo.SelectQuestion.Execute(questions[0]);
+        await Task.Delay(1000);
+        Assert.That(questions[0].Price, Is.EqualTo(-1), "The question should be opened");
+
+        game.LocalInfo.SelectQuestion.Execute(questions[^1]);
+        Assert.That(questions.Count(q => q.Price > -1), Is.EqualTo(count - 1), "The second click should not take another question");
+    }
+
     /// <summary>
     /// Tests basic game flow with simple package - verifies game starts, processes rounds and questions.
     /// </summary>

@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -119,14 +120,20 @@ internal sealed class StageView : ContentControl
                     HorizontalContentAlignment = HorizontalAlignment.Center,
                     VerticalContentAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(2),
+                    Padding = new Thickness(4),
                     FontSize = 26,
                     FontWeight = FontWeight.Bold,
                 };
 
+                // Long rows make the buttons narrow: shrink the price instead of cutting it
+                var price = new TextBlock();
+                button.Content = new Viewbox { Child = price, StretchDirection = StretchDirection.DownOnly };
+
                 void update()
                 {
                     var available = question.Price != QuestionInfoViewModel.InvalidPrice;
-                    button.Content = available ? question.Price.ToString() : "";
+                    price.Text = available ? question.Price.ToString() : "";
+                    AutomationProperties.SetName(button, price.Text);
                     button.IsEnabled = available;
                 }
 
