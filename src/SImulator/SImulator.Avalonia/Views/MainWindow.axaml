@@ -197,8 +197,13 @@
                         <ProgressBar IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Grid.Column="1" Maximum="{Binding ThinkingTimeMax}" Value="{Binding ThinkingTime}" Height="12" VerticalAlignment="Center" />
                         <TextBlock IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsPositive}}" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" MinWidth="104" TextAlignment="Right"><TextBlock.Text><MultiBinding Converter="{x:Static v:Converters.TimerText}"><Binding Path="ThinkingTime" /><Binding Path="ThinkingTimeMax" /></MultiBinding></TextBlock.Text></TextBlock>
                 </Grid>
-                <Button Grid.Column="1" Content="{x:Static p:AvaloniaResources.BackBig}" Command="{Binding Back}" FontSize="20" MinWidth="130" VerticalAlignment="Stretch" Margin="0,0,10,0" />
-                <Button Grid.Column="2" Content="{x:Static p:AvaloniaResources.NextBig}" Command="{Binding Next}" Classes="accent" FontSize="26" FontWeight="Bold" MinWidth="300" MinHeight="84" VerticalAlignment="Stretch" />
+                <Button Grid.Column="1" Content="{x:Static p:AvaloniaResources.BackBig}" ClickMode="Press" Command="{Binding Back}" FontSize="20" MinWidth="130" VerticalAlignment="Stretch" Margin="0,0,10,0" />
+                <Button Grid.Column="2" AutomationProperties.Name="{x:Static p:AvaloniaResources.NextBig}" ClickMode="Press" Command="{Binding Next}" Classes="accent" MinWidth="300" MinHeight="84" VerticalAlignment="Stretch">
+                    <StackPanel>
+                        <TextBlock Text="{x:Static p:AvaloniaResources.NextBig}" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="{x:Static p:AvaloniaResources.NextKeys}" FontSize="14" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </Grid>
         </Grid>
     </Panel>

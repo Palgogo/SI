@@ -113,6 +113,8 @@ internal sealed class StageView : ContentControl
             {
                 var button = new Button
                 {
+                    // On press: the pointer of a touchpad may slip off the button before the release
+                    ClickMode = ClickMode.Press,
                     Command = info.SelectQuestion,
                     CommandParameter = question,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -157,6 +159,8 @@ internal sealed class StageView : ContentControl
         {
             var button = new Button
             {
+                // On press: the pointer of a touchpad may slip off the button before the release
+                ClickMode = ClickMode.Press,
                 Command = info.SelectTheme,
                 CommandParameter = theme,
                 HorizontalAlignment = HorizontalAlignment.Stretch,

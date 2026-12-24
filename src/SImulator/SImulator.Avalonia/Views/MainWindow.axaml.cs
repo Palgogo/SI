@@ -1,8 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SImulator.Implementation;
 using SImulator.Implementation.RemoteBoard;
 using SImulator.Properties;
@@ -22,6 +24,7 @@ public partial class MainWindow : Window
     private bool _closeConfirmed;
     private bool _isMediaPlaying;
     private bool _isUpdatingPosition;
+    private bool _isNextKeyDown;
     private DateTime _lastSeek;
 
     public MainWindow()
@@ -34,6 +37,8 @@ public partial class MainWindow : Window
         var version = typeof(MainWindow).Assembly.GetName().Version;
         Title = $"SImulator {version?.ToString(3)} (preview)";
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         Closing += OnClosing;
     }
 
@@ -131,9 +136,55 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.Source is not TextBox)
+        if (e.Source is TextBox)
         {
-            e.Handled = KeyboardHub.OnKeyPressed(e.Key);
+            return;
+        }
+
+        if (IsNextKey(e.Key) && e.KeyModifiers == KeyModifiers.None && DataContext is MainViewModel { Mode: GameMode.Moderator, Game: { } game })
+        {
+            e.Handled = true;
+
+            // A held key must not skip several steps
+            if (!_isNextKeyDown && game.Next.CanExecute(null))
+            {
+                _isNextKeyDown = true;
+                game.Next.Execute(null);
+            }
+
+            return;
+        }
+
+        e.Handled = KeyboardHub.OnKeyPressed(e.Key);
+    }
+
+    private static bool IsNextKey(Key key) => key is Key.Space or Key.Right;
+
+    private void OnKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (IsNextKey(e.Key))
+        {
+            _isNextKeyDown = false;
+        }
+    }
+
+    /// <summary>
+    /// Main game buttons also accept the right and the middle mouse button:
+    /// a touchpad pressed with a second finger resting on it sends a right click.
+    /// </summary>
+    private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind is not (PointerUpdateKind.RightButtonPressed or PointerUpdateKind.MiddleButtonPressed)
+            || (e.Source as Visual)?.FindAncestorOfType<Button>(true) is not { ClickMode: ClickMode.Press, IsEffectivelyEnabled: true, Command: { } command } button)
+        {
+            return;
+        }
+
+        e.Handled = true;
+
+        if (command.CanExecute(button.CommandParameter))
+        {
+            command.Execute(button.CommandParameter);
         }
     }
 

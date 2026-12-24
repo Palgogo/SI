@@ -61,6 +61,13 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
                 document.body.appendChild(overlay);
             }
             ws.onopen = function () { while (queue.length) { ws.send(queue.shift()); } };
+            // Space and the right arrow work as Next even when the board window has the keyboard focus
+            window.addEventListener('keydown', function (e) {
+                if ((e.key !== ' ' && e.key !== 'ArrowRight') || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) { return; }
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                if (!e.repeat && ws.readyState === 1) { ws.send('{"type":"move"}'); }
+            }, true);
             // Package media (served from /media/) created by the board, for media control from SImulator
             var packageMedia = new Set();
             var originalPlay = HTMLMediaElement.prototype.play;
