@@ -33,7 +33,7 @@ Chromium and `jq` are required. This way has not been tested.
    At the table **NEXT** opens a random question. *Random question if none is chosen* in the time settings does it after
    the given number of seconds; the button shows the countdown, **Pause game** stops it, 0 turns it off.
 4. Press **+** or **−** next to a player to give or take the points.
-5. In the final, click themes to remove them until one is left.
+5. In the final, click themes to remove them until one is left. **NEXT** or the same countdown removes a random one.
 
 | During the game | |
 |---|---|

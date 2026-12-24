@@ -1,16 +1,11 @@
 **New**
 
-- **Oral game:** with 0 players there are no points, secrets or stakes, and NEXT shows the answer at once.
-- **Space** and the **right arrow** work as NEXT, also when the board window has the keyboard focus.
-- Round time 0 means no limit.
-
-**Changed**
-
-- The board only shows the game. Mouse clicks on it do nothing, so answer options can no longer be clicked there.
+- **Random question:** at the question table NEXT, Space or the right arrow opens a random question. In the final it removes a random theme.
+- **Time limit for choosing:** the new setting *Random question if none is chosen* does the same after the given number of seconds. It is off (0) by default. The NEXT button shows the countdown, and *Pause game* stops it.
 
 **Fixed**
 
-- Clicks were lost when the touchpad was pressed with two fingers or the pointer slipped off the button.
+- The host window no longer gets cut off in half or a quarter of the screen: its layout follows the window size.
 
 **Arch Linux / Omarchy:** download the `.pkg.tar.zst` file and run `sudo pacman -U sigame-bin-*-x86_64.pkg.tar.zst`. Then start SIGame from the app menu.
 Keep **Browser** as the board screen.
