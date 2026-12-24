@@ -457,7 +457,11 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         }
     }
 
-    public void AskForThemeDelete(Action<int> deleteCallback) => PresentationController.DeletionCallback = deleteCallback;
+    public void AskForThemeDelete(Action<int> deleteCallback)
+    {
+        PresentationController.DeletionCallback = deleteCallback;
+        GameViewModel.OnThemeRemovalStart();
+    }
 
     public void OnThemeDeleted(int themeIndex) => GameViewModel.OnThemeDeleted(themeIndex);
 

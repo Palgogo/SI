@@ -164,6 +164,43 @@ public sealed class SimulatorViewModelTests
     }
 
     [Test]
+    public async Task Next_InFinal_ShouldRemoveRandomThemesUntilOneIsLeft()
+    {
+        var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
+        await main.Start.ExecuteAsync(null);
+        var game = main.Game!;
+
+        for (var i = 0; i < 60 && !game.IsThemeRemoval; i++)
+        {
+            if (game.IsRandomSelection && game.NextRound.CanExecute(null))
+            {
+                game.NextRound.Execute(null);
+            }
+            else
+            {
+                game.Next.Execute(null);
+            }
+
+            await Task.Delay(200);
+        }
+
+        Assert.That(game.IsThemeRemoval, Is.True, "The final should wait for a theme to be removed");
+        var count = game.LocalInfo.RoundInfo.Count(theme => theme.Name.Length > 0);
+        await Task.Delay(1100);
+
+        for (var i = 0; i < count - 1; i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(400);
+            Assert.That(game.LocalInfo.RoundInfo.Count(theme => theme.Name.Length > 0), Is.EqualTo(count - 1 - i));
+        }
+
+        Assert.That(game.IsRandomSelection, Is.False);
+        Assert.That(game.LocalInfo.RoundInfo.Count(theme => theme.Name.Length > 0), Is.EqualTo(1));
+        Assert.That(game.CurrentTheme, Is.EqualTo(game.LocalInfo.RoundInfo.Single(theme => theme.Name.Length > 0).Name));
+    }
+
+    [Test]
     public async Task SelectionTimeZero_ShouldNotOpenAnything()
     {
         var game = await OpenTableAsync();

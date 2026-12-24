@@ -26,7 +26,7 @@
         <Style Selector="Button#backButton"><Setter Property="MinWidth" Value="130" /><Setter Property="FontSize" Value="20" /></Style>
         <Style Selector="Button#playPause"><Setter Property="MinWidth" Value="110" /></Style>
         <Style Selector="TextBlock#nextText"><Setter Property="FontSize" Value="26" /></Style>
-        <Style Selector="TextBlock#nextKeys, TextBlock#nextRandom"><Setter Property="FontSize" Value="14" /></Style>
+        <Style Selector="TextBlock#nextKeys, TextBlock#nextRandom, TextBlock#nextRemove"><Setter Property="FontSize" Value="14" /></Style>
         <!-- The window sets these classes from its size: a tiling window manager gives it half of the screen or less -->
         <Style Selector="Window.narrow TextBlock.compact"><Setter Property="IsVisible" Value="True" /></Style>
         <Style Selector="Window.narrow TextBlock.wide"><Setter Property="IsVisible" Value="False" /></Style>
@@ -36,7 +36,7 @@
         <Style Selector="Window.short :is(Button).bar"><Setter Property="Padding" Value="10,4" /><Setter Property="FontSize" Value="15" /><Setter Property="MinHeight" Value="32" /></Style>
         <Style Selector="Window.short Button#nextButton"><Setter Property="MinHeight" Value="52" /></Style>
         <Style Selector="Window.short TextBlock#nextText"><Setter Property="FontSize" Value="20" /></Style>
-        <Style Selector="Window.short TextBlock#nextKeys, Window.short TextBlock#nextRandom"><Setter Property="FontSize" Value="12" /></Style>
+        <Style Selector="Window.short TextBlock#nextKeys, Window.short TextBlock#nextRandom, Window.short TextBlock#nextRemove"><Setter Property="FontSize" Value="12" /></Style>
         <Style Selector="Window.short DockPanel#mediaBar:disabled"><Setter Property="IsVisible" Value="False" /></Style>
         <Style Selector="Window.tiny.short Grid#timers"><Setter Property="IsVisible" Value="False" /></Style>
         <Style Selector="Window.tiny Grid#timers ProgressBar"><Setter Property="MinWidth" Value="0" /></Style>
@@ -228,7 +228,10 @@
                     <StackPanel>
                         <TextBlock x:Name="nextText" Text="{x:Static p:AvaloniaResources.NextBig}" FontWeight="Bold" HorizontalAlignment="Center" />
                         <TextBlock x:Name="nextKeys" Text="{x:Static p:AvaloniaResources.NextKeys}" IsVisible="{Binding !IsRandomSelection}" HorizontalAlignment="Center" />
-                        <TextBlock x:Name="nextRandom" Text="{Binding SelectionTimeLeft, Converter={x:Static v:Converters.RandomQuestionHint}}" IsVisible="{Binding IsRandomSelection}" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="nextRandom" Text="{Binding SelectionTimeLeft, Converter={x:Static v:Converters.RandomQuestionHint}}" HorizontalAlignment="Center">
+                            <TextBlock.IsVisible><MultiBinding Converter="{x:Static BoolConverters.And}"><Binding Path="IsRandomSelection" /><Binding Path="!IsThemeRemoval" /></MultiBinding></TextBlock.IsVisible>
+                        </TextBlock>
+                        <TextBlock x:Name="nextRemove" Text="{Binding SelectionTimeLeft, Converter={x:Static v:Converters.RandomThemeHint}}" IsVisible="{Binding IsThemeRemoval}" HorizontalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Grid>

@@ -1193,7 +1193,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     private bool _isRandomSelection;
 
     /// <summary>
-    /// Does Next open a random question now.
+    /// Does Next open a random question or remove a random final theme now.
     /// </summary>
     public bool IsRandomSelection
     {
@@ -1201,10 +1201,31 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         private set { if (_isRandomSelection != value) { _isRandomSelection = value; OnPropertyChanged(); } }
     }
 
+    private bool _isThemeRemoval;
+
+    /// <summary>
+    /// Does Next remove a random final theme now.
+    /// </summary>
+    public bool IsThemeRemoval
+    {
+        get => _isThemeRemoval;
+        private set { if (_isThemeRemoval != value) { _isThemeRemoval = value; OnPropertyChanged(); } }
+    }
+
+    /// <summary>
+    /// Has at least one theme of the current final been removed.
+    /// </summary>
+    private bool _isThemeRemovalStarted;
+
+    /// <summary>
+    /// Next is ignored until this time.
+    /// </summary>
+    private DateTime _nextBlockedUntil;
+
     private int _selectionTimeLeft;
 
     /// <summary>
-    /// Seconds left before a random question is opened. Zero when there is no limit.
+    /// Seconds left before a random question is opened or a random final theme is removed. Zero when there is no limit.
     /// </summary>
     public int SelectionTimeLeft
     {
@@ -1225,11 +1246,25 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         _selectionTimer.Change(1000, 1000);
     }
 
+    /// <summary>
+    /// Called when the engine starts waiting for a final theme to be removed.
+    /// </summary>
+    internal void OnThemeRemovalStart()
+    {
+        _selectionStart = DateTime.UtcNow;
+        _selectionTime = 0;
+        IsThemeRemoval = true;
+        IsRandomSelection = true;
+        UpdateSelectionTimeLeft();
+        _selectionTimer.Change(1000, 1000);
+    }
+
     private void StopSelection()
     {
         _selectionTimer.Change(Timeout.Infinite, Timeout.Infinite);
         _selectionOptions = null;
         IsRandomSelection = false;
+        IsThemeRemoval = false;
         UpdateSelectionTimeLeft();
     }
 
@@ -1250,13 +1285,25 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
             if (SelectionTimeLeft == 0)
             {
-                SelectRandomQuestion();
+                SelectRandom();
             }
         },
         exc => OnError(exc.ToString()));
 
-    private void SelectRandomQuestion()
+    private void SelectRandom()
     {
+        if (IsThemeRemoval)
+        {
+            var themes = LocalInfo.RoundInfo.Where(theme => !string.IsNullOrEmpty(theme.Name)).ToArray();
+
+            if (themes.Length > 0)
+            {
+                ThemeInfo_Selected(themes[Random.Shared.Next(themes.Length)]);
+            }
+
+            return;
+        }
+
         if (_selectionOptions is not { Count: > 0 } options)
         {
             return;
@@ -1648,6 +1695,11 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
                 IsPaused = false;
             }
 
+            if (DateTime.UtcNow < _nextBlockedUntil)
+            {
+                return;
+            }
+
             _isHostMove = true;
 
             if (_continuation != null)
@@ -1667,12 +1719,15 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             {
                 // A quick second press on the way back to the table must not open a question
                 var isQuickPress = DateTime.UtcNow - _selectionStart < SelectionGuardTime;
-                _selectionStart = DateTime.UtcNow;
 
-                if (!isQuickPress)
+                // Themes may be removed one after another without waiting
+                if (isQuickPress && !_isThemeRemovalStarted)
                 {
-                    SelectRandomQuestion();
+                    _selectionStart = DateTime.UtcNow;
+                    return;
                 }
+
+                SelectRandom();
 
                 return;
             }
@@ -1780,6 +1835,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     {
         ActiveRoundName = roundName;
         StopSelection();
+        _isThemeRemovalStarted = false;
         _restoredQuestionCount = 0;
 
         PresentationController.SetRound(roundName, selectionStrategyType);
@@ -2056,6 +2112,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     internal void OnThemeDeleted(int themeIndex)
     {
+        StopSelection();
+        _isThemeRemovalStarted = true;
         PresentationController.PlaySelection(themeIndex);
         LocalInfo.RoundInfo[themeIndex].Name = "";
         _gameActions.MoveNext();
@@ -2132,6 +2190,10 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     internal void OnThemeSelected(int themeIndex)
     {
+        // Quick presses that remove the themes must not go on into the question
+        _nextBlockedUntil = DateTime.UtcNow.AddSeconds(1);
+        _isThemeRemovalStarted = false;
+
         CurrentTheme = LocalInfo.RoundInfo[themeIndex].Name;
         ThemeComments = _themesComments.Count > themeIndex ? _themesComments[themeIndex] : "";
 

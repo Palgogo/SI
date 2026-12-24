@@ -54,6 +54,14 @@ internal static class Converters
             ? string.Format(SImulator.Properties.AvaloniaResources.RandomQuestionIn, seconds)
             : SImulator.Properties.AvaloniaResources.RandomQuestion);
 
+    /// <summary>
+    /// The same hint for the final, where Next removes a theme.
+    /// </summary>
+    public static readonly IValueConverter RandomThemeHint = new FuncValueConverter<int, string>(seconds =>
+        seconds > 0
+            ? string.Format(SImulator.Properties.AvaloniaResources.RemoveThemeIn, seconds)
+            : SImulator.Properties.AvaloniaResources.RemoveRandomTheme);
+
     public static readonly IValueConverter IsPositive = new FuncValueConverter<int, bool>(value => value > 0);
 
     public static readonly IValueConverter IsZero = new FuncValueConverter<int, bool>(value => value == 0);
