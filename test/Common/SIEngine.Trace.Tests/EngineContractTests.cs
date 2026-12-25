@@ -76,6 +76,19 @@ internal sealed class EngineContractTests
     }
 
     [Test]
+    public void UnsupportedQuestion_IsReportedOnce_AndSkipped()
+    {
+        // SIGameTest.siq has a question of the custom type, which has no script
+        var lines = TraceDriver.Run(Path.Combine(TestContext.CurrentContext.TestDirectory, "Packs", "SIGameTest.siq"), WellKnownGameRules.Classic, "Classic");
+        var index = lines.ToList().FindIndex(l => l == "{\"e\":\"OnUnsupportedQuestion\"}");
+
+        Assert.That(index, Is.GreaterThan(0));
+        Assert.That(lines.Count(l => l == "{\"e\":\"OnUnsupportedQuestion\"}"), Is.EqualTo(1));
+        Assert.That(lines[index + 1], Does.StartWith("{\"e\":\"OnQuestionEnd\""), "The question ends right after the report");
+        Assert.That(lines[^1], Does.Contain("\"stage\":\"None\""));
+    }
+
+    [Test]
     public void Trace_EndsAtStageNone()
     {
         using var document = Load("Package5_5.siq");

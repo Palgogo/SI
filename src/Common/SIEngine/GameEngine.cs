@@ -295,6 +295,11 @@ public sealed class GameEngine : EngineBase, INotifyPropertyChanged
         if (QuestionEngine.UnsupportedQuestion)
         {
             _playHandler.OnUnsupportedQuestion();
+
+            // Fork fix: go on to the question stage, where the empty script ends the question at once, as before the
+            // notification existed. Returning here kept the stage, so every MoveNext repeated this call and a host
+            // without its own skip (SImulator) could not leave the question.
+            Stage = GameStage.Question;
             return;
         }
 

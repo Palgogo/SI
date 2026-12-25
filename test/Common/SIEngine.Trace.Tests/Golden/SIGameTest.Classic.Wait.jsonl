@@ -126,7 +126,7 @@
 {"e":"AskForQuestionSelection","options":[[0,9],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":9}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":9}
-{"e":"OnQuestionType","typeName":"custom","isDefault":false}
+{"e":"OnUnsupportedQuestion"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"AskForQuestionSelection","options":[[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11]]}
 {"e":"driver.select","themeIndex":1,"questionIndex":0}
@@ -289,7 +289,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"Финал","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["Тема 1","Тема 2","Тема 3"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["Тема 1","Тема 2","Тема 3"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
