@@ -18,7 +18,8 @@
 #         shot:NAME (screenshot to OUT/NAME.png; on X11 also the host window to OUT/NAME-host.png), sleep:SEC, list (print the host buttons),
 #         board-closed (browser board: fail unless the board tab closed itself),
 #         expect:TEXT (browser board: press NEXT until the board shows TEXT), text:NAME (board text to OUT/NAME.txt),
-#         record:N (browser board: N x NEXT, the board text after each press to OUT/record.log)
+#         record:N[:SEC] (browser board: N x NEXT, waiting SEC; the board text after each press to OUT/record.log,
+#         media states, loads and errors to OUT/media.log)
 # Every press waits 1.5 s; a missing button is retried for 10 s, then the run fails with the visible buttons.
 # On exit (also Ctrl+C) it stops every process it started by PID and removes the virtual monitor.
 #
@@ -39,6 +40,9 @@ while [[ $# -gt 0 && $1 == --* ]]; do
   shift 2
 done
 
+# The app starts in another folder, so relative paths would point elsewhere
+[[ -n $PACK ]] && PACK=$(realpath "$PACK")
+APP=$(realpath "$APP")
 [[ -x $APP/SImulator ]] || { echo "No SImulator in $APP (build SImulator.Avalonia or pass --app)" >&2; exit 2; }
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then ENV=hyprland
 elif [[ -n ${DISPLAY:-} ]]; then ENV=x11
@@ -60,6 +64,7 @@ cleanup() {
   done
   [[ -n $MON_MADE ]] && hyprctl output remove "$MON" >/dev/null
   [[ -n ${KEEP_LOG:-} ]] && cp "$RUN/log" "$OUT/simulator.log" 2>/dev/null
+  [[ -f $RUN/media.log ]] && cp "$RUN/media.log" "$OUT/media.log"
   rm -rf "$RUN"
 }
 trap cleanup EXIT INT TERM
@@ -159,7 +164,7 @@ start_browser() {
   [[ -n $CHROME ]] || { echo "No chromium or google-chrome" >&2; return 1; }
   for _ in $(seq 20); do [[ -s $RUN/url ]] && break; sleep 0.5; done
   [[ -s $RUN/url ]] || { echo "The app did not open the browser board" >&2; return 1; }
-  setsid "$CHROME" --headless=new --window-size=1280,720 --no-first-run ${CI:+--no-sandbox} --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" "$(cat "$RUN/url")" > "$RUN/chromium.log" 2>&1 &
+  setsid "$CHROME" --headless=new --window-size=1280,720 --no-first-run --autoplay-policy=no-user-gesture-required ${CI:+--no-sandbox} --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" "$(cat "$RUN/url")" > "$RUN/chromium.log" 2>&1 &
   CHR_PID=$!
   for _ in $(seq 120); do
     curl -s "http://127.0.0.1:$CDP/json/list" >/dev/null && break
@@ -216,11 +221,14 @@ for step in "$@"; do
       ;;
     record:*)
       # Browser board: press NEXT N times, saving the board text after each press to OUT/record.log
-      for n in $(seq "${step#record:}"); do
-        press NEXT; sleep 1.2
-        board_text "$RUN/now.txt"; printf '%s\t%s\n' "$n" "$(tr '\n' ' ' < "$RUN/now.txt")" >> "$OUT/record.log"
+      # record:N or record:N:SEC (wait SEC after each press, default 1.2); the browser board also logs its media state
+      spec=${step#record:}; count=${spec%%:*}; wait=1.2; [[ $spec == *:* ]] && wait=${spec#*:}
+      for n in $(seq "$count"); do
+        press NEXT; sleep "$wait"
+        board_text "$RUN/now.txt"; touch "$RUN/req-media-now"
+        printf '%s\t%s\t%s\n' "$n" "$(date +%s%3N)" "$(tr '\n' ' ' < "$RUN/now.txt")" >> "$OUT/record.log"
       done
-      echo "recorded ${step#record:} x NEXT"
+      echo "recorded $count x NEXT"
       ;;
     text:*) board_text "$OUT/${step#text:}.txt"; echo "text ${step#text:}: $(tr '\n' '|' < "$OUT/${step#text:}.txt" | cut -c1-120)" ;;
     expect:*)

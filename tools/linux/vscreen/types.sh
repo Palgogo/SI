@@ -17,7 +17,7 @@ KEEP_LOG=1 "$HERE/vscreen.sh" "${ARGS[@]}" --board browser --pack-xml "$HERE/typ
   "START GAME" record:45 shot:end || { echo "FAIL types: the scenario did not finish"; exit 1; }
 python3 - "$dir/record.log" <<'PY'
 import sys
-lines = [l.rstrip("\n").split("\t", 1)[1] for l in open(sys.argv[1], encoding="utf-8") if "\t" in l]
+lines = [l.rstrip("\n").split("\t")[-1] for l in open(sys.argv[1], encoding="utf-8") if "\t" in l]
 fail = 0
 for t in ["простой", "ставка", "кот", "кот открытый", "без риска", "для всех", "ставка всех", "финал"]:
     q = next((i for i, l in enumerate(lines) if f"Вопрос «{t}»?" in l), None)

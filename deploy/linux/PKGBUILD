@@ -9,7 +9,10 @@ url='https://github.com/Palgogo/SI'
 license=('MIT')
 depends=('chromium' 'fontconfig' 'gcc-libs' 'glibc' 'hicolor-icon-theme' 'icu' 'jq' 'libice' 'libnotify' 'libsm' 'libx11' 'openssl')
 optdepends=('hyprland: put the board fullscreen on the second monitor'
-            'webkit2gtk-4.1: embedded board window')
+            'webkit2gtk-4.1: embedded board window'
+            'gst-plugins-good: embedded board window: MP4 files and sound output'
+            'gst-plugins-bad: embedded board window: AV1 video'
+            'gst-libav: embedded board window: H.264, AAC and MP3')
 provides=('sigame')
 conflicts=('sigame')
 options=('!strip' '!debug')
