@@ -158,7 +158,11 @@ start_browser() {
   [[ -s $RUN/url ]] || { echo "The app did not open the browser board" >&2; return 1; }
   setsid "$CHROME" --headless=new --no-first-run ${CI:+--no-sandbox} --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" about:blank > "$RUN/chromium.log" 2>&1 &
   CHR_PID=$!
-  for _ in $(seq 40); do curl -s "http://127.0.0.1:$CDP/json/list" >/dev/null && break; sleep 0.25; done
+  for _ in $(seq 120); do
+    curl -s "http://127.0.0.1:$CDP/json/list" >/dev/null && break
+    kill -0 "$CHR_PID" 2>/dev/null || { echo "Chromium exited:" >&2; tail -5 "$RUN/chromium.log" >&2; return 1; }
+    sleep 0.25
+  done
   VS_DIR=$RUN VS_CDP_PORT=$CDP node "$HERE/board-cdp.mjs" > "$RUN/cdp.log" 2>&1 &
   CDP_PID=$!
   for _ in $(seq 20); do [[ -f $RUN/ready ]] && break; sleep 0.5; done
