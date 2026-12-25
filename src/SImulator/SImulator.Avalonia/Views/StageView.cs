@@ -46,7 +46,7 @@ internal sealed class StageView : ContentControl
 
     private void LocalInfo_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TableInfoViewModel.TStage))
+        if (e.PropertyName is nameof(TableInfoViewModel.TStage) or nameof(TableInfoViewModel.LayoutMode))
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(Rebuild);
         }
@@ -68,7 +68,7 @@ internal sealed class StageView : ContentControl
             TableStage.RoundTable => RoundTable(_localInfo),
             TableStage.Final => FinalTable(_localInfo),
             TableStage.Special => Special(_game),
-            TableStage.Question => Question(_game),
+            TableStage.Question => Question(_game, _localInfo),
             TableStage.QuestionPrice or TableStage.Theme => BoundHint(_localInfo, nameof(TableInfoViewModel.Text)),
             _ => Hint(Properties.Resources.HintBeforeStart),
         };
@@ -235,7 +235,7 @@ internal sealed class StageView : ContentControl
         return panel;
     }
 
-    private static Control Question(GameViewModel game)
+    private static Control Question(GameViewModel game, TableInfoViewModel info)
     {
         var panel = new StackPanel { Margin = new Thickness(5), Spacing = 4 };
 
@@ -257,6 +257,13 @@ internal sealed class StageView : ContentControl
             });
         panel.Children.Add(content);
 
+        // The board is display only, so the host picks the option a player named here: any option, not only the right one
+        if (info.LayoutMode == LayoutMode.AnswerOptions && info.AnswerOptions.Options.Length > 0)
+        {
+            panel.Children.Add(new TextBlock { Text = Properties.Resources.AnswerOptions, Foreground = Brushes.Gray, Margin = new Thickness(0, 8, 0, 0) });
+            panel.Children.Add(AnswerOptions(info));
+        }
+
         panel.Children.Add(new TextBlock { Text = Properties.Resources.Answer, Foreground = Brushes.Gray, Margin = new Thickness(0, 8, 0, 0) });
 
         var answers = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, FontSize = 24 };
@@ -264,5 +271,49 @@ internal sealed class StageView : ContentControl
         panel.Children.Add(answers);
 
         return new ScrollViewer { Content = panel };
+    }
+
+    private static Control AnswerOptions(TableInfoViewModel info)
+    {
+        var grid = new UniformGrid { Columns = 2 };
+
+        foreach (var option in info.AnswerOptions.Options)
+        {
+            var text = option.Content.Type == ContentType.Text ? $"{option.Label}. {option.Content.Value}" : $"{option.Label}. [{option.Content.Type}]";
+
+            var button = new Button
+            {
+                // On press: the pointer of a touchpad may slip off the button before the release
+                ClickMode = ClickMode.Press,
+                Command = info.SelectAnswer,
+                CommandParameter = option,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(2),
+                FontSize = 18,
+                Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
+            };
+
+            AutomationProperties.SetName(button, option.Label);
+
+            void update()
+            {
+                button.Background = option.State switch
+                {
+                    ItemState.Active => new SolidColorBrush(Color.FromRgb(0xB8, 0x86, 0x0B)),
+                    ItemState.Right => new SolidColorBrush(Color.FromRgb(0x1E, 0x6B, 0x2E)),
+                    ItemState.Wrong => new SolidColorBrush(Color.FromRgb(0x8B, 0x1E, 0x1E)),
+                    _ => null,
+                };
+
+                button.Foreground = option.State == ItemState.Normal ? null : Brushes.White;
+            }
+
+            update();
+            option.PropertyChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(update);
+            grid.Children.Add(button);
+        }
+
+        return grid;
     }
 }
