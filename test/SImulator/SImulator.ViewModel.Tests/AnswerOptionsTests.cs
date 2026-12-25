@@ -120,5 +120,7 @@ public sealed class AnswerOptionsTests
         await Task.Delay(1000);
 
         Assert.That(options[1].State, Is.EqualTo(ItemState.Right), "NEXT reveals the right option");
+        Assert.That(options[0].State, Is.EqualTo(ItemState.Active), "The host's choice stays marked, as on the board");
+        Assert.That(options[2].State, Is.EqualTo(ItemState.Normal), "Other options stay normal");
     }
 }

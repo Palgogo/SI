@@ -392,10 +392,8 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
                 PresentationController.SetAnswerState(answerIndex, ItemState.Right);
                 break;
             }
-            else if (answerOptions[answerIndex].State == ItemState.Active)
-            {
-                answerOptions[answerIndex].State = ItemState.Normal;
-            }
+
+            // The option the host picked stays marked, as on the board, so the host sees what the audience sees
         }
 
         return true;

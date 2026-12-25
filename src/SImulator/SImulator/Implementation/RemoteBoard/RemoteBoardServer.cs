@@ -560,6 +560,18 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
     /// </summary>
     public void CloseBoard() => SendShimMessage(new { type = "__siClose" });
 
+    /// <summary>
+    /// Asks the board window to close itself and waits until the request is sent.
+    /// </summary>
+    public Task CloseBoardAsync()
+    {
+        var client = _client;
+
+        return client == null
+            ? Task.CompletedTask
+            : SendAsync(client, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { type = "__siClose" })));
+    }
+
     private void OnSoundChanged() => SendShimMessage(new { type = "__siSound", volume = Volume, test = IsSoundTest });
 
     private void SendShimMessage(object message)

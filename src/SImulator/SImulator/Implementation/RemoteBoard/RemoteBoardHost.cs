@@ -141,6 +141,9 @@ public sealed class RemoteBoardHost : INotifyPropertyChanged
         {
             if (_server != null)
             {
+                // The board closes its window itself; without it the browser shows "Connection to SImulator is lost"
+                // after every game
+                await _server.CloseBoardAsync().WaitAsync(TimeSpan.FromSeconds(1)).ContinueWith(_ => { });
                 await _server.DisposeAsync();
                 _server = null;
             }

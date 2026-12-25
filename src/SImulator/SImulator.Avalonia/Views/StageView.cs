@@ -298,7 +298,7 @@ internal sealed class StageView : ContentControl
 
             void update()
             {
-                button.Background = option.State switch
+                IBrush? background = option.State switch
                 {
                     ItemState.Active => new SolidColorBrush(Color.FromRgb(0xB8, 0x86, 0x0B)),
                     ItemState.Right => new SolidColorBrush(Color.FromRgb(0x1E, 0x6B, 0x2E)),
@@ -306,7 +306,17 @@ internal sealed class StageView : ContentControl
                     _ => null,
                 };
 
-                button.Foreground = option.State == ItemState.Normal ? null : Brushes.White;
+                // A null local value would hide the button (no fill, no text colour); clearing it brings back the theme look
+                if (background == null)
+                {
+                    button.ClearValue(Button.BackgroundProperty);
+                    button.ClearValue(Button.ForegroundProperty);
+                }
+                else
+                {
+                    button.Background = background;
+                    button.Foreground = Brushes.White;
+                }
             }
 
             update();
