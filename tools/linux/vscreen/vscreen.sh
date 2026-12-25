@@ -10,7 +10,8 @@
 #   Hyprland - a temporary headless monitor; the window is moved there and made full screen.
 #              Only the running session changes (gone after logout), the config files do not.
 #   X11 (CI) - run inside "dbus-run-session -- xvfb-run -s '-screen 0 3840x1080x24'".
-#              The X screen is split into two 1920x1080 monitors; the board is the right one.
+#              Without a window manager the app sees one screen, so the board is its 1280x720 window
+#              (the same web board in WebKit); the shots are cut out by the window geometry.
 #
 # Steps:  a host button label (NEXT, A, "START GAME"...), LABEL*N (press N times),
 #         until:LABEL (press NEXT until the button LABEL appears),
@@ -19,7 +20,7 @@
 # On exit (also Ctrl+C) it stops every process it started by PID and removes the virtual monitor.
 #
 # Needs: python3-gi with Atspi, jq, node, chromium or google-chrome (browser board);
-#        Hyprland: grim; X11: xrandr, ImageMagick (import), WebKitGTK 4.1 (window board).
+#        Hyprland: grim; X11: xwininfo, ImageMagick (import), WebKitGTK 4.1 (window board).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -43,7 +44,7 @@ CHROME=$(command -v chromium || command -v google-chrome || command -v chromium-
 
 mkdir -p "$OUT"
 RUN=$(mktemp -d /tmp/sigame-vscreen.XXXX)
-APP_PID= CHR_PID= CDP_PID= MON_MADE=
+APP_PID= CHR_PID= CDP_PID= MON_MADE= BOARD_GEO=
 
 cleanup() {
   set +e
@@ -79,8 +80,7 @@ if [[ $BOARD == window && $ENV == hyprland ]]; then
   sleep 0.5
   SCREEN=1
 elif [[ $BOARD == window ]]; then
-  xrandr --setmonitor VS-HOST 1920/508x1080/286+0+0 screen >/dev/null
-  xrandr --setmonitor VS-BOARD 1920/508x1080/286+1920+0 none >/dev/null
+  # One X screen: index 1 is "Window", a 1280x720 board window; the shots are cut out by its geometry
   SCREEN=1
 elif [[ $ENV == hyprland ]]; then
   SCREEN=$(( $(hyprctl monitors -j | jq length) + 1 ))
@@ -126,9 +126,14 @@ echo "SImulator pid $APP_PID, $ENV, board: $BOARD, shots: $OUT"
 
 place_board() {
   if [[ $ENV == x11 ]]; then
-    sleep 3
-    xrandr --listmonitors | sed 's/^/  /'
-    xwininfo -root -tree | grep -E '"(Game table|SImulator)' | sed 's/^ */  window /'
+    local geo
+    for _ in $(seq 20); do
+      geo=$(xwininfo -root -tree | grep '"Game table"' | grep -oE '[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+' | head -1)
+      [[ -n $geo ]] && break; sleep 0.5
+    done
+    [[ -n $geo ]] || { echo "No Game table window" >&2; return 1; }
+    BOARD_GEO=$geo; sleep 2
+    echo "board window $BOARD_GEO"
     return
   fi
   # Wayland does not let the app pick the monitor, so the script moves the window itself
@@ -169,7 +174,7 @@ shot() {
     grim -o "$MON" "$OUT/$1.png"
   else
     import -window root "$RUN/root.png"
-    convert "$RUN/root.png" -crop 1920x1080+1920+0 +repage "$OUT/$1.png"
+    convert "$RUN/root.png" -crop "$BOARD_GEO" +repage "$OUT/$1.png"
     [[ -n ${KEEP_LOG:-} ]] && convert "$RUN/root.png" -resize 50% "$OUT/$1-whole.png"
   fi
   echo "shot $OUT/$1.png"
