@@ -26,9 +26,13 @@ Shared shapes:
 Unless a policy says otherwise, the engine options are `ShowRight`, `PlaySpecials`, `IsPressMode`,
 `IsMultimediaPressMode` all `true` and `PlayAllQuestionsInFinalRound` `false`. `ShouldPlayRoundWithRemovableThemes` returns `true`, `OnQuestionEnd` returns `false`, and at most 200,000 moves.
 
+Rules presets: `Classic`, `Simple`, `Quiz`, `TurnTaking` from `WellKnownGameRules`, and `ThemeByPlayer`, defined in
+the tests: `TurnTaking` with final and theme-list rounds played with `SelectThemeByPlayer` and `forYourself`
+questions (prepared upstream, not yet switched on there). `Pass` runs with every preset: `<pack>.<rules>.jsonl`.
+
 | Policy | Rules | Question-level `bool` | Choices | Moves | Golden file |
 |---|---|---|---|---|---|
-| `Pass` | `Classic`, `Simple` | `false` (go on) | lowest index | `MoveNext` only | `<pack>.<rules>.jsonl` |
+| `Pass` | all five presets | `false` (go on) | lowest index | `MoveNext` only | `<pack>.<rules>.jsonl` |
 | `Wait` | `Classic` | `true` (pause) | lowest index | `MoveNext` only | `<pack>.Classic.Wait.jsonl` |
 | `Seeded` | `Classic` | `false` | random, seed 20261225 | `MoveNext` only | `<pack>.Classic.Seeded.jsonl` |
 | `Navigate` | `Classic` | `false` | random, seed 7 | random, see below | `<pack>.Classic.Navigate.jsonl` |
@@ -38,6 +42,8 @@ Unless a policy says otherwise, the engine options are `ShowRight`, `PlaySpecial
 `Plain` options: every option `false` except `PlayAllQuestionsInFinalRound` `true` (no false starts, so buttons open
 with `OnButtonPressStart`). `TextPress` options: the defaults with `IsMultimediaPressMode` `false`.
 
+- Theme selection (`AskForThemeSelection`): the lowest offered index, or `Below(count)` of the sorted options.
+- A pending question selection is dropped when the engine reports `OnQuestionSelected` by itself.
 - Lowest index: the option with the lowest theme index, then the lowest question index. For theme deletion, the lowest
   theme index that neither the driver nor the engine (`OnThemeDeleted`) has removed.
 - Random: SplitMix64 (Vigna) seeded with `seed XOR FNV-1a-64(UTF-8 bytes of the pack file name)`. `Below(n)` is
@@ -56,6 +62,10 @@ Behaviour pinned by `EngineContractTests`, which the traces rely on:
 - `MoveToAnswer` outside the `Question` stage throws `InvalidOperationException`.
 - `MoveNextRound` before the first `MoveNext` returns `false` and calls nothing.
 - `MoveNextRound` during a question calls `OnRoundEnd` with `Manual` and **no** `OnQuestionEnd` or `OnQuestionAborted`.
+- An unsupported question: `OnUnsupportedQuestion` once, then `OnQuestionEnd` (fork fix; upstream repeats the call
+  on every `MoveNext`).
+- After `MoveBack` to the table, the next `MoveNext` selects the restored question again (`OnQuestionSelected`
+  without `AskForQuestionSelection`). `MoveBack` inside a question steps back one content piece.
 - Pausing changes nothing: the `Wait` trace without `ret`, `steps`, `policy` and `seed` equals the `Pass` trace.
 
 Rules checked on every trace (`TraceInvariantTests`): one `OnPackage` first and one `OnPackageEnd` last; the game ends
@@ -69,11 +79,12 @@ an abort, or a `Manual` round end.
 |---|---|
 | `driver.start` | `pack` (file name), `rules` (preset name) |
 | `driver.select` | `themeIndex`, `questionIndex` |
+| `driver.selectTheme` | `themeIndex` |
 | `driver.deleteTheme` | `themeIndex` |
 | `driver.end` | `steps` (number of `MoveNext` calls), `stage` (engine stage at the end) |
 | `driver.error` | `type` (exception type name); the only line after `driver.start` when loading or playing throws |
 
-## Package level: `ISIEnginePlayHandler` (20 methods)
+## Package level: `ISIEnginePlayHandler` (22 methods)
 
 | Method | Fields |
 |---|---|
@@ -85,9 +96,10 @@ an abort, or a `Manual` round end.
 | `OnRoundSkip` | `strategy` |
 | `ShouldPlayRoundWithRemovableThemes` | `ret` (`true`) |
 | `OnRoundThemes` | `themes` (array of names) |
-| `OnFinalThemes` | `themes`, `willPlayAllThemes`, `isFirstPlay` |
+| `OnThemeList` | `themes`, `willPlayAllThemes`, `isFirstPlay` (named `OnFinalThemes` before the upstream merge of 2026-12-25) |
 | `AskForQuestionSelection` | `options` (array of `[themeIndex, questionIndex]`, sorted) |
 | `OnQuestionSelected` | `themeIndex`, `questionIndex` |
+| `AskForThemeSelection` | `options` (array of theme indexes, sorted) |
 | `AskForThemeDelete` | none |
 | `OnThemeDeleted` | `themeIndex` |
 | `OnThemeSelected` | `themeIndex`, `questionIndex` |
@@ -97,6 +109,7 @@ an abort, or a `Manual` round end.
 | `OnQuestionRestored` | `themeIndex`, `questionIndex`, `price` |
 | `OnQuestionEnd` | `comments`, `ret` (`false`) |
 | `OnQuestionAborted` | none |
+| `OnUnsupportedQuestion` | none (a question type without a script) |
 
 ## Question level: `IQuestionEnginePlayHandler` (19 methods)
 
@@ -108,7 +121,7 @@ an abort, or a `Manual` round end.
 | `OnPointAnswerType` | `deviation`, `ret` |
 | `OnClientAnswerType` | `ret` |
 | `OnQuestionContent` | `content` (array of `item`), `isLast` |
-| `OnAskAnswer` | `mode`, `duration` |
+| `OnAskAnswer` | `mode`, `duration`, `completionMode` (`null`, or `firstCorrect` for "who is faster") |
 | `OnButtonPressStart` | `ret` |
 | `OnSetAnswerer` | `mode`, `select`, `stakeVisibility`, `ret` |
 | `OnAnnouncePrice` | `range`, `ret` |

@@ -172,7 +172,10 @@ internal sealed class TraceRecorder(bool ret = false) : ISIEnginePlayHandler, IQ
     public void OnQuestionContent(IReadOnlyCollection<ContentItem> content, bool isLast) =>
         Write(new { e = "OnQuestionContent", content = content.Select(Item).ToArray(), isLast });
 
-    public void OnAskAnswer(string mode, int duration) => Write(new { e = "OnAskAnswer", mode, duration });
+    public void OnAskAnswer(string mode, int duration) => OnAskAnswer(mode, duration, null);
+
+    public void OnAskAnswer(string mode, int duration, string? completionMode) =>
+        Write(new { e = "OnAskAnswer", mode, duration, completionMode });
 
     public bool OnButtonPressStart() => WriteRet(new { e = "OnButtonPressStart", ret = _ret }, _ret);
 

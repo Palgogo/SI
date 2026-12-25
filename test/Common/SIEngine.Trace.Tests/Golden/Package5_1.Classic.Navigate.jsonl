@@ -10,7 +10,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В облака"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ИМЕННО ТУДА вела дорога, воспетая группой «Браво»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ИМЕННО ТУДА вела дорога, воспетая группой «Браво»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"В облака","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -23,7 +23,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Мозамбик"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Легенда португальского футбола Эйсебио является выходцем из ЭТОЙ страны","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Легенда португальского футбола Эйсебио является выходцем из ЭТОЙ страны","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Мозамбик","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -37,7 +37,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Пять","5"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ИМЕННО СТОЛЬКО книг о Гарри Поттере, принадлежащих перу Дж. Роулинг, увидело свет (2003 г.)","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ИМЕННО СТОЛЬКО книг о Гарри Поттере, принадлежащих перу Дж. Роулинг, увидело свет (2003 г.)","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Пять","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -50,7 +50,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Нос"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ИМЕННО ЭТУ часть тела следует зажать, когда пьешь воду, спасаясь от икоты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ИМЕННО ЭТУ часть тела следует зажать, когда пьешь воду, спасаясь от икоты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Нос","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -63,7 +63,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Рекорд Дальности"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Для перелетов через Северный полюс в Америку был сконструирован самолет РД-25, где РД расшифровывалось именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Для перелетов через Северный полюс в Америку был сконструирован самолет РД-25, где РД расшифровывалось именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Рекорд Дальности","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -87,7 +87,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Один","1"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ИМЕННО СТОЛЬКО раз летал в космос Юрий Гагарин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ИМЕННО СТОЛЬКО раз летал в космос Юрий Гагарин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,2],[4,3],[4,4],[5,0],[5,2],[5,4]]}
@@ -112,7 +112,7 @@
 {"e":"OnSetPrice","mode":"select","range":{"min":750,"max":750,"step":0},"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"ТАКОЕ отчество носил богатырь Дунай в русских былинах","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ТАКОЕ отчество носил богатырь Дунай в русских былинах","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Иванович","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -125,7 +125,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Вениамин Каверин","Каверин"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ОН вряд ли думал об «Норд-Осте», сочиняя «Ночного Сторожа, или Семь занимательных историй, рассказанных в городе Немухине в тысяча девятьсот неизвестном году»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ОН вряд ли думал об «Норд-Осте», сочиняя «Ночного Сторожа, или Семь занимательных историй, рассказанных в городе Немухине в тысяча девятьсот неизвестном году»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вениамин Каверин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -139,7 +139,7 @@
 {"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Шахматные задачи, у которых от 8 до 12 фигур, называют  мередит, а задачи с 13-ю фигурами шутливо называют именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Шахматные задачи, у которых от 8 до 12 фигур, называют  мередит, а задачи с 13-ю фигурами шутливо называют именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Чертов мередит","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -152,7 +152,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Истрия"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ЭТА часть  побережья Адриатики получила свое название от древнего Дуная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТА часть  побережья Адриатики получила свое название от древнего Дуная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Истрия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -165,7 +165,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Пик Победы"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Известный семитысячник в 1938 году назвали пиком 20-летия комсомола, в 1943 — пиком военных топографов, а в 1946 году — именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Известный семитысячник в 1938 году назвали пиком 20-летия комсомола, в 1943 — пиком военных топографов, а в 1946 году — именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Пик Победы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -185,7 +185,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Козел"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Помимо собак, пастухам в овечьем стаде часто помогал ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Помимо собак, пастухам в овечьем стаде часто помогал ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Козел","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -198,7 +198,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Из-за яркой синей линии в спектре","Линия в спектре","Спектр"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Серебристо-белый металл был назван индием именно из-за ЭТОГО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Серебристо-белый металл был назван индием именно из-за ЭТОГО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Из-за яркой синей линии в спектре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -212,7 +212,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Из-за яркой синей линии в спектре","Линия в спектре","Спектр"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Серебристо-белый металл был назван индием именно из-за ЭТОГО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Серебристо-белый металл был назван индием именно из-за ЭТОГО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Из-за яркой синей линии в спектре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -225,7 +225,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Московские баранки»"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"ЭТОЙ одесской артелью руководил основной спонсор великого комбинатора","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОЙ одесской артелью руководил основной спонсор великого комбинатора","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"«Московские баранки»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -238,7 +238,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Постумия"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Этим сиротским именем звали у Джованьоли дочь Спартака и Валерии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Этим сиротским именем звали у Джованьоли дочь Спартака и Валерии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Постумия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -272,7 +272,7 @@
 {"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Скажите хотя-бы приблизительно на древнерусском языке «рассказываю сказки»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Скажите хотя-бы приблизительно на древнерусском языке «рассказываю сказки»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Баюшки-баю","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}

@@ -10,7 +10,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с ответом в виде видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с ответом в виде видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnRightAnswer","ret":false}
 {"e":"OnContentStart","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -24,7 +24,7 @@
 {"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Это вопрос со ставкой. На него отвечает тот, кто сделает самую большую ставку. Ва-банк (All-in) перекрывается только большим ва-банком","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Это вопрос со ставкой. На него отвечает тот, кто сделает самую большую ставку. Ва-банк (All-in) перекрывается только большим ва-банком","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -37,7 +37,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Текст под изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Текст под изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -51,7 +51,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Текст под изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Текст под изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -66,7 +66,7 @@
 {"e":"OnSetPrice","mode":"multiply","range":null,"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос задаётся открывшему его игроку. В случае успеха он заработает удвоенную стоимость вопроса, в случае неуспеха - не потеряет ничего","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос задаётся открывшему его игроку. В случае успеха он заработает удвоенную стоимость вопроса, в случае неуспеха - не потеряет ничего","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[0,5],[0,6],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,10],[1,12],[1,13],[2,0],[2,1]]}
@@ -76,7 +76,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Аудио"]}
 {"e":"OnContentStart","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -90,7 +90,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Аудио"]}
 {"e":"OnContentStart","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -119,7 +119,7 @@
 {"e":"OnSetAnswerer","mode":"all","select":null,"stakeVisibility":null,"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет номинальную стоимость вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет номинальную стоимость вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -133,7 +133,7 @@
 {"e":"OnNumericAnswerType","deviation":5,"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с числовым ответом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с числовым ответом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"100","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -157,7 +157,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["А это обычный ответ"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Это обычный текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Это обычный текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"А это обычный ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -170,7 +170,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Изображение + звук"]}
 {"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Изображение + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -183,7 +183,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"html","value":"test.html","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"html","value":"test.html","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[0,5],[0,10],[1,1],[1,2],[1,4],[1,5],[1,7],[1,8],[1,12],[2,0]]}
@@ -208,7 +208,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Текстовый ответ тоже стоит задать для проверки компьютером"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"А в этом вопросе медиа содержится в ответе","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"А в этом вопросе медиа содержится в ответе","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnRightAnswer","ret":false}
 {"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -222,7 +222,7 @@
 {"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет стоимость своей ставки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет стоимость своей ставки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -236,7 +236,7 @@
 {"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Устный комментарий для изображения","isRef":false,"placement":"replic","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Устный комментарий для изображения","isRef":false,"placement":"replic","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Изображение","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -249,7 +249,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с ответом в виде аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с ответом в виде аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnRightAnswer","ret":false}
 {"e":"OnContentStart","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
@@ -266,7 +266,7 @@
 {"e":"OnSetPrice","mode":"select","range":{"min":0,"max":0,"step":0},"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Стоимость вопроса может выбираться получившим вопрос игроком. В данном вопросе задан выбор между минимальной и максимальной стоимостями вопросов в раунде","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Стоимость вопроса может выбираться получившим вопрос игроком. В данном вопросе задан выбор между минимальной и максимальной стоимостями вопросов в раунде","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -279,7 +279,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Текст + звук"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Текст + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -296,7 +296,7 @@
 {"e":"OnSetPrice","mode":"select","range":{"min":100,"max":1000,"step":200},"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Указанная здесь стоимость позволяет выбирать числа от 100 до 1000 с шагом 200. То есть можно выбрать стоимость из вариантов: 100, 300, 500, 700, 900","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Указанная здесь стоимость позволяет выбирать числа от 100 до 1000 с шагом 200. То есть можно выбрать стоимость из вариантов: 100, 300, 500, 700, 900","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -309,7 +309,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Видео"]}
 {"e":"OnContentStart","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -323,7 +323,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Это устный текст. Он появится в игре как реплика ведущего","isRef":false,"placement":"replic","duration":0,"waitForFinish":true},{"type":"text","value":"А это второй фрагмент вопроса. Вопрос может состоять из нескольких фрагментов различных типов, следующих друг за другом. Можно указать длительность фрагмента в секундах (здесь - 8 секунд)","isRef":false,"placement":"screen","duration":8000,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Это устный текст. Он появится в игре как реплика ведущего","isRef":false,"placement":"replic","duration":0,"waitForFinish":true}],"isLast":false}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"А это второй фрагмент вопроса. Вопрос может состоять из нескольких фрагментов различных типов, следующих друг за другом. Можно указать длительность фрагмента в секундах (здесь - 8 секунд)","isRef":false,"placement":"screen","duration":8000,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -336,7 +336,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Текст над изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"answer.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Текст над изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"answer.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -364,7 +364,7 @@
 {"e":"OnAnswerOptions","options":[{"label":"A","content":{"type":"text","value":"Вариант 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}},{"label":"B","content":{"type":"text","value":"Вариант 2","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}},{"label":"C","content":{"type":"text","value":"Вариант 3","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}},{"label":"D","content":{"type":"text","value":"Вариант 4","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}}],"screens":[[{"type":"text","value":"Вопрос с вариантами ответа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]],"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с вариантами ответа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с вариантами ответа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnRightAnswerOption","rightOptionLabel":"C","ret":false}
 {"e":"OnQuestionEnd","comments":"","ret":false}
@@ -379,7 +379,7 @@
 {"e":"OnSetPrice","mode":"select","range":{"min":2000,"max":2000,"step":0},"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с секретом отдаётся любому игроку, и тот обязан на него отвечать. У него могут быть изменены тема и стоимость. Иногда его можно отдать себе. Тема и стоимость могут быть объявлены до или после отдачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с секретом отдаётся любому игроку, и тот обязан на него отвечать. У него могут быть изменены тема и стоимость. Иногда его можно отдать себе. Тема и стоимость могут быть объявлены до или после отдачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -392,7 +392,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["А это правильный ответ"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Это текст вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Это текст вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"А это правильный ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -415,7 +415,7 @@
 {"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос финала 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос финала 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ финала 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}

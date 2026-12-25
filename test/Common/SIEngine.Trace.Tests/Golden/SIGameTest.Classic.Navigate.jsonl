@@ -10,7 +10,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Изображение + звук"]}
 {"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Изображение + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -23,7 +23,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Текст + звук"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Текст + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -40,7 +40,7 @@
 {"e":"OnSetPrice","mode":"select","range":{"min":100,"max":1000,"step":200},"ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Указанная здесь стоимость позволяет выбирать числа от 100 до 1000 с шагом 200. То есть можно выбрать стоимость из вариантов: 100, 300, 500, 700, 900","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Указанная здесь стоимость позволяет выбирать числа от 100 до 1000 с шагом 200. То есть можно выбрать стоимость из вариантов: 100, 300, 500, 700, 900","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -63,7 +63,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Видео"]}
 {"e":"OnContentStart","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -76,7 +76,7 @@
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с ответом в виде видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с ответом в виде видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnRightAnswer","ret":false}
 {"e":"OnContentStart","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
@@ -102,7 +102,7 @@
 {"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
 {"e":"OnContentStart","content":[{"type":"text","value":"Вопрос финала 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос финала 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Ответ финала 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}

@@ -1,0 +1,31 @@
+{"e":"driver.start","pack":"test.siq","rules":"Quiz"}
+{"e":"OnPackage","name":"test","rounds":1}
+{"e":"OnRound","name":"1-й","strategy":"Sequential"}
+{"e":"OnTheme","name":"1"}
+{"e":"OnQuestion","price":1,"rightCount":1}
+{"e":"OnQuestionType","typeName":"forAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Answer"]}
+{"e":"OnSetAnswerer","mode":"all","select":null,"stakeVisibility":null,"ret":false}
+{"e":"OnContentStart","content":[{"type":"video","value":"videoplayback (8)_2 (1).mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"video","value":"videoplayback (8)_2 (1).mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Answer","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Answer","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnQuestion","price":1,"rightCount":1}
+{"e":"OnQuestionType","typeName":"forAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["1"]}
+{"e":"OnSetAnswerer","mode":"all","select":null,"stakeVisibility":null,"ret":false}
+{"e":"OnContentStart","content":[{"type":"image","value":"[alliance]  King of Baking Kim Tak Goo E17-0-47-21-574.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"[alliance]  King of Baking Kim Tak Goo E17-0-47-21-574.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":17,"stage":"None"}

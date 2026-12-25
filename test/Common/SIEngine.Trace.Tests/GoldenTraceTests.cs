@@ -11,11 +11,39 @@ namespace SIEngine.Trace.Tests;
 [TestFixture]
 internal sealed class GoldenTraceTests
 {
+    /// <summary>
+    /// Not a well-known preset: TurnTaking with the final played theme by theme, as upstream has prepared but not
+    /// switched on (WellKnownGameRules, comment in TurnTaking). Covers SelectThemeByPlayerStrategy.
+    /// </summary>
+    // Before Presets: static fields are initialized in text order
+    internal static readonly GameRules ThemeByPlayer = CreateThemeByPlayer();
+
     private static readonly (string Name, GameRules Rules)[] Presets =
     [
         ("Classic", WellKnownGameRules.Classic),
         ("Simple", WellKnownGameRules.Simple),
+        ("Quiz", WellKnownGameRules.Quiz),
+        ("TurnTaking", WellKnownGameRules.TurnTaking),
+        ("ThemeByPlayer", ThemeByPlayer),
     ];
+
+
+    private static GameRules CreateThemeByPlayer()
+    {
+        var rules = new GameRules
+        {
+            ShowGameThemes = false,
+            DefaultRoundRules = new() { DefaultQuestionType = SIPackages.Core.QuestionTypes.NoRisk, QuestionSelectionStrategyType = QuestionSelectionStrategyType.SelectByPlayer },
+        };
+
+        rules.RoundRules[SIPackages.Core.RoundTypes.Final] = rules.RoundRules[SIPackages.Core.RoundTypes.ThemeList] = new()
+        {
+            DefaultQuestionType = SIPackages.Core.QuestionTypes.ForYourself,
+            QuestionSelectionStrategyType = QuestionSelectionStrategyType.SelectThemeByPlayer,
+        };
+
+        return rules;
+    }
 
     private static string PacksFolder => Path.Combine(TestContext.CurrentContext.TestDirectory, "Packs");
 
@@ -48,7 +76,7 @@ internal sealed class GoldenTraceTests
         }
     }
 
-    private static GameRules RulesFor(string name) => Presets.First(p => p.Name == name).Rules;
+    internal static GameRules RulesFor(string name) => Presets.First(p => p.Name == name).Rules;
 
     private static string GoldenFolder([CallerFilePath] string source = "") => Path.Combine(Path.GetDirectoryName(source)!, "Golden");
 
@@ -115,7 +143,8 @@ internal sealed class GoldenTraceTests
             return;
         }
 
-        Assert.That(lines[^1], Does.StartWith("{\"e\":\"driver.end\"").Or.StartWith("{\"e\":\"driver.error\""));
+        // No fixture pack is expected to throw; a driver.error must be investigated, not recorded
+        Assert.That(lines[^1], Does.StartWith("{\"e\":\"driver.end\""), "The engine threw");
         Assert.That(lines[^1], Does.Not.Contain($"\"steps\":{TraceDriver.MaxSteps},"), "Pack did not finish within MaxSteps");
     }
 

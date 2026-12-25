@@ -20,7 +20,12 @@ internal sealed class TraceInvariantTests
         {
             foreach (var policy in TracePolicy.All)
             {
-                yield return new TestCaseData(pack, policy.Name).SetName($"Invariants({pack}, {policy.Name})");
+                yield return new TestCaseData(pack, policy.Name, "Classic").SetName($"Invariants({pack}, {policy.Name})");
+            }
+
+            foreach (var rules in new[] { "Simple", "Quiz", "TurnTaking", "ThemeByPlayer" })
+            {
+                yield return new TestCaseData(pack, TracePolicy.Pass.Name, rules).SetName($"Invariants({pack}, Pass, {rules})");
             }
         }
     }
@@ -29,14 +34,14 @@ internal sealed class TraceInvariantTests
 
     private static string E(JsonObject line) => line["e"]!.GetValue<string>();
 
-    private static IReadOnlyList<string> Run(string pack, TracePolicy policy) =>
-        TraceDriver.Run(Path.Combine(TestContext.CurrentContext.TestDirectory, "Packs", pack), WellKnownGameRules.Classic, "Classic", policy);
+    private static IReadOnlyList<string> Run(string pack, TracePolicy policy, string rules = "Classic") =>
+        TraceDriver.Run(Path.Combine(TestContext.CurrentContext.TestDirectory, "Packs", pack), GoldenTraceTests.RulesFor(rules), rules, policy);
 
     [TestCaseSource(nameof(Cases))]
-    public void Invariants(string pack, string policyName)
+    public void Invariants(string pack, string policyName, string rules)
     {
         var policy = TracePolicy.All.First(p => p.Name == policyName);
-        var lines = Parse(Run(pack, policy));
+        var lines = Parse(Run(pack, policy, rules));
         var forwardOnly = !policy.Navigate;
 
         Assert.That(E(lines[0]), Is.EqualTo("driver.start"));

@@ -33,6 +33,9 @@
             <question price="500" type="noRisk"><params><param name="question" type="content"><item>No risk</item></param></params><right><answer>norisk</answer></right></question>
             <question price="600" type="forAll"><params><param name="question" type="content"><item>For all</item></param></params><right><answer>forall</answer></right></question>
             <question price="700" type="stakeAll"><params><param name="question" type="content"><item>Stake for all</item></param></params><right><answer>stakeall</answer></right></question>
+            <question price="650" type="forAll"><params><param name="question" type="content"><item>Who is faster</item></param><param name="completionMode">firstCorrect</param></params><right><answer>fastest</answer></right></question>
+            <question price="750" type="withButton"><params><param name="question" type="content"><item>New name of simple</item></param></params><right><answer>withbutton</answer></right></question>
+            <question price="760" type="forYourself"><params><param name="question" type="content"><item>New name of no risk</item></param></params><right><answer>foryourself</answer></right></question>
             <question price="800" type="simple"><params><param name="question" type="content"><item>Explicit simple</item></param></params><right><answer>simple</answer></right></question>
           </questions>
         </theme>
@@ -48,6 +51,15 @@
       </themes>
     </round>
     <round name="Empty round"><themes /></round>
+    <round name="Table, new name" type="table">
+      <themes><theme name="Table theme"><questions><question price="100"><params><param name="question" type="content"><item>Round type table</item></param></params><right><answer>table</answer></right></question><question price="200"><params><param name="question" type="content"><item>Second</item></param></params><right><answer>second</answer></right></question></questions></theme></themes>
+    </round>
+    <round name="Theme list" type="themeList">
+      <themes>
+        <theme name="List one"><questions><question price="100"><params><param name="question" type="content"><item>List one, first</item></param></params><right><answer>l11</answer></right></question><question price="200"><params><param name="question" type="content"><item>List one, second</item></param></params><right><answer>l12</answer></right></question></questions></theme>
+        <theme name="List two"><questions><question price="100"><params><param name="question" type="content"><item>List two, first</item></param></params><right><answer>l21</answer></right></question></questions></theme>
+      </themes>
+    </round>
     <round name="Final" type="final">
       <themes>
         <theme name="Final one"><questions><question price="0"><params><param name="question" type="content"><item>Final one</item></param></params><right><answer>f1</answer></right></question></questions></theme>
