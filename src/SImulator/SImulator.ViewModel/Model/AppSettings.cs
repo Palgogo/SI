@@ -38,6 +38,27 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
     }
 
+    private const int BoardVolumeDefaultValue = 100;
+
+    private int _boardVolume = BoardVolumeDefaultValue;
+
+    /// <summary>
+    /// Volume of the browser board in percent. More than 100 makes quiet packages louder.
+    /// </summary>
+    [DefaultValue(BoardVolumeDefaultValue)]
+    public int BoardVolume
+    {
+        get => _boardVolume;
+        set
+        {
+            if (_boardVolume != value && value >= 0 && value <= 300)
+            {
+                _boardVolume = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
     private int _selectionTime = 0;
 
     /// <summary>

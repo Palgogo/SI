@@ -82,6 +82,10 @@
                             <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.ScreenHint}" IsVisible="{OnPlatform False, Linux=True}" />
                         </StackPanel></Border>
                         <Border Classes="card"><StackPanel Spacing="8">
+                            <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.SoundTitle}" />
+                            <v:SoundPanel DataContext="{Binding Settings}" />
+                        </StackPanel></Border>
+                        <Border Classes="card"><StackPanel Spacing="8">
                             <TextBlock Classes="title" Text="{x:Static p:AvaloniaResources.PlayersSection}" />
                             <NumericUpDown Value="{Binding Settings.PlayerCount}" Minimum="0" Maximum="20" FormatString="0" HorizontalAlignment="Left" Width="180" />
                             <TextBlock Classes="label" TextWrapping="Wrap" Text="{x:Static p:AvaloniaResources.NoPlayersHint}" />
@@ -183,6 +187,11 @@
                                 </UniformGrid>
                                 </StackPanel>
                             </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Classes="bar" Content="{x:Static p:AvaloniaResources.SoundSection}">
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft"><v:SoundPanel Width="340" Margin="4" DataContext="{Binding Settings.Model}" /></Flyout>
                         </Button.Flyout>
                     </Button>
                     <Button Classes="bar" Content="{x:Static p:AvaloniaResources.AddShort}" Command="{Binding AddPlayer}" IsVisible="{Binding Players.Count, Converter={x:Static v:Converters.IsZero}, FallbackValue=False}" />

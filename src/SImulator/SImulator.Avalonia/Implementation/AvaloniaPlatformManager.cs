@@ -75,6 +75,9 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
             return;
         }
 
+        // The sound test may still use the port
+        await RemoteBoardHost.Instance.StopAsync();
+
         _boardWindow = new BoardWindow(screen as AvaloniaScreenDescriptor) { DataContext = dataContext };
         await _boardWindow.StartAsync(interop);
     }

@@ -1,0 +1,16 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="clr-namespace:SImulator.Properties"
+    x:Class="SImulator.Views.SoundPanel">
+    <StackPanel Spacing="8">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding BoardVolume, StringFormat={}{0}%}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{x:Static p:AvaloniaResources.BoardVolumeLabel}" VerticalAlignment="Center" />
+        </DockPanel>
+        <Slider AutomationProperties.Name="{x:Static p:AvaloniaResources.BoardVolumeLabel}" Value="{Binding BoardVolume}" Minimum="0" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" SmallChange="10" LargeChange="50" />
+        <Button x:Name="testButton" MinHeight="44" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Test_Click" />
+        <TextBlock x:Name="output" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static p:AvaloniaResources.SoundHint}" TextWrapping="Wrap" Foreground="Gray" FontSize="13" />
+    </StackPanel>
+</UserControl>

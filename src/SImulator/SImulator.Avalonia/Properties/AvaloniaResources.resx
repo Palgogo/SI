@@ -166,10 +166,10 @@
     <value>2. Board screen</value>
   </data>
   <data name="PlayersSection" xml:space="preserve">
-    <value>3. Players</value>
+    <value>4. Players</value>
   </data>
   <data name="ButtonsSection" xml:space="preserve">
-    <value>4. How players answer</value>
+    <value>5. How players answer</value>
   </data>
   <data name="TimeSection" xml:space="preserve">
     <value>Time limits (seconds)</value>
@@ -271,7 +271,7 @@
     <value>No video or music</value>
   </data>
   <data name="LanguageSection" xml:space="preserve">
-    <value>5. Language</value>
+    <value>6. Language</value>
   </data>
   <data name="TimeButton" xml:space="preserve">
     <value>Timers</value>
@@ -317,5 +317,29 @@
   </data>
   <data name="RemoveThemeIn" xml:space="preserve">
     <value>remove a theme in {0} s</value>
+  </data>
+  <data name="SoundSection" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="BoardVolumeLabel" xml:space="preserve">
+    <value>Board volume</value>
+  </data>
+  <data name="SoundTestStart" xml:space="preserve">
+    <value>Test the sound</value>
+  </data>
+  <data name="SoundTestStop" xml:space="preserve">
+    <value>Stop the test</value>
+  </data>
+  <data name="SoundOutput" xml:space="preserve">
+    <value>Output: {0}, computer volume {1}%</value>
+  </data>
+  <data name="SoundOutputMuted" xml:space="preserve">
+    <value>Output: {0}. The sound is OFF on the computer!</value>
+  </data>
+  <data name="SoundHint" xml:space="preserve">
+    <value>100% is the volume of the file. More makes quiet videos louder.</value>
+  </data>
+  <data name="SoundTitle" xml:space="preserve">
+    <value>3. Sound</value>
   </data>
 </root>

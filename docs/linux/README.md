@@ -41,6 +41,7 @@ Chromium and `jq` are required. This way has not been tested.
 | +5 min to round | More time for the round, even when it has just run out |
 | +10 s to answer | More time for the timer that is running now |
 | Timers | Times for the next questions |
+| Sound | Board volume up to 300% for quiet videos, sound test: left speaker, right speaker, music |
 | Space or → | The same as NEXT |
 | Bottom bar | Pause and rewind video or music |
 

@@ -68,11 +68,107 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
                 e.preventDefault();
                 if (!e.repeat && ws.readyState === 1) { ws.send('{"type":"move"}'); }
             }, true);
+            // Board volume. Media elements can only be made quieter, so above 100% they go through Web Audio.
+            // There a limiter keeps loud media from distortion
+            var volume = __VOLUME__;
+            var masters = [];
+            var mediaElements = new Set();
+            var mediaContext = null;
+            var originalConnect = AudioNode.prototype.connect;
+            function applyMaster(m) {
+                m.gain.disconnect();
+                originalConnect.call(m.gain, volume > 1 ? m.limiter : m.context.destination);
+                m.gain.gain.value = volume;
+            }
+            function getMaster(context) {
+                var m = masters.find(function (x) { return x.context === context; });
+                if (!m) {
+                    m = { context: context, gain: context.createGain(), limiter: context.createDynamicsCompressor() };
+                    m.limiter.threshold.value = -3; m.limiter.knee.value = 0; m.limiter.ratio.value = 20;
+                    m.limiter.attack.value = 0.002; m.limiter.release.value = 0.2;
+                    originalConnect.call(m.limiter, context.destination);
+                    masters = masters.filter(function (x) { return x.context.state !== 'closed'; });
+                    masters.push(m);
+                    applyMaster(m);
+                }
+                return m;
+            }
+            AudioNode.prototype.connect = function (output) {
+                if (!(output instanceof AudioDestinationNode)) { return originalConnect.apply(this, arguments); }
+                originalConnect.call(this, getMaster(this.context).gain);
+                return output;
+            };
+            var volumeProperty = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'volume');
+            function applyElement(m) {
+                var url = m.currentSrc || m.src || '';
+                // Media of other sites would become silent in Web Audio
+                if (volume > 1 && !m.__siRouted && url.indexOf(location.origin + '/') === 0) {
+                    mediaContext = mediaContext || new AudioContext();
+                    mediaContext.resume();
+                    mediaContext.createMediaElementSource(m).connect(mediaContext.destination);
+                    m.__siRouted = true;
+                }
+                var own = m.__siVolume === undefined ? 1 : m.__siVolume;
+                volumeProperty.set.call(m, m.__siRouted ? own : own * Math.min(1, volume));
+            }
+            Object.defineProperty(HTMLMediaElement.prototype, 'volume', {
+                configurable: true,
+                get: function () { return this.__siVolume === undefined ? 1 : this.__siVolume; },
+                set: function (value) { this.__siVolume = value; applyElement(this); }
+            });
+            // The board starts videos with the autoplay attribute, without calling play()
+            ['loadedmetadata', 'play'].forEach(function (name) {
+                window.addEventListener(name, function (e) {
+                    if (e.target instanceof HTMLMediaElement) { mediaElements.add(e.target); applyElement(e.target); }
+                }, true);
+            });
+            function setVolume(value) {
+                volume = value;
+                masters.forEach(applyMaster);
+                mediaElements.forEach(function (m) { if (!m.isConnected && m.paused) { mediaElements.delete(m); } else { applyElement(m); } });
+            }
+            // Sound test: left speaker, right speaker, music
+            var soundTest = null;
+            function startSoundTest() {
+                var context = new AudioContext(), timers = [], music = new Audio('/sounds/round_themes.mp3');
+                var overlay = document.createElement('div'), title = document.createElement('div'), stage = document.createElement('div');
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;gap:.6em;align-items:center;justify-content:center;' +
+                    'padding:1em;text-align:center;font:bold 7vmin sans-serif;color:#fff;background:#0a0e30';
+                title.textContent = texts.soundTest; title.style.cssText = 'font-size:4vmin;opacity:.7';
+                overlay.append(title, stage);
+                document.body.appendChild(overlay);
+                function beeps(pan) {
+                    [523, 659, 784].forEach(function (frequency, i) {
+                        var o = context.createOscillator(), g = context.createGain(), p = context.createStereoPanner(), t = context.currentTime + 0.1 + i * 0.4;
+                        o.frequency.value = frequency; p.pan.value = pan;
+                        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.35);
+                        o.connect(g); g.connect(p); p.connect(context.destination);
+                        o.start(t); o.stop(t + 0.4);
+                    });
+                }
+                function run() {
+                    stage.textContent = '◀ ' + texts.soundLeft; beeps(-1);
+                    timers = [
+                        setTimeout(function () { stage.textContent = texts.soundRight + ' ▶'; beeps(1); }, 1800),
+                        setTimeout(function () { stage.textContent = '◀ ' + texts.soundBoth + ' ▶'; music.currentTime = 0; music.play(); }, 3600)
+                    ];
+                }
+                music.onended = run;
+                run();
+                return function () { timers.forEach(clearTimeout); music.onended = null; music.pause(); context.close(); overlay.remove(); };
+            }
+            function setSoundTest(on) {
+                if (on === (soundTest !== null)) { return; }
+                if (on) { controlMedia('pause'); soundTest = startSoundTest(); } else { soundTest(); soundTest = null; }
+            }
+            if (__SOUNDTEST__) { window.addEventListener('DOMContentLoaded', function () { setSoundTest(true); }); }
             // Package media (served from /media/) created by the board, for media control from SImulator
             var packageMedia = new Set();
             var originalPlay = HTMLMediaElement.prototype.play;
             HTMLMediaElement.prototype.play = function () {
                 if ((this.currentSrc || this.src || '').indexOf('/media/') >= 0) { packageMedia.add(this); }
+                mediaElements.add(this);
+                applyElement(this);
                 return originalPlay.apply(this, arguments);
             };
             // The board plays package audio through Web Audio, which cannot be paused or rewound.
@@ -198,6 +294,8 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
             setInterval(reportMedia, 250);
             ws.onmessage = function (e) {
                 var data = JSON.parse(e.data);
+                if (data && data.type === '__siSound') { setVolume(data.volume); setSoundTest(data.test); return; }
+                if (data && data.type === '__siClose') { window.close(); return; }
                 if (data && data.type === '__siMediaControl') { controlMedia(data.action, data.value); return; }
                 listeners.slice().forEach(function (l) { l({ data: data }); });
             };
@@ -229,6 +327,35 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
     /// </summary>
     internal static event Action<MediaState>? MediaStateChanged;
 
+    private static double _volume = 1;
+    private static bool _isSoundTest;
+    private static int _runningCount;
+
+    private static event Action? SoundChanged;
+
+    /// <summary>
+    /// Is any board server running.
+    /// </summary>
+    internal static bool IsAnyRunning => _runningCount > 0;
+
+    /// <summary>
+    /// Board volume: 1 is the original volume of the media.
+    /// </summary>
+    internal static double Volume
+    {
+        get => _volume;
+        set { if (_volume != value) { _volume = value; SoundChanged?.Invoke(); } }
+    }
+
+    /// <summary>
+    /// Does the board play the sound test.
+    /// </summary>
+    internal static bool IsSoundTest
+    {
+        get => _isSoundTest;
+        set { if (_isSoundTest != value) { _isSoundTest = value; SoundChanged?.Invoke(); } }
+    }
+
     private readonly WebApplication _app;
     private readonly IWebInterop _interop;
     private readonly byte[] _token;
@@ -253,6 +380,8 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
         Url = $"{_origin}/webtable/index.html#token={token}";
 
         _interop.SendJsonMessage += OnSendJsonMessage;
+        SoundChanged += OnSoundChanged;
+        Interlocked.Increment(ref _runningCount);
     }
 
     public static async Task<RemoteBoardServer> StartAsync(IWebInterop interop, int port)
@@ -270,6 +399,10 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
             {
                 alreadyOpened = Resources.BrowserBoardAlreadyOpened,
                 disconnected = Resources.BrowserBoardDisconnected,
+                soundTest = Resources.BrowserBoardSoundTest,
+                soundLeft = Resources.BrowserBoardSoundLeft,
+                soundRight = Resources.BrowserBoardSoundRight,
+                soundBoth = Resources.BrowserBoardSoundBoth,
             }))
             .Replace("__BUSY__", BoardAlreadyOpenedCloseStatus.ToString());
 
@@ -278,7 +411,8 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
         app.MapGet("/webtable/index.html", async () =>
         {
             var html = await File.ReadAllTextAsync(Path.Combine(baseDir, "webtable", "index.html"));
-            return Results.Content(html.Replace("<head>", "<head>" + shim), "text/html; charset=utf-8");
+            var page = shim.Replace("__VOLUME__", JsonSerializer.Serialize(Volume)).Replace("__SOUNDTEST__", IsSoundTest ? "true" : "false");
+            return Results.Content(html.Replace("<head>", "<head>" + page), "text/html; charset=utf-8");
         });
 
         var contentTypes = new FileExtensionContentTypeProvider();
@@ -419,13 +553,22 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
     /// </summary>
     /// <param name="action">pause, resume, restart, seek (to a position) or skip (relative to the current position).</param>
     /// <param name="value">Seconds for seek and skip.</param>
-    public void ControlMedia(string action, double value = 0)
+    public void ControlMedia(string action, double value = 0) => SendShimMessage(new { type = "__siMediaControl", action, value });
+
+    /// <summary>
+    /// Asks the board window to close itself.
+    /// </summary>
+    public void CloseBoard() => SendShimMessage(new { type = "__siClose" });
+
+    private void OnSoundChanged() => SendShimMessage(new { type = "__siSound", volume = Volume, test = IsSoundTest });
+
+    private void SendShimMessage(object message)
     {
         var client = _client;
 
         if (client != null)
         {
-            _ = SendAsync(client, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { type = "__siMediaControl", action, value })));
+            _ = SendAsync(client, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message)));
         }
     }
 
@@ -567,6 +710,8 @@ internal sealed class RemoteBoardServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _interop.SendJsonMessage -= OnSendJsonMessage;
+        SoundChanged -= OnSoundChanged;
+        Interlocked.Decrement(ref _runningCount);
         _client?.Abort();
 
         // Do not wait for a video that is still being sent to the board (the default timeout is 30 s)

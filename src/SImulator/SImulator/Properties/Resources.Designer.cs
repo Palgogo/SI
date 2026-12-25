@@ -277,6 +277,42 @@ namespace SImulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sound test.
+        /// </summary>
+        public static string BrowserBoardSoundTest {
+            get {
+                return ResourceManager.GetString("BrowserBoardSoundTest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left speaker.
+        /// </summary>
+        public static string BrowserBoardSoundLeft {
+            get {
+                return ResourceManager.GetString("BrowserBoardSoundLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Right speaker.
+        /// </summary>
+        public static string BrowserBoardSoundRight {
+            get {
+                return ResourceManager.GetString("BrowserBoardSoundRight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Both speakers.
+        /// </summary>
+        public static string BrowserBoardSoundBoth {
+            get {
+                return ResourceManager.GetString("BrowserBoardSoundBoth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open board.
         /// </summary>
         public static string BrowserBoardOpen {

@@ -23,6 +23,11 @@ public sealed class RemoteBoardHost : INotifyPropertyChanged
     private RemoteBoardServer? _server;
 
     /// <summary>
+    /// Was the server started only for the sound test, without a game.
+    /// </summary>
+    private bool _isTestServer;
+
+    /// <summary>
     /// Is the board server running.
     /// </summary>
     public bool IsRunning => _server != null;
@@ -44,12 +49,55 @@ public sealed class RemoteBoardHost : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>
+    /// Does the board play the sound test.
+    /// </summary>
+    public bool IsSoundTest => RemoteBoardServer.IsSoundTest;
+
     private RemoteBoardHost() => Open = new SimpleCommand(_ => OpenBrowser());
+
+    /// <summary>
+    /// Starts or stops the sound test on the board. Without a game the board is opened only for the test.
+    /// </summary>
+    public async Task ToggleSoundTestAsync()
+    {
+        var start = !RemoteBoardServer.IsSoundTest;
+        RemoteBoardServer.IsSoundTest = start;
+        OnPropertyChanged(nameof(IsSoundTest));
+
+        if (start && !RemoteBoardServer.IsAnyRunning)
+        {
+            await StartAsync(new EmptyInterop(), true);
+        }
+        else if (!start && _isTestServer)
+        {
+            _server?.CloseBoard();
+            await Task.Delay(300);
+
+            // The game or another test could be started meanwhile
+            if (_isTestServer && !RemoteBoardServer.IsSoundTest)
+            {
+                await StopAsync();
+            }
+        }
+    }
+
+    private sealed class EmptyInterop : IWebInterop
+    {
+        public event Action<string> SendJsonMessage { add { } remove { } }
+    }
 
     /// <summary>
     /// Starts the board server for the game and opens the board in the browser.
     /// </summary>
-    public async Task StartAsync(IWebInterop interop)
+    public Task StartAsync(IWebInterop interop)
+    {
+        RemoteBoardServer.IsSoundTest = false;
+        OnPropertyChanged(nameof(IsSoundTest));
+        return StartAsync(interop, false);
+    }
+
+    private async Task StartAsync(IWebInterop interop, bool isTest)
     {
         await _lock.WaitAsync();
 
@@ -57,11 +105,18 @@ public sealed class RemoteBoardHost : INotifyPropertyChanged
         {
             if (_server != null)
             {
+                if (_isTestServer)
+                {
+                    _server.CloseBoard();
+                    await Task.Delay(300);
+                }
+
                 await _server.DisposeAsync();
                 _server = null;
             }
 
             _server = await RemoteBoardServer.StartAsync(interop, Port);
+            _isTestServer = isTest;
         }
         finally
         {
@@ -78,6 +133,8 @@ public sealed class RemoteBoardHost : INotifyPropertyChanged
     /// </summary>
     public async Task StopAsync()
     {
+        RemoteBoardServer.IsSoundTest = false;
+        OnPropertyChanged(nameof(IsSoundTest));
         await _lock.WaitAsync();
 
         try

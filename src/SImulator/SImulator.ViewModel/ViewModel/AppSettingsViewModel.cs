@@ -66,6 +66,7 @@ public sealed class AppSettingsViewModel
             Model.GameMode = defaultSettings.GameMode;
 
             Model.RoundTime = defaultSettings.RoundTime;
+            Model.BoardVolume = defaultSettings.BoardVolume;
             Model.SelectionTime = defaultSettings.SelectionTime;
             Model.ThinkingTime = defaultSettings.ThinkingTime;
             Model.ThinkingTime2 = defaultSettings.ThinkingTime2;

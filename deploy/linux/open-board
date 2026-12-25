@@ -9,7 +9,8 @@ if old=$(pgrep -o -f -- "--user-data-dir=$profile"); then
   for _ in $(seq 50); do kill -0 "$old" 2>/dev/null || break; sleep 0.1; done
 fi
 
-setsid chromium --user-data-dir="$profile" --no-first-run --no-default-browser-check \
+# Without its own id the board gets the volume the system remembers for ordinary Chromium, which may be very low
+PULSE_PROP=application.id=sigame setsid chromium --user-data-dir="$profile" --no-first-run --no-default-browser-check \
   --autoplay-policy=no-user-gesture-required --disable-features=HardwareMediaKeyHandling --app="$1" >/dev/null 2>&1 &
 
 clients=$(hyprctl clients -j 2>/dev/null) || exit 0
