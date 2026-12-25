@@ -213,11 +213,18 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
             return;
         }
 
+        var startInfo = CreateSoundStartInfo(source);
+
+        if (startInfo == null)
+        {
+            return;
+        }
+
         try
         {
             var process = new Process
             {
-                StartInfo = new ProcessStartInfo("/usr/bin/afplay") { ArgumentList = { source }, UseShellExecute = false, CreateNoWindow = true },
+                StartInfo = startInfo,
                 EnableRaisingEvents = true,
             };
 
@@ -238,6 +245,86 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
         {
             Trace.TraceError(exc.ToString());
         }
+    }
+
+    /// <summary>
+    /// Sound players tried in order: macOS has afplay, Linux desktops have PipeWire or PulseAudio.
+    /// </summary>
+    private static readonly (string Name, string[] Args)[] SoundPlayers = OperatingSystem.IsMacOS()
+        ? [("afplay", [])]
+        :
+        [
+            // Same application.id as the board, so the system keeps one volume for all game sound
+            ("pw-play", ["-P", "{ application.id = sigame application.name = SIGame media.role = Game }"]),
+            ("paplay", ["--property=application.id=sigame", "--property=application.name=SIGame"]),
+            ("ffplay", ["-nodisp", "-autoexit", "-loglevel", "quiet"]),
+        ];
+
+    private static string? _soundPlayerPath;
+    private static string[] _soundPlayerArgs = [];
+    private static bool _soundPlayerResolved;
+
+    private static ProcessStartInfo? CreateSoundStartInfo(string source)
+    {
+        if (!_soundPlayerResolved)
+        {
+            _soundPlayerResolved = true;
+
+            foreach (var (name, args) in SoundPlayers)
+            {
+                var path = FindInPath(name);
+
+                if (path != null)
+                {
+                    _soundPlayerPath = path;
+                    _soundPlayerArgs = args;
+                    Trace.TraceInformation($"Game sounds are played with {path}");
+                    break;
+                }
+            }
+
+            if (_soundPlayerPath == null)
+            {
+                Trace.TraceWarning("No sound player found (pw-play, paplay, ffplay): game sounds are off");
+            }
+        }
+
+        if (_soundPlayerPath == null)
+        {
+            return null;
+        }
+
+        var info = new ProcessStartInfo(_soundPlayerPath) { UseShellExecute = false, CreateNoWindow = true };
+
+        foreach (var arg in _soundPlayerArgs)
+        {
+            info.ArgumentList.Add(arg);
+        }
+
+        info.ArgumentList.Add(source);
+        return info;
+    }
+
+    private static string? FindInPath(string name)
+    {
+        var path = Environment.GetEnvironmentVariable("PATH") ?? "";
+
+        foreach (var folder in path.Split(Path.PathSeparator).Append("/usr/bin"))
+        {
+            if (folder.Length == 0)
+            {
+                continue;
+            }
+
+            var candidate = Path.Combine(folder, name);
+
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     private void StopSound()
