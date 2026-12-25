@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package name="Board check" version="5" id="00000000-0000-0000-0000-000000000043" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+  <rounds><round name="Round"><themes><theme name="Тема"><questions>
+    <question price="100"><params>
+      <param name="question" type="content"><item>Столица Польши?</item></param>
+      <param name="answerType">select</param>
+      <param name="answerOptions" type="group">
+        <param name="A" type="content"><item>Краков</item></param>
+        <param name="B" type="content"><item>Варшава</item></param>
+        <param name="C" type="content"><item>Гданьск</item></param>
+        <param name="D" type="content"><item>Вроцлав</item></param>
+      </param>
+    </params><right><answer>B</answer></right></question>
+  </questions></theme></themes></round></rounds>
+</package>

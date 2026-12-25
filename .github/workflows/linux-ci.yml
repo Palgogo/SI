@@ -36,3 +36,37 @@ jobs:
       run: dotnet test test/Common/SIEngine.Tests/SIEngine.Tests.csproj
     - name: Engine golden traces
       run: dotnet test test/Common/SIEngine.Trace.Tests/SIEngine.Trace.Tests.csproj
+
+  board:
+    # The board on a virtual second screen: the host picks an option, NEXT reveals the right one.
+    # Screenshots of both boards (built-in window and browser) are checked by colour.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Install the virtual screen
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -yq --no-install-recommends xvfb x11-xserver-utils imagemagick dbus-x11 at-spi2-core \
+          python3-gi gir1.2-atspi-2.0 python3-pil libwebkit2gtk-4.1-0 fonts-dejavu-core
+    - name: Build SImulator
+      run: dotnet build src/SImulator/SImulator.Avalonia/SImulator.Avalonia.csproj -c Release -o "$RUNNER_TEMP/app"
+    - name: Shell syntax
+      run: bash -n tools/linux/vscreen/vscreen.sh tools/linux/vscreen/check.sh
+    - name: Board check
+      run: |
+        dbus-run-session -- xvfb-run -a -s "-screen 0 3840x1080x24" \
+          tools/linux/vscreen/check.sh --app "$RUNNER_TEMP/app" --out "$RUNNER_TEMP/shots"
+    - name: Screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: board-screenshots
+        path: ${{ runner.temp }}/shots
+        if-no-files-found: ignore

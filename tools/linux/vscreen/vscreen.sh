@@ -1,0 +1,196 @@
+#!/bin/bash
+# Drive the SImulator host window and take screenshots of the board without a real second screen.
+#
+#   vscreen.sh [--board window|browser] [--app DIR] [--pack FILE] [--out DIR] STEP...
+#
+# --board window  - the built-in "Game table" window on a virtual second screen (default)
+# --board browser - the board in headless Chromium, screenshots through the DevTools protocol
+#
+# Where it runs:
+#   Hyprland - a temporary headless monitor; the window is moved there and made full screen.
+#              Only the running session changes (gone after logout), the config files do not.
+#   X11 (CI) - run inside "dbus-run-session -- xvfb-run -s '-screen 0 3840x1080x24'".
+#              The X screen is split into two 1920x1080 monitors; the board is the right one.
+#
+# Steps:  a host button label (NEXT, A, "START GAME"...), LABEL*N (press N times),
+#         until:LABEL (press NEXT until the button LABEL appears),
+#         shot:NAME (screenshot to OUT/NAME.png), sleep:SEC
+# Every press waits 1.5 s; a missing button is retried for 10 s, then the run fails with the visible buttons.
+# On exit (also Ctrl+C) it stops every process it started by PID and removes the virtual monitor.
+#
+# Needs: python3-gi with Atspi, jq, node, chromium or google-chrome (browser board);
+#        Hyprland: grim; X11: xrandr, ImageMagick (import), WebKitGTK 4.1 (window board).
+set -euo pipefail
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$HERE/../../.." && pwd)
+BOARD=window APP=${SIMULATOR_APP:-$ROOT/bin/.Release/SImulator.Avalonia/net10.0} PACK= OUT=$PWD/vscreen-shots
+MON=SIGTEST RES=1920x1080 PORT=${VSCREEN_BOARD_PORT:-8094} CDP=${VSCREEN_CDP_PORT:-9334}
+
+while [[ $# -gt 0 && $1 == --* ]]; do
+  case $1 in
+    --board) BOARD=$2 ;; --app) APP=$2 ;; --pack) PACK=$2 ;; --out) OUT=$2 ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+  shift 2
+done
+
+[[ -x $APP/SImulator ]] || { echo "No SImulator in $APP (build SImulator.Avalonia or pass --app)" >&2; exit 2; }
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then ENV=hyprland
+elif [[ -n ${DISPLAY:-} ]]; then ENV=x11
+else echo "Needs Hyprland or an X display (xvfb-run)" >&2; exit 2; fi
+CHROME=$(command -v chromium || command -v google-chrome || command -v chromium-browser || true)
+
+mkdir -p "$OUT"
+RUN=$(mktemp -d /tmp/sigame-vscreen.XXXX)
+APP_PID= CHR_PID= CDP_PID= MON_MADE=
+
+cleanup() {
+  set +e
+  [[ -n $CDP_PID ]] && kill "$CDP_PID" 2>/dev/null
+  [[ -n $CHR_PID ]] && kill -- "-$CHR_PID" 2>/dev/null
+  [[ -n $APP_PID ]] && kill "$APP_PID" 2>/dev/null
+  for pid in $APP_PID $CHR_PID; do
+    for _ in $(seq 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.25; done
+    kill -0 "$pid" 2>/dev/null && echo "pid $pid still running" >&2
+  done
+  [[ -n $MON_MADE ]] && hyprctl output remove "$MON" >/dev/null
+  [[ -n ${KEEP_LOG:-} ]] && cp "$RUN/log" "$OUT/simulator.log" 2>/dev/null
+  rm -rf "$RUN"
+}
+trap cleanup EXIT INT TERM
+
+if [[ -z $PACK ]]; then
+  # The default pack: one select question, options A-D, B is right
+  PACK=$RUN/options.siq
+  python3 - "$HERE/options.xml" "$PACK" <<'EOF'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[2], "w") as z:
+    z.write(sys.argv[1], "content.xml")
+    z.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="si/xml" /></Types>')
+EOF
+fi
+
+# Screens in the app: real monitors (primary first), "Window", "Browser"
+if [[ $BOARD == window && $ENV == hyprland ]]; then
+  hyprctl output create headless "$MON" >/dev/null; MON_MADE=1; sleep 1
+  # Scale 1: with the default scale 2 the board is laid out larger than its window
+  hyprctl eval "hl.monitor({ output = '$MON', mode = '$RES@60', position = 'auto', scale = 1 })" >/dev/null
+  sleep 0.5
+  SCREEN=1
+elif [[ $BOARD == window ]]; then
+  xrandr --setmonitor VS-HOST 1920/508x1080/286+0+0 screen >/dev/null
+  xrandr --setmonitor VS-BOARD 1920/508x1080/286+1920+0 none >/dev/null
+  SCREEN=1
+elif [[ $ENV == hyprland ]]; then
+  SCREEN=$(( $(hyprctl monitors -j | jq length) + 1 ))
+else
+  SCREEN=$(( $(xrandr --listmonitors | head -1 | awk '{print $2}') + 1 ))
+fi
+
+mkdir -p "$RUN/data/Khil-soft/SImulator/Settings"
+echo "{\"ScreenNumber\":$SCREEN}" > "$RUN/data/Khil-soft/SImulator/Settings/user.config"
+printf '#!/bin/bash\necho "$1" > %s/url\n' "$RUN" > "$RUN/opener"; chmod +x "$RUN/opener"
+cat > "$RUN/go.sh" <<EOF
+#!/bin/bash
+${DOTNET_ROOT:+export DOTNET_ROOT=$DOTNET_ROOT}
+export XDG_DATA_HOME=$RUN/data XDG_CACHE_HOME=$RUN/cache TMPDIR=$RUN
+export SIMULATOR_BOARD_PORT=$PORT SIMULATOR_BOARD_OPENER=$RUN/opener
+echo \$\$ > $RUN/pid
+exec "$APP/SImulator" "$PACK" > $RUN/log 2>&1
+EOF
+chmod +x "$RUN/go.sh"
+
+if [[ $ENV == hyprland ]]; then
+  hyprctl eval "hl.exec_cmd('$RUN/go.sh', { workspace = '7 silent' })" >/dev/null
+else
+  "$RUN/go.sh" &
+fi
+for _ in $(seq 40); do [[ -s $RUN/pid ]] && break; sleep 0.5; done
+APP_PID=$(cat "$RUN/pid")
+
+press() {
+  local try
+  for try in $(seq 10); do
+    kill -0 "$APP_PID" 2>/dev/null || { echo "SImulator exited:" >&2; tail -5 "$RUN/log" >&2; return 1; }
+    "$HERE/ui.py" "$APP_PID" "$1" > "$RUN/ui.out" 2>&1 && return 0
+    sleep 1
+  done
+  echo "No host button '$1': $(tail -2 "$RUN/ui.out")" >&2
+  return 1
+}
+
+# The host window is ready when its START GAME button is visible over AT-SPI
+for _ in $(seq 60); do "$HERE/ui.py" "$APP_PID" list 2>/dev/null | grep -q "START GAME" && break; sleep 0.5; done
+echo "SImulator pid $APP_PID, $ENV, board: $BOARD, shots: $OUT"
+
+place_board() {
+  if [[ $ENV == x11 ]]; then sleep 3; echo "board on the right X monitor"; return; fi
+  # Wayland does not let the app pick the monitor, so the script moves the window itself
+  local addr ws
+  for _ in $(seq 20); do
+    addr=$(hyprctl clients -j | jq -r ".[] | select(.pid==$APP_PID and .title==\"Game table\") | .address")
+    [[ -n $addr ]] && break; sleep 0.5
+  done
+  [[ -n $addr ]] || { echo "No Game table window" >&2; return 1; }
+  ws=$(hyprctl monitors -j | jq -r ".[] | select(.name==\"$MON\") | .activeWorkspace.id")
+  hyprctl eval "hl.dispatch(hl.dsp.window.move({ workspace = '$ws', window = 'address:$addr', follow = false }))" >/dev/null
+  hyprctl eval "hl.dispatch(hl.dsp.window.fullscreen({ window = 'address:$addr' }))" >/dev/null || true
+  sleep 1
+  hyprctl clients -j | jq -r ".[] | select(.address==\"$addr\") | \"board on workspace \(.workspace.name), size \(.size)\""
+}
+
+start_browser() {
+  [[ -n $CHROME ]] || { echo "No chromium or google-chrome" >&2; return 1; }
+  for _ in $(seq 20); do [[ -s $RUN/url ]] && break; sleep 0.5; done
+  [[ -s $RUN/url ]] || { echo "The app did not open the browser board" >&2; return 1; }
+  setsid "$CHROME" --headless=new --no-first-run --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" about:blank > "$RUN/chromium.log" 2>&1 &
+  CHR_PID=$!
+  for _ in $(seq 40); do curl -s "http://127.0.0.1:$CDP/json/list" >/dev/null && break; sleep 0.25; done
+  VS_DIR=$RUN VS_CDP_PORT=$CDP node "$HERE/board-cdp.mjs" > "$RUN/cdp.log" 2>&1 &
+  CDP_PID=$!
+  for _ in $(seq 20); do [[ -f $RUN/ready ]] && break; sleep 0.5; done
+  [[ -f $RUN/ready ]] || { echo "The browser board did not load: $(cat "$RUN/cdp.log")" >&2; return 1; }
+  sleep 2
+  echo "board in headless Chromium: $(cut -d'#' -f1 "$RUN/url")"
+}
+
+shot() {
+  if [[ $BOARD == browser ]]; then
+    touch "$RUN/req-$1"
+    for _ in $(seq 20); do [[ -f $RUN/$1.png ]] && break; sleep 0.25; done
+    mv "$RUN/$1.png" "$OUT/$1.png"
+  elif [[ $ENV == hyprland ]]; then
+    grim -o "$MON" "$OUT/$1.png"
+  else
+    import -window root -crop 1920x1080+1920+0 +repage "$OUT/$1.png"
+  fi
+  echo "shot $OUT/$1.png"
+}
+
+started=
+for step in "$@"; do
+  case $step in
+    shot:*) shot "${step#shot:}" ;;
+    sleep:*) sleep "${step#sleep:}" ;;
+    until:*)
+      want=${step#until:}
+      for n in $(seq 25); do
+        "$HERE/ui.py" "$APP_PID" list 2>/dev/null | grep -qx "button | $want" && break
+        [[ $n == 25 ]] && { echo "No button '$want' after 24 x NEXT" >&2; exit 1; }
+        press NEXT; sleep 1.5
+      done
+      echo "NEXT until $want: $((n - 1)) presses"
+      ;;
+    *)
+      label=${step%\*[0-9]*}; times=1
+      [[ $step == *\*[0-9]* ]] && times=${step##*\*}
+      for _ in $(seq "$times"); do press "$label"; sleep 1.5; done
+      echo "pressed $label x$times"
+      if [[ -z $started && $label == "START GAME" ]]; then
+        started=1
+        if [[ $BOARD == window ]]; then place_board; else start_browser; fi
+      fi
+      ;;
+  esac
+done
