@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package name="Synthetic features" version="5" id="5e7a0000-0000-4000-8000-000000000001" date="25.12.2026" publisher="trace tests" difficulty="3" language="ru-RU" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+  <tags><tag>tests</tag></tags>
+  <info><authors><author>trace tests</author></authors><comments>Covers engine paths that the bundled packs do not reach. Media files are referenced but absent on purpose.</comments></info>
+  <rounds>
+    <round name="Content">
+      <themes>
+        <theme name="Grouped content">
+          <questions>
+            <question price="100"><params><param name="question" type="content"><item waitForFinish="False">Text and image together</item><item type="image" isRef="True">a.jpg</item></param></params><right><answer>grouped</answer></right></question>
+            <question price="200"><params><param name="question" type="content"><item waitForFinish="False">One</item><item waitForFinish="False">Two</item><item waitForFinish="False">Three, none waits</item></param></params><right><answer>three</answer></right></question>
+            <question price="300"><params><param name="question" type="content"><item type="audio" isRef="True" placement="background">music.mp3</item><item>Text over background music</item></param><param name="answer" type="content"><item type="video" isRef="True">answer.mp4</item></param></params><right><answer>with answer media</answer></right></question>
+            <question price="400"><params><param name="question" type="content"><item type="video" isRef="True" duration="00:00:07">clip.mp4</item></param><param name="answerDuration">5</param></params><right><answer>timed</answer></right></question>
+            <question price="500"><params><param name="question" type="content"><item type="html" isRef="True">page.html</item><item placement="replic">Spoken by the host</item></param></params><right><answer>html</answer></right><wrong><answer>wrong one</answer><answer>wrong two</answer></wrong></question>
+          </questions>
+        </theme>
+        <theme name="Answer types">
+          <questions>
+            <question price="100"><params><param name="question" type="content"><item>Pick one</item></param><param name="answerType">select</param><param name="answerOptions" type="group"><param name="A" type="content"><item>first</item></param><param name="B" type="content"><item type="image" isRef="True">b.jpg</item></param><param name="C" type="content"><item>third</item></param></param></params><right><answer>B</answer></right></question>
+            <question price="200"><params><param name="question" type="content"><item>How many?</item></param><param name="answerType">number</param><param name="answerDeviation">2</param></params><right><answer>42</answer></right></question>
+            <question price="300"><params><param name="question" type="content"><item type="image" isRef="True">map.jpg</item></param><param name="answerType">point</param><param name="answerDeviation">0.1</param></params><right><answer>0.5,0.5</answer></right></question>
+            <question price="400"><params><param name="question" type="content"><item>No right answer given</item></param></params><right /></question>
+            <question price="450"><params><param name="question" type="content"><item>Checked by the client</item></param><param name="answerType">client</param></params><right><answer>client</answer></right></question>
+            <question price="500"><params /><right><answer>empty question</answer></right></question>
+          </questions>
+        </theme>
+        <theme name="Question types">
+          <questions>
+            <question price="100" type="secret"><params><param name="question" type="content"><item>Secret, fixed price</item></param><param name="selectionMode">exceptCurrent</param><param name="price" type="numberSet"><numberSet minimum="100" maximum="100" step="0" /></param><param name="theme">Hidden theme</param></params><right><answer>secret</answer></right></question>
+            <question price="200" type="secret"><params><param name="question" type="content"><item>Secret, price range</item></param><param name="selectionMode">any</param><param name="price" type="numberSet"><numberSet minimum="100" maximum="500" step="100" /></param><param name="theme"></param></params><right><answer>range</answer></right></question>
+            <question price="300" type="secretPublicPrice"><params><param name="question" type="content"><item>Secret, public price</item></param><param name="selectionMode">exceptCurrent</param><param name="price" type="numberSet"><numberSet minimum="0" maximum="0" step="0" /></param></params><right><answer>public</answer></right></question>
+            <question price="400" type="stake"><params><param name="question" type="content"><item>Auction</item></param></params><right><answer>stake</answer></right></question>
+            <question price="500" type="noRisk"><params><param name="question" type="content"><item>No risk</item></param></params><right><answer>norisk</answer></right></question>
+            <question price="600" type="forAll"><params><param name="question" type="content"><item>For all</item></param></params><right><answer>forall</answer></right></question>
+            <question price="700" type="stakeAll"><params><param name="question" type="content"><item>Stake for all</item></param></params><right><answer>stakeall</answer></right></question>
+            <question price="800" type="simple"><params><param name="question" type="content"><item>Explicit simple</item></param></params><right><answer>simple</answer></right></question>
+          </questions>
+        </theme>
+        <theme name="Empty theme"><questions /></theme>
+        <theme name="Only empty cells"><questions><question price="-1"><params><param name="question" type="content"><item>Never offered</item></param></params><right><answer>none</answer></right></question></questions></theme>
+        <theme name="Default placement"><questions><question price="100"><params><param name="question" type="content"><item type="audio" isRef="True">song.mp3</item></param></params><right><answer>audio without placement</answer></right></question></questions></theme>
+        <theme name="Removed prices">
+          <questions>
+            <question price="-1"><params><param name="question" type="content"><item>Price -1 is an empty cell</item></param></params><right><answer>cell</answer></right></question>
+            <question price="0"><params><param name="question" type="content"><item>Price zero</item></param></params><right><answer>zero</answer></right></question>
+          </questions>
+        </theme>
+      </themes>
+    </round>
+    <round name="Empty round"><themes /></round>
+    <round name="Final" type="final">
+      <themes>
+        <theme name="Final one"><questions><question price="0"><params><param name="question" type="content"><item>Final one</item></param></params><right><answer>f1</answer></right></question></questions></theme>
+        <theme name="Final two"><questions><question price="0"><params><param name="question" type="content"><item type="image" isRef="True">f2.jpg</item></param></params><right><answer>f2</answer></right></question></questions></theme>
+        <theme name="Final three"><questions><question price="0"><params><param name="question" type="content"><item>Final three</item></param><param name="answerType">select</param><param name="answerOptions" type="group"><param name="A" type="content"><item>yes</item></param><param name="B" type="content"><item>no</item></param></param></params><right><answer>A</answer></right></question></questions></theme>
+      </themes>
+    </round>
+  </rounds>
+</package>

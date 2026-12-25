@@ -29,4 +29,13 @@
     <None Include="..\SIPackages.Tests\*.siq" Link="Packs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Synthetic packs are kept as text and zipped at build time, so no binary pack is committed -->
+  <Target Name="ZipSyntheticPacks" AfterTargets="Build">
+    <ItemGroup>
+      <SyntheticPack Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)/Synthetic'))" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)Packs" />
+    <ZipDirectory SourceDirectory="%(SyntheticPack.Identity)" DestinationFile="$(OutDir)Packs/synthetic-%(SyntheticPack.Filename).siq" Overwrite="true" />
+  </Target>
+
 </Project>
