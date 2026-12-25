@@ -1,0 +1,1143 @@
+{"e":"driver.start","pack":"Package5_2.siq","rules":"Classic","policy":"Plain","seed":null}
+{"e":"OnPackage","name":"Package5_2","rounds":4}
+{"e":"OnGameThemes","themes":["ВРЕДНЫЕ ПРИВЫЧКИ","ВТОРЫЕ","ГАЛОПОМ ПО ЕВРОПАМ","ДОРОГИ","ДРЕВНИЙ МИР","ЗДОРОВЬЕ ДОРОЖЕ","ИМЕНА В ФИЗИКЕ","КРЕСТИТЬСЯ НАДО!","ЛИТЕРАТУРА","МЕБЕЛЬ","МЕДИЦИНСКИЙ ФАКТ","МЕРА","МОРСКАЯ","НАУКА","НЕУМНАЯ ТЕМА","ПОЛИТИКА","ПОХОДЫ","ПРЕССА","РЫБЫ","ТАБЛИЦА МЕНДЕЛЕЕВА","ТРАНСПОРТ","ТРЕУГОЛЬНАЯ","ХУДОЖНИКИ","ЦИТАТА"]}
+{"e":"OnRound","name":"1-й раунд","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["ВТОРЫЕ","МОРСКАЯ","ТРЕУГОЛЬНАЯ","ЛИТЕРАТУРА","НЕУМНАЯ ТЕМА","ДОРОГИ"]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гелий"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В таблице Менделеева именно ЭТОТ элемент расположен под вторым номером","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В таблице Менделеева именно ЭТОТ элемент расположен под вторым номером","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Данзас"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Секундантом Пушкина на дуэли с Дантесом был именно ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Секундантом Пушкина на дуэли с Дантесом был именно ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Новая Гвинея"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ остров самый большой в мире после Гренландии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ остров самый большой в мире после Гренландии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Виктория"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО второе по величине пресное озеро мира","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО второе по величине пресное озеро мира","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Летящая звезда Барнарда","Барнарда"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"На втором месте по удаленности от Солнца после системы альфа-Центавра находится именно ЭТА быстро перемещающаяся по небу звезда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На втором месте по удаленности от Солнца после системы альфа-Центавра находится именно ЭТА быстро перемещающаяся по небу звезда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Каспийское"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ЭТО море в старину называли Хвалынским","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ЭТО море в старину называли Хвалынским","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ушаков"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОГО флотоводца еще при жизни называли «Суворовым на море»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОГО флотоводца еще при жизни называли «Суворовым на море»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Франц Лефорт","Лефорт"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ОН был первым российским адмиралом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ОН был первым российским адмиралом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Трепанг"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТИХ беспозвоночных называют «морским женьшенем» за обладающее тонизирующим воздействием мясо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТИХ беспозвоночных называют «морским женьшенем» за обладающее тонизирующим воздействием мясо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Автрало-Азиатское Средиземное море"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО общее название для морей между Азией и Австралией в западной части Тихого океана","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО общее название для морей между Азией и Австралией в западной части Тихого океана","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Лобачевский"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В ЕГО геометрии сумма углов треугольника меньше двух прямых, а два подобных треугольника всегда равны между собой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В ЕГО геометрии сумма углов треугольника меньше двух прямых, а два подобных треугольника всегда равны между собой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Полуостров Флорида","Флорида"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вершинами Бермудского треугольника являются острова Бермудские, Пуэрто-Рико и ЭТО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вершинами Бермудского треугольника являются острова Бермудские, Пуэрто-Рико и ЭТО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Города т. н. «Золотого треугольника»","«Золотой треугольник»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Крупнейшие современные центры ювелирного производства — города Виченца,  Валенца и Ареццо получили именно ЭТО название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Крупнейшие современные центры ювелирного производства — города Виченца,  Валенца и Ареццо получили именно ЭТО название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["20"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Один из пяти правильных многогранников икосаэдр имеет СТОЛЬКО треугольных граней","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Один из пяти правильных многогранников икосаэдр имеет СТОЛЬКО треугольных граней","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гжель"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Знаком ЭТОГО объединения, расположенного в Раменском районе под Москвой, до последнего времени была уточка на бегущей волне в треугольнике","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Знаком ЭТОГО объединения, расположенного в Раменском районе под Москвой, до последнего времени была уточка на бегущей волне в треугольнике","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Аэлита»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В первой редакции ЭТОТ роман назывался «Закат Марса»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В первой редакции ЭТОТ роман назывался «Закат Марса»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Фантастике"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ЭТОМУ жанру был посвящен прошедший в 1988 году в Одессе фестиваль «Большой ФАНТан»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ЭТОМУ жанру был посвящен прошедший в 1988 году в Одессе фестиваль «Большой ФАНТан»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тургенев"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В деревне Протасово Мценского уезда жил помещик, ставший героем ЕГО рассказа «Степной король Лир»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В деревне Протасово Мценского уезда жил помещик, ставший героем ЕГО рассказа «Степной король Лир»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Мартин Иден","Иден"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Депрессию достижения врачи называют синдромом ЭТОГО литературного героя","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Депрессию достижения врачи называют синдромом ЭТОГО литературного героя","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Достоевский"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По словам Эйнштейна, ЭТОТ писатель дал ученому больше, чем любой другой мыслитель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По словам Эйнштейна, ЭТОТ писатель дал ученому больше, чем любой другой мыслитель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Корпорация дураков»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В Кёльне ЭТА  корпорация с 1880 года опекает  проведение народного праздника   «Торкельтаг» — в приблизительном  переводе «день, когда нетвёрдо стоят на ногах»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В Кёльне ЭТА  корпорация с 1880 года опекает  проведение народного праздника   «Торкельтаг» — в приблизительном  переводе «день, когда нетвёрдо стоят на ногах»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Глупые"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"На островах Большого барьерного рифа гнездятся белоголовые  крачки, носящие именно ЭТО видовое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На островах Большого барьерного рифа гнездятся белоголовые  крачки, носящие именно ЭТО видовое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Как Иванушка-дурачок за чудом ходил»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В ЭТОМ фильме герой Олега Даля вышел сухой из воды, хотя и был насквозь мокрый","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В ЭТОМ фильме герой Олега Даля вышел сухой из воды, хотя и был насквозь мокрый","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ломоносов"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ человек сказал: «Не токмо у  стола знатных господ или у каких земных владетелей дураком быть не хочу, но ниже у самого господа Бога, который мне дал смысл, пока разве отнимет»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ человек сказал: «Не токмо у  стола знатных господ или у каких земных владетелей дураком быть не хочу, но ниже у самого господа Бога, который мне дал смысл, пока разве отнимет»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Борис Акунин","Акунин"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ОН написал сборник рассказов «Сказки для идиотов»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ОН написал сборник рассказов «Сказки для идиотов»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Подорожная"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ТАК назывался приказ русских властей начальникам почтовых станций давать лошадей его предъявителям","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ТАК назывался приказ русских властей начальникам почтовых станций давать лошадей его предъявителям","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Автостопщиков"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ИХ во всем мире принято именовать хитч-хайкерами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ИХ во всем мире принято именовать хитч-хайкерами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Петербург и Царское Село","Царское Село и Петербург"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Первая пассажирская железная дорога в России связала именно ЭТИ населенные пункты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Первая пассажирская железная дорога в России связала именно ЭТИ населенные пункты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Мехико"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Выше всех над уровнем моря находится метрополитен ЭТОЙ столицы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Выше всех над уровнем моря находится метрополитен ЭТОЙ столицы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Волжская рокада"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"На строительство ЭТОЙ железной дороги в 1942 году пошли рельсы с довоенного БАМа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На строительство ЭТОЙ железной дороги в 1942 году пошли рельсы с довоенного БАМа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"Сталинград-Саратов-Сызрань-Ульяновск-Свияжск","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnRound","name":"2-й раунд","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["НАУКА","КРЕСТИТЬСЯ НАДО!","ПОХОДЫ","ПРЕССА","ТРАНСПОРТ","МЕДИЦИНСКИЙ ФАКТ"]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Рыб"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ЭТО изучает ихтиология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ЭТО изучает ихтиология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Создание атомной бомбы","Атомная гонка"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По словам Трумэна в ЭТОЙ самой азартной в истории научной игре американцы поставили на карту два миллиарда долларов и выиграли","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По словам Трумэна в ЭТОЙ самой азартной в истории научной игре американцы поставили на карту два миллиарда долларов и выиграли","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["О психологии"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По мнению Максима Камерера, героя Стругацких из «Жука в муравейнике»,  «есть ложь, ложь беспардонная и статистика, но не будем забывать и об» ЭТОЙ науке","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По мнению Максима Камерера, героя Стругацких из «Жука в муравейнике»,  «есть ложь, ложь беспардонная и статистика, но не будем забывать и об» ЭТОЙ науке","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Меньшиков Александр Данилович","Меньшиков"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ОН первым из россиян стал членом английской академии — Лондонского королевского общества","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ОН первым из россиян стал членом английской академии — Лондонского королевского общества","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Трение в присутствии смазочных материалов","Трение"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ЭТО изучает трибология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ЭТО изучает трибология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Золушка"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО самая известная в мировой литературе крестница феи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО самая известная в мировой литературе крестница феи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Родителям","Отец и мать","Отцу и матери"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТИМ двум людям нельзя участвовать в крещении младенца","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТИМ двум людям нельзя участвовать в крещении младенца","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["На запад","Запад"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В ЭТУ сторону света приступающий к обряду поворачивается, трижды отрекаясь от сатаны","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В ЭТУ сторону света приступающий к обряду поворачивается, трижды отрекаясь от сатаны","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Акакия Башмачкина","Башмачкина","Акакий Акакиевич"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Перед крещением ЭТОГО будущего служащего был предложен набор имен, начинавшийся с Моккия, Соссия и Хоздазата","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Перед крещением ЭТОГО будущего служащего был предложен набор имен, начинавшийся с Моккия, Соссия и Хоздазата","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Анабаптисты"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТА секта, образовавшая Мюнстерскую коммуну, требовала вторичного крещения в зрелом возрасте","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТА секта, образовавшая Мюнстерскую коммуну, требовала вторичного крещения в зрелом возрасте","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Игорь Святославович","Князь Игорь","Игорь"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЕГО неудачный поход против половцев, послужил темой для памятника литературы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЕГО неудачный поход против половцев, послужил темой для памятника литературы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ганнибала"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"12 сентября 1979 г. четыре человека на цирковых слонах начали свой переход, повторяя маршрут ЭТОГО человека","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"12 сентября 1979 г. четыре человека на цирковых слонах начали свой переход, повторяя маршрут ЭТОГО человека","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Споемте друзья, ведь завтра в поход Уйдем в предрассветный туман»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ТАК начинается песня Соловьева-Седого на слова поэта Чуркина «Вечер на рейде»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ТАК начинается песня Соловьева-Седого на слова поэта Чуркина «Вечер на рейде»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"Без слова «поход» — не принимать","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Швейцарский поход","Швейцарский","Через Альпы"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно за ЭТОТ поход Суворов получил 28 октября 1799 года звание генералиссимуса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно за ЭТОТ поход Суворов получил 28 октября 1799 года звание генералиссимуса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тим Северин","Северин"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ человек, повторивший немало легендарных морских путешествий, в 1987 году совершил конное путешествие в Иерусалим по следам участников первого крестового похода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ человек, повторивший немало легендарных морских путешествий, в 1987 году совершил конное путешествие в Иерусалим по следам участников первого крестового похода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["О запятой","Запятая"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Английский журнал «Электроник компонентс» спрашивал  об ЭТОМ у своих читателей: «Круглое, с хвостом и все разбивает»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Английский журнал «Электроник компонентс» спрашивал  об ЭТОМ у своих читателей: «Круглое, с хвостом и все разбивает»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Вокруг света»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ледник Тянь-Шаня в бассейне реки Урмарал назван в честь ЭТОГО журнала","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ледник Тянь-Шаня в бассейне реки Урмарал назван в честь ЭТОГО журнала","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Огонек»"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ иллюстрированный журнал, первый номер которого вышел в 1899 году, был после революции возрожден Михаилом Кольцовым","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ иллюстрированный журнал, первый номер которого вышел в 1899 году, был после революции возрожден Михаилом Кольцовым","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Поместить в газете объявление об отъезде","Сделать объявление в газете"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 19 веке русские дворяне, отправляющиеся за границу, обязаны были трижды сделать ЭТО перед отъездом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 19 веке русские дворяне, отправляющиеся за границу, обязаны были трижды сделать ЭТО перед отъездом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Паламеда","Паламед"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именем ЭТОГО героя Троянской войны был назван первый в мире шахматный журнал","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именем ЭТОГО героя Троянской войны был назван первый в мире шахматный журнал","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ларионов и Кутько","Кутько и Ларионов"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По Жванецкому водители транспортного цеха имели ЭТИ фамилии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По Жванецкому водители транспортного цеха имели ЭТИ фамилии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сокольники — Парк культуры","Парк культуры — Сокольники","От Сокольников до Парка Культуры","От Сокольников до парка"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Первая линия Московского метро была проложена именно по ЭТОМУ маршруту, воспетому Утесовым","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Первая линия Московского метро была проложена именно по ЭТОМУ маршруту, воспетому Утесовым","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Пешеходы задавили автомобиль"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По словам Ильфа и Петрова перед стадионом «Динамо» на «показательном километре» произошло ЭТО уникальное дорожно-транспортное происшествие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По словам Ильфа и Петрова перед стадионом «Динамо» на «показательном километре» произошло ЭТО уникальное дорожно-транспортное происшествие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сименс Вернер фон","Сименс"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По инициативе ЭТОГО основателя широко известной компании в 1881 году в Берлине была построена  первая в мире электрифицированная трамвайная линия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По инициативе ЭТОГО основателя широко известной компании в 1881 году в Берлине была построена  первая в мире электрифицированная трамвайная линия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Яки"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Когда в 1949 году на Эльбрусе строили геофизическую обсерваторию, единственным средством доставки строительного материала и оборудования на высоту 4500 метров оказались именно ОНИ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Когда в 1949 году на Эльбрусе строили геофизическую обсерваторию, единственным средством доставки строительного материала и оборудования на высоту 4500 метров оказались именно ОНИ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Яд"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По мнению Алисы, если разом осушить пузырек с ТАКОЙ пометкой, то рано или поздно наверняка почувствуешь недомогание","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По мнению Алисы, если разом осушить пузырек с ТАКОЙ пометкой, то рано или поздно наверняка почувствуешь недомогание","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бога нет"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"На ЭТОМ медицинском факте настаивал Остап Бендер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На ЭТОМ медицинском факте настаивал Остап Бендер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Искусственное сердце»","Аппарат искусственного кровообращения"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 1924 году Сергей Сергеевич Брюхоненко создал свой «автожектор» — первый из аппаратов, именуемых сегодня именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1924 году Сергей Сергеевич Брюхоненко создал свой «автожектор» — первый из аппаратов, именуемых сегодня именно ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гомеопатия"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО направление медицины основал Кристиан Фридрих Самуэль Ганеман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО направление медицины основал Кристиан Фридрих Самуэль Ганеман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Боткин"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Последний российский лейб-медик носил ЭТУ известную фамилию","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Последний российский лейб-медик носил ЭТУ известную фамилию","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnRound","name":"3-й раунд","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["ХУДОЖНИКИ","ВРЕДНЫЕ ПРИВЫЧКИ","РЫБЫ","ТАБЛИЦА МЕНДЕЛЕЕВА","МЕБЕЛЬ","ТРАНСПОРТ"]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Александра Македонского","Македонского"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Только одному мастеру — греку по имени Пирготель — было разрешено вырезать интальи с изображением ЭТОГО великого властителя","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Только одному мастеру — греку по имени Пирготель — было разрешено вырезать интальи с изображением ЭТОГО великого властителя","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Муми-тролль"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ОН появился на свет, когда в тридцатые годы молодая художница, обидевшись за что-то на своего брата Ларса, нарисовала на стене бегемотика с длинным хвостом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ОН появился на свет, когда в тридцатые годы молодая художница, обидевшись за что-то на своего брата Ларса, нарисовала на стене бегемотика с длинным хвостом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Он украл Джоконду из Лувра"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Маляр Винченцо Перуджа, записавшийся в гостевой книге гостиницы во Флоренции как «Леонардо, художник из Парижа», имел именно ЭТО отношение к живописи Леонардо Да-Винчи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Маляр Винченцо Перуджа, записавшийся в гостевой книге гостиницы во Флоренции как «Леонардо, художник из Парижа», имел именно ЭТО отношение к живописи Леонардо Да-Винчи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Герцогиня Альба","Альба"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Согласно роману «Гойя» ОНА позировала для «Обнаженной Махи»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Согласно роману «Гойя» ОНА позировала для «Обнаженной Махи»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Джотто"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Западноевропейский проект исследования кометы Галлея был назван в честь ЭТОГО итальянского художника","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Западноевропейский проект исследования кометы Галлея был назван в честь ЭТОГО итальянского художника","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"Он запечатлел комету как звезду Вифлиема на фреске «Поклонение волхвов»","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шерлок Холмс","Холмс"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В периоды вынужденного бездействия ОН употреблял семипроцентный кокаин и морфий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В периоды вынужденного бездействия ОН употреблял семипроцентный кокаин и морфий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Пива"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ЭТО просил не предлагать плоду своего эксперимента профессор и врач во время похода в цирк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ЭТО просил не предлагать плоду своего эксперимента профессор и врач во время похода в цирк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"Шарикову пива не предлагать","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Билл Бонс"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Для НЕГО, по словам доктора, слово ром и слово смерть означали одно и то же","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Для НЕГО, по словам доктора, слово ром и слово смерть означали одно и то же","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Булгакова","Булгаков"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Среди ЕГО произведений есть и рассказ «Морфинист»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Среди ЕГО произведений есть и рассказ «Морфинист»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тимур Шаов","Шаов"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ бард в одной из своих песен неоднократно повторяет, что «Мусоргский бухал»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ бард в одной из своих песен неоднократно повторяет, что «Мусоргский бухал»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ерш"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ «коктейль» носит название, идентичное названию рыбы, семейства окуневых","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ «коктейль» носит название, идентичное названию рыбы, семейства окуневых","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Рыбий жир"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЕГО обычно добывают из печени тресковых рыб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЕГО обычно добывают из печени тресковых рыб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Горлум","Голлум"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ОН на протяжении длительного времени изредка разбавлял рыбный рацион гоблинами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ОН на протяжении длительного времени изредка разбавлял рыбный рацион гоблинами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Старик Сантьяго","Сантьяго"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ОН смог довести до берега только скелет рыбы, но его дела, тем не менее, пошли на поправку.","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ОН смог довести до берега только скелет рыбы, но его дела, тем не менее, пошли на поправку.","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"«Старик и море»","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Рыбалко"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ Павел Семенович дважды герой советского союза","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ Павел Семенович дважды герой советского союза","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гелия","Гелий"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Из всех благородных газов только ЕГО название оканчивается не на «он»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Из всех благородных газов только ЕГО название оканчивается не на «он»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Марганец"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Согласно современной Украинской номенклатуре ЭТОТ элемент следует называть манганом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Согласно современной Украинской номенклатуре ЭТОТ элемент следует называть манганом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["1869"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В ЭТОМ году Менделеев сформулировал периодический закон и составил таблицу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В ЭТОМ году Менделеев сформулировал периодический закон и составил таблицу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Уран, Нептуний, Плутоний"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТИ ТРИ «планетных» элемента идут подряд","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТИ ТРИ «планетных» элемента идут подряд","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Деберейнера","Деберейнер"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЕГО триады предшествовали таблице Менделеева","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЕГО триады предшествовали таблице Менделеева","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Славянского шкафа","Славянский шкаф","Шкаф"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Наличие в продаже ЕГО на самом деле вовсе не интересовало героев советского фильма","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Наличие в продаже ЕГО на самом деле вовсе не интересовало героев советского фильма","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["12"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО число в два раза превышало число императоров со сходным содержимым","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО число в два раза превышало число императоров со сходным содержимым","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"12 стульев и 6 наполеонов","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В диване","Диван"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По предположению, в НЕМ мог находится Белый Тезис","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По предположению, в НЕМ мог находится Белый Тезис","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Трапеция"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО означало просто «столик», что бы не вытворяли на ЭТОМ циркачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО означало просто «столик», что бы не вытворяли на ЭТОМ циркачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Чиппендейл"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЕГО звали Томас и умер он в 1779 году","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЕГО звали Томас и умер он в 1779 году","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бочка"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО и фигура высшего пилотажа и вынужденное транспортное средство двух венценосных особ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО и фигура высшего пилотажа и вынужденное транспортное средство двух венценосных особ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В дилижансе","Дилижанс"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Отсутствие мест в ЭТОМ транспортном средстве стало одним из разочарований для молодого военнослужащего, героя песни","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Отсутствие мест в ЭТОМ транспортном средстве стало одним из разочарований для молодого военнослужащего, героя песни","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"Песенка из фильма «Соломенная шляпка»","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Транспорт"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТО слово состоит из состояния и места стоянки кораблей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТО слово состоит из состояния и места стоянки кораблей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"ТРАНС+ПОРТ","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сан-Франциско"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Трамваи сохранились только в ЭТОМ городе США","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Трамваи сохранились только в ЭТОМ городе США","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гужевой транспорт","Гужевой"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЕГО название произошло от кожаной петли","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЕГО название произошло от кожаной петли","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"От «гуж»","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
+{"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА","ЦИТАТА","ЗДОРОВЬЕ ДОРОЖЕ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":2}
+{"e":"OnThemeDeleted","themeIndex":2}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":3}
+{"e":"OnThemeDeleted","themeIndex":3}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":4}
+{"e":"OnThemeDeleted","themeIndex":4}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":5}
+{"e":"OnThemeDeleted","themeIndex":5}
+{"e":"OnThemeSelected","themeIndex":6,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Касперский Евгений Валентинович","Касперский"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Он родился 4 октября 1965 в Новороссийске, а в 1987 окончил Институт криптографии, связи и","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"информатики при Высшей школе КГБ. С 1991 по 1997 работал в НТЦ КАМИ, где вместе с группой единомышленников развивал антивирусный проект АУР","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Он родился 4 октября 1965 в Новороссийске, а в 1987 окончил Институт криптографии, связи и","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"информатики при Высшей школе КГБ. С 1991 по 1997 работал в НТЦ КАМИ, где вместе с группой единомышленников развивал антивирусный проект АУР","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"руководитель антивирусных исследований Лаборатории\nКасперского","ret":false}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА","ЦИТАТА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":2}
+{"e":"OnThemeDeleted","themeIndex":2}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":3}
+{"e":"OnThemeDeleted","themeIndex":3}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":4}
+{"e":"OnThemeDeleted","themeIndex":4}
+{"e":"OnThemeSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["А.С. Пушкин","Пушкин"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"(Nunc est bibendum) — Теперь надо выпить — так начинается ода Горация в честь победы императора Августа над объединенным флотом Антония и Клеопатры в 31 г. до н.э. Другой поэт в","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"1825 года воспроизводит эти слова в стихотворении «19 октября»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"(Nunc est bibendum) — Теперь надо выпить — так начинается ода Горация в честь победы императора Августа над объединенным флотом Антония и Клеопатры в 31 г. до н.э. Другой поэт в","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"1825 года воспроизводит эти слова в стихотворении «19 октября»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":2}
+{"e":"OnThemeDeleted","themeIndex":2}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":3}
+{"e":"OnThemeDeleted","themeIndex":3}
+{"e":"OnThemeSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Была равна 1\\10 версты","1\\10 версты","Десятая часть версты"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"По этой причине русская мера площади, равная 50х50 саженям, получила название «десятина»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"По этой причине русская мера площади, равная 50х50 саженям, получила название «десятина»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":2}
+{"e":"OnThemeDeleted","themeIndex":2}
+{"e":"OnThemeSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Экологически чистый"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 1977 году в ФРГ появился появился новый знак под названием «голубой ангел», который за короткое время получили около трех тысяч производителей. Какой продукт мог их получить?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1977 году в ФРГ появился появился новый знак под названием «голубой ангел», который за короткое время получили около трех тысяч производителей. Какой продукт мог их получить?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"OnThemeSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Эванжелиста Торричелли","Торричелли"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот итальянский ученый изобрел ртутный термометр и объяснил его действие существованием","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"атмосферного давления","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот итальянский ученый изобрел ртутный термометр и объяснил его действие существованием","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"атмосферного давления","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"OnThemeSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["сэр Томас Мор"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В последние годы Ватикан нашел святых покровителей политикам и мотоциклистам. Покровителем мотоциклистов стал ирландский монах-паломник Колумбан. Как зовут того англичанина, который стал покровителем политиков?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В последние годы Ватикан нашел святых покровителей политикам и мотоциклистам. Покровителем мотоциклистов стал ирландский монах-паломник Колумбан. Как зовут того англичанина, который стал покровителем политиков?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Пиво"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Гиппократ посвятил ему целую книгу. Римский консул и ученый Плиний Младший писал о 195 его сортах, а сами римляне называли его «германским вином»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Гиппократ посвятил ему целую книгу. Римский консул и ученый Плиний Младший писал о 195 его сортах, а сами римляне называли его «германским вином»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":530,"stage":"None"}

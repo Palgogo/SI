@@ -32,6 +32,22 @@ internal sealed class GoldenTraceTests
         }
     }
 
+    /// <summary>
+    /// The other policies run with Classic rules only: they test the engine's pauses and moves, not the rules.
+    /// </summary>
+    private static IEnumerable<TestCaseData> PolicyCases()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "Packs");
+
+        foreach (var pack in Directory.GetFiles(folder, "*.siq").Select(Path.GetFileName).Order(StringComparer.Ordinal))
+        {
+            foreach (var policy in TracePolicy.All.Where(p => p != TracePolicy.Pass))
+            {
+                yield return new TestCaseData(pack, policy.Name).SetName($"Policy({pack}, {policy.Name})");
+            }
+        }
+    }
+
     private static GameRules RulesFor(string name) => Presets.First(p => p.Name == name).Rules;
 
     private static string GoldenFolder([CallerFilePath] string source = "") => Path.Combine(Path.GetDirectoryName(source)!, "Golden");
@@ -48,10 +64,27 @@ internal sealed class GoldenTraceTests
     }
 
     [TestCaseSource(nameof(Cases))]
-    public void Golden(string pack, string rulesName)
+    public void Golden(string pack, string rulesName) =>
+        Compare(TraceDriver.Run(Path.Combine(PacksFolder, pack), RulesFor(rulesName), rulesName), $"{Path.GetFileNameWithoutExtension(pack)}.{rulesName}.jsonl");
+
+    [TestCaseSource(nameof(PolicyCases))]
+    public void Policy(string pack, string policyName)
     {
-        var lines = TraceDriver.Run(Path.Combine(PacksFolder, pack), RulesFor(rulesName), rulesName);
-        var file = Path.Combine(GoldenFolder(), $"{Path.GetFileNameWithoutExtension(pack)}.{rulesName}.jsonl");
+        var policy = TracePolicy.All.First(p => p.Name == policyName);
+        var lines = TraceDriver.Run(Path.Combine(PacksFolder, pack), WellKnownGameRules.Classic, "Classic", policy);
+        Compare(lines, $"{Path.GetFileNameWithoutExtension(pack)}.Classic.{policyName}.jsonl");
+    }
+
+    [TestCaseSource(nameof(PackNames))]
+    public void PackageModel(string pack) =>
+        Compare(PackageModelDump.Run(Path.Combine(PacksFolder, pack)), $"{Path.GetFileNameWithoutExtension(pack)}.model.jsonl", isTrace: false);
+
+    private static IEnumerable<string> PackNames() =>
+        Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Packs"), "*.siq").Select(p => Path.GetFileName(p)!).Order(StringComparer.Ordinal);
+
+    private static void Compare(IReadOnlyList<string> lines, string fileName, bool isTrace = true)
+    {
+        var file = Path.Combine(GoldenFolder(), fileName);
 
         if (Environment.GetEnvironmentVariable("UPDATE_GOLDEN") == "1")
         {
@@ -60,7 +93,7 @@ internal sealed class GoldenTraceTests
             return;
         }
 
-        Assert.That(File.Exists(file), Is.True, $"No golden file {file}; run with UPDATE_GOLDEN=1");
+        Assert.That(File.Exists(file), Is.True, $"No golden file {fileName}; run with UPDATE_GOLDEN=1 and review the diff");
         var expected = File.ReadAllText(file).TrimEnd('\n').Split('\n');
 
         for (var i = 0; i < Math.Max(expected.Length, lines.Count); i++)
@@ -70,8 +103,16 @@ internal sealed class GoldenTraceTests
 
             if (want != got)
             {
-                Assert.Fail($"{Path.GetFileName(file)} line {i + 1}\nexpected: {want}\nactual:   {got}");
+                // Two lines before the difference show where in the game it happened
+                var context = string.Join("\n", lines.Skip(Math.Max(0, i - 2)).Take(Math.Min(i, 2)).Select(l => "  " + l));
+                Assert.Fail($"{fileName} line {i + 1}\nbefore:\n{context}\nexpected: {want}\nactual:   {got}\n" +
+                    "If the change is intended, run with UPDATE_GOLDEN=1 and commit the diff with the reason.");
             }
+        }
+
+        if (!isTrace)
+        {
+            return;
         }
 
         Assert.That(lines[^1], Does.StartWith("{\"e\":\"driver.end\"").Or.StartWith("{\"e\":\"driver.error\""));
@@ -93,11 +134,20 @@ internal sealed class GoldenTraceTests
 
         foreach (var pack in Directory.GetFiles(packs!, "*.siq").Order(StringComparer.Ordinal))
         {
+            var stem = Path.GetFileNameWithoutExtension(pack);
+            void save(string file, IReadOnlyList<string> lines) => File.WriteAllText(Path.Combine(output!, file), string.Join('\n', lines) + "\n");
+
             foreach (var (name, rules) in Presets)
             {
-                var lines = TraceDriver.Run(pack, rules, name);
-                File.WriteAllText(Path.Combine(output!, $"{Path.GetFileNameWithoutExtension(pack)}.{name}.jsonl"), string.Join('\n', lines) + "\n");
+                save($"{stem}.{name}.jsonl", TraceDriver.Run(pack, rules, name));
             }
+
+            foreach (var policy in TracePolicy.All.Where(p => p != TracePolicy.Pass))
+            {
+                save($"{stem}.Classic.{policy.Name}.jsonl", TraceDriver.Run(pack, WellKnownGameRules.Classic, "Classic", policy));
+            }
+
+            save($"{stem}.model.jsonl", PackageModelDump.Run(pack));
         }
     }
 }

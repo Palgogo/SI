@@ -21,15 +21,47 @@ Shared shapes:
 - `range` (a `NumberSet`): `{"min","max","step"}`, or `null`.
 - Enums are written by name (`"SelectByPlayer"`, `"Completed"`).
 
-## Policy
+## Policies
 
-- Options: `ShowRight`, `PlaySpecials`, `IsPressMode`, `IsMultimediaPressMode` all `true`.
-- Nobody presses a button: every question-level `bool` method returns `false`.
-- `ShouldPlayRoundWithRemovableThemes` returns `true`; `OnQuestionEnd` returns `false`.
-- Question selection: the option with the lowest theme index, then the lowest question index.
-- Theme deletion: the lowest theme index the driver has not deleted yet.
-- Rules presets: `Classic` and `Simple` from `WellKnownGameRules`.
-- At most 200,000 `MoveNext` steps.
+Unless a policy says otherwise, the engine options are `ShowRight`, `PlaySpecials`, `IsPressMode`,
+`IsMultimediaPressMode` all `true` and `PlayAllQuestionsInFinalRound` `false`. `ShouldPlayRoundWithRemovableThemes` returns `true`, `OnQuestionEnd` returns `false`, and at most 200,000 moves.
+
+| Policy | Rules | Question-level `bool` | Choices | Moves | Golden file |
+|---|---|---|---|---|---|
+| `Pass` | `Classic`, `Simple` | `false` (go on) | lowest index | `MoveNext` only | `<pack>.<rules>.jsonl` |
+| `Wait` | `Classic` | `true` (pause) | lowest index | `MoveNext` only | `<pack>.Classic.Wait.jsonl` |
+| `Seeded` | `Classic` | `false` | random, seed 20261225 | `MoveNext` only | `<pack>.Classic.Seeded.jsonl` |
+| `Navigate` | `Classic` | `false` | random, seed 7 | random, see below | `<pack>.Classic.Navigate.jsonl` |
+| `Plain` | `Classic` | `false` | lowest index | `MoveNext` only | `<pack>.Classic.Plain.jsonl` |
+| `TextPress` | `Classic` | `false` | lowest index | `MoveNext` only | `<pack>.Classic.TextPress.jsonl` |
+
+`Plain` options: every option `false` except `PlayAllQuestionsInFinalRound` `true` (no false starts, so buttons open
+with `OnButtonPressStart`). `TextPress` options: the defaults with `IsMultimediaPressMode` `false`.
+
+- Lowest index: the option with the lowest theme index, then the lowest question index. For theme deletion, the lowest
+  theme index that neither the driver nor the engine (`OnThemeDeleted`) has removed.
+- Random: SplitMix64 (Vigna) seeded with `seed XOR FNV-1a-64(UTF-8 bytes of the pack file name)`. `Below(n)` is
+  `next() mod n`. Options are sorted as for "lowest index" first, then one is taken by `Below(count)`.
+- Navigate moves: before each step draw `roll = Below(100)`.
+  `0-2`: `MoveBack` then `MoveNext` (as SImulator's Back button). `3-4`: if the stage is `Question`, `MoveToAnswer`;
+  then `MoveNext` (as a right answer in SImulator). `5`: `MoveNextRound`. Otherwise `MoveNext`.
+  Each non-`MoveNext` move is written as `driver.move` before it runs.
+- `driver.start` for `Pass` has only `pack` and `rules` (it predates policies); the others add `policy` and `seed`
+  (the policy seed, before mixing).
+
+## Engine contract
+
+Behaviour pinned by `EngineContractTests`, which the traces rely on:
+
+- `MoveToAnswer` outside the `Question` stage throws `InvalidOperationException`.
+- `MoveNextRound` before the first `MoveNext` returns `false` and calls nothing.
+- `MoveNextRound` during a question calls `OnRoundEnd` with `Manual` and **no** `OnQuestionEnd` or `OnQuestionAborted`.
+- Pausing changes nothing: the `Wait` trace without `ret`, `steps`, `policy` and `seed` equals the `Pass` trace.
+
+Rules checked on every trace (`TraceInvariantTests`): one `OnPackage` first and one `OnPackageEnd` last; the game ends
+at stage `None`; the driver selects only offered questions; with forward-only policies no question is offered twice
+in a round, questions do not overlap and every round that starts ends; an open question is closed only by its end,
+an abort, or a `Manual` round end.
 
 ## Driver events
 
@@ -89,6 +121,23 @@ Shared shapes:
 | `OnRightAnswerOption` | `rightOptionLabel`, `ret` |
 | `OnRightAnswerPoint` | `rightAnswer`, `ret` |
 | `OnAnswerStart` | none |
+
+## Package model
+
+`<pack>.model.jsonl` is what `SIPackages` reads, independent of any game. Lines, in this order:
+
+| Line | Fields |
+|---|---|
+| `package` | `name`, `version`, `restriction`, `publisher`, `difficulty`, `date`, `language`, `logo`, `authors`, `tags`, `info`, `rounds` |
+| `files` | `images`, `audio`, `video`, `html`: file names in each collection, sorted by ordinal comparison |
+| `round` | `r`, `name`, `type`, `info`, `themes` (count) |
+| `theme` | `r`, `t`, `name`, `info`, `questions` (count) |
+| `question` | `r`, `t`, `q`, `price`, `typeName`, `parameters`, `right`, `wrong`, `script` (step types or `null`), `info` |
+| `error` | `type`: the only line when loading throws |
+
+- `info`: `{"authors","sources","comments"}`.
+- `parameters`: in `content.xml` order, each `{"name","type","isRef","simple","content","group","numbers"}`;
+  `content` is an array of `item`, `group` nested parameters, `numbers` a `range`; absent values are `null`.
 
 ## Not covered
 

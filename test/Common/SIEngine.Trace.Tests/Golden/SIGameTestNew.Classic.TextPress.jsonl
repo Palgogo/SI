@@ -1,0 +1,402 @@
+{"e":"driver.start","pack":"SIGameTestNew.siq","rules":"Classic","policy":"TextPress","seed":null}
+{"e":"OnPackage","name":"Тестовый пакет SIGame","rounds":2}
+{"e":"OnGameThemes","themes":["Вопросы разных типов","Дополнительно","Контент вопросов","Тема 1","Тема 2","Тема 3"]}
+{"e":"OnRound","name":"1","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["Вопросы разных типов","Контент вопросов","Дополнительно"]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["А это правильный ответ"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Это текст вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Это текст вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"А это правильный ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"А это правильный ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Это комментарий к вопросу. Он будет показан на экране по окончании вопроса","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"stake","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ","Альтернативный ответ для зачёта человеком/компьютером"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Это вопрос со ставкой. На него отвечает тот, кто сделает самую большую ставку. Ва-банк (All-in) перекрывается только большим ва-банком","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Это вопрос со ставкой. На него отвечает тот, кто сделает самую большую ставку. Ва-банк (All-in) перекрывается только большим ва-банком","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"Новая тема","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":2000,"max":2000,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":2000,"max":2000,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с секретом отдаётся любому игроку, и тот обязан на него отвечать. У него могут быть изменены тема и стоимость. Иногда его можно отдать себе. Тема и стоимость могут быть объявлены до или после отдачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с секретом отдаётся любому игроку, и тот обязан на него отвечать. У него могут быть изменены тема и стоимость. Иногда его можно отдать себе. Тема и стоимость могут быть объявлены до или после отдачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,3],[0,4],[0,5],[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"Новая тема","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":0,"max":0,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":0,"max":0,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Стоимость вопроса может выбираться получившим вопрос игроком. В данном вопросе задан выбор между минимальной и максимальной стоимостями вопросов в раунде","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Стоимость вопроса может выбираться получившим вопрос игроком. В данном вопросе задан выбор между минимальной и максимальной стоимостями вопросов в раунде","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[0,5],[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"any","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"Новая тема","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":100,"max":1000,"step":200},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":100,"max":1000,"step":200},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Указанная здесь стоимость позволяет выбирать числа от 100 до 1000 с шагом 200. То есть можно выбрать стоимость из вариантов: 100, 300, 500, 700, 900","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Указанная здесь стоимость позволяет выбирать числа от 100 до 1000 с шагом 200. То есть можно выбрать стоимость из вариантов: 100, 300, 500, 700, 900","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,5],[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":5}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":5}
+{"e":"OnQuestionType","typeName":"secretPublicPrice","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetTheme","themeName":"Новая тема","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":100,"max":500,"step":400},"ret":false}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":100,"max":500,"step":400},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Здесь выбирать в качестве допустимых значений можно только крайние числа: 100 или 500","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Здесь выбирать в качестве допустимых значений можно только крайние числа: 100 или 500","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,6],[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":6}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":6}
+{"e":"OnQuestionType","typeName":"secretNoQuestion","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":[""]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnAnnouncePrice","range":{"min":700,"max":700,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":700,"max":700,"step":0},"ret":false}
+{"e":"OnAccept","ret":false}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,7],[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":7}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":7}
+{"e":"OnQuestionType","typeName":"noRisk","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetAnswerer","mode":"current","select":null,"stakeVisibility":null,"ret":false}
+{"e":"OnSetPrice","mode":"multiply","range":null,"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос задаётся открывшему его игроку. В случае успеха он заработает удвоенную стоимость вопроса, в случае неуспеха - не потеряет ничего","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос задаётся открывшему его игроку. В случае успеха он заработает удвоенную стоимость вопроса, в случае неуспеха - не потеряет ничего","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,9],[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":9}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":9}
+{"e":"OnQuestionType","typeName":"custom","isDefault":false}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,10],[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":10}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":10}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет стоимость своей ставки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет стоимость своей ставки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,11],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":11}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":11}
+{"e":"OnQuestionType","typeName":"forAll","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ"]}
+{"e":"OnSetAnswerer","mode":"all","select":null,"stakeVisibility":null,"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет номинальную стоимость вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На вопрос отвечают все игроки в закрытом режиме. По итогам каждый игрок заработает или потеряет номинальную стоимость вопроса","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["А это обычный ответ"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Это обычный текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Это обычный текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"А это обычный ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"А это обычный ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Это устный текст. Он появится в игре как реплика ведущего","isRef":false,"placement":"replic","duration":0,"waitForFinish":true},{"type":"text","value":"А это второй фрагмент вопроса. Вопрос может состоять из нескольких фрагментов различных типов, следующих друг за другом. Можно указать длительность фрагмента в секундах (здесь - 8 секунд)","isRef":false,"placement":"screen","duration":8000,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Это устный текст. Он появится в игре как реплика ведущего","isRef":false,"placement":"replic","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"А это второй фрагмент вопроса. Вопрос может состоять из нескольких фрагментов различных типов, следующих друг за другом. Можно указать длительность фрагмента в секундах (здесь - 8 секунд)","isRef":false,"placement":"screen","duration":8000,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,2],[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Изображение"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Устный комментарий для изображения","isRef":false,"placement":"replic","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Устный комментарий для изображения","isRef":false,"placement":"replic","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Изображение","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Изображение","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,3],[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Аудио"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,4],[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Видео"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,5],[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":5}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":5}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Текст + звук"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Текст","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Текст + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Текст + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Обратите внимание, что у текста установлен дополнительный атрибут, за счёт которого игра не ждёт окончания чтения текста, а сразу запускает проигрывание звука","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,6],[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":6}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":6}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Изображение + звук"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Изображение + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Изображение + звук","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,7],[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":7}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":7}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Текстовый ответ тоже стоит задать для проверки компьютером"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"А в этом вопросе медиа содержится в ответе","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"А в этом вопросе медиа содержится в ответе","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,8],[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":8}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":8}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с ответом в виде аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с ответом в виде аудио","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"audio","value":"sample-3s.mp3","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,9],[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":9}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":9}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с ответом в виде видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с ответом в виде видео","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"video","value":"Big_Buck_Bunny_1080_10s_1MB.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,10],[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":10}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":10}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Несколько изображений на экране"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"image","value":"9932ea14-28f9-4265-92c3-4fe960341b2d.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"b5937963-3512-48c0-a65a-f13b0280737c.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"07281bfc-9469-43ec-bbb3-9f7dbd2efef5.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"fdf0d0fd-b9d0-48d4-be9d-dea2fcf39cfc.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"9932ea14-28f9-4265-92c3-4fe960341b2d.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"b5937963-3512-48c0-a65a-f13b0280737c.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"07281bfc-9469-43ec-bbb3-9f7dbd2efef5.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"fdf0d0fd-b9d0-48d4-be9d-dea2fcf39cfc.jpeg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Несколько изображений на экране","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Несколько изображений на экране","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,11],[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":11}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":11}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Текст под изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"sample-boat-400x300.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Текст под изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,12],[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":12}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":12}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Текст над изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"answer.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Текст над изображением","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"answer.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,13],[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":13}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":13}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ответ"]}
+{"e":"OnButtonPressStart","ret":false}
+{"e":"OnContentStart","content":[{"type":"html","value":"test.html","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"html","value":"test.html","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,0],[2,1]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["C"]}
+{"e":"OnAnswerOptions","options":[{"label":"A","content":{"type":"text","value":"Вариант 1","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}},{"label":"B","content":{"type":"text","value":"Вариант 2","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}},{"label":"C","content":{"type":"text","value":"Вариант 3","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}},{"label":"D","content":{"type":"text","value":"Вариант 4","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}}],"screens":[[{"type":"text","value":"Вопрос с вариантами ответа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]],"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с вариантами ответа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с вариантами ответа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswerOption","rightOptionLabel":"C","ret":false}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[2,1]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["100"]}
+{"e":"OnNumericAnswerType","deviation":5,"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос с числовым ответом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос с числовым ответом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"100","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"100","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
+{"e":"OnRound","name":"Финал","strategy":"RemoveOtherThemes"}
+{"e":"OnFinalThemes","themes":["Тема 1","Тема 2","Тема 3"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"OnThemeSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Ответ финала 3"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вопрос финала 3","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вопрос финала 3","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ответ финала 3","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ответ финала 3","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":174,"stage":"None"}

@@ -9,10 +9,12 @@ namespace SIEngine.Trace.Tests;
 
 /// <summary>
 /// Records every call of both engine handler interfaces as one JSON line (see FORMAT.md).
-/// Every question-level <see cref="bool" /> method returns <c>false</c>: nobody presses a button.
+/// Every question-level <see cref="bool" /> method returns the policy value: <c>false</c> goes on, <c>true</c> pauses.
 /// </summary>
-internal sealed class TraceRecorder : ISIEnginePlayHandler, IQuestionEnginePlayHandler
+internal sealed class TraceRecorder(bool ret = false) : ISIEnginePlayHandler, IQuestionEnginePlayHandler
 {
+    private readonly bool _ret = ret;
+
     public List<string> Lines { get; } = [];
 
     public IReadOnlyCollection<(int, int)>? SelectionOptions { get; set; }
@@ -22,6 +24,11 @@ internal sealed class TraceRecorder : ISIEnginePlayHandler, IQuestionEnginePlayH
     public Action<int>? DeleteCallback { get; set; }
 
     public IReadOnlyList<string> FinalThemes { get; private set; } = [];
+
+    /// <summary>
+    /// Themes the engine reported as deleted, so the driver does not choose them again.
+    /// </summary>
+    public HashSet<int> DeletedThemes { get; } = [];
 
     /// <summary>
     /// Plain UTF-8 text: only quote, backslash and control characters are escaped (FORMAT.md).
@@ -65,12 +72,18 @@ internal sealed class TraceRecorder : ISIEnginePlayHandler, IQuestionEnginePlayH
 
     public bool ShouldPlayRoundWithRemovableThemes() => WriteRet(new { e = "ShouldPlayRoundWithRemovableThemes", ret = true }, true);
 
-    public void OnRoundThemes(IReadOnlyList<Theme> themes, IRoundTableController tableController) =>
-        Write(new { e = "OnRoundThemes", themes = themes.Select(t => t.Name).ToArray() });
+    public void OnRoundThemes(IReadOnlyList<Theme> themes, IRoundTableController tableController)
+    {
+        // A final round may announce its themes here instead of OnFinalThemes (PlayAllQuestionsInFinalRound)
+        FinalThemes = themes.Select(t => t.Name).ToArray();
+        DeletedThemes.Clear();
+        Write(new { e = "OnRoundThemes", themes = FinalThemes });
+    }
 
     public void OnFinalThemes(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay)
     {
         FinalThemes = themes.Select(t => t.Name).ToArray();
+        DeletedThemes.Clear();
         Write(new { e = "OnFinalThemes", themes = FinalThemes, willPlayAllThemes, isFirstPlay });
     }
 
@@ -94,7 +107,11 @@ internal sealed class TraceRecorder : ISIEnginePlayHandler, IQuestionEnginePlayH
         Write(new { e = "AskForThemeDelete" });
     }
 
-    public void OnThemeDeleted(int themeIndex) => Write(new { e = "OnThemeDeleted", themeIndex });
+    public void OnThemeDeleted(int themeIndex)
+    {
+        DeletedThemes.Add(themeIndex);
+        Write(new { e = "OnThemeDeleted", themeIndex });
+    }
 
     public void OnThemeSelected(int themeIndex, int questionIndex) => Write(new { e = "OnThemeSelected", themeIndex, questionIndex });
 
@@ -123,44 +140,44 @@ internal sealed class TraceRecorder : ISIEnginePlayHandler, IQuestionEnginePlayH
             e = "OnAnswerOptions",
             options = answerOptions.Select(o => new { label = o.Label, content = Item(o.Content) }).ToArray(),
             screens = screenContentSequence.Select(s => s.Select(Item).ToArray()).ToArray(),
-            ret = false,
-        }, false);
+            ret = _ret,
+        }, _ret);
 
-    public bool OnNumericAnswerType(int deviation) => WriteRet(new { e = "OnNumericAnswerType", deviation, ret = false }, false);
+    public bool OnNumericAnswerType(int deviation) => WriteRet(new { e = "OnNumericAnswerType", deviation, ret = _ret }, _ret);
 
-    public bool OnPointAnswerType(double deviation) => WriteRet(new { e = "OnPointAnswerType", deviation, ret = false }, false);
+    public bool OnPointAnswerType(double deviation) => WriteRet(new { e = "OnPointAnswerType", deviation, ret = _ret }, _ret);
 
-    public bool OnClientAnswerType() => WriteRet(new { e = "OnClientAnswerType", ret = false }, false);
+    public bool OnClientAnswerType() => WriteRet(new { e = "OnClientAnswerType", ret = _ret }, _ret);
 
     public void OnQuestionContent(IReadOnlyCollection<ContentItem> content, bool isLast) =>
         Write(new { e = "OnQuestionContent", content = content.Select(Item).ToArray(), isLast });
 
     public void OnAskAnswer(string mode, int duration) => Write(new { e = "OnAskAnswer", mode, duration });
 
-    public bool OnButtonPressStart() => WriteRet(new { e = "OnButtonPressStart", ret = false }, false);
+    public bool OnButtonPressStart() => WriteRet(new { e = "OnButtonPressStart", ret = _ret }, _ret);
 
     public bool OnSetAnswerer(string mode, string? select, string? stakeVisibility) =>
-        WriteRet(new { e = "OnSetAnswerer", mode, select, stakeVisibility, ret = false }, false);
+        WriteRet(new { e = "OnSetAnswerer", mode, select, stakeVisibility, ret = _ret }, _ret);
 
-    public bool OnAnnouncePrice(NumberSet availableRange) => WriteRet(new { e = "OnAnnouncePrice", range = Range(availableRange), ret = false }, false);
+    public bool OnAnnouncePrice(NumberSet availableRange) => WriteRet(new { e = "OnAnnouncePrice", range = Range(availableRange), ret = _ret }, _ret);
 
     public bool OnSetPrice(string mode, NumberSet? availableRange) =>
-        WriteRet(new { e = "OnSetPrice", mode, range = Range(availableRange), ret = false }, false);
+        WriteRet(new { e = "OnSetPrice", mode, range = Range(availableRange), ret = _ret }, _ret);
 
-    public bool OnSetTheme(string themeName) => WriteRet(new { e = "OnSetTheme", themeName, ret = false }, false);
+    public bool OnSetTheme(string themeName) => WriteRet(new { e = "OnSetTheme", themeName, ret = _ret }, _ret);
 
-    public bool OnAccept() => WriteRet(new { e = "OnAccept", ret = false }, false);
+    public bool OnAccept() => WriteRet(new { e = "OnAccept", ret = _ret }, _ret);
 
-    public bool OnRightAnswer() => WriteRet(new { e = "OnRightAnswer", ret = false }, false);
+    public bool OnRightAnswer() => WriteRet(new { e = "OnRightAnswer", ret = _ret }, _ret);
 
     public void OnContentStart(IReadOnlyList<ContentItem> contentItems, Action<int> moveToContentCallback) =>
         Write(new { e = "OnContentStart", content = contentItems.Select(Item).ToArray() });
 
     public void OnSimpleRightAnswerStart() => Write(new { e = "OnSimpleRightAnswerStart" });
 
-    public bool OnRightAnswerOption(string rightOptionLabel) => WriteRet(new { e = "OnRightAnswerOption", rightOptionLabel, ret = false }, false);
+    public bool OnRightAnswerOption(string rightOptionLabel) => WriteRet(new { e = "OnRightAnswerOption", rightOptionLabel, ret = _ret }, _ret);
 
-    public bool OnRightAnswerPoint(string rightAnswer) => WriteRet(new { e = "OnRightAnswerPoint", rightAnswer, ret = false }, false);
+    public bool OnRightAnswerPoint(string rightAnswer) => WriteRet(new { e = "OnRightAnswerPoint", rightAnswer, ret = _ret }, _ret);
 
     public void OnAnswerStart() => Write(new { e = "OnAnswerStart" });
 }
