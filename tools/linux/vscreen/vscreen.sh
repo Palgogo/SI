@@ -125,7 +125,12 @@ for _ in $(seq 60); do "$HERE/ui.py" "$APP_PID" list 2>/dev/null | grep -q "STAR
 echo "SImulator pid $APP_PID, $ENV, board: $BOARD, shots: $OUT"
 
 place_board() {
-  if [[ $ENV == x11 ]]; then sleep 3; echo "board on the right X monitor"; return; fi
+  if [[ $ENV == x11 ]]; then
+    sleep 3
+    xrandr --listmonitors | sed 's/^/  /'
+    xwininfo -root -tree | grep -E '"(Game table|SImulator)' | sed 's/^ */  window /'
+    return
+  fi
   # Wayland does not let the app pick the monitor, so the script moves the window itself
   local addr ws
   for _ in $(seq 20); do
@@ -144,7 +149,7 @@ start_browser() {
   [[ -n $CHROME ]] || { echo "No chromium or google-chrome" >&2; return 1; }
   for _ in $(seq 20); do [[ -s $RUN/url ]] && break; sleep 0.5; done
   [[ -s $RUN/url ]] || { echo "The app did not open the browser board" >&2; return 1; }
-  setsid "$CHROME" --headless=new --no-first-run --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" about:blank > "$RUN/chromium.log" 2>&1 &
+  setsid "$CHROME" --headless=new --no-first-run ${CI:+--no-sandbox} --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" about:blank > "$RUN/chromium.log" 2>&1 &
   CHR_PID=$!
   for _ in $(seq 40); do curl -s "http://127.0.0.1:$CDP/json/list" >/dev/null && break; sleep 0.25; done
   VS_DIR=$RUN VS_CDP_PORT=$CDP node "$HERE/board-cdp.mjs" > "$RUN/cdp.log" 2>&1 &
@@ -163,7 +168,9 @@ shot() {
   elif [[ $ENV == hyprland ]]; then
     grim -o "$MON" "$OUT/$1.png"
   else
-    import -window root -crop 1920x1080+1920+0 +repage "$OUT/$1.png"
+    import -window root "$RUN/root.png"
+    convert "$RUN/root.png" -crop 1920x1080+1920+0 +repage "$OUT/$1.png"
+    [[ -n ${KEEP_LOG:-} ]] && convert "$RUN/root.png" -resize 50% "$OUT/$1-whole.png"
   fi
   echo "shot $OUT/$1.png"
 }
