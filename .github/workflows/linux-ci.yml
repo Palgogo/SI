@@ -1,0 +1,36 @@
+name: Linux build and tests
+
+on:
+  push:
+    branches: [ "linux", "linux-*" ]
+  pull_request:
+    branches: [ "linux" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Shell syntax
+      run: bash -n deploy/linux/sigame deploy/linux/open-board deploy/linux/build-archive.sh
+    - name: Build SImulator for Linux
+      run: dotnet build src/SImulator/SImulator.Avalonia/SImulator.Avalonia.csproj -c Release
+    - name: Test SImulator.ViewModel
+      run: dotnet test test/SImulator/SImulator.ViewModel.Tests/SImulator.ViewModel.Tests.csproj
+    - name: Test SIPackages
+      run: dotnet test test/Common/SIPackages.Tests/SIPackages.Tests.csproj
+    - name: Test SIEngine.Core
+      run: dotnet test test/Common/SIEngine.Core.Tests/SIEngine.Core.Tests.csproj
+    - name: Test SIEngine
+      run: dotnet test test/Common/SIEngine.Tests/SIEngine.Tests.csproj

@@ -65,5 +65,6 @@ Based on upstream commit `b5a50fb7`.
 
 With the .NET 10 SDK: `deploy/linux/build-archive.sh`, then `makepkg -f` in `deploy/linux`.
 A pushed tag `linux-v<version>` builds both files on GitHub and publishes a release.
+Tests: `dotnet test test/SImulator/SImulator.ViewModel.Tests/SImulator.ViewModel.Tests.csproj`, and the same for `test/Common/SIPackages.Tests`, `SIEngine.Core.Tests` and `SIEngine.Tests`. GitHub runs all four on every push to `linux`.
 
 All screenshots are in [`screenshots`](screenshots). They use a demo pack made for this page.
