@@ -127,125 +127,51 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Люди какой профессии говорят словосочетание «персидский правитель» и «неприличное слово»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":2,"price":900}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Джеймс Уатт","Уатт","Ватт"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"any","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"ВЕЛИКИЕ ИЗОБРЕТАТЕЛИ","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":0,"max":0,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":0,"max":0,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно он был ключевой фигурой в Промышленной революции — шотландец, изобретатель паровой машины","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно он был ключевой фигурой в Промышленной революции — шотландец, изобретатель паровой машины","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Люди какой профессии говорят словосочетание «персидский правитель» и «неприличное слово»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Люди какой профессии говорят словосочетание «персидский правитель» и «неприличное слово»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Шахматисты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Шахматисты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["РАГС"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Как называются современные учреждения для регистрации брака, рождения и смерти на Украине?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Как называются современные учреждения для регистрации брака, рождения и смерти на Украине?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":300}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":0,"price":300}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":1,"price":600}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Грэм и Александр","Александр и Грэм"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Назовите имена двух «зеленых» писателей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Назовите имена двух «зеленых» писателей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Slanguage","Сленгвидж","Спереди s"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Добавьте букву к английскому слову «language», чтоб получилось шутливое название сленга (и назовите это название)","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Добавьте букву к английскому слову «language», чтоб получилось шутливое название сленга (и назовите это название)","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Грэм и Александр","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Грэм и Александр","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"Грин","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnContentStart","content":[{"type":"text","value":"Slanguage","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Slanguage","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Эвглена зеленая","Зелёная эвглена"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Название этого одноклеточного состоит из двух слов, второе из которых — четвертый цвет радуги","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Название этого одноклеточного состоит из двух слов, второе из которых — четвертый цвет радуги","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Овидий"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот древнеримский поэт, живший на рубеже нашей и не нашей эр начал свою «Науку любви», когда ему не было и 20; завершал стихотворное исследование поисками «Лекарства от любви», когда ему было уже 45","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот древнеримский поэт, живший на рубеже нашей и не нашей эр начал свою «Науку любви», когда ему не было и 20; завершал стихотворное исследование поисками «Лекарства от любви», когда ему было уже 45","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эвглена зеленая","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эвглена зеленая","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Овидий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Овидий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Всё обо всём"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Ничего ни о чём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Ничего ни о чём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Всё обо всём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Всё обо всём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["РейганОМика"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Экономические реформы в США 80-х гг. получили такое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Экономические реформы в США 80-х гг. получили такое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"РейганОМика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"РейганОМика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сергей Есенин","Есенин"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Я — беспечный парень. Ничего не надо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Я — беспечный парень. Ничего не надо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Сергей Есенин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Сергей Есенин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"secretPublicPrice","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Го"]}
-{"e":"OnSetTheme","themeName":"ЯПОНИЯ","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":1700,"max":1700,"step":0},"ret":false}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":1700,"max":1700,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно так называются японские шашки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно так называются японские шашки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Го","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Го","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Жаргон"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Этим французским словом Даль заменяет название циркона","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Этим французским словом Даль заменяет название циркона","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Жаргон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Жаргон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,4],[5,1],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -258,14 +184,20 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"«Узник замка Иф»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"«Узник замка Иф»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,4],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":2,"price":900}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,4],[5,1],[5,3]]}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Николай Гумилёв","Гумилёв"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Я конквистадор в панцире железном","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Я конквистадор в панцире железном","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Николай Гумилёв","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Николай Гумилёв","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -278,60 +210,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Игорь Северянин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Игорь Северянин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,4],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шахматисты"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Люди какой профессии говорят словосочетание «персидский правитель» и «неприличное слово»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Люди какой профессии говорят словосочетание «персидский правитель» и «неприличное слово»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Шахматисты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Шахматисты","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,4],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Вцепиться бы братцу в харю, да раздереть рыло по уши»"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Объять бы сестрино лицо да слепить уста поцелуем»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Объять бы сестрино лицо да слепить уста поцелуем»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Вцепиться бы братцу в харю, да раздереть рыло по уши»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Вцепиться бы братцу в харю, да раздереть рыло по уши»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"Фонвизин,«Недоросль»","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[4,0],[4,1],[4,4],[5,1],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Лейтенант КолОМбо","КолОМбо"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Его главные атрибуты — старая машина, мятый плащ и жена, которую никто никогда не видел","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Его главные атрибуты — старая машина, мятый плащ и жена, которую никто никогда не видел","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Лейтенант КолОМбо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Лейтенант КолОМбо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[2,4],[3,1],[3,2],[4,0],[4,1],[4,4],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Фишер"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Кто ходил белыми в песне В. Высоцкого «Честь шахматной короны»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Кто ходил белыми в песне В. Высоцкого «Честь шахматной короны»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Фишер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Фишер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[2,3],[3,1],[3,2],[4,0],[4,1],[4,4],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":2,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"stake","isDefault":false}
@@ -345,70 +224,110 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Кровавого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Кровавого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[3,1],[3,2],[4,0],[4,1],[4,4],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Не хочу учиться, а хочу жениться"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Изъявляю желание пополнять свой интеллектуальный багаж, в то же время не согласен стеснять себя узами брака","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Изъявляю желание пополнять свой интеллектуальный багаж, в то же время не согласен стеснять себя узами брака","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Всё обо всём"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ничего ни о чём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ничего ни о чём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Всё обо всём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Всё обо всём","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Лейтенант КолОМбо","КолОМбо"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Его главные атрибуты — старая машина, мятый плащ и жена, которую никто никогда не видел","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Его главные атрибуты — старая машина, мятый плащ и жена, которую никто никогда не видел","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Лейтенант КолОМбо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Лейтенант КолОМбо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":2,"price":900}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,4],[1,0],[1,2],[1,3],[2,0],[3,1],[3,2],[4,0],[4,1],[4,4],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":300}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Александр Розенбаум","Розенбаум","Шуфутинский"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Я, как жену, порой ласкал удачу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Я, как жену, порой ласкал удачу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["РейганОМика"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Экономические реформы в США 80-х гг. получили такое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Экономические реформы в США 80-х гг. получили такое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Александр Розенбаум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Александр Розенбаум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"РейганОМика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"РейганОМика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[1,0],[1,2],[1,3],[2,0],[3,1],[3,2],[4,0],[4,1],[4,4],[5,3]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,0],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,3]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Овидий"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Этот древнеримский поэт, живший на рубеже нашей и не нашей эр начал свою «Науку любви», когда ему не было и 20; завершал стихотворное исследование поисками «Лекарства от любви», когда ему было уже 45","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот древнеримский поэт, живший на рубеже нашей и не нашей эр начал свою «Науку любви», когда ему не было и 20; завершал стихотворное исследование поисками «Лекарства от любви», когда ему было уже 45","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Зеленого","Зеленый"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Оттенки какого цвета получатся, если смешать синий и желтый цвета?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Оттенки какого цвета получатся, если смешать синий и желтый цвета?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Овидий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Овидий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Зеленого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Зеленого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[1,0],[1,3],[2,0],[3,1],[3,2],[4,0],[4,1],[4,4],[5,3]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,0],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Slanguage","Сленгвидж","Спереди s"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Добавьте букву к английскому слову «language», чтоб получилось шутливое название сленга (и назовите это название)","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Добавьте букву к английскому слову «language», чтоб получилось шутливое название сленга (и назовите это название)","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["РАГС"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Как называются современные учреждения для регистрации брака, рождения и смерти на Украине?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Как называются современные учреждения для регистрации брака, рождения и смерти на Украине?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Slanguage","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Slanguage","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"РАГС","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"РАГС","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Регистрация актов гражданского состояния, або державною мовою: регЁстрацЁя актЁв громадянського стану (Ё=i с двумя точками)","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,0],[4,1],[4,3],[5,0],[5,3]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Джеймс Уатт","Уатт","Ватт"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"any","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"ВЕЛИКИЕ ИЗОБРЕТАТЕЛИ","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":0,"max":0,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":0,"max":0,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно он был ключевой фигурой в Промышленной революции — шотландец, изобретатель паровой машины","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно он был ключевой фигурой в Промышленной революции — шотландец, изобретатель паровой машины","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Джеймс Уатт","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Джеймс Уатт","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[1,0],[1,3],[2,0],[3,1],[3,2],[4,0],[4,1],[5,3]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[0,4],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3],[5,0],[5,3]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Кристоф Виллибальд Глюк","Глюк"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Фамилию какого немецкого композитора 18 века представители современной «интеллектуальной молодежи» приняли бы за слово «видение»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Фамилию какого немецкого композитора 18 века представители современной «интеллектуальной молодежи» приняли бы за слово «видение»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сергей Есенин","Есенин"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Я — беспечный парень. Ничего не надо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Я — беспечный парень. Ничего не надо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Кристоф Виллибальд Глюк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Кристоф Виллибальд Глюк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Сергей Есенин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Сергей Есенин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[1,0],[1,3],[2,0],[3,1],[3,2],[4,0],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,4],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3],[5,0],[5,3]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -421,15 +340,99 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"ШолОМ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"ШолОМ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"Шолом-Алейхем — псевдоним Шолома Нохумовича Рабиновича","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[1,0],[1,3],[2,0],[3,1],[3,2],[4,0]]}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,4],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3],[5,0]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"secretPublicPrice","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Го"]}
+{"e":"OnSetTheme","themeName":"ЯПОНИЯ","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":1700,"max":1700,"step":0},"ret":false}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":1700,"max":1700,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно так называются японские шашки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно так называются японские шашки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно так называются японские шашки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно так называются японские шашки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Го","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Го","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,4],[1,3],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"noRisk","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Афродиту"]}
+{"e":"OnSetAnswerer","mode":"current","select":null,"stakeVisibility":null,"ret":false}
+{"e":"OnSetPrice","mode":"multiply","range":null,"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Какую древнегреческую богиню называли Доступной, когда говорили о любви вне брака, без особых чувств?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Какую древнегреческую богиню называли Доступной, когда говорили о любви вне брака, без особых чувств?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Афродиту","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Афродиту","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Венера Доступная, Овидий, «Лекарство от Любви»","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,4],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Марина Цветаева","Цветаева"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"...а я — Чернозём — и белая бумага!","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"...а я — Чернозём — и белая бумага!","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Марина Цветаева","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Марина Цветаева","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[2,1],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Грэм и Александр","Александр и Грэм"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Назовите имена двух «зеленых» писателей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Назовите имена двух «зеленых» писателей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Грэм и Александр","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Грэм и Александр","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Грин","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[2,2],[2,4],[3,1],[3,2],[3,4],[4,1],[4,3]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бред сивой кобылы в лунную ночь"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ясные мысли пегого мерина в солнечный день","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ясные мысли пегого мерина в солнечный день","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Бред сивой кобылы в лунную ночь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Бред сивой кобылы в лунную ночь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[2,2],[2,4],[3,2],[3,4],[4,1],[4,3]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Вцепиться бы братцу в харю, да раздереть рыло по уши»"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Объять бы сестрино лицо да слепить уста поцелуем»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Объять бы сестрино лицо да слепить уста поцелуем»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Вцепиться бы братцу в харю, да раздереть рыло по уши»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Вцепиться бы братцу в харю, да раздереть рыло по уши»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Фонвизин,«Недоросль»","ret":false}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["РАТНОЕ ДЕЛО","МЕДИЦИНА","ГЕОГРАФИЯ","ШЕРШЕ ЛЯ ФАМ","ЦВЕТЫ","ДЕЛА ДУХОВНЫЕ","КНИЖНЫЙ МИР"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["РАТНОЕ ДЕЛО","МЕДИЦИНА","ГЕОГРАФИЯ","ШЕРШЕ ЛЯ ФАМ","ЦВЕТЫ","ДЕЛА ДУХОВНЫЕ","КНИЖНЫЙ МИР"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -463,4 +466,4 @@
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":207,"stage":"None"}
+{"e":"driver.end","steps":209,"stage":"None"}

@@ -58,55 +58,56 @@
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionRestored","themeIndex":4,"questionIndex":3,"price":400}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["«Над всей Испанией безоблачное небо»"]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эти знаменитые слова якобы были произнесены 21 июля 1936 года","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эти знаменитые слова якобы были произнесены 21 июля 1936 года","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Над всей Испанией безоблачное небо»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Над всей Испанией безоблачное небо»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"С них начался мятеж Франко","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Есенин"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Мы все в эти годы любили, а значит, любили и нас» — писал ОН в поэме, отвечающей названию темы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Мы все в эти годы любили, а значит, любили и нас» — писал ОН в поэме, отвечающей названию темы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Доказательство от противного"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Переведите на русский Reductio ad absurdum, помня тему","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Переведите на русский Reductio ad absurdum, помня тему","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Есенин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Есенин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"«Анна Снегина»","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Позови меня с собой»"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Автором этого прозвучавшего из всех динамиков в 1997 году хита Аллы Пугачевой на самом деле являлась Татьяна Снежина","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Автором этого прозвучавшего из всех динамиков в 1997 году хита Аллы Пугачевой на самом деле являлась Татьяна Снежина","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Позови меня с собой»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Позови меня с собой»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Доказательство от противного","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Доказательство от противного","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Вестминстер"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В этом административном округе Лондона находятся королевская резиденция, парламента и усыпальница английских королей, государственных деятелей, знаменитых людей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В этом административном округе Лондона находятся королевская резиденция, парламента и усыпальница английских королей, государственных деятелей, знаменитых людей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вестминстер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вестминстер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Mortal Kombat","Смертельная битва","Мортал Комбат"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В этой компьютерной игре одного из бойцов зовут Sub-Zero","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В этой компьютерной игре одного из бойцов зовут Sub-Zero","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Mortal Kombat","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Mortal Kombat","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Джек Лондон","Лондон"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Его автобиографический роман о судьбе писателя из народа, пришедшего к трагическому разочарованию в современной цивилизации","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Его автобиографический роман о судьбе писателя из народа, пришедшего к трагическому разочарованию в современной цивилизации","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":0,"price":100}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":0,"price":100}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
@@ -187,7 +188,7 @@
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":6}
 {"e":"OnThemeDeleted","themeIndex":6}
@@ -220,4 +221,4 @@
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":104,"stage":"None"}
+{"e":"driver.end","steps":105,"stage":"None"}

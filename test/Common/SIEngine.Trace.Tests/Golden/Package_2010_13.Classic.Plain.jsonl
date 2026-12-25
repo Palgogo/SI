@@ -1006,7 +1006,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ","КОПЫТНЫЕ БЕЗ КОПЫТ","СТРЕЛЫ И СТРЕЛКИ","КАМНИ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ","КОПЫТНЫЕ БЕЗ КОПЫТ","СТРЕЛЫ И СТРЕЛКИ","КАМНИ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1034,7 +1034,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ","КОПЫТНЫЕ БЕЗ КОПЫТ","СТРЕЛЫ И СТРЕЛКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ","КОПЫТНЫЕ БЕЗ КОПЫТ","СТРЕЛЫ И СТРЕЛКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1064,7 +1064,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Монолог Гамлета","ret":false}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ","КОПЫТНЫЕ БЕЗ КОПЫТ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ","КОПЫТНЫЕ БЕЗ КОПЫТ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1086,7 +1086,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Третий был в своём каменном домике; «Три поросёнка»","ret":false}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ","РЕЦЕПТЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1105,7 +1105,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА","КЛЮЧИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1121,7 +1121,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ","ЛЕСНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1134,7 +1134,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"28.9 (9.10)","ret":false}
-{"e":"OnFinalThemes","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ИЗВЕСТНЫЕ ЖЕНЩИНЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Мадонну"]}

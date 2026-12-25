@@ -1009,7 +1009,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА","ЖЕНЕВА","МЫ СТРОИЛИ, СТРОИЛИ","ЕВГЕНИИ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА","ЖЕНЕВА","МЫ СТРОИЛИ, СТРОИЛИ","ЕВГЕНИИ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1037,7 +1037,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА","ЖЕНЕВА","МЫ СТРОИЛИ, СТРОИЛИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА","ЖЕНЕВА","МЫ СТРОИЛИ, СТРОИЛИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1062,7 +1062,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА","ЖЕНЕВА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА","ЖЕНЕВА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1084,7 +1084,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА","ЦВЕТНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1103,7 +1103,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["НАПИТКИ","ВОССТАНИЯ","ФАНТАСТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1119,7 +1119,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["НАПИТКИ","ВОССТАНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["НАПИТКИ","ВОССТАНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1132,7 +1132,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Эти швейцарские кантоны получили независимость после восстания, поднятого Телем","ret":false}
-{"e":"OnFinalThemes","themes":["НАПИТКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["НАПИТКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["«Александр Третий»","Александр 3","Александр III"]}

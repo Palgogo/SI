@@ -83,6 +83,8 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     public event Action<string, int, int>? AdShown;
 
+    private bool ValidateAfterRightAnswer => _state.QuestionPlay.ValidateAfterRightAnswer || _state.Rules.GameMode == SI.Contracts.GameMode.Quiz;
+
     internal void OnStageChanged(
         GameStages stage,
         string stageName,
@@ -273,12 +275,6 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
         ScheduleExecution(Tasks.QuestionPostInfo, taskTime, force: true);
 
-        if (GetTurnSwitchingStrategy() == TurnSwitchingStrategy.Sequentially)
-        {
-            _state.ChooserIndex = (_state.ChooserIndex + 1) % _state.Players.Count;
-            _actions.SendMessageWithArgs(Messages.SetChooser, _state.ChooserIndex);
-        }
-
         if (_state.QuestionPlay.AppellationState != AppellationState.None && _state.QuestionPlay.Appellations.Any())
         {
             ProcessNextAppellationRequest(true);
@@ -317,6 +313,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         _state.QuestionPlay.Clear();
         _state.ThemeDeleters = null;
         _state.RoundStrategy = strategyType;
+        _state.QuestionCounter = 0;
 
         OnRound(round, 1);
         SetRoundPrices(round);
@@ -418,6 +415,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
     private void InitQuestionState(Question question)
     {
         // TODO: move all to question play state
+        _state.QuestionCounter++;
         _state.QuestionHistory.Clear();
         _state.PendingAnswererIndex = -1;
         _state.AnswererPressDuration = -1;
@@ -789,7 +787,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
         _taskRunner.ClearOldTasks();
 
-        PlanExecution(Tasks.MoveNext, 40);
+        PlanExecution(Tasks.MoveNext, _state.Rules.Managed ? 1 : 40, force: true);
     }
 
     internal void OnPauseCore(bool isPauseEnabled)
@@ -919,7 +917,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         _actions.SendMessage(Messages.Stop);
 
         FillReport();
-        ScheduleExecution(Tasks.Winner, 15 + Random.Shared.Next(10), force: true);
+        ScheduleExecution(Tasks.Winner, _state.Rules.Managed ? 1 : 15 + Random.Shared.Next(10), force: true);
     }
 
     public void Dispose() =>
@@ -979,8 +977,18 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
     {
         if (_stopReason != StopReason.None)
         {
-            _tasksHistory.AddLogEntry($"Stop skipped. Current reason: {_stopReason}, new reason: {reason}");
-            return false;
+            if (reason == StopReason.Move
+                && _state.MoveDirection == MoveDirections.Back
+                && (_stopReason == StopReason.Appellation
+                    || _stopReason == StopReason.Decision && _state.Decision == DecisionType.Appellation))
+            {
+                _tasksHistory.AddLogEntry($"Back overrides pending {_stopReason} for appellation");
+            }
+            else
+            {
+                _tasksHistory.AddLogEntry($"Stop skipped. Current reason: {_stopReason}, new reason: {reason}");
+                return false;
+            }
         }
 
         if (reason == StopReason.Decision)
@@ -1019,6 +1027,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
     {
         DecisionType.StarterChoosing => OnDecisionStarterChoosing(),
         DecisionType.QuestionSelection => OnDecisionQuestionSelection(),
+        DecisionType.ThemeSelection => OnDecisionThemeSelection(),
         DecisionType.Answering => OnDecisionAnswering(),
         DecisionType.AnswerValidating => OnDecisionAnswerValidating(),
         DecisionType.QuestionAnswererSelection => OnDecisionQuestionAnswererSelection(),
@@ -1039,6 +1048,18 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             || _state.QuestionIndex == -1
             || _state.QuestionIndex >= _state.TInfo.RoundInfo[_state.ThemeIndex].Questions.Count
             || !_state.TInfo.RoundInfo[_state.ThemeIndex].Questions[_state.QuestionIndex].IsActive())
+        {
+            return false;
+        }
+
+        StopWaiting();
+        ScheduleExecution(Tasks.MoveNext, 1, force: true);
+        return true;
+    }
+
+    private bool OnDecisionThemeSelection()
+    {
+        if (!_state.ThemeSelectionOptions.Contains(_state.ThemeIndex))
         {
             return false;
         }
@@ -1282,6 +1303,17 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
                 if (multipleAnswerers)
                 {
+                    if (_state.QuestionPlay.IsRace)
+                    {
+                        // Answers are judged in the order they have been given, so the first right one is the winner
+                        if (_state.QuestionPlay.RaceWinnerIndex == -1)
+                        {
+                            _state.QuestionPlay.RaceWinnerIndex = _state.AnswererIndex;
+                        }
+
+                        GiveTurnToRaceWinner(_state.AnswererIndex);
+                    }
+
                     ScheduleExecution(Tasks.Announce, _state.HiddenPersons ? 1 : 15);
                 }
                 else
@@ -1410,7 +1442,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         return true;
     }
 
-    private TurnSwitchingStrategy GetTurnSwitchingStrategy() => _state.Rules.GameMode switch
+    internal TurnSwitchingStrategy GetTurnSwitchingStrategy() => _state.Rules.GameMode switch
     {
         SI.Contracts.GameMode.Classic => TurnSwitchingStrategy.ByRightAnswerOnButton,
         SI.Contracts.GameMode.Sequential => TurnSwitchingStrategy.Never,
@@ -1418,8 +1450,6 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         SI.Contracts.GameMode.TurnTaking => TurnSwitchingStrategy.Sequentially,
         _ => TurnSwitchingStrategy.Never,
     };
-
-    private static string PrintRightFactor(double factor) => Math.Abs(factor - 1.0) < double.Epsilon ? "" : " * " + factor;
 
     /// <summary>
     /// Skips left question part and moves directly to answer.
@@ -1599,15 +1629,28 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             _actions.ShowmanReplicNew(MessageCode.PlayerAnswers);
         }
 
-        var answererIndicies = _state.QuestionPlay.AnswererIndicies.OrderBy(index => _state.Players[index].Sum);
+        IEnumerable<int> answererIndicies = _state.QuestionPlay.IsRace
+            // Race answers are judged in the order they have been given
+            ? _state.QuestionPlay.AnswerOrder.Concat(_state.QuestionPlay.AnswererIndicies.Except(_state.QuestionPlay.AnswerOrder))
+            : _state.QuestionPlay.AnswererIndicies.OrderBy(index => _state.Players[index].Sum);
+
         _state.AnnouncedAnswerersEnumerator = new CustomEnumerator<int>(answererIndicies);
 
-        if (_state.QuestionPlay.ValidateAfterRightAnswer)
+        if (ValidateAfterRightAnswer)
         {
             if (!_state.HiddenPersons)
             {
                 var m = new MessageBuilder(Messages.Answers).AddRange(_state.Players.Select(p => p.Answer ?? ""));
                 _actions.SendMessage(m.ToString());
+            }
+
+            if (!_state.QuestionPlay.ValidateAfterRightAnswer && _state.QuestionPlay.Validations.Any(v => !v.Verdict.HasValue))
+            {
+                // We need to wait for showman decision on the several answers validity
+                var waitTime = _state.TimeSettings.ShowmanDecision * 10;
+                ScheduleExecution(Tasks.MoveNext, waitTime); // Not WaitRight
+                WaitFor(DecisionType.AnswerValidating, waitTime, -1);
+                return true;
             }
 
             ScheduleExecution(Tasks.MoveNext, 30, 1, true);
@@ -1633,7 +1676,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
     // TODO: currently PlanExecution() is used for interruptions and ScheduleExecution() for normal tasks flow
     // Think about using a universal scheduler which will be able to handle both cases
 
-    internal void PlanExecution(Tasks task, double taskTime, int arg = 0)
+    internal void PlanExecution(Tasks task, double taskTime, int arg = 0, bool force = false)
     {
         _tasksHistory.AddLogEntry($"PlanExecution {task} {taskTime} {arg} ({_state.TInfo.Pause})");
 
@@ -1643,7 +1686,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         }
         else
         {
-            _taskRunner.ScheduleExecution(task, taskTime, arg, ShouldRunTimer());
+            _taskRunner.ScheduleExecution(task, taskTime, arg, force || ShouldRunTimer());
         }
     }
 
@@ -1734,6 +1777,14 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
                     case Tasks.WaitFirst:
                         WaitFirst();
+                        break;
+
+                    case Tasks.AskToSelectTheme:
+                        OnAskToSelectTheme();
+                        break;
+
+                    case Tasks.WaitSelectTheme:
+                        OnWaitSelectTheme();
                         break;
 
                     case Tasks.AskToSelectQuestion:
@@ -1927,6 +1978,9 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         ScheduleExecution(Tasks.AskAnswer, 1, force: true);
     }
 
+    /// <remarks>
+    /// You should return `true` only when you have scheduled a new task.
+    /// </remarks>
     private (bool, Tasks) ProcessStopReason(Tasks task, int arg)
     {
         var stop = true;
@@ -1986,7 +2040,13 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                 break;
 
             case StopReason.Appellation:
-                var savedTask = task == Tasks.WaitChoose ? Tasks.AskToSelectQuestion : (task == Tasks.WaitDelete ? Tasks.AskToDelete : task);
+                var savedTask = task switch
+                {
+                    Tasks.WaitChoose => Tasks.AskToSelectQuestion,
+                    Tasks.WaitSelectTheme => Tasks.AskToSelectTheme,
+                    Tasks.WaitDelete => Tasks.AskToDelete,
+                    _ => task
+                };
 
                 _tasksHistory.AddLogEntry($"Appellation PauseExecution {savedTask} {arg} ({_taskRunner.PrintOldTasks()})");
 
@@ -2018,7 +2078,24 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                     case MoveDirections.Back:
                         if (Engine.CanMoveBack)
                         {
-                            Engine.MoveBack();
+                            CancelQuestionInterruptionForBack();
+
+                            if (_completion != null)
+                            {
+                                _completion();
+                                _completion = null;
+                            }
+
+                            _continuation = null;
+                            _state.IsPartial = false;
+                            _state.IsPlayingMedia = false;
+                            _state.IsPlayingMediaPaused = false;
+                            _state.MoveNextBlocked = false;
+
+                            stop = Engine.MoveBack();
+
+                            _stopReason = StopReason.None;
+                            return (stop, newTask);
                         }
                         else
                         {
@@ -2099,7 +2176,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                 break;
 
             case StopReason.Wait:
-                // TODO: if someone overrides Task after that (skipping AskAnswerDeferred execution), nobody could press the button during this question
+                // TODO: if someone overrides Task after that
                 // That's very fragile logic. Think about alternatives
                 // The order of calls is important here!
                 ScheduleExecution(Tasks.AskAnswerDeferred, _state.WaitInterval, force: true);
@@ -2110,6 +2187,31 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         _stopReason = StopReason.None;
 
         return (stop, newTask);
+    }
+
+    private void CancelQuestionInterruptionForBack()
+    {
+        if (_state.QuestionPlay.AppellationState != AppellationState.None)
+        {
+            _actions.SendAppellationCancellationsToActivePlayers();
+
+            if (_state.Decision == DecisionType.Appellation)
+            {
+                StopWaiting();
+            }
+
+            _actions.SendMessageWithArgs(Messages.Appellation, '-');
+            _state.QuestionPlay.AppellationState = AppellationState.None;
+            _state.QuestionPlay.Appellations.Clear();
+            _state.QuestionPlay.AppellationIndex = 0;
+            _state.AppelaerIndex = -1;
+            _state.AppellationCallerIndex = -1;
+            _state.AppellationAwaitedVoteCount = 0;
+            _state.AppellationTotalVoteCount = 0;
+            _state.AppellationPositiveVoteCount = 0;
+            _state.AppellationNegativeVoteCount = 0;
+            _taskRunner.ClearOldTasks();
+        }
     }
 
     private void GoodLuck()
@@ -2151,7 +2253,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     private void WaitRight()
     {
-        _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+        _actions.Cancel(_state.ShowMan.Name);
 
         if (_state.Answerer == null)
         {
@@ -2188,11 +2290,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             throw new ArgumentException($"{nameof(_state.StakeRange)} == null", nameof(_state.StakeRange));
         }
 
-        _actions.SendMessage(Messages.Cancel, _state.Answerer.Name);
+        _actions.Cancel(_state.Answerer.Name);
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         _state.CurPriceRight = _state.StakeRange.Minimum;
@@ -2249,7 +2351,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     private void WaitNext(bool isSelectingStaker)
     {
-        _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+        _actions.Cancel(_state.ShowMan.Name);
         _actions.SendMessageWithArgs(Messages.Timer, 2, MessageParams.Timer_Stop);
 
         if (!isSelectingStaker && _state.ThemeDeleters != null && _state.ThemeDeleters.IsEmpty())
@@ -2308,11 +2410,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             throw new ArgumentException($"{nameof(playerIndex)} {playerIndex} must be in [0; {_state.Players.Count - 1}]: {_state.OrderHistory}");
         }
 
-        _actions.SendMessage(Messages.Cancel, _state.Players[playerIndex].Name);
+        _actions.Cancel(_state.Players[playerIndex].Name);
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         _actions.SendMessageWithArgs(Messages.Timer, 2, MessageParams.Timer_Stop);
@@ -2344,7 +2446,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     private void WaitFirst()
     {
-        _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+        _actions.Cancel(_state.ShowMan.Name);
 
         if (_state.ChooserIndex == -1)
         {
@@ -2369,7 +2471,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                 return;
             }
 
-            _actions.SendMessage(Messages.Cancel, _state.Answerer.Name);
+            _actions.Cancel(_state.Answerer.Name);
 
             if (string.IsNullOrEmpty(_state.Answerer.Answer))
             {
@@ -2379,9 +2481,9 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         }
         else
         {
-            if (_state.QuestionPlay.ActiveValidationCount > 0)
+            if (_state.QuestionPlay.ActiveValidationCount > 0 && _state.Rules.GameMode != SI.Contracts.GameMode.Quiz) // TODO: think about more elegant solution
             {
-                _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name); // Cancel validation
+                _actions.Cancel(_state.ShowMan.Name); // Cancel validation
             }
 
             for (var i = 0; i < _state.Players.Count; i++)
@@ -2392,7 +2494,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                     _state.Players[i].AnswerIsWrong = true;
                 }
 
-                _actions.SendMessage(Messages.Cancel, _state.Players[i].Name);
+                _actions.Cancel(_state.Players[i].Name);
             }
 
             _state.IsWaiting = true;
@@ -2403,11 +2505,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     private void WaitQuestionAnswererSelection()
     {
-        _actions.SendMessage(Messages.Cancel, _state.Chooser.Name);
+        _actions.Cancel(_state.Chooser.Name);
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         var index = _state.Players.SelectRandomOnIndex(index => index != _state.ChooserIndex);
@@ -2441,7 +2543,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         {
             if (_state.QuestionPlay.AnswererIndicies.Contains(i) && _state.Players[i].PersonalStake == -1)
             {
-                _actions.SendMessage(Messages.Cancel, _state.Players[i].Name);
+                _actions.Cancel(_state.Players[i].Name);
                 _state.Players[i].PersonalStake = 1;
 
                 _actions.SendMessageWithArgs(Messages.PersonFinalStake, i);
@@ -2465,7 +2567,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
         var answerer = _state.Players[answererIndex];
         var playerAnswer = answerer.Answer ?? "";
-        _state.PlayerIsRight = ValidateAnswerAutomatically(playerAnswer, answerer.AnswerIsWrong);
+        _state.PlayerIsRight = ValidateAnswerAutomatically(answererIndex, playerAnswer, answerer.AnswerIsWrong);
 
         RegisterQuestionAnswerStatistics(answerer, _state.PlayerIsRight);
 
@@ -2473,7 +2575,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         ScheduleExecution(Tasks.AnnouncePlayerStakeWithAutomaticAnswerValidation, 15);
     }
 
-    private bool ValidateAnswerAutomatically(string playerAnswer, bool answerIsWrongByDefault)
+    private bool ValidateAnswerAutomatically(int playerIndex, string playerAnswer, bool answerIsWrongByDefault)
     {
         var rightAnswers = _state.QuestionPlay.RightAnswers;
         var rightAnswer = rightAnswers.FirstOrDefault() ?? "";
@@ -2485,7 +2587,10 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             AnswerType.Number => AnswerChecker.IsNumberAnswerRight(playerAnswer, rightAnswer, deviation),
             AnswerType.Point => AnswerChecker.IsPointAnswerRight(playerAnswer, rightAnswer, Math.Max(0.02, deviation)),
             AnswerType.Client => !answerIsWrongByDefault,
-            _ => AnswerChecker.IsAnswerRight(playerAnswer, rightAnswers),
+            // Text
+            _ => FindAnswerVerdict(playerIndex, playerAnswer) is (bool, double) verdict
+                ? verdict.IsRight
+                : AnswerChecker.IsAnswerRight(playerAnswer, rightAnswers),
         };
     }
 
@@ -2564,11 +2669,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     private void WaitDelete()
     {
-        _actions.SendMessage(Messages.Cancel, _state.ActivePlayer.Name);
+        _actions.Cancel(_state.ActivePlayer.Name);
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         _actions.SendMessageWithArgs(Messages.Timer, 2, MessageParams.Timer_Stop);
@@ -2602,7 +2707,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             }
         }
 
-        ScheduleExecution(Tasks.GoodLuck, 20 + Random.Shared.Next(10));
+        ScheduleExecution(Tasks.GoodLuck, _state.Rules.Managed ? 1 : 20 + Random.Shared.Next(10), force: true);
     }
 
     private void AskToTry(int arg)
@@ -2654,11 +2759,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     private void WaitChoose()
     {
-        _actions.SendMessage(Messages.Cancel, _state.Chooser.Name);
+        _actions.Cancel(_state.Chooser.Name);
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         var canChooseTheme = _state.TInfo.RoundInfo.Select(t => t.Questions.Any(QuestionHelper.IsActive)).ToArray();
@@ -2712,26 +2817,6 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
     internal void OnQuestionType(string typeName, bool isDefault)
     {
-        if (!isDefault) // TODO: This announcement should be handled by the client in the future
-        {
-            switch (typeName)
-            {
-                case QuestionTypes.Stake:
-                case QuestionTypes.Secret:
-                case QuestionTypes.SecretPublicPrice:
-                case QuestionTypes.SecretNoQuestion:
-                case QuestionTypes.NoRisk:
-                case QuestionTypes.Simple:
-                case QuestionTypes.StakeAll:
-                case QuestionTypes.ForAll:
-                    break;
-
-                default:
-                    OnUnsupportedQuestionType(typeName); // TODO: emit this by Game Engine
-                    return;
-            }
-        }
-
         _state.QuestionTypeSettings.TryGetValue(typeName, out var questionTypeRules);
         
         var isNoRisk = questionTypeRules?.PenaltyType == PenaltyType.None;
@@ -2745,7 +2830,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         ScheduleExecution(Tasks.MoveNext, isDefault ? 1 : 22, force: true);
     }
 
-    private void OnUnsupportedQuestionType(string typeName)
+    internal void OnUnsupportedQuestion()
     {
         _actions.ShowmanReplicNew(MessageCode.UnsupportedQuestion);
         _state.SkipQuestion?.Invoke();
@@ -2843,12 +2928,20 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         }
 
         var answererIndex = _state.AnnouncedAnswerersEnumerator.Current;
+
+        if (_state.QuestionPlay.IsRace && !IsRaceAnswerAccepted(answererIndex))
+        {
+            _actions.SendMessageWithArgs(Messages.Pass, answererIndex);
+            ScheduleExecution(Tasks.Announce, 1, force: true);
+            return;
+        }
+
         _state.AnswererIndex = answererIndex;
         var playerAnswer = _state.Answerer?.Answer;
 
         _actions.OnPlayerAnswer(answererIndex, playerAnswer ?? "");
 
-        if (_state.QuestionPlay.ValidateAfterRightAnswer)
+        if (ValidateAfterRightAnswer)
         {
             ScheduleExecution(Tasks.Announce, 25, force: true);
         }
@@ -2933,6 +3026,66 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         ScheduleExecution(Tasks.MoveNext, 20, 0);
     }
 
+    private void OnAskToSelectTheme()
+    {
+        if (_state.ChooserIndex == -1)
+        {
+            _state.ChooserIndex = DetectPlayerIndexWithLowestSum();
+        }
+
+        if (_state.Chooser == null)
+        {
+            throw new Exception("_data.Chooser == null");
+        }
+
+        _actions.ShowmanReplicNew(MessageCode.SelectTheme, _state.Chooser.Name);
+
+        _state.ThemeIndex = -1;
+
+        var time = _state.TimeSettings.ThemeSelection * 10;
+        var message = new MessageBuilder(Messages.AskSelectTheme).Add('+').AddRange(_state.ThemeSelectionOptions.Cast<object>()).ToString();
+        _state.IsOralNow = _state.IsOral && _state.Chooser.IsHuman;
+
+        if (_state.IsOralNow)
+        {
+            _actions.SendMessage(message, _state.ShowMan.Name);
+        }
+        else if (!_state.Chooser.IsConnected)
+        {
+            time = 20;
+        }
+
+        if (CanPlayerAct())
+        {
+            _actions.SendMessage(message, _state.Chooser.Name);
+        }
+
+        ScheduleExecution(Tasks.WaitSelectTheme, time);
+        WaitFor(DecisionType.ThemeSelection, time, _state.ChooserIndex);
+    }
+
+    private void OnWaitSelectTheme()
+    {
+        if (_state.Chooser != null)
+        {
+            _actions.Cancel(_state.Chooser.Name);
+        }
+
+        if (_state.IsOralNow)
+        {
+            _actions.Cancel(_state.ShowMan.Name);
+        }
+
+        _state.ThemeIndex = _state.ThemeSelectionOptions.ElementAt(Random.Shared.Next(_state.ThemeSelectionOptions.Count));
+        OnDecision();
+    }
+
+    internal void SwitchChooser()
+    {
+        _state.ChooserIndex = (_state.ChooserIndex + 1) % _state.Players.Count;
+        _actions.SendMessageWithArgs(Messages.SetChooser, _state.ChooserIndex);
+    }
+
     private void OnAskToSelectQuestion()
     {
         _actions.InformSums();
@@ -2959,8 +3112,6 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
         _state.ThemeIndex = -1;
         _state.QuestionIndex = -1;
-
-        _state.UsedWrongVersions.Clear();
 
         int time;
 
@@ -3037,47 +3188,29 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
     /// </summary>
     private void GiveMoveToPlayerWithMinimumScore()
     {
-        var hasConnectedPlayers = _state.Players.Any(p => p.IsConnected);
-        var min = _state.Players.Where(player => player.IsConnected || !hasConnectedPlayers).Min(player => player.Sum);
-        var total = 0;
+        var candidates = GetLowestSumPlayerIndices();
 
-        for (var i = 0; i < _state.Players.Count; i++)
+        if (candidates.Count == 1)
         {
-            if (_state.Players[i].Sum == min && (_state.Players[i].IsConnected || !hasConnectedPlayers))
-            {
-                _state.Players[i].Flag = true;
-                total++;
-            }
-            else
-            {
-                _state.Players[i].Flag = false;
-            }
-        }
-
-        if (total == 1)
-        {
-            for (var i = 0; i < _state.Players.Count; i++)
-            {
-                if (_state.Players[i].Flag)
-                {
-                    _state.ChooserIndex = i;
-                    break;
-                }
-            }
-
+            _state.ChooserIndex = candidates[0];
             _state.IsWaiting = true;
             _state.Decision = DecisionType.StarterChoosing;
             OnDecision();
         }
         else if (!_state.ShowMan.IsConnected || _state.HiddenPersons)
         {
-            _state.ChooserIndex = _state.Players.SelectRandomOnIndex(i => _state.Players[i].Flag);
+            _state.ChooserIndex = candidates[Random.Shared.Next(candidates.Count)];
             _state.IsWaiting = true;
             _state.Decision = DecisionType.StarterChoosing;
             OnDecision();
         }
         else
         {
+            for (var i = 0; i < _state.Players.Count; i++)
+            {
+                _state.Players[i].Flag = candidates.Contains(i);
+            }
+
             _actions.SendVisualMessage(Messages.ShowTable); // Everybody will see the table during showman's decision
             _state.ChooserIndex = -1;
 
@@ -3105,6 +3238,36 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
         _state.DecisionMakers.Clear();
         _state.DecisionMakers.AddRange(selectors);
+    }
+
+    /// <summary>
+    /// Finds the verdict the showman has already given to the current answerer answer.
+    /// </summary>
+    private (bool IsRight, double Factor)? FindAnswerVerdict()
+    {
+        var answer = _state.Answerer?.Answer;
+
+        if (answer == null)
+        {
+            return null;
+        }
+
+        return FindAnswerVerdict(_state.AnswererIndex, answer);
+    }
+
+    /// <summary>
+    /// Finds the verdict the showman has already given to the player answer.
+    /// </summary>
+    /// <param name="playerIndex">Index of the player that has provided the answer.</param>
+    /// <param name="answer">Player answer.</param>
+    private (bool IsRight, double Factor)? FindAnswerVerdict(int playerIndex, string answer)
+    {
+        var validation = _state.Rules.ValidateEqualAnswersSeparately
+            ? _state.QuestionPlay.Validations.FirstOrDefault(
+                validation => validation.PlayerIndex == playerIndex && validation.Answer == answer)
+            : _state.QuestionPlay.Validations.FirstOrDefault(validation => validation.Answer == answer);
+
+        return validation?.Verdict;
     }
 
     private void AskRight()
@@ -3139,15 +3302,13 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
             OnDecision();
         }
-        else if (_state.Answerer.Answer != null
-            && _state.QuestionPlay.Validations.TryGetValue(_state.Answerer.Answer, out var validation)
-            && validation.HasValue)
+        else if (FindAnswerVerdict() is (bool, double) verdict)
         {
             _state.IsWaiting = true;
             _state.Decision = DecisionType.AnswerValidating;
 
-            _state.Answerer.AnswerIsRight = validation.Value.Item1;
-            _state.Answerer.AnswerValidationFactor = validation.Value.Item2;
+            _state.Answerer.AnswerIsRight = verdict.IsRight;
+            _state.Answerer.AnswerValidationFactor = verdict.Factor;
             _state.ShowmanDecision = true;
 
             OnDecision();
@@ -3248,19 +3409,31 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
 
             _actions.SendMessageWithArgs(Messages.FinalThink, answerTime);
 
+            // Bots cannot play mini-games, and their instant answer would finish the race before people start playing
+            var skipBots = _state.QuestionPlay.IsRace && _state.QuestionPlay.AnswerType == AnswerType.Client;
+            var answerCount = 0;
+
             for (var i = 0; i < _state.Players.Count; i++)
             {
                 if (_state.QuestionPlay.AnswererIndicies.Contains(i))
                 {
                     _state.Players[i].Answer = "";
+
+                    if (skipBots && !_state.Players[i].IsHuman)
+                    {
+                        _state.Players[i].Flag = false;
+                        continue;
+                    }
+
                     _state.Players[i].Flag = true;
-                    _actions.AskAnswer(_state.Players[i].Name, _state.QuestionPlay.AnswerType);
+                    _actions.AskAnswer(_state.Players[i].Name, _state.QuestionPlay.AnswerType, _state.QuestionPlay.IsRace);
+                    answerCount++;
                 }
             }
 
             var waitTime = answerTime * 10;
 
-            _state.AnswerCount = _state.QuestionPlay.AnswererIndicies.Count;
+            _state.AnswerCount = answerCount;
             ScheduleExecution(Tasks.WaitAnswer, waitTime, force: true);
             WaitFor(DecisionType.Answering, waitTime, -2, false);
             return;
@@ -4410,6 +4583,108 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         ScheduleExecution(Tasks.MoveNext, 5);
     }
 
+    /// <summary>
+    /// Finishes the race if its winner is already known: all answers given before the winner's one have been judged wrong.
+    /// </summary>
+    /// <returns>True if the answering stage has been finished.</returns>
+    internal bool TryFinishRace()
+    {
+        if (!_state.QuestionPlay.IsRace || _state.QuestionPlay.RaceWinnerIndex != -1)
+        {
+            return false;
+        }
+
+        var winnerIndex = FindRaceWinner(false);
+
+        if (winnerIndex == -1)
+        {
+            return false;
+        }
+
+        _state.QuestionPlay.RaceWinnerIndex = winnerIndex;
+
+        // Answers given after the winner's one are not judged so they do not need validation
+        if (_state.QuestionPlay.ActiveValidationCount > 0)
+        {
+            if (_state.Rules.GameMode != SI.Contracts.GameMode.Quiz)
+            {
+                _actions.Cancel(_state.ShowMan.Name);
+            }
+
+            _state.QuestionPlay.Validations.RemoveAll(validation => !validation.Verdict.HasValue);
+        }
+
+        if (_state.Decision != DecisionType.Answering)
+        {
+            return false;
+        }
+
+        foreach (var player in _state.Players)
+        {
+            player.Flag = false; // No more answers are accepted
+        }
+
+        ScheduleExecution(Tasks.WaitAnswer, 1, force: true);
+        return true;
+    }
+
+    /// <summary>
+    /// Finds the player who has given the first right answer in the race.
+    /// </summary>
+    /// <param name="isFinal">Should pending text answers be checked automatically instead of waiting for the showman verdict.</param>
+    /// <returns>Winner index or -1 if the winner is unknown yet.</returns>
+    private int FindRaceWinner(bool isFinal)
+    {
+        foreach (var playerIndex in _state.QuestionPlay.AnswerOrder)
+        {
+            var player = _state.Players[playerIndex];
+            var answer = player.Answer ?? "";
+
+            var isRight = !isFinal && player.IsHuman && !player.AnswerIsWrong && _state.QuestionPlay.AnswerType == AnswerType.Text
+                ? FindAnswerVerdict(playerIndex, answer)?.IsRight // Text answers wait for the showman verdict
+                : ValidateAnswerAutomatically(playerIndex, answer, player.AnswerIsWrong);
+
+            if (!isRight.HasValue)
+            {
+                return -1; // An earlier answer has not been validated yet
+            }
+
+            if (isRight.Value)
+            {
+                return playerIndex;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// Checks whether the player answer is judged in the race: the player has answered not later than the winner.
+    /// </summary>
+    /// <param name="playerIndex">Player index.</param>
+    private bool IsRaceAnswerAccepted(int playerIndex)
+    {
+        var answerPosition = _state.QuestionPlay.AnswerOrder.IndexOf(playerIndex);
+
+        if (answerPosition == -1)
+        {
+            return false; // The player has not answered
+        }
+
+        var winnerPosition = _state.QuestionPlay.AnswerOrder.IndexOf(_state.QuestionPlay.RaceWinnerIndex);
+
+        return winnerPosition == -1 || answerPosition <= winnerPosition;
+    }
+
+    private void GiveTurnToRaceWinner(int playerIndex)
+    {
+        if (GetTurnSwitchingStrategy() == TurnSwitchingStrategy.ByRightAnswerOnButton && _state.ChooserIndex != playerIndex)
+        {
+            _state.ChooserIndex = playerIndex;
+            _actions.SendMessageWithArgs(Messages.SetChooser, _state.ChooserIndex);
+        }
+    }
+
     internal void OnButtonPressStart()
     {
         _state.Decision = DecisionType.Pressing;
@@ -4543,7 +4818,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         var timeout = DetectRoundTimeout();
         var nextTaskTime = 1;
 
-        if (HaveMultipleAnswerers() && _state.QuestionPlay.ValidateAfterRightAnswer)
+        if (HaveMultipleAnswerers() && ValidateAfterRightAnswer)
         {
             var validationResult = ValidatePlayersAnswers();
 
@@ -4554,7 +4829,7 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                     return timeout;
                 }
 
-                nextTaskTime = 30;
+                nextTaskTime = _state.HiddenPersons ? 1 : 30;
             }
         }
 
@@ -4600,6 +4875,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             return;
         }
 
+        if (_state.QuestionPlay.IsRace && _state.QuestionPlay.RaceWinnerIndex == -1)
+        {
+            _state.QuestionPlay.RaceWinnerIndex = FindRaceWinner(true);
+        }
+
         while (_state.AnnouncedAnswerersEnumerator.MoveNext())
         {
             var answererIndex = _state.AnnouncedAnswerersEnumerator.Current;
@@ -4609,9 +4889,15 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
                 continue;
             }
 
+            if (_state.QuestionPlay.IsRace && !IsRaceAnswerAccepted(answererIndex))
+            {
+                _actions.SendMessageWithArgs(Messages.Pass, answererIndex);
+                continue;
+            }
+
             var answerer = _state.Players[answererIndex];
             var playerAnswer = answerer.Answer ?? "";
-            var isRight = ValidateAnswerAutomatically(playerAnswer, answerer.AnswerIsWrong);
+            var isRight = ValidateAnswerAutomatically(answererIndex, playerAnswer, answerer.AnswerIsWrong);
 
             RegisterQuestionAnswerStatistics(answerer, isRight);
 
@@ -4621,6 +4907,11 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
             {
                 AddRightSum(answerer, _state.CurPriceRight);
                 outcome = _state.CurPriceRight;
+
+                if (_state.QuestionPlay.IsRace)
+                {
+                    GiveTurnToRaceWinner(answererIndex);
+                }
             }
             else
             {
@@ -4751,11 +5042,14 @@ public sealed class GameController : ITaskRunHandler<Tasks>, IDisposable
         ScheduleExecution(Tasks.AskStake, 10);
     }
 
-    private int DetectPlayerIndexWithLowestSum()
+    internal int DetectPlayerIndexWithLowestSum() => GetLowestSumPlayerIndices()[0];
+
+    private List<int> GetLowestSumPlayerIndices()
     {
         var hasConnectedPlayers = _state.Players.Any(p => p.IsConnected);
         var minSum = _state.Players.Where(p => p.IsConnected || !hasConnectedPlayers).Min(p => p.Sum);
-        return _state.Players.FindIndex(p => p.Sum == minSum && (p.IsConnected || !hasConnectedPlayers));
+
+        return [.. Enumerable.Range(0, _state.Players.Count).Where(i => _state.Players[i].Sum == minSum && (_state.Players[i].IsConnected || !hasConnectedPlayers))];
     }
 
     internal void SetAnswerersByAllHiddenStakes()

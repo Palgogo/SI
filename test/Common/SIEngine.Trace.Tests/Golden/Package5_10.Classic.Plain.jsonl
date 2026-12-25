@@ -1004,7 +1004,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА","РАТНОЕ ДЕЛО","СОВЕТСКОЕ ИСКУССТВО","НАУКА И ЖИЗНЬ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА","РАТНОЕ ДЕЛО","СОВЕТСКОЕ ИСКУССТВО","НАУКА И ЖИЗНЬ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1032,7 +1032,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА","РАТНОЕ ДЕЛО","СОВЕТСКОЕ ИСКУССТВО"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА","РАТНОЕ ДЕЛО","СОВЕТСКОЕ ИСКУССТВО"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1057,7 +1057,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА","РАТНОЕ ДЕЛО"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА","РАТНОЕ ДЕЛО"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1079,7 +1079,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА","МУЗЫКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1098,7 +1098,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"А что есть в России известнее певица? А с наркоманкой и так понятно. Кстати в вопросе упоминается юная девушка — что созрела","ret":false}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА","ВОКРУГ СВЕТА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1114,7 +1114,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР","ЗА СВЯЗЬ БЕЗ БРАКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1127,7 +1127,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["КНИЖНЫЙ МИР"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["КНИЖНЫЙ МИР"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Джоан Роулинг","Роулинг"]}

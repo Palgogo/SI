@@ -1003,7 +1003,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ","ПЕЙ ДО ДНА","КВАРТИРНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ","ПЕЙ ДО ДНА","КВАРТИРНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1031,7 +1031,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"«Если Вы в своей квартире, лягте на пол. Три-четыре…»","ret":false}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ","ПЕЙ ДО ДНА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ","ПЕЙ ДО ДНА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1056,7 +1056,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1078,7 +1078,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1097,7 +1097,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"В мультфильме «Тайна третьей планеты»","ret":false}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1113,7 +1113,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"5-7-5-7-7 и 5-7-5","ret":false}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1129,7 +1129,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"«Звуки Му»","ret":false}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Дюбель"]}

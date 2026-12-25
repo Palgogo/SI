@@ -25,40 +25,28 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"В античные времена этот город именовался Медиоланум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":2,"price":300}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Кундюмы"]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Постная русская модификация пельменей — жареные пельмени с грибами — имела такое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Постная русская модификация пельменей — жареные пельмени с грибами — имела такое название","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnContentStart","content":[{"type":"text","value":"В античные времена этот город именовался Медиоланум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В античные времена этот город именовался Медиоланум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Кундюмы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Кундюмы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Милан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Милан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Визига","Вязига","Визиги","Вязиги","Вязигу","Визигу"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"РУССКАЯ КУХНЯ","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":300,"max":300,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":300,"max":300,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эту хорду осетровых рыб традиционно добавляли в начинку для кулебяк, расстегаев и прочих пирожков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эту хорду осетровых рыб традиционно добавляли в начинку для кулебяк, расстегаев и прочих пирожков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Республики Андорра","Андорра"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Президент Франции является также главой и этой республики","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Президент Франции является также главой и этой республики","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Визига","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Визига","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Республики Андорра","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Республики Андорра","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -71,100 +59,99 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Монблан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Монблан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Чёрная икра","Осетровая икра"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Этот традиционный русский продукт оказался на 4-м месте в рейтинге самых дорогих продуктов журнала «Men's Health»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот традиционный русский продукт оказался на 4-м месте в рейтинге самых дорогих продуктов журнала «Men's Health»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Куролесить"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот русский глагол происходит от греческого выражения, означающего «господи помилуй»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот русский глагол происходит от греческого выражения, означающего «господи помилуй»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Чёрная икра","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Чёрная икра","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Куролесить","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Куролесить","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":1,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":1,"price":200}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В Венгрии","Венгрия"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"За подавление революции в этой стране Николай I позже называл себя «самым глупым из российских монархов»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"За подавление революции в этой стране Николай I позже называл себя «самым глупым из российских монархов»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Триумфальная Арка"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Сначала её построили в 1836г. по проекту архитектора Шальгрена, через сто десять лет она попала в заглавие романа немецкого эмигранта","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Сначала её построили в 1836г. по проекту архитектора Шальгрена, через сто десять лет она попала в заглавие романа немецкого эмигранта","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"В Венгрии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В Венгрии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Триумфальная Арка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Триумфальная Арка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Милан"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"В античные времена этот город именовался Медиоланум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В античные времена этот город именовался Медиоланум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Репа"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"До прихода картошки в России её роль как основного овоща выполняла ОНА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"До прихода картошки в России её роль как основного овоща выполняла ОНА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Милан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Милан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Репа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Репа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Славная революция"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Бескровное свержение в 1688 году Якова II позже назвали именно так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Бескровное свержение в 1688 году Якова II позже назвали именно так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ботинки с «кошками»","«Кошки»"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вряд ли кто-нибудь из вас надевал ботинки «бредли». Но в старых (в том числе и советских) кинофильмах мы можем ИХ увидеть при протягивании электрических и телефонных линий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вряд ли кто-нибудь из вас надевал ботинки «бредли». Но в старых (в том числе и советских) кинофильмах мы можем ИХ увидеть при протягивании электрических и телефонных линий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":3,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Третья республика","Третья"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эта республика была провозглашена четвертого сентября 1870 г. в парижской ратуше","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта республика была провозглашена четвертого сентября 1870 г. в парижской ратуше","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вряд ли кто-нибудь из вас надевал ботинки «бредли». Но в старых (в том числе и советских) кинофильмах мы можем ИХ увидеть при протягивании электрических и телефонных линий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вряд ли кто-нибудь из вас надевал ботинки «бредли». Но в старых (в том числе и советских) кинофильмах мы можем ИХ увидеть при протягивании электрических и телефонных линий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Третья республика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Третья республика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ботинки с «кошками»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ботинки с «кошками»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Февральская"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"ДА ЗДРАВСТВУЕТ РЕВОЛЮЦИЯ!","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":200,"max":200,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":200,"max":200,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эта революция уничтожила в России сословия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта революция уничтожила в России сословия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Февральская","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Февральская","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[0,4],[1,0],[1,1],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,4],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Милый лжец»"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эта пьеса Джерома Килти написана по материалам переписки Бернарда Шоу с актрисой Пат Кэмпбелл","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта пьеса Джерома Килти написана по материалам переписки Бернарда Шоу с актрисой Пат Кэмпбелл","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["ДНК"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 1944 году группа Эйвери доказала, что главную роль в наследовании играет эта молекула","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1944 году группа Эйвери доказала, что главную роль в наследовании играет эта молекула","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Милый лжец»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Милый лжец»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"ДНК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ДНК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,4],[3,2],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В Нидерландах","Нидерланды","В Голландии","Голландия"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Первая настоящая, т.е. буржуазная революция произошла в этой стране","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Первая настоящая, т.е. буржуазная революция произошла в этой стране","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,4],[3,2],[3,4],[4,0],[4,2],[4,3],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["О краже коровы","О краже"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Хлыновцы корову в сапоги обули» — о чём это писал Даль?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Хлыновцы корову в сапоги обули» — о чём это писал Даль?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"OnRound","name":"2-й раунд","strategy":"SelectByPlayer"}
@@ -332,19 +319,18 @@
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionRestored","themeIndex":5,"questionIndex":1,"price":400}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,2],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«За оборону Ленинграда»"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Осенью 1943 г. 12 священнослужителей впервые со времени революции были награждены правительственной наградой — медалью. Какой?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Осенью 1943 г. 12 священнослужителей впервые со времени революции были награждены правительственной наградой — медалью. Какой?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["США","Соединённые Штаты Америки"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно эта страна принимала Зимние Олимпийские игры чаще других","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно эта страна принимала Зимние Олимпийские игры чаще других","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«За оборону Ленинграда»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«За оборону Ленинграда»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"США","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"США","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,2],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,2],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -357,167 +343,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Под открытым небом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Под открытым небом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["«Несчастный случай»"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"ТАНГО","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":400,"max":400,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":400,"max":400,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Какая группа поет про овощное танго?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Какая группа поет про овощное танго?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Несчастный случай»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Несчастный случай»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Деревня Гадюкино","Гадюкино"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"В этом многострадальном населенном пункте начинается действие квеста про Петьку и Василия Ивановича","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В этом многострадальном населенном пункте начинается действие квеста про Петьку и Василия Ивановича","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Деревня Гадюкино","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Деревня Гадюкино","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Никакие"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Алексей Николаевич Толстой","Алексей Толстой","А. Н. Толстой","А.Н. Толстой"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Кто написал рассказ «Гадюка»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Кто написал рассказ «Гадюка»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Алексей Николаевич Толстой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Алексей Николаевич Толстой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Жми"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ актуальный для всех вас императив — анаграмма данной темы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ актуальный для всех вас императив — анаграмма данной темы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Жми","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Жми","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["«Несчастный случай»"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"ТАНГО","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":400,"max":400,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":400,"max":400,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Какая группа поет про овощное танго?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Какая группа поет про овощное танго?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Никакие"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Никакие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Никакие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["США","Соединённые Штаты Америки"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно эта страна принимала Зимние Олимпийские игры чаще других","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно эта страна принимала Зимние Олимпийские игры чаще других","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[3,4],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Полтава»"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Этот трофейный русский броненосец получил в японском флоте название «Танго»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот трофейный русский броненосец получил в японском флоте название «Танго»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Полтава»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Полтава»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[4,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сила тяжести"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"ОНА равна произведению m и g","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"ОНА равна произведению m и g","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Сила тяжести","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Сила тяжести","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,0],[3,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Оскар Строк","Строк"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно ОН написал танго «Черные глаза»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ОН написал танго «Черные глаза»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Оскар Строк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Оскар Строк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,1],[4,4],[5,0],[5,1],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnAnswerStart"}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Казахстан","Казахстана"]}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Казахстан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Казахстан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,1],[4,4],[5,0],[5,1]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,4]]}
 {"e":"driver.select","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -530,7 +356,176 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Жванецкий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Жванецкий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,1],[5,0],[5,1]]}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":4,"price":1000}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[4,4],[5,0],[5,4]]}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Жванецкий","М. Жванецкий","Михаил Жванецкий"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ОН в 1994 году был награжден орденом 'Дружба Народов' и получил независимую премию «Триумф»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ОН в 1994 году был награжден орденом 'Дружба Народов' и получил независимую премию «Триумф»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Жванецкий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Жванецкий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Никакие"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Никакие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Никакие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,0],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Деревня Гадюкино","Гадюкино"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В этом многострадальном населенном пункте начинается действие квеста про Петьку и Василия Ивановича","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В этом многострадальном населенном пункте начинается действие квеста про Петьку и Василия Ивановича","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"В этом многострадальном населенном пункте начинается действие квеста про Петьку и Василия Ивановича","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В этом многострадальном населенном пункте начинается действие квеста про Петьку и Василия Ивановича","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Деревня Гадюкино","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Деревня Гадюкино","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тантал"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот фригийский царь был сыном Зевса, делил с богами трапезу на Олимпе и возомнил себя богоравным, за что и был жестоко наказан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот фригийский царь был сыном Зевса, делил с богами трапезу на Олимпе и возомнил себя богоравным, за что и был жестоко наказан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Тантал","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Тантал","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":4,"price":1000}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,4],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Полтава»"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот трофейный русский броненосец получил в японском флоте название «Танго»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот трофейный русский броненосец получил в японском флоте название «Танго»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Полтава»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Полтава»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Золото»"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 1892 Мамин-Сибиряк написал этот роман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1892 Мамин-Сибиряк написал этот роман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Золото»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Золото»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":1,"price":400}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[4,0],[4,1],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Сила тяжести"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ОНА равна произведению m и g","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ОНА равна произведению m и g","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Сила тяжести","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Сила тяжести","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[4,0],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Оскар Строк","Строк"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно ОН написал танго «Черные глаза»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно ОН написал танго «Черные глаза»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Оскар Строк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Оскар Строк","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,1],[4,0],[5,0],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Казахстан","Казахстана"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Флаг этой страны на церемонии открытия Олимпиады в Турине нес известный хоккеист Александр Корешков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Флаг этой страны на церемонии открытия Олимпиады в Турине нес известный хоккеист Александр Корешков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Казахстан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Казахстан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,2],[2,4],[3,1],[4,0],[5,0]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"stake","isDefault":false}
+{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Электронном письме","Электронное письмо","E-mail","Электронная почта"]}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Электронном письме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Электронном письме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,2],[1,3],[2,1],[2,4],[3,1],[4,0],[5,0]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Золото»"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 1892 Мамин-Сибиряк написал этот роман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1892 Мамин-Сибиряк написал этот роман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Золото»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Золото»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,3],[2,1],[2,4],[3,1],[4,0],[5,0]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«За оборону Ленинграда»"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Осенью 1943 г. 12 священнослужителей впервые со времени революции были награждены правительственной наградой — медалью. Какой?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Осенью 1943 г. 12 священнослужителей впервые со времени революции были награждены правительственной наградой — медалью. Какой?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"«За оборону Ленинграда»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«За оборону Ленинграда»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,3],[2,1],[3,1],[4,0],[5,0]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stake","isDefault":false}
@@ -544,7 +539,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Один","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Один","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[1,3],[2,1],[2,2],[3,1],[5,1]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,3],[2,1],[3,1],[4,0]]}
 {"e":"driver.select","themeIndex":1,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -557,101 +552,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Слесарь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Слесарь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,3],[1,1],[2,1],[2,2],[3,1],[5,1]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тантал"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Этот фригийский царь был сыном Зевса, делил с богами трапезу на Олимпе и возомнил себя богоравным, за что и был жестоко наказан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот фригийский царь был сыном Зевса, делил с богами трапезу на Олимпе и возомнил себя богоравным, за что и был жестоко наказан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Тантал","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Тантал","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[1,1],[2,1],[2,2],[3,1],[5,1]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Золото»"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"В 1892 Мамин-Сибиряк написал этот роман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1892 Мамин-Сибиряк написал этот роман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Золото»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Золото»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[2,1],[2,2],[3,1],[5,1]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Электронном письме","Электронное письмо","E-mail","Электронная почта"]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"В самом первом ТАКОМ послании Рэй Томлинсон использовал последовательность букв QWERTYUIOP. По другой версии, использовалась цитата из геттисбергской речи Авраама Линкольна","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В самом первом ТАКОМ послании Рэй Томлинсон использовал последовательность букв QWERTYUIOP. По другой версии, использовалась цитата из геттисбергской речи Авраама Линкольна","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Электронном письме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Электронном письме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[2,1],[3,1],[5,1]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["США","Соединённые Штаты Америки"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно эта страна принимала Зимние Олимпийские игры чаще других","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно эта страна принимала Зимние Олимпийские игры чаще других","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"США","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"США","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[2,1],[3,1]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["«Несчастный случай»"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"ТАНГО","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":400,"max":400,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":400,"max":400,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Какая группа поет про овощное танго?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Какая группа поет про овощное танго?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[2,1],[3,1]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Никакие"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Какие ядовитые змеи, кроме гадюки обыкновенной, водятся в средней полосе России?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Никакие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Никакие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[2,1],[3,1]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["М.А. Булгаков","М.А. Булгакова","Булгаков<а>"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Впервые самая знаменитая книга этого писателя публиковалась спустя 26 лет после его смерти — в конце 1966 г. в журнале «Москва»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Впервые самая знаменитая книга этого писателя публиковалась спустя 26 лет после его смерти — в конце 1966 г. в журнале «Москва»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"М.А. Булгаков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"М.А. Булгаков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[3,1]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[2,1],[3,1],[4,0]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"secret","isDefault":false}
@@ -668,6 +569,49 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"«Несчастный случай»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"«Несчастный случай»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[2,1],[4,0]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Жми"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ актуальный для всех вас императив — анаграмма данной темы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ актуальный для всех вас императив — анаграмма данной темы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Жми","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Жми","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[2,1]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Алексей Николаевич Толстой","Алексей Толстой","А. Н. Толстой","А.Н. Толстой"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Кто написал рассказ «Гадюка»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Кто написал рассказ «Гадюка»?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Алексей Николаевич Толстой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Алексей Николаевич Толстой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[2,1]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["М.А. Булгаков","М.А. Булгакова","Булгаков<а>"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Впервые самая знаменитая книга этого писателя публиковалась спустя 26 лет после его смерти — в конце 1966 г. в журнале «Москва»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Впервые самая знаменитая книга этого писателя публиковалась спустя 26 лет после его смерти — в конце 1966 г. в журнале «Москва»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Впервые самая знаменитая книга этого писателя публиковалась спустя 26 лет после его смерти — в конце 1966 г. в журнале «Москва»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Впервые самая знаменитая книга этого писателя публиковалась спустя 26 лет после его смерти — в конце 1966 г. в журнале «Москва»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"М.А. Булгаков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"М.А. Булгаков","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"AskForQuestionSelection","options":[[0,0]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
@@ -676,28 +620,29 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Так у компьютерщиков именуется сам компьютер, без программного обеспечения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Так у компьютерщиков именуется сам компьютер, без программного обеспечения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Железо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Железо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Так у компьютерщиков именуется сам компьютер, без программного обеспечения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Так у компьютерщиков именуется сам компьютер, без программного обеспечения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnRound","name":"3-й раунд","strategy":"SelectByPlayer"}
 {"e":"OnRoundThemes","themes":["АМЕРИКА, АМЕРИКА","СВИНАРНИК","КУПИТЕ БУБЛИЧКИ!","ЛУЧШАЯ ТЕМА","НАДО ДЕЛИТЬСЯ","ШКАФЫ"]}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["91"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Если число делится на 7 и на 13, то оно делится на …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Если число делится на 7 и на 13, то оно делится на …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ухудшанский"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Как ни странно, автором статьи 'Улучшить работу лавочных комиссий' в 'Золотом теленке' был именно этот персонаж","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Как ни странно, автором статьи 'Улучшить работу лавочных комиссий' в 'Золотом теленке' был именно этот персонаж","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"91","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"91","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ухудшанский","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ухудшанский","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -710,46 +655,20 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Индюшатину","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Индюшатину","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шарапова","Шарапов"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно этого героя заменила в известном фильме дырка от бублика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно этого героя заменила в известном фильме дырка от бублика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ошпарить кипятком"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Перед выпечкой бублик положено не только посыпать маком, но и …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Перед выпечкой бублик положено не только посыпать маком, но и …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Шарапова","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Шарапова","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ошпарить кипятком","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ошпарить кипятком","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бейгл","Багель"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Это английское название бублика ныне зачем-то пытаются 'реэкспортировать' в русский язык","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Это английское название бублика ныне зачем-то пытаются 'реэкспортировать' в русский язык","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Бейгл","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Бейгл","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гаев"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно этот чеховский персонаж произнес монолог, обращаясь к многоуважаемому шкафу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно этот чеховский персонаж произнес монолог, обращаясь к многоуважаемому шкафу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Гаев","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Гаев","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -762,7 +681,37 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Конфликта хорошего с лучшим","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Конфликта хорошего с лучшим","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["'Сестры Берри'"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"КУПИТЕ БУБЛИЧКИ!","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":600,"max":600,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":600,"max":600,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот американский дуэт прославился исполнением песни 'Купите бублички'","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот американский дуэт прославился исполнением песни 'Купите бублички'","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"'Сестры Берри'","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"'Сестры Берри'","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,2],[2,3],[3,0],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Морская свинка"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В названии этого животного два слова, и оба — неправда: живет оно на суше и к свиньям не относится","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В названии этого животного два слова, и оба — неправда: живет оно на суше и к свиньям не относится","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Морская свинка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Морская свинка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,2],[2,3],[3,0],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -775,7 +724,33 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Гарри Гудини","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Гарри Гудини","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,2],[2,3],[3,0],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["91"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Если число делится на 7 и на 13, то оно делится на …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Если число делится на 7 и на 13, то оно делится на …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"91","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"91","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,2],[2,3],[3,0],[3,2],[3,3],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бейгл","Багель"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Это английское название бублика ныне зачем-то пытаются 'реэкспортировать' в русский язык","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Это английское название бублика ныне зачем-то пытаются 'реэкспортировать' в русский язык","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Бейгл","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Бейгл","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,3],[3,0],[3,2],[3,3],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -788,28 +763,37 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"'Подвиг разведчика'","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"'Подвиг разведчика'","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,0],[2,3],[3,0],[3,2],[3,3],[4,0],[4,2],[4,3],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Марина Цветаева","Цветаева"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"«В шкафу — двустворчатом, как храм, —\nГляди: все книги по местам.»\nАвтор этих строк…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«В шкафу — двустворчатом, как храм, —\nГляди: все книги по местам.»\nАвтор этих строк…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тор"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В быту — бублик, а в стереометрии …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В быту — бублик, а в стереометрии …","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Марина Цветаева","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Марина Цветаева","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Тор","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Тор","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,3],[1,4],[2,3],[3,0],[3,2],[3,3],[4,0],[4,2],[4,3],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В насмешку над одесским градоначальником Зелёным","В насмешку над одесским градоначальником","Градоначальника звали Зелёный","Высмеял городового","Пародировал градоначальника"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно с этой целью дрессировщик Дуров вывел на арену одесского цирка зеленую свинью","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно с этой целью дрессировщик Дуров вывел на арену одесского цирка зеленую свинью","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"В насмешку над одесским градоначальником Зелёным","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В насмешку над одесским градоначальником Зелёным","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["МИФЫ И РЕЛИГИЯ","ДЕЛА ДУХОВНЫЕ","ШЕКСПИР И ПОУП","СОБЫТИЯ","МАТЕМАТИКИ","ЦИТАТА","ФИЗИКА"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["МИФЫ И РЕЛИГИЯ","ДЕЛА ДУХОВНЫЕ","ШЕКСПИР И ПОУП","СОБЫТИЯ","МАТЕМАТИКИ","ЦИТАТА","ФИЗИКА"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":2}
 {"e":"OnThemeDeleted","themeIndex":2}
@@ -843,4 +827,4 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":365,"stage":"None"}
+{"e":"driver.end","steps":369,"stage":"None"}

@@ -1219,7 +1219,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ИГРУШКИ","КРОШКИ","ЗАЙЦЫ","КВАРТИРНАЯ ТЕМА","ДЕРЕВЬЯ В КИНО","КОРАН","НОЧНАЯ ТЕМА"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ИГРУШКИ","КРОШКИ","ЗАЙЦЫ","КВАРТИРНАЯ ТЕМА","ДЕРЕВЬЯ В КИНО","КОРАН","НОЧНАЯ ТЕМА"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":5}
 {"e":"OnThemeDeleted","themeIndex":5}

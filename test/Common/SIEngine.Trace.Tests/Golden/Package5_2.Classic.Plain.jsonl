@@ -1002,7 +1002,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА","ЦИТАТА","ЗДОРОВЬЕ ДОРОЖЕ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА","ЦИТАТА","ЗДОРОВЬЕ ДОРОЖЕ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1031,7 +1031,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"руководитель антивирусных исследований Лаборатории\nКасперского","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА","ЦИТАТА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА","ЦИТАТА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1057,7 +1057,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ","МЕРА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1079,7 +1079,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ","ГАЛОПОМ ПО ЕВРОПАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1098,7 +1098,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА","ИМЕНА В ФИЗИКЕ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1115,7 +1115,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР","ПОЛИТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1128,7 +1128,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНИЙ МИР"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНИЙ МИР"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Пиво"]}

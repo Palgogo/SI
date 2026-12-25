@@ -1008,7 +1008,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","ПЕТУШКИ","КВАРТИРНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","ПЕТУШКИ","КВАРТИРНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1036,7 +1036,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"У них вместо квартир","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","ПЕТУШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","ПЕТУШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1061,7 +1061,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1083,7 +1083,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1102,7 +1102,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ","ИСТОРИЯ 20 ВЕКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1118,7 +1118,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Его история началась с принятием 18-й поправки к Конституции США в 1917 г. и закончилась с принятием 21-й в 1933 г.","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ","ЛИТЕРАТУРНЫЕ ПЕРСОНАЖИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1131,7 +1131,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"«А доведи они левшины слова в свое время до государя («у англичан ружья кирпичом не чистят, … пусть чтобы и у нас не чистили,  а то храни Бог война, они стрелять не годятся»),  в Крыму на войне с неприятелем совсем бы другой оборот был»","ret":false}
-{"e":"OnFinalThemes","themes":["ДРЕВНЯЯ ГРЕЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ДРЕВНЯЯ ГРЕЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Эзоп"]}

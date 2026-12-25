@@ -185,22 +185,28 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Гражданский человек скажет 'холм' или 'горка'. А что скажет военный?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Warcraft","Варкрафт"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Создатели этого игрового сказочного мира во многом опирались на произведения Толкиена: даже деревья могут ходить! Земля также населена эльфами, орками, нежитью и прочими созданиями","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Создатели этого игрового сказочного мира во многом опирались на произведения Толкиена: даже деревья могут ходить! Земля также населена эльфами, орками, нежитью и прочими созданиями","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Гражданский человек скажет 'холм' или 'горка'. А что скажет военный?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Гражданский человек скажет 'холм' или 'горка'. А что скажет военный?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Warcraft","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Warcraft","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Высота","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Высота","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Кафры"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно такое прозвище получили народности Банту от арабов-торговцев, которые считали их язычниками","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно такое прозвище получили народности Банту от арабов-торговцев, которые считали их язычниками","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Кафры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Кафры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":4,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -213,79 +219,35 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"После Куликовской битвы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"После Куликовской битвы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":0,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":3,"price":800}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Высота"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Гражданский человек скажет 'холм' или 'горка'. А что скажет военный?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Гражданский человек скажет 'холм' или 'горка'. А что скажет военный?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["После Куликовской битвы","Куликовская битва","Куликовской битвы"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Преследование противника после этого сражения продолжалось до реки Красная Меча","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Преследование противника после этого сражения продолжалось до реки Красная Меча","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Бесноватый-Коган","Бесноватый — Коган"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"ФАМИЛИИ","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":450,"max":450,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":450,"max":450,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Один из российских астрофизиков является обладателем весьма экзотической двойной фамилии. Припомните, пожалуйста, её","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Один из российских астрофизиков является обладателем весьма экзотической двойной фамилии. Припомните, пожалуйста, её","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Высота","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Высота","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Бесноватый-Коган","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Бесноватый-Коган","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Онлайн-игры","Онлайн","Флеш-игры","Онлайн игры","Флеш","Онлайн","Сетевые"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Так обычно называют игры, в которые мы играем в Интернете","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Так обычно называют игры, в которые мы играем в Интернете","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Онлайн-игры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Онлайн-игры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ролевые игры","Ролевые","RPG","Рпг"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Основная цель этого класса игр — тренировка одного или нескольких бойцов (героев) для улучшения их способностей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Основная цель этого класса игр — тренировка одного или нескольких бойцов (героев) для улучшения их способностей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Ролевые игры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Ролевые игры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дочерью","Дочкой","Дочь"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Принцесса Лея приходится Дарту Вейдеру именно ей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Принцесса Лея приходится Дарту Вейдеру именно ей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Дочерью","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Дочерью","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Калий"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно такое название носит сейчас химический элемент, открытый английским химиком Гэмфри Дэви и названный им «потасиум»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно такое название носит сейчас химический элемент, открытый английским химиком Гэмфри Дэви и названный им «потасиум»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Калий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Калий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -298,17 +260,88 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Клонические войны","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Клонические войны","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"stake","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Враг народа"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно такое определение было введено 10 июня 1794 года во Франции декретом о революционном трибунале, при котором для обвиняемого было установлено одно наказание – смертная казнь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно такое определение было введено 10 июня 1794 года во Франции декретом о революционном трибунале, при котором для обвиняемого было установлено одно наказание – смертная казнь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Враг народа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Враг народа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Растворять золото","Растворяет золото"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно за эту способность смесь соляной и азотной кислоты получила название «царская водка»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно за эту способность смесь соляной и азотной кислоты получила название «царская водка»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В чемпионат мира","Чемпионат мира"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Компьютерные игры — почти спорт, ведь самые популярные из них включены именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Компьютерные игры — почти спорт, ведь самые популярные из них включены именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"В чемпионат мира","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В чемпионат мира","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гавана"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Назовите прежнее название государства Куба, бывшего одной из четырех генерал-капитанств Испании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Назовите прежнее название государства Куба, бывшего одной из четырех генерал-капитанств Испании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Гавана","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Гавана","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Троица»","«Троица» Рублёва"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 'Жертвоприношении' Андрея Тарковского камера детально показывает страницу альбома с этим произведением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 'Жертвоприношении' Андрея Тарковского камера детально показывает страницу альбома с этим произведением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"В 'Жертвоприношении' Андрея Тарковского камера детально показывает страницу альбома с этим произведением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В 'Жертвоприношении' Андрея Тарковского камера детально показывает страницу альбома с этим произведением","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Троица»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Троица»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шалтая-Болтая","Шалтая"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Его не могла собрать вся королевская конница и вся королевская рать","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Его не могла собрать вся королевская конница и вся королевская рать","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":0,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":1,"price":400}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["С одним рогом","С рогом","Односторонней"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Действия конницы на военных картах обозначается именно такой стрелкой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Действия конницы на военных картах обозначается именно такой стрелкой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"С одним рогом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"С одним рогом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[5,0],[5,1],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"secret","isDefault":false}
@@ -325,23 +358,20 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Велосипедит","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Велосипедит","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":2,"price":600}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,3],[3,4],[4,1],[4,2],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["6","Шесть"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Всего Джордж Лукас снял столько эпизодов. На вопрос о возможном продолжении съёмок он ответил категорическим отказом. Впрочем, кто знает, может быть он изменит своё решение…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Всего Джордж Лукас снял столько эпизодов. На вопрос о возможном продолжении съёмок он ответил категорическим отказом. Впрочем, кто знает, может быть он изменит своё решение…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Вукки","Вуки"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Могущественный Чубакка является представителеми этой расы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Могущественный Чубакка является представителеми этой расы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"6","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"6","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Вукки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Вукки","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,4],[4,1],[4,2],[5,0],[5,1],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -354,104 +384,79 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Озон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Озон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Гавана"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Назовите прежнее название государства Куба, бывшего одной из четырех генерал-капитанств Испании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Назовите прежнее название государства Куба, бывшего одной из четырех генерал-капитанств Испании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Гавана","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Гавана","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Триады"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эти тайные общества появились в конце XVIII века и выражали антиманьчжурские настроения в Китае","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эти тайные общества появились в конце XVIII века и выражали антиманьчжурские настроения в Китае","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Триады","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Триады","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":0,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Враг народа"]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно такое определение было введено 10 июня 1794 года во Франции декретом о революционном трибунале, при котором для обвиняемого было установлено одно наказание – смертная казнь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно такое определение было введено 10 июня 1794 года во Франции декретом о революционном трибунале, при котором для обвиняемого было установлено одно наказание – смертная казнь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":1,"price":400}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Онлайн-игры","Онлайн","Флеш-игры","Онлайн игры","Флеш","Онлайн","Сетевые"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Так обычно называют игры, в которые мы играем в Интернете","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Так обычно называют игры, в которые мы играем в Интернете","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Враг народа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Враг народа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Онлайн-игры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Онлайн-игры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,4],[1,0],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Калий"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно такое название носит сейчас химический элемент, открытый английским химиком Гэмфри Дэви и названный им «потасиум»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно такое название носит сейчас химический элемент, открытый английским химиком Гэмфри Дэви и названный им «потасиум»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":0,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,4],[1,0],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":4,"price":1000}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["В чемпионат мира","Чемпионат мира"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Компьютерные игры — почти спорт, ведь самые популярные из них включены именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Компьютерные игры — почти спорт, ведь самые популярные из них включены именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Warcraft","Варкрафт"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Создатели этого игрового сказочного мира во многом опирались на произведения Толкиена: даже деревья могут ходить! Земля также населена эльфами, орками, нежитью и прочими созданиями","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Создатели этого игрового сказочного мира во многом опирались на произведения Толкиена: даже деревья могут ходить! Земля также населена эльфами, орками, нежитью и прочими созданиями","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"В чемпионат мира","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В чемпионат мира","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Warcraft","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Warcraft","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,4],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,1],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,1],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шалтая-Болтая","Шалтая"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Его не могла собрать вся королевская конница и вся королевская рать","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Его не могла собрать вся королевская конница и вся королевская рать","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дочерью","Дочкой","Дочь"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Принцесса Лея приходится Дарту Вейдеру именно ей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Принцесса Лея приходится Дарту Вейдеру именно ей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Шалтая-Болтая","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Шалтая-Болтая","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Дочерью","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Дочерью","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,4],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Кафры"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно такое прозвище получили народности Банту от арабов-торговцев, которые считали их язычниками","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно такое прозвище получили народности Банту от арабов-торговцев, которые считали их язычниками","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Арабский халифат"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно это государство в VII веке н.э. по территории было больше, чем бывшая Римская империя","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно это государство в VII веке н.э. по территории было больше, чем бывшая Римская империя","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Кафры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Кафры","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Арабский халифат","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Арабский халифат","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[1,4],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,2],[4,4],[5,0],[5,1],[5,2]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[1,2],[1,4],[2,0],[2,1],[2,2],[2,3],[3,0],[3,4],[4,1],[4,2],[5,0],[5,1],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Таран","Наличие тарана"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно это отличало финикийский боевой корабль от торгового судна","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно это отличало финикийский боевой корабль от торгового судна","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Триатлон","Троеборье"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В него входят плавание, велогонка и легкоатлетический кросс","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В него входят плавание, велогонка и легкоатлетический кросс","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"OnRound","name":"3-й раунд","strategy":"SelectByPlayer"}
@@ -513,7 +518,7 @@
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["АРХИТЕКТУРА","РУССКАЯ КУХНЯ","АКТЁРЫ И РОЛИ","ФИЛОСОФИЯ","ПСИХОАНАЛИЗ","МУЗЫКА","ШАХМАТЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["АРХИТЕКТУРА","РУССКАЯ КУХНЯ","АКТЁРЫ И РОЛИ","ФИЛОСОФИЯ","ПСИХОАНАЛИЗ","МУЗЫКА","ШАХМАТЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":6}
 {"e":"OnThemeDeleted","themeIndex":6}
@@ -541,4 +546,4 @@
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":234,"stage":"None"}
+{"e":"driver.end","steps":237,"stage":"None"}

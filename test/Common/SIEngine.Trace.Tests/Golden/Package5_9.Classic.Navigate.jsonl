@@ -135,12 +135,14 @@
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":100}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Кедр"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"На флаге Ливана изображено ЭТО растение","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На флаге Ливана изображено ЭТО растение","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":2,"price":300}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":100}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,2],[3,3],[3,4],[4,0],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
@@ -299,32 +301,57 @@
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionRestored","themeIndex":3,"questionIndex":4,"price":1000}
 {"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Земляне\""]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Хит, начинающийся со слов \"земля в иллюминаторе\", исполняла ЭТА группа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Хит, начинающийся со слов \"земля в иллюминаторе\", исполняла ЭТА группа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["На 9-ом","9"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Буква \"Земля\" находится в кириллице на ЭТОМ месте","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Буква \"Земля\" находится в кириллице на ЭТОМ месте","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"\"Земляне\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Земляне\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"На 9-ом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На 9-ом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,3],[3,4],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Земля Санникова\""]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Танцор Махмуд Эсамбаев сыграл роль шамана-аборигена в ЭТОМ советском фильме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Танцор Махмуд Эсамбаев сыграл роль шамана-аборигена в ЭТОМ советском фильме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Черногория"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТУ республику называют Монтенегро","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТУ республику называют Монтенегро","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"\"Земля Санникова\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Земля Санникова\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Черногория","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Черногория","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,3],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Австрия"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Помимо Германии земля является основной административно-территориальной единицей в ЭТОМ государстве","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Помимо Германии земля является основной административно-территориальной единицей в ЭТОМ государстве","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Австрия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Австрия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Апельсин и спаниель"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Плод и собачья порода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Плод и собачья порода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Апельсин и спаниель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Апельсин и спаниель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -337,125 +364,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Дипсомания","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Дипсомания","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[4,2],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дании"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"Элемент - гафний","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[4,2],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"secret","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["7","Семь"]}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetTheme","themeName":"ПОЛЬСКАЯ ТЕМА","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":1000,"max":1000,"step":0},"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":1000,"max":1000,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Гжегош Лято стал лучшим бомбардиром чемпионата мира - 1974, забив СТОЛЬКО мячей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Гжегош Лято стал лучшим бомбардиром чемпионата мира - 1974, забив СТОЛЬКО мячей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"7","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"7","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[4,2],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дум-Дум","Дам-Дам"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"В ЭТОМ предместье Калькутты находилась патронная фабрика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В ЭТОМ предместье Калькутты находилась патронная фабрика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Дум-Дум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Дум-Дум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":4,"price":1000}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Польский гриб"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Некоторые виды гриба-моховика называют ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Некоторые виды гриба-моховика называют ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Польский гриб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Польский гриб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,3],[3,4],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ален Делон","Делон"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Во французском фильме \"Черный тюльпан\" по роману Дюма главную роль сыграл ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Во французском фильме \"Черный тюльпан\" по роману Дюма главную роль сыграл ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Ален Делон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Ален Делон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[4,0],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бостон"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ американский город дал название и танцу, и ткани, и игре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ американский город дал название и танцу, и ткани, и игре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Бостон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Бостон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,3],[2,4],[3,3],[3,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["На 9-ом","9"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Буква \"Земля\" находится в кириллице на ЭТОМ месте","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Буква \"Земля\" находится в кириллице на ЭТОМ месте","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"На 9-ом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"На 9-ом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,3],[2,4],[3,3],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["\"Трезвость и культура\""]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Произведение В. Ерофеева \"Москва - Петушки\" в Советском Союзе впервые было опубликовано в ЭТОМ журнале","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Произведение В. Ерофеева \"Москва - Петушки\" в Советском Союзе впервые было опубликовано в ЭТОМ журнале","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"\"Трезвость и культура\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Трезвость и культура\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":3,"price":800}
-{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,3],[2,4],[3,3],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -468,20 +377,30 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"\"Экстра\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"\"Экстра\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"Расшифровка по буквам","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,3],[2,4],[3,3],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ротонда и торнадо","Торнадо и ротонда"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Архитектурная постройка и природная катастрофа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Архитектурная постройка и природная катастрофа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Инга Зайонц","Инга","Зайонц"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ТАК звали польскую красавицу, от которой Коля Остен-Бакен хотел добиться любви","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ТАК звали польскую красавицу, от которой Коля Остен-Бакен хотел добиться любви","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":2,"price":600}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Кабачок \"13 стульев\""]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Герои польского журнала \"Шпилька\" стали героями ЭТОЙ советской телепередачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Герои польского журнала \"Шпилька\" стали героями ЭТОЙ советской телепередачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Ротонда и торнадо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Ротонда и торнадо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Кабачок \"13 стульев\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Кабачок \"13 стульев\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,3],[2,4],[3,3],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":2,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -494,21 +413,139 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Эбеновые","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Эбеновые","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,1],[1,2],[1,3],[2,0],[2,1],[2,4],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["\"Трезвость и культура\""]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Произведение В. Ерофеева \"Москва - Петушки\" в Советском Союзе впервые было опубликовано в ЭТОМ журнале","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Произведение В. Ерофеева \"Москва - Петушки\" в Советском Союзе впервые было опубликовано в ЭТОМ журнале","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,4],[3,0],[3,1],[4,0],[4,2],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дум-Дум","Дам-Дам"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В ЭТОМ предместье Калькутты находилась патронная фабрика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В ЭТОМ предместье Калькутты находилась патронная фабрика","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"\"Трезвость и культура\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Трезвость и культура\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Дум-Дум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Дум-Дум","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[1,1],[1,2],[1,3],[2,0],[2,1],[2,4],[3,3],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,4],[3,0],[3,1],[4,0],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бостон"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ американский город дал название и танцу, и ткани, и игре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ американский город дал название и танцу, и ткани, и игре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Бостон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Бостон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,4],[3,0],[3,1],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Польский гриб"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Некоторые виды гриба-моховика называют ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Некоторые виды гриба-моховика называют ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Польский гриб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Польский гриб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":0,"price":200}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,4],[3,0],[3,1],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Польский гриб"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Некоторые виды гриба-моховика называют ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Некоторые виды гриба-моховика называют ТАК","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Польский гриб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Польский гриб","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,3],[1,4],[2,1],[2,2],[2,4],[3,0],[3,1],[4,4],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Осло и соло"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Столица королевства и \"один\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Столица королевства и \"один\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,3],[1,4],[2,1],[2,2],[2,4],[3,0],[3,1],[4,4],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Волны Черного моря\""]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Повесть \"Белеет парус одинокий\" является частью ЭТОГО цикла","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Повесть \"Белеет парус одинокий\" является частью ЭТОГО цикла","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"\"Волны Черного моря\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Волны Черного моря\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,3],[1,4],[2,2],[2,4],[3,0],[3,1],[4,4],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Танк \"RUDY\"","Танк \"Рыжий\"","Рыжий","Рудый"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ян Кос руководил боевой единицей с ЭТИМ неофициальным названием","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ян Кос руководил боевой единицей с ЭТИМ неофициальным названием","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Танк \"RUDY\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Танк \"RUDY\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"\"Рыжий\"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,4],[2,2],[2,4],[3,0],[3,1],[4,4],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ален Делон","Делон"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Во французском фильме \"Черный тюльпан\" по роману Дюма главную роль сыграл ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Во французском фильме \"Черный тюльпан\" по роману Дюма главную роль сыграл ОН","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ален Делон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ален Делон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,4],[2,4],[3,0],[3,1],[4,4],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Земляне\""]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Хит, начинающийся со слов \"земля в иллюминаторе\", исполняла ЭТА группа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Хит, начинающийся со слов \"земля в иллюминаторе\", исполняла ЭТА группа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"\"Земляне\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Земляне\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,4],[2,4],[3,1],[4,4],[5,1],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Ротонда и торнадо","Торнадо и ротонда"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Архитектурная постройка и природная катастрофа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Архитектурная постройка и природная катастрофа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Архитектурная постройка и природная катастрофа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Архитектурная постройка и природная катастрофа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Ротонда и торнадо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Ротонда и торнадо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,4],[2,4],[3,1],[4,4],[5,1],[5,3]]}
 {"e":"driver.select","themeIndex":2,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"stake","isDefault":false}
@@ -528,77 +565,37 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Иосифу Бродскому","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Иосифу Бродскому","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[1,1],[1,2],[1,3],[2,0],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,4],[3,1],[4,4],[5,1],[5,3]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Волны Черного моря\""]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Повесть \"Белеет парус одинокий\" является частью ЭТОГО цикла","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Повесть \"Белеет парус одинокий\" является частью ЭТОГО цикла","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,2],[1,1],[1,2],[1,3],[2,0],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Черногория"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"ЭТУ республику называют Монтенегро","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТУ республику называют Монтенегро","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Земля Санникова\""]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Танцор Махмуд Эсамбаев сыграл роль шамана-аборигена в ЭТОМ советском фильме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Танцор Махмуд Эсамбаев сыграл роль шамана-аборигена в ЭТОМ советском фильме","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Черногория","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Черногория","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"\"Земля Санникова\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Земля Санникова\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[1,1],[1,2],[1,3],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Инга Зайонц","Инга","Зайонц"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"ТАК звали польскую красавицу, от которой Коля Остен-Бакен хотел добиться любви","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"ТАК звали польскую красавицу, от которой Коля Остен-Бакен хотел добиться любви","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[1,4],[4,4],[5,1],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["7","Семь"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"ПОЛЬСКАЯ ТЕМА","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":1000,"max":1000,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":1000,"max":1000,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Гжегош Лято стал лучшим бомбардиром чемпионата мира - 1974, забив СТОЛЬКО мячей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Гжегош Лято стал лучшим бомбардиром чемпионата мира - 1974, забив СТОЛЬКО мячей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Инга Зайонц","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Инга Зайонц","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"7","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"7","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[1,1],[1,3],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Кабачок \"13 стульев\""]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Герои польского журнала \"Шпилька\" стали героями ЭТОЙ советской телепередачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Герои польского журнала \"Шпилька\" стали героями ЭТОЙ советской телепередачи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Кабачок \"13 стульев\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Кабачок \"13 стульев\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[1,3],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Танк \"RUDY\"","Танк \"Рыжий\"","Рыжий","Рудый"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Ян Кос руководил боевой единицей с ЭТИМ неофициальным названием","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Ян Кос руководил боевой единицей с ЭТИМ неофициальным названием","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Танк \"RUDY\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Танк \"RUDY\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"\"Рыжий\"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":1,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,2],[2,1],[3,3],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[4,4],[5,1],[5,3]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -611,78 +608,65 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Тавро и рвота","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Тавро и рвота","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[2,1],[3,3],[5,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[1,2],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Волны Черного моря\""]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Повесть \"Белеет парус одинокий\" является частью ЭТОГО цикла","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Повесть \"Белеет парус одинокий\" является частью ЭТОГО цикла","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Инга Зайонц","Инга","Зайонц"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ТАК звали польскую красавицу, от которой Коля Остен-Бакен хотел добиться любви","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ТАК звали польскую красавицу, от которой Коля Остен-Бакен хотел добиться любви","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"\"Волны Черного моря\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Волны Черного моря\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Инга Зайонц","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Инга Зайонц","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[3,3],[5,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Осло и соло"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Столица королевства и \"один\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Столица королевства и \"один\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дании"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Осло и соло","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Осло и соло","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Элемент - гафний","ret":false}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":2,"price":600}
-{"e":"AskForQuestionSelection","options":[[0,2],[3,3],[5,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Австрия"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Помимо Германии земля является основной административно-территориальной единицей в ЭТОМ государстве","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Помимо Германии земля является основной административно-территориальной единицей в ЭТОМ государстве","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Австрия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Австрия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":4,"price":1000}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[4,4],[5,3]]}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":3,"price":800}
-{"e":"AskForQuestionSelection","options":[[0,2],[3,3],[5,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":4,"price":1000}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[4,4],[5,3]]}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Апельсин и спаниель"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Плод и собачья порода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Плод и собачья порода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дании"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Апельсин и спаниель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Апельсин и спаниель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Элемент - гафний","ret":false}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":0,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,2],[3,3],[5,0],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":4,"price":1000}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[4,4],[5,3]]}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Апельсин и спаниель"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Плод и собачья порода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Плод и собачья порода","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дании"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"72-й химический элемент назван в честь столицы ЭТОГО государства","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Апельсин и спаниель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Апельсин и спаниель","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,2],[3,3],[5,2],[5,3]]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Дании","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Элемент - гафний","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2],[0,3],[5,3]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -695,17 +679,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Ведро","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Ведро","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"\"и водки по ведерочку\"","ret":false}
-{"e":"AskForQuestionSelection","options":[[3,3],[5,2],[5,3]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Австрия"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Помимо Германии земля является основной административно-территориальной единицей в ЭТОМ государстве","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Помимо Германии земля является основной административно-территориальной единицей в ЭТОМ государстве","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[5,2],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,3],[5,3]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -718,36 +692,51 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Сармат и матрас","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Сармат и матрас","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[5,2]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Осло и соло"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Столица королевства и \"один\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Столица королевства и \"один\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"AskForQuestionSelection","options":[[0,3]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"stake","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["\"Трезвость и культура\""]}
+{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Произведение В. Ерофеева \"Москва - Петушки\" в Советском Союзе впервые было опубликовано в ЭТОМ журнале","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Произведение В. Ерофеева \"Москва - Петушки\" в Советском Союзе впервые было опубликовано в ЭТОМ журнале","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Осло и соло","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Осло и соло","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"\"Трезвость и культура\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Трезвость и культура\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnRound","name":"3-й раунд","strategy":"SelectByPlayer"}
 {"e":"OnRoundThemes","themes":["РЕЛИГИОЗНЫЕ КНИГИ","ПРЕМИИ","-АЛЬ-","СТЕНЫ","ШАХМАТЫ","МУЗЫКАЛЬНЫЕ ИНСТРУМЕНТЫ"]}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
+{"e":"driver.select","themeIndex":2,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Филидор"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Под ЭТИМ псевдонимом известен Франсуа Андре Даникан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Под ЭТИМ псевдонимом известен Франсуа Андре Даникан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Грааль"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Кто только не занимался поисками ЭТОГО священного сосуда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Кто только не занимался поисками ЭТОГО священного сосуда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Филидор","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Филидор","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Грааль","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Грааль","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Испанская партия","Испанка"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"ЭТОТ дебют сравнивали с пытками инквизиторов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"ЭТОТ дебют сравнивали с пытками инквизиторов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Испанская партия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Испанская партия","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":1,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -759,11 +748,24 @@
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"Казус Кукоцкого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Казус Кукоцкого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["\"Чародеи\""]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Из ЭТОГО фильма мы знаем, что для прохождения сквозь стену нужно видеть цель, верить в себя и не замечать препятствий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Из ЭТОГО фильма мы знаем, что для прохождения сквозь стену нужно видеть цель, верить в себя и не замечать препятствий","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"\"Чародеи\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"\"Чародеи\"","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["МЕДИЦИНА","КРИМИНАЛ","СПОРТ","РАТНОЕ ДЕЛО","ДЕЛА ДУХОВНЫЕ","DIXIT","НЕБОСКРЁБЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["МЕДИЦИНА","КРИМИНАЛ","СПОРТ","РАТНОЕ ДЕЛО","ДЕЛА ДУХОВНЫЕ","DIXIT","НЕБОСКРЁБЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":2}
 {"e":"OnThemeDeleted","themeIndex":2}
@@ -796,4 +798,4 @@
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":355,"stage":"None"}
+{"e":"driver.end","steps":361,"stage":"None"}

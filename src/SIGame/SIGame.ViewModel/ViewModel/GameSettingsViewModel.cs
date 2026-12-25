@@ -779,6 +779,7 @@ public sealed class GameSettingsViewModel : ViewModelWithNewAccount<GameSettings
             FalseStart = appSettings.FalseStart,
             PartialText = appSettings.PartialText,
             PartialImages = appSettings.PartialImages,
+            HideImageOnAnswerAndPause = appSettings.HideImageOnAnswerAndPause,
             PlayAllThemesInThemesRemovalRound = appSettings.PlayAllQuestionsInFinalRound,
             AllowEveryoneToPlayHiddenStakes = appSettings.AllowEveryoneToPlayHiddenStakes,
             Oral = appSettings.Oral,
@@ -787,6 +788,7 @@ public sealed class GameSettingsViewModel : ViewModelWithNewAccount<GameSettings
             QuestionWithButtonPenalty = (SI.Contracts.PenaltyType)appSettings.QuestionWithButtonPenalty,
             QuestionForYourselfPenalty = (SI.Contracts.PenaltyType)appSettings.QuestionForYourselfPenalty,
             QuestionForAllPenalty = (SI.Contracts.PenaltyType)appSettings.QuestionForAllPenalty,
+            ValidateEqualAnswersSeparately = appSettings.ValidateEqualAnswersSeparately,
             QuestionForYourselfFactor = appSettings.QuestionForYourselfFactor,
             ButtonPressMode = (SI.Contracts.ButtonPressMode)appSettings.ButtonPressMode,
             PreloadRoundContent = appSettings.PreloadRoundContent,
@@ -819,7 +821,6 @@ public sealed class GameSettingsViewModel : ViewModelWithNewAccount<GameSettings
 
         var game = GameRunner.CreateGame(
             node,
-            _model,
             roomSettings,
             timeSettings,
             rulesSettings,

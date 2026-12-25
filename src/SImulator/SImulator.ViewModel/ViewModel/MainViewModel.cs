@@ -121,7 +121,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     private string[] LoadComPorts()
     {
-        var ports = PlatformManager.Instance.GetComPorts();
+        var ports = _platformService.GetComPorts();
 
         if (Settings.ComPort == null || _comPorts != null && ports.Length > 0)
         {
@@ -198,13 +198,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     public ICommand NavigateTo => _navigateTo;
 
-    public static string[] FontFamilies { get; private set; }
+    public string[] FontFamilies { get; private set; }
 
     public static double[] LineSpaces { get; private set; }
 
     static MainViewModel()
     {
-        FontFamilies = [SIUI.ViewModel.Core.Settings.DefaultTableFontFamily, .. PlatformManager.Instance.GetFonts().OrderBy(s => s)];
         LineSpaces = [1.0, SIUI.ViewModel.Core.Settings.DefaultQuestionLineSpacing];
     }
 
@@ -214,7 +213,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
     {
         Settings = settings;
         _platformService = platformService;
-        SettingsViewModel = new AppSettingsViewModel(Settings);
+
+        FontFamilies = [SIUI.ViewModel.Core.Settings.DefaultTableFontFamily, .. _platformService.GetFonts().OrderBy(s => s)];
+        SettingsViewModel = new AppSettingsViewModel(Settings, platformService);
 
         _start = new AsyncCommand(Start_Executed);
 
@@ -265,7 +266,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
         if (Thread.CurrentThread.CurrentUICulture.Name == "ru-RU")
         {
             links.Add(new(new Uri("https://vk.com/si_game"), "VK", "/SImulator;component/Images/vk_logo.png"));
-            links.Add(new(new Uri("https://yoomoney.ru/to/410012283941753"), "Yoomoney", "/SImulator;component/Images/yoomoney_logo.png"));
             links.Add(new(new Uri("https://boosty.to/vladimirkhil"), "Boosty", "/SImulator;component/Images/boosty_logo.png"));
         }
 
@@ -455,7 +455,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
             IsStarting = true;
 
             var presentationListener = new PresentationListener();
-            var presentationController = PlatformManager.Instance.CreatePresentationController(screen, presentationListener, Settings.Sounds, !Settings.UseSIGameEngine);
+            var presentationController = _platformService.CreatePresentationController(screen, presentationListener, Settings.Sounds, !Settings.UseSIGameEngine);
 
             presentationController.Error += ShowError;
 
@@ -557,6 +557,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
             FalseStart = Settings.FalseStart,
             PartialText = Settings.PartialText,
             ReadingSpeed = Settings.QuestionReadingSpeed,
+            GameMode = SettingsViewModel.Model.GameMode switch
+            {
+                Model.GameModes.Tv => SI.Contracts.GameMode.Classic,
+                Model.GameModes.Quiz => SI.Contracts.GameMode.Quiz,
+                Model.GameModes.TurnTaking => SI.Contracts.GameMode.TurnTaking,
+                _ => SI.Contracts.GameMode.Sequential
+            },
         };
 
         var roomSettings = new SI.Contracts.RoomSettings
@@ -584,7 +591,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
 
         var game = GameRunner.CreateGame(
            node,
-           gameSettings,
            roomSettings,
            new SI.Contracts.TimeSettings(),
            rules,
@@ -668,7 +674,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
         try
         {
             engine = EngineFactory.CreateEngine(
-                SettingsViewModel.Model.GameMode == Model.GameModes.Tv ? WellKnownGameRules.Classic : WellKnownGameRules.Simple,
+                SettingsViewModel.Model.GameMode switch
+                {
+                    Model.GameModes.Tv => WellKnownGameRules.Classic,
+                    Model.GameModes.Quiz => WellKnownGameRules.Quiz,
+                    Model.GameModes.TurnTaking => WellKnownGameRules.TurnTaking,
+                    _ => WellKnownGameRules.Simple
+                },
                 document,
                 GetEngineOptions,
                 gameEngineController,
@@ -707,11 +719,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
 
         gameEngineController.GameViewModel = game;
         gameActions.GameViewModel = game;
-
-        for (var i = 0; i < SettingsViewModel.Model.PlayerCount; i++)
-        {
-            game.AddPlayer.Execute(null);
-        }
 
         return game;
     }
@@ -849,7 +856,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
         {
             if (Settings.UsePlayersKeys == PlayerKeysModes.Joystick || Settings.UsePlayersKeys == PlayerKeysModes.Com)
             {
-                _buttonManager = await PlatformManager.Instance.ButtonManagerFactory.CreateAsync(Settings, this, _platformService);
+                _buttonManager = await _platformService.ButtonManagerFactory.CreateAsync(Settings, this, _platformService);
 
                 if (_buttonManager == null)
                 {

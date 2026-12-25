@@ -1006,7 +1006,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ","СТРАНЫ И НАРОДЫ","АВИАЦИЯ","СМЕШНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ","СТРАНЫ И НАРОДЫ","АВИАЦИЯ","СМЕШНАЯ ТЕМА"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1045,7 +1045,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ","СТРАНЫ И НАРОДЫ","АВИАЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ","СТРАНЫ И НАРОДЫ","АВИАЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1070,7 +1070,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Парижские корты «Ролан Гарро»","ret":false}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ","СТРАНЫ И НАРОДЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ","СТРАНЫ И НАРОДЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1092,7 +1092,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ","ПАЛКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1111,7 +1111,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ","ШВЕЦИЯ","ДОРОГИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1127,7 +1127,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ","ШВЕЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ","ШВЕЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1145,7 +1145,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПРЯНОСТИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПРЯНОСТИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Шафран"]}

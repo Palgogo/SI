@@ -58,13 +58,13 @@ public interface ISIEnginePlayHandler
     void OnRoundThemes(IReadOnlyList<Theme> themes, IRoundTableController tableController);
 
     /// <summary>
-    /// Handles final round themes list. 
+    /// Handles themes list displayed at once.
     /// </summary>
     /// <param name="themes">Round themes.</param>
     /// <param name="willPlayAllThemes">Will all the themes be played.</param>
     /// <param name="isFirstPlay">Is this the first theme in this round.</param>
     /// <remarks>Could be called multiple times per round.</remarks>
-    void OnFinalThemes(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay);
+    void OnThemeList(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay);
 
     /// <summary>
     /// Handles question selection request.
@@ -72,6 +72,13 @@ public interface ISIEnginePlayHandler
     /// <param name="options">Possible selection options.</param>
     /// <param name="selectCallback">Selection callbacks.</param>
     void AskForQuestionSelection(IReadOnlyCollection<(int, int)> options, Action<int, int> selectCallback);
+
+    /// <summary>
+    /// Handles theme selection request.
+    /// </summary>
+    /// <param name="options">Indicies of themes that could be selected.</param>
+    /// <param name="selectCallback">Selection callback.</param>
+    void AskForThemeSelection(IReadOnlyCollection<int> options, Action<int> selectCallback);
 
     /// <summary>
     /// Handles question selection.
@@ -140,4 +147,9 @@ public interface ISIEnginePlayHandler
     /// Handles question abort.
     /// </summary>
     void OnQuestionAborted();
+
+    /// <summary>
+    /// Handles unsupported question.
+    /// </summary>
+    void OnUnsupportedQuestion();
 }

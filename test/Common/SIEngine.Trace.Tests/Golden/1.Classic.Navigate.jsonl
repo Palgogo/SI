@@ -129,65 +129,6 @@
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionRestored","themeIndex":2,"questionIndex":2,"price":600}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Карлу Густаву Юнгу","Карл Юнг","Юнг","Карл Густав Юнг","Карлу Юнгу","Юнгу"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Введение термина «коллективное бессознательное» принадлежит именно ему","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Введение термина «коллективное бессознательное» принадлежит именно ему","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Карлу Густаву Юнгу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Карлу Густаву Юнгу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"secretPublicPrice","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Желтуха","Гепатит","Боткина","Болезнь Боткина"]}
-{"e":"OnSetTheme","themeName":"ЗАБОЛЕВАНИЯ","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":400,"max":1500,"step":100},"ret":false}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"any","stakeVisibility":null,"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":400,"max":1500,"step":100},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эта болезнь характеризуется желтушным окрашиванием кожи и слизистых оболочек, обусловленного накоплением в тканях и крови билирубина","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта болезнь характеризуется желтушным окрашиванием кожи и слизистых оболочек, обусловленного накоплением в тканях и крови билирубина","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Желтуха","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Желтуха","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Роджер Мур","Мур"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Больше всего Бондом пробыл этот актёр — он снялся аж в 7 фильмах из 20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Больше всего Бондом пробыл этот актёр — он снялся аж в 7 фильмах из 20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Роджер Мур","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Роджер Мур","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Виллина"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"На западе Волшебной страны было голубое селение, и управлялось оно Гингемой; на востоке — фиолетовое селение, и правила там Бастинда; на юге — розовое во главе со Стеллой, а северным, желтым селением управляла именно эта добрая волшебница","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"На западе Волшебной страны было голубое селение, и управлялось оно Гингемой; на востоке — фиолетовое селение, и правила там Бастинда; на юге — розовое во главе со Стеллой, а северным, желтым селением управляла именно эта добрая волшебница","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":4,"price":1000}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":4,"price":1000}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Защита Каро-Канн","Каро-Канн"]}
@@ -199,7 +140,52 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Защита Каро-Канн","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Защита Каро-Канн","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,0],[2,1],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Дмитриевна"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Припомните отчество Татьяны Лариной","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Припомните отчество Татьяны Лариной","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Дмитриевна","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Дмитриевна","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Виллина"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"На западе Волшебной страны было голубое селение, и управлялось оно Гингемой; на востоке — фиолетовое селение, и правила там Бастинда; на юге — розовое во главе со Стеллой, а северным, желтым селением управляла именно эта добрая волшебница","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На западе Волшебной страны было голубое селение, и управлялось оно Гингемой; на востоке — фиолетовое селение, и правила там Бастинда; на юге — розовое во главе со Стеллой, а северным, желтым селением управляла именно эта добрая волшебница","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Виллина","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Виллина","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Роджер Мур","Мур"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Больше всего Бондом пробыл этот актёр — он снялся аж в 7 фильмах из 20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Больше всего Бондом пробыл этот актёр — он снялся аж в 7 фильмах из 20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Больше всего Бондом пробыл этот актёр — он снялся аж в 7 фильмах из 20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Больше всего Бондом пробыл этот актёр — он снялся аж в 7 фильмах из 20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Роджер Мур","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Роджер Мур","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":2,"price":600}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,0],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":2,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -212,7 +198,20 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Ферзь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Ферзь","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,1],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,3],[1,4],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Франциско Скарамангу","Франциско Скараманга","Скараманга","Скарамангу"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Актер Кристофер Ли сыграл графа Дуку в «Звёздных войнах», Сарумана — во «Властелине Колец» и его — в бондиане","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Актер Кристофер Ли сыграл графа Дуку в «Звёздных войнах», Сарумана — во «Властелине Колец» и его — в бондиане","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Франциско Скарамангу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Франциско Скарамангу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":3,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -225,20 +224,20 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Учащихся Московской консерватории","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Учащихся Московской консерватории","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,1],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[1,4],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["32","Тридцать два"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Именно столько шахматных коней можно поставить на доску, чтобы они не били друг друга, и нельзя было бы поставить ещё коня, не нарушив данного условия. Назовите максимально возможное число","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно столько шахматных коней можно поставить на доску, чтобы они не били друг друга, и нельзя было бы поставить ещё коня, не нарушив данного условия. Назовите максимально возможное число","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Авторучка","Ручка"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В каждой серии Бонд обладал набором всякого полезного оборудования. Например, этот его аксессуар взрывался после трех нажатий через 10 секунд. Еще три нажатия отменяли взрыв","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В каждой серии Бонд обладал набором всякого полезного оборудования. Например, этот его аксессуар взрывался после трех нажатий через 10 секунд. Еще три нажатия отменяли взрыв","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"32","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"32","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Авторучка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Авторучка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -251,7 +250,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Хуанхэ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Хуанхэ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":4,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -264,7 +263,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Бостон, Нью-Йорк, Вашингтон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Бостон, Нью-Йорк, Вашингтон","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,1],[4,2],[4,3],[4,4],[5,0],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[4,1],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -277,7 +276,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"С синим","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"С синим","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,1],[1,3],[1,4],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0],[1,1],[1,2],[2,1],[2,3],[2,4],[3,0],[3,1],[3,3],[4,1],[4,2],[4,3],[4,4],[5,2],[5,3]]}
 {"e":"driver.select","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -628,36 +627,28 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Это своё творение Микеланджело создал из камня, который остальные скульпторы считали испорченным и непригодным для ваяния","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":2,"price":900}
-{"e":"AskForQuestionSelection","options":[[0,4],[1,4],[3,4],[4,0],[4,1],[4,2]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"OnContentStart","content":[{"type":"text","value":"Это своё творение Микеланджело создал из камня, который остальные скульпторы считали испорченным и непригодным для ваяния","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Это своё творение Микеланджело создал из камня, который остальные скульпторы считали испорченным и непригодным для ваяния","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Давид","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Давид","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,4],[1,4],[3,4],[4,0],[4,1]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Эдда","Старшая Эдда","Калевала"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Произведение Толкиена имеет много сходств с творением Вагнера «Кольцо Нибелунгов». Ведь основу для обоих произведений представляют скандинавские «Песня о Нибелунгах» и этот сборник сказаний","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Произведение Толкиена имеет много сходств с творением Вагнера «Кольцо Нибелунгов». Ведь основу для обоих произведений представляют скандинавские «Песня о Нибелунгах» и этот сборник сказаний","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Культура","Культуры"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Искусство представляет собой важную часть этой сферы жизни людей, определяемой часто как система символов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Искусство представляет собой важную часть этой сферы жизни людей, определяемой часто как система символов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эдда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эдда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Культура","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Культура","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[1,4],[3,4],[4,0],[4,1],[4,2]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"stake","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Свадьба","Годовщины свадьбы"]}
-{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"67,5 — камень,\n75 — корона,\n80 — дуб,\n100 — красный цвет.\nЧто объединяет эти числа и понятия?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"67,5 — камень,\n75 — корона,\n80 — дуб,\n100 — красный цвет.\nЧто объединяет эти числа и понятия?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Свадьба","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Свадьба","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[1,4],[4,0],[4,1],[4,2]]}
+{"e":"AskForQuestionSelection","options":[[0,4],[1,4],[3,4],[4,1]]}
 {"e":"driver.select","themeIndex":4,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -670,33 +661,32 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Ленин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Ленин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[1,4],[4,0],[4,2]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"noRisk","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Давид"]}
-{"e":"OnSetAnswerer","mode":"current","select":null,"stakeVisibility":null,"ret":false}
-{"e":"OnSetPrice","mode":"multiply","range":null,"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"Это своё творение Микеланджело создал из камня, который остальные скульпторы считали испорченным и непригодным для ваяния","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Это своё творение Микеланджело создал из камня, который остальные скульпторы считали испорченным и непригодным для ваяния","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Давид","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Давид","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[1,4],[4,0]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,4],[1,4],[3,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Культура","Культуры"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Искусство представляет собой важную часть этой сферы жизни людей, определяемой часто как система символов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Искусство представляет собой важную часть этой сферы жизни людей, определяемой часто как система символов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Эдда","Старшая Эдда","Калевала"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Произведение Толкиена имеет много сходств с творением Вагнера «Кольцо Нибелунгов». Ведь основу для обоих произведений представляют скандинавские «Песня о Нибелунгах» и этот сборник сказаний","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Произведение Толкиена имеет много сходств с творением Вагнера «Кольцо Нибелунгов». Ведь основу для обоих произведений представляют скандинавские «Песня о Нибелунгах» и этот сборник сказаний","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Культура","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Культура","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Эдда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Эдда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[1,4],[3,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"stake","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Свадьба","Годовщины свадьбы"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"67,5 — камень,\n75 — корона,\n80 — дуб,\n100 — красный цвет.\nЧто объединяет эти числа и понятия?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"67,5 — камень,\n75 — корона,\n80 — дуб,\n100 — красный цвет.\nЧто объединяет эти числа и понятия?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Свадьба","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Свадьба","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"AskForQuestionSelection","options":[[1,4]]}
 {"e":"driver.select","themeIndex":1,"questionIndex":4}
@@ -715,37 +705,37 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ПОЛИТИКА","СПОРТ","НАУКА И ЖИЗНЬ","НАГРАДЫ И ПРЕМИИ","ЗЕРКАЛА И ОТРАЖЕНИЯ","КНИЖНЫЙ МИР","МИФЫ И ЛЕГЕНДЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
-{"e":"AskForThemeDelete"}
-{"e":"driver.deleteTheme","themeIndex":3}
-{"e":"OnThemeDeleted","themeIndex":3}
-{"e":"AskForThemeDelete"}
-{"e":"driver.deleteTheme","themeIndex":2}
-{"e":"OnThemeDeleted","themeIndex":2}
+{"e":"OnThemeList","themes":["ПОЛИТИКА","СПОРТ","НАУКА И ЖИЗНЬ","НАГРАДЫ И ПРЕМИИ","ЗЕРКАЛА И ОТРАЖЕНИЯ","КНИЖНЫЙ МИР","МИФЫ И ЛЕГЕНДЫ"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":5}
 {"e":"OnThemeDeleted","themeIndex":5}
-{"e":"AskForThemeDelete"}
-{"e":"driver.deleteTheme","themeIndex":6}
-{"e":"OnThemeDeleted","themeIndex":6}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":4}
 {"e":"OnThemeDeleted","themeIndex":4}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnThemeSelected","themeIndex":1,"questionIndex":0}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":2}
+{"e":"OnThemeDeleted","themeIndex":2}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":1}
+{"e":"OnThemeDeleted","themeIndex":1}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":6}
+{"e":"OnThemeDeleted","themeIndex":6}
+{"e":"OnThemeSelected","themeIndex":3,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Компьютер","GIB","Программа","Программу","Компьютерная программа"]}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Гагарин"]}
 {"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"В 1990 Зиа Махмуд, представлявший Пакистан на международных чемпионатах по бриджу, предложил приз в 1 000 000 фунтов человеку, который смог бы предоставить ему такого достойного соперника. В 1998 году он был впечатлён игрой этого оппонента и отозвал свой приз","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В 1990 Зиа Махмуд, представлявший Пакистан на международных чемпионатах по бриджу, предложил приз в 1 000 000 фунтов человеку, который смог бы предоставить ему такого достойного соперника. В 1998 году он был впечатлён игрой этого оппонента и отозвал свой приз","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Он побывал во многих странах мира. Его избирали почетным гражданином Афин, Софии и Сен-Дини. Среди его наград можно найти орден «Грюнвальдский крест I степени», орден «Плайя-Хирон», медаль Колумба, орден «Ожерелье Нила» и многое другое. Назовите его фамилию","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Он побывал во многих странах мира. Его избирали почетным гражданином Афин, Софии и Сен-Дини. Среди его наград можно найти орден «Грюнвальдский крест I степени», орден «Плайя-Хирон», медаль Колумба, орден «Ожерелье Нила» и многое другое. Назовите его фамилию","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveBack"}
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Компьютер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Компьютер","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Гагарин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Гагарин","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnPackageEnd"}

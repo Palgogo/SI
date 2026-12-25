@@ -1005,7 +1005,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1033,7 +1033,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1058,7 +1058,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА","ЯПОНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1080,7 +1080,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ","СЛОВА, СЛОВА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1099,7 +1099,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"В переводе с персидского «нищий». Der — немецкий артикль мужского рода. Wish — желание на английском","ret":false}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА","ВРЕДНЫЕ ПРИВЫЧКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1115,7 +1115,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["СПОРТ","ГОРОДА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["СПОРТ","ГОРОДА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1128,7 +1128,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["СПОРТ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["СПОРТ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Жан-Поль Бельмондо","Бельмондо"]}

@@ -1,6 +1,7 @@
 ﻿using SICore.Models;
 using SIEngine.Core;
 using SIPackages;
+using SIPackages.Core;
 
 namespace SICore.Clients.Game;
 
@@ -55,14 +56,19 @@ internal sealed class QuestionPlayState
     internal Dictionary<(string ContentType, string ContentValue), Completion> MediaContentCompletions { get; } = new();
 
     /// <summary>
-    /// Answer validations status.
+    /// Answer validations in the order they have been requested from the showman.
     /// </summary>
-    internal Dictionary<string, (bool, double)?> Validations { get; } = new();
+    /// <remarks>
+    /// When <see cref="SI.Contracts.RulesSettings.ValidateEqualAnswersSeparately" /> is enabled, validations are kept per player:
+    /// equal answers could deserve different verdicts (for example, depending on the time they have been provided).
+    /// Otherwise there is a single validation for each distinct answer.
+    /// </remarks>
+    internal List<AnswerValidation> Validations { get; } = new();
 
     /// <summary>
     /// Number of active validations.
     /// </summary>
-    internal int ActiveValidationCount => Validations.Count(pair => pair.Value == null);
+    internal int ActiveValidationCount => Validations.Count(validation => validation.Verdict == null);
 
     /// <summary>
     /// Should the player answers be validated after right answer.
@@ -93,6 +99,26 @@ internal sealed class QuestionPlayState
     /// Should the question be answered by pressing button.
     /// </summary>
     internal bool UseButtons { get; set; }
+
+    /// <summary>
+    /// Answering stage completion mode (null if not specified).
+    /// </summary>
+    internal string? CompletionMode { get; set; }
+
+    /// <summary>
+    /// Is the question played as a race: all players answer simultaneously and only the first right answer is accepted.
+    /// </summary>
+    internal bool IsRace => CompletionMode == StepParameterValues.AskAnswerCompletionMode_FirstCorrect && AreMultipleAnswerers;
+
+    /// <summary>
+    /// Indicies of players in the order their answers have been received.
+    /// </summary>
+    internal List<int> AnswerOrder { get; } = new();
+
+    /// <summary>
+    /// Index of the player who has given the first right answer in the race (-1 if unknown yet).
+    /// </summary>
+    internal int RaceWinnerIndex { get; set; } = -1;
 
     /// <summary>
     /// Could appellation messages be collected.
@@ -139,8 +165,50 @@ internal sealed class QuestionPlayState
     /// </summary>
     public bool CollectMediaCompletions { get; internal set; }
 
+    /// <summary>
+    /// Content items of the currently playing content step.
+    /// </summary>
+    internal IReadOnlyList<ContentItem>? ContentItems { get; private set; }
+
+    /// <summary>
+    /// Moves engine play to the content item with the specified index within the current content step.
+    /// </summary>
+    internal Action<int>? MoveToContent { get; private set; }
+
+    /// <summary>
+    /// Content index of the last played content unit.
+    /// </summary>
+    internal int? LastContentIndex { get; set; }
+
+    /// <summary>
+    /// Content index to replay.
+    /// </summary>
+    internal int? PendingReplayIndex { get; set; }
+
+    /// <summary>
+    /// Already used wrong versions of the question. Used to avoid repeating the same wrong version.
+    /// </summary>
+    internal List<string> UsedWrongVersions { get; } = [];
+
+    internal void StartContentStep(IReadOnlyList<ContentItem> contentItems, Action<int> moveToContent)
+    {
+        ContentItems = contentItems;
+        MoveToContent = moveToContent;
+        LastContentIndex = null;
+        PendingReplayIndex = null;
+    }
+
+    internal void ClearContentStep()
+    {
+        ContentItems = null;
+        MoveToContent = null;
+        LastContentIndex = null;
+        PendingReplayIndex = null;
+    }
+
     internal void Clear()
     {
+        ClearContentStep();
         AnswererIndicies.Clear();
         AreMultipleAnswerers = false;
         AnswerOptions = null;
@@ -156,6 +224,9 @@ internal sealed class QuestionPlayState
         IsAnswerAnnounced = false;
         IsAnswerSimple = false;
         UseButtons = false;
+        CompletionMode = null;
+        AnswerOrder.Clear();
+        RaceWinnerIndex = -1;
         AppellationState = AppellationState.None;
         Appellations.Clear();
         AppellationIndex = 0;
@@ -165,10 +236,40 @@ internal sealed class QuestionPlayState
         FlexiblePrice = false;
         QuestionKey = "";
         CollectMediaCompletions = false;
+        UsedWrongVersions.Clear();
     }
 
     internal void RemovePlayer(int playerIndex)
     {
+        Validations.RemoveAll(validation => validation.PlayerIndex == playerIndex);
+
+        foreach (var validation in Validations)
+        {
+            if (validation.PlayerIndex > playerIndex)
+            {
+                validation.PlayerIndex--;
+            }
+        }
+
+        AnswerOrder.Remove(playerIndex);
+
+        for (var i = 0; i < AnswerOrder.Count; i++)
+        {
+            if (AnswerOrder[i] > playerIndex)
+            {
+                AnswerOrder[i]--;
+            }
+        }
+
+        if (RaceWinnerIndex == playerIndex)
+        {
+            RaceWinnerIndex = -1;
+        }
+        else if (RaceWinnerIndex > playerIndex)
+        {
+            RaceWinnerIndex--;
+        }
+
         if (!AnswererIndicies.Any(index => index >= playerIndex))
         {
             return;

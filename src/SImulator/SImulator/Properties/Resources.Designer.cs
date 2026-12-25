@@ -721,6 +721,24 @@ namespace SImulator.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Quiz.
+        /// </summary>
+        public static string GameModes_Quiz {
+            get {
+                return ResourceManager.GetString("GameModes_Quiz", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Turn taking.
+        /// </summary>
+        public static string GameModes_TurnTaking {
+            get {
+                return ResourceManager.GetString("GameModes_TurnTaking", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Classic.
         /// </summary>
         public static string GameModes_Tv {
@@ -1819,7 +1837,7 @@ namespace SImulator.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use SIGame engine.
+        ///   Looks up a localized string similar to Use SIGame engine (experimental feature).
         /// </summary>
         public static string UseSIGameEngine {
             get {

@@ -68,6 +68,17 @@ internal static class TraceDriver
                     callback(theme, question);
                 }
 
+                if (recorder.ThemeSelectCallback != null && recorder.ThemeOptions is { Count: > 0 } themeOptions)
+                {
+                    var sortedThemes = themeOptions.Order().ToArray();
+                    var themeIndex = random == null ? sortedThemes[0] : sortedThemes[random.Below(sortedThemes.Length)];
+                    var callback = recorder.ThemeSelectCallback;
+                    recorder.ThemeSelectCallback = null;
+                    recorder.ThemeOptions = null;
+                    recorder.Write(new { e = "driver.selectTheme", themeIndex });
+                    callback(themeIndex);
+                }
+
                 if (recorder.DeleteCallback != null)
                 {
                     if (!ReferenceEquals(themes, recorder.FinalThemes))

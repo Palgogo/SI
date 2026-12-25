@@ -862,6 +862,15 @@ namespace SIQuester.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to author&apos;s website, e-mail or Telegram.
+        /// </summary>
+        public static string ContactUriHint {
+            get {
+                return ResourceManager.GetString("ContactUriHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to To ensure a positive and responsible experience, please follow these guidelines while working in the question editor:
         ///
         ///Responsible Use of Content:
@@ -3523,6 +3532,33 @@ namespace SIQuester.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to answers.
+        /// </summary>
+        public static string ThemeFillAnswers {
+            get {
+                return ResourceManager.GetString("ThemeFillAnswers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to questions.
+        /// </summary>
+        public static string ThemeFillQuestions {
+            get {
+                return ResourceManager.GetString("ThemeFillQuestions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Questions with text / questions with a right answer.
+        /// </summary>
+        public static string ThemeFillToolTip {
+            get {
+                return ResourceManager.GetString("ThemeFillToolTip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Theme list.
         /// </summary>
         public static string ThemeList {
@@ -3546,6 +3582,15 @@ namespace SIQuester.Properties {
         public static string ThemeOptionDark {
             get {
                 return ResourceManager.GetString("ThemeOptionDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark gray.
+        /// </summary>
+        public static string ThemeOptionDarkGray {
+            get {
+                return ResourceManager.GetString("ThemeOptionDarkGray", resourceCulture);
             }
         }
         
@@ -3582,6 +3627,24 @@ namespace SIQuester.Properties {
         public static string To {
             get {
                 return ResourceManager.GetString("To", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Today.
+        /// </summary>
+        public static string Today {
+            get {
+                return ResourceManager.GetString("Today", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set today&apos;s date.
+        /// </summary>
+        public static string TodayTip {
+            get {
+                return ResourceManager.GetString("TodayTip", resourceCulture);
             }
         }
         

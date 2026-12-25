@@ -1004,7 +1004,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ","РЕЦЕПТЫ","ФУТБОЛ","ФАНТАСТИКА"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ","РЕЦЕПТЫ","ФУТБОЛ","ФАНТАСТИКА"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1032,7 +1032,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ","РЕЦЕПТЫ","ФУТБОЛ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ","РЕЦЕПТЫ","ФУТБОЛ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1057,7 +1057,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"5 : 0","ret":false}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ","РЕЦЕПТЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ","РЕЦЕПТЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1079,7 +1079,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА","КРОШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1101,7 +1101,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"«Звуки Му»","ret":false}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ","МОСКВА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1117,7 +1117,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА","МОЙ АДРЕС — СОВЕТСКИЙ СОЮЗ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1134,7 +1134,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Жванецкий «Как шутят в Одессе»","ret":false}
-{"e":"OnFinalThemes","themes":["МАТЕМАТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["МАТЕМАТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Дважды два — четыре"]}

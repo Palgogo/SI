@@ -1014,7 +1014,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА","ЗАКОНЫ","ВОСТОК — ДЕЛО ТОНКОЕ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА","ЗАКОНЫ","ВОСТОК — ДЕЛО ТОНКОЕ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1042,7 +1042,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА","ЗАКОНЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА","ЗАКОНЫ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1067,7 +1067,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Помойки и прочее","ret":false}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1089,7 +1089,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1108,7 +1108,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Тело святого Мартина было похищено осенью","ret":false}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1124,7 +1124,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Это Оксфорд и Кэмбридж","ret":false}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1137,7 +1137,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Герцогиня"]}

@@ -36,4 +36,8 @@ public interface IGameActions : IDisposable
     void PlayerPressed(PlayerInfo player) { }
 
     void SetPause(bool isPaused) { }
+
+    void PressButton() { }
+
+    void InformSkippedThemes() { }
 }

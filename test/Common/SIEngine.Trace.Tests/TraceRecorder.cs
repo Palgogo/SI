@@ -74,17 +74,17 @@ internal sealed class TraceRecorder(bool ret = false) : ISIEnginePlayHandler, IQ
 
     public void OnRoundThemes(IReadOnlyList<Theme> themes, IRoundTableController tableController)
     {
-        // A final round may announce its themes here instead of OnFinalThemes (PlayAllQuestionsInFinalRound)
+        // A final round may announce its themes here instead of OnThemeList (PlayAllQuestionsInFinalRound)
         FinalThemes = themes.Select(t => t.Name).ToArray();
         DeletedThemes.Clear();
         Write(new { e = "OnRoundThemes", themes = FinalThemes });
     }
 
-    public void OnFinalThemes(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay)
+    public void OnThemeList(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay)
     {
         FinalThemes = themes.Select(t => t.Name).ToArray();
         DeletedThemes.Clear();
-        Write(new { e = "OnFinalThemes", themes = FinalThemes, willPlayAllThemes, isFirstPlay });
+        Write(new { e = "OnThemeList", themes = FinalThemes, willPlayAllThemes, isFirstPlay });
     }
 
     public void AskForQuestionSelection(IReadOnlyCollection<(int, int)> options, Action<int, int> selectCallback)
@@ -99,7 +99,14 @@ internal sealed class TraceRecorder(bool ret = false) : ISIEnginePlayHandler, IQ
         });
     }
 
-    public void OnQuestionSelected(int themeIndex, int questionIndex) => Write(new { e = "OnQuestionSelected", themeIndex, questionIndex });
+    public void OnQuestionSelected(int themeIndex, int questionIndex)
+    {
+        // The engine may select by itself (MoveNext after MoveBack replays the restored question):
+        // a selection request still pending is then out of date and must not be answered
+        SelectCallback = null;
+        SelectionOptions = null;
+        Write(new { e = "OnQuestionSelected", themeIndex, questionIndex });
+    }
 
     public void AskForThemeDelete(Action<int> deleteCallback)
     {
@@ -128,6 +135,19 @@ internal sealed class TraceRecorder(bool ret = false) : ISIEnginePlayHandler, IQ
     public bool OnQuestionEnd(string comments) => WriteRet(new { e = "OnQuestionEnd", comments, ret = false }, false);
 
     public void OnQuestionAborted() => Write(new { e = "OnQuestionAborted" });
+
+    public void OnUnsupportedQuestion() => Write(new { e = "OnUnsupportedQuestion" });
+
+    public IReadOnlyCollection<int>? ThemeOptions { get; set; }
+
+    public Action<int>? ThemeSelectCallback { get; set; }
+
+    public void AskForThemeSelection(IReadOnlyCollection<int> options, Action<int> selectCallback)
+    {
+        ThemeOptions = options;
+        ThemeSelectCallback = selectCallback;
+        Write(new { e = "AskForThemeSelection", options = options.Order().ToArray() });
+    }
 
     // Question level
 

@@ -231,6 +231,16 @@ public sealed class Game : MessageHandler
 
                     break;
 
+                case nameof(RulesSettings.HideImageOnAnswerAndPause):
+                    if (bool.TryParse(optionValue, out var hideImageOnAnswerAndPause) && hideImageOnAnswerAndPause != rules.HideImageOnAnswerAndPause)
+                    {
+                        rules.HideImageOnAnswerAndPause = hideImageOnAnswerAndPause;
+                        msg.Add(optionName).Add(optionValue);
+                        changed = true;
+                    }
+
+                    break;
+
                 case nameof(AppSettingsCore.TimeSettings.PartialImageTime):
                 case nameof(GameState.TimeSettings.PartialImage):
                     if (int.TryParse(optionValue, out var partialImageTime) && partialImageTime != _state.TimeSettings.PartialImage)
@@ -263,6 +273,17 @@ public sealed class Game : MessageHandler
                     
                     break;
 
+                case nameof(RulesSettings.ValidateEqualAnswersSeparately):
+                    if (bool.TryParse(optionValue, out var validateEqualAnswersSeparately)
+                        && validateEqualAnswersSeparately != rules.ValidateEqualAnswersSeparately)
+                    {
+                        rules.ValidateEqualAnswersSeparately = validateEqualAnswersSeparately;
+                        msg.Add(optionName).Add(optionValue);
+                        changed = true;
+                    }
+
+                    break;
+
                 default:
                     break;
             }
@@ -281,8 +302,6 @@ public sealed class Game : MessageHandler
             Messages.ComputerAccounts,
             string.Join(Message.ArgsSeparator, _defaultPlayers.Select(p => p.Name)));
 
-        var rules = _state.Rules;
-
         var maxPressingTime = _state.TimeSettings.ButtonPressing * 10;
         _actions.SendMessageToWithArgs(person, Messages.Timer, 1, MessageParams.Timer_MaxTime, maxPressingTime);
 
@@ -293,20 +312,7 @@ public sealed class Game : MessageHandler
             _actions.OnArenaMode();
         }
 
-        _actions.SendMessageToWithArgs(
-            person,
-            Messages.Options2,
-            "",
-            nameof(rules.Oral), rules.Oral,
-            nameof(rules.Managed), rules.Managed,
-            nameof(rules.DisplayAnswerOptionsLabels), rules.DisplayAnswerOptionsLabels,
-            nameof(rules.FalseStart), rules.FalseStart,
-            nameof(rules.ReadingSpeed), rules.Managed ? 0 : rules.ReadingSpeed,
-            nameof(rules.PartialText), rules.PartialText,
-            nameof(rules.PartialImages), rules.PartialImages,
-            nameof(rules.UseAppellations), rules.UseAppellations,
-            nameof(_state.TimeSettings.ButtonBlocking), _state.TimeSettings.ButtonBlocking,
-            nameof(_state.TimeSettings.PartialImage), _state.TimeSettings.PartialImage);
+        _actions.InformOptions();
     }
 
     private void InformBanned(string person)
@@ -440,37 +446,45 @@ public sealed class Game : MessageHandler
     {
         var result = new List<ConnectionPersonData>
         {
-            new() { Name = _state.ShowMan.Name, Role = GameRole.Showman, IsOnline = _state.ShowMan.IsConnected }
+            CreatePersonData(_state.ShowMan, GameRole.Showman)
         };
 
         for (int i = 0; i < _state.Players.Count; i++)
         {
-            result.Add(new ConnectionPersonData
-            {
-                Name = _state.Players[i].Name,
-                Role = GameRole.Player,
-                IsOnline = _state.Players[i].IsConnected
-            });
+            result.Add(CreatePersonData(_state.Players[i], GameRole.Player));
         }
 
         for (int i = 0; i < _state.Viewers.Count; i++)
         {
-            result.Add(new ConnectionPersonData
-            {
-                Name = _state.Viewers[i].Name,
-                Role = GameRole.Viewer,
-                IsOnline = _state.Viewers[i].IsConnected
-            });
+            result.Add(CreatePersonData(_state.Viewers[i], GameRole.Viewer));
         }
 
         return result.ToArray();
+    }
+
+    private ConnectionPersonData CreatePersonData(ViewerAccount account, GameRole role)
+    {
+        var data = new ConnectionPersonData { Name = account.Name, Role = role, IsOnline = account.IsConnected };
+
+        if (account.IsConnected
+            && _state.Identities.TryGetValue(account.Name, out var identity)
+            && Enum.TryParse<AuthSource>(identity.Provider, out var authSource))
+        {
+            data.AuthSource = authSource;
+            data.UserId = identity.UserId;
+        }
+
+        return data;
     }
 
     private AuthenticationResult AuthenticateCore(
         string name,
         bool isMale,
         GameRole role,
-        string? password)
+        string? password,
+        string? authProvider = null,
+        string? externalUserId = null,
+        string[]? badges = null)
     {
         if (_state.JoinMode == JoinMode.Forbidden)
         {
@@ -540,7 +554,7 @@ public sealed class Game : MessageHandler
         {
             var accounts = accountsToSearch.ToArray();
 
-            var result = TryAuthenticateAccount(role, name, isMale, index, accounts[index]);
+            var result = TryAuthenticateAccount(role, name, isMale, index, accounts[index], authProvider, externalUserId, badges);
 
             if (result.HasValue)
             {
@@ -560,7 +574,7 @@ public sealed class Game : MessageHandler
             {
                 index++;
 
-                var result = TryAuthenticateAccount(role, name, isMale, index, account);
+                var result = TryAuthenticateAccount(role, name, isMale, index, account, authProvider, externalUserId, badges);
 
                 if (result.HasValue)
                 {
@@ -603,8 +617,13 @@ public sealed class Game : MessageHandler
         bool isMale,
         GameRole role,
         string? password,
-        CancellationToken cancellationToken = default) =>
-        _state.TaskLock.WithLockAsync(() => AuthenticateCore(name, isMale, role, password), cancellationToken);
+        CancellationToken cancellationToken = default,
+        string? authProvider = null,
+        string? externalUserId = null,
+        string[]? badges = null) =>
+        _state.TaskLock.WithLockAsync(
+            () => AuthenticateCore(name, isMale, role, password, authProvider, externalUserId, badges),
+            cancellationToken);
 
     [Obsolete]
     private string GetAuthenticationErrorMessage(AuthenticationResult result) =>
@@ -703,6 +722,10 @@ public sealed class Game : MessageHandler
                         OnSetJoinMode(message, args);
                         break;
 
+                    case Messages.Seat:
+                        OnSeat(message, args);
+                        break;
+
                     case Messages.Pause:
                         OnPause(message, args);
                         break;
@@ -728,6 +751,10 @@ public sealed class Game : MessageHandler
 
                     case Messages.Choice:
                         OnChoice(message, args);
+                        break;
+
+                    case Messages.SelectTheme:
+                        OnSelectTheme(message, args);
                         break;
 
                     case Messages.Toggle:
@@ -858,6 +885,57 @@ public sealed class Game : MessageHandler
         _actions.SendMessageWithArgs(Messages.SetJoinMode, args[1], "+");
     }
 
+    private void OnSeat(Message message, string[] args)
+    {
+        if (_state.JoinMode == JoinMode.OnlyViewer || args.Length <= 1)
+        {
+            return;
+        }
+
+        var viewer = _state.Viewers.FirstOrDefault(v => v.Name == message.Sender);
+
+        if (viewer == null)
+        {
+            return;
+        }
+
+        var isPlayer = args[1] == Constants.Player;
+        var index = 0;
+
+        GamePersonAccount account;
+
+        if (isPlayer)
+        {
+            if (args.Length <= 2 || !int.TryParse(args[2], out index) || index < 0 || index >= _state.Players.Count)
+            {
+                return;
+            }
+
+            account = _state.Players[index];
+        }
+        else if (args[1] == Constants.Showman)
+        {
+            account = _state.ShowMan;
+        }
+        else
+        {
+            return;
+        }
+
+        if (!account.IsHuman || account.IsConnected)
+        {
+            return;
+        }
+
+        if (!SetHumanPerson(isPlayer, account, viewer.Name, index))
+        {
+            return;
+        }
+
+        _actions.ConfigSet(args[1], index.ToString(), viewer.Name, viewer.IsMale);
+        OnPersonsChanged();
+    }
+
     private void OnMark(string[] args)
     {
         if (!_state.CanMarkQuestion || args.Length < 3)
@@ -884,12 +962,28 @@ public sealed class Game : MessageHandler
         var validationStatus = args[2] == "+";
         var validationFactor = args.Length > 3 && double.TryParse(args[3], CultureInfo.InvariantCulture, out var factor) && factor >= 0.0 ? factor : 1.0;
 
-        if (!_state.QuestionPlay.Validations.TryGetValue(answer, out var validation) || validation.HasValue)
+        // The showman validates answers in the order they have been asked,
+        // so the verdict belongs to the earliest pending validation of this answer
+        var validation = _state.QuestionPlay.Validations.FirstOrDefault(
+            validation => validation.Answer == answer && !validation.Verdict.HasValue);
+
+        if (validation == null)
         {
             return;
         }
 
-        _state.QuestionPlay.Validations[answer] = (validationStatus, validationFactor);
+        validation.Verdict = (validationStatus, validationFactor);
+
+        if (Controller.TryFinishRace())
+        {
+            return;
+        }
+
+        if (_state.Decision == DecisionType.AnswerValidating && _state.QuestionPlay.Validations.All(v => v.Verdict.HasValue))
+        {
+            Controller.StopWaiting();
+            Controller.ScheduleExecution(Tasks.MoveNext, 1, 1, true); // _controller.Stop(StopReason.Decision); not needed here
+        }
     }
 
     private void OnPin(string hostName)
@@ -924,9 +1018,7 @@ public sealed class Game : MessageHandler
 
                 if (_state.IsOralNow)
                 {
-                    _actions.SendMessage(
-                        Messages.Cancel,
-                        messageSender == _state.ShowMan.Name ? _state.Chooser.Name : _state.ShowMan.Name);
+                    _actions.Cancel(messageSender == _state.ShowMan.Name ? _state.Chooser.Name : _state.ShowMan.Name);
                 }
 
                 _controller.Stop(StopReason.Decision);
@@ -974,12 +1066,44 @@ public sealed class Game : MessageHandler
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         if (Controller.CanPlayerAct())
         {
-            _actions.SendMessage(Messages.Cancel, _state.Chooser.Name);
+            _actions.Cancel(_state.Chooser.Name);
+        }
+
+        _controller.Stop(StopReason.Decision);
+    }
+
+    private void OnSelectTheme(Message message, string[] args)
+    {
+        if (!_state.IsWaiting
+            || _state.Decision != DecisionType.ThemeSelection
+            || args.Length != 2
+            || _state.Chooser == null
+            || message.Sender != _state.Chooser.Name
+                && (!_state.IsOralNow || message.Sender != _state.ShowMan.Name))
+        {
+            return;
+        }
+
+        if (!int.TryParse(args[1], out var themeIndex) || !_state.ThemeSelectionOptions.Contains(themeIndex))
+        {
+            return;
+        }
+
+        _state.ThemeIndex = themeIndex;
+
+        if (_state.IsOralNow)
+        {
+            _actions.Cancel(_state.ShowMan.Name);
+        }
+
+        if (Controller.CanPlayerAct())
+        {
+            _actions.Cancel(_state.Chooser.Name);
         }
 
         _controller.Stop(StopReason.Decision);
@@ -1010,12 +1134,12 @@ public sealed class Game : MessageHandler
 
             if (_state.IsOralNow)
             {
-                _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+                _actions.Cancel(_state.ShowMan.Name);
             }
 
             if (_state.Chooser != null && Controller.CanPlayerAct())
             {
-                _actions.SendMessage(Messages.Cancel, _state.Chooser.Name);
+                _actions.Cancel(_state.Chooser.Name);
             }
         }
 
@@ -1332,12 +1456,12 @@ public sealed class Game : MessageHandler
             {
                 if (Controller.CanPlayerAct())
                 {
-                    _actions.SendMessage(Messages.Cancel, stakerName);
+                    _actions.Cancel(stakerName);
                 }
             }
             else
             {
-                _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+                _actions.Cancel(_state.ShowMan.Name);
             }
         }
     }
@@ -1353,9 +1477,23 @@ public sealed class Game : MessageHandler
     private void OnInfo(string person)
     {
         Inform(person);
+        InformIdentities(person);
         InformReady(person);
         _actions.InformSums(person);
         InformGameStage(person);
+    }
+
+    private void InformIdentities(string person)
+    {
+        if (_state.HiddenPersons)
+        {
+            return;
+        }
+
+        foreach (var (personName, identity) in _state.Identities.Where(i => _state.AllPersons.ContainsKey(i.Key)))
+        {
+            _actions.InformUserIdentity(personName, identity.Provider, identity.UserId, identity.Badges, person);
+        }
     }
 
     private void InformReady(string person)
@@ -1378,6 +1516,7 @@ public sealed class Game : MessageHandler
     {
         var roundIndex = _controller.Engine.RoundIndex;
         _actions.InformStageInfo(person, roundIndex);
+        _actions.InformQuestionCounter(_state.QuestionCounter, person);
 
         if ((_state.InformStages & InformStages.RoundNames) > 0)
         {
@@ -1531,12 +1670,12 @@ public sealed class Game : MessageHandler
 
         if (_state.IsOralNow)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
         }
 
         if (Controller.CanPlayerAct())
         {
-            _actions.SendMessage(Messages.Cancel, _state.ActivePlayer.Name);
+            _actions.Cancel(_state.ActivePlayer.Name);
         }
 
         _controller.Stop(StopReason.Decision);
@@ -1552,11 +1691,7 @@ public sealed class Game : MessageHandler
         var withError = args[2] == "+";
 
         _actions.InformDisconnected(account.Name);
-
-        if (_state.HiddenPersons && _state.Players.Contains(account))
-        {
-            _actions.InformPlayerCount();
-        }
+        _state.Identities.Remove(account.Name);
 
         _state.BeginUpdatePersons($"Disconnected {account.Name}");
 
@@ -1564,11 +1699,7 @@ public sealed class Game : MessageHandler
         {
             account.IsConnected = false;
 
-            if (_state.Viewers.Contains(account))
-            {
-                _state.Viewers.Remove(account);
-            }
-            else
+            if (!_state.Viewers.Remove(account))
             {
                 var isBefore = _state.Stage == GameStage.Before;
 
@@ -1587,6 +1718,11 @@ public sealed class Game : MessageHandler
         finally
         {
             _state.EndUpdatePersons();
+        }
+
+        if (_state.HiddenPersons && _state.Players.Contains(account))
+        {
+            _actions.InformPlayerCount();
         }
 
         if (args[1] == _state.HostName && !_state.HiddenPersons)
@@ -2037,6 +2173,7 @@ public sealed class Game : MessageHandler
                 {
                     _state.AnswererIndex = i;
                     _state.Players[i].Flag = false;
+                    _state.QuestionPlay.AnswerOrder.Add(i);
 
                     _actions.InformPlayerState(PlayerState.HasAnswered, i);
 
@@ -2047,12 +2184,13 @@ public sealed class Game : MessageHandler
                     {
                         var answer = args[1];
 
-                        if (_state.QuestionPlay.Validations.ContainsKey(answer))
+                        if (!_state.Rules.ValidateEqualAnswersSeparately
+                            && _state.QuestionPlay.Validations.Any(validation => validation.Answer == answer))
                         {
-                            break;
+                            break; // The verdict for the equal answer is applied automatically
                         }
 
-                        _state.QuestionPlay.Validations[answer] = null;
+                        _state.QuestionPlay.Validations.Add(new AnswerValidation(i, answer));
                         _actions.AskValidate(_state.ShowMan.Name, i, answer, !_state.QuestionPlay.FlexiblePrice);
                     }
 
@@ -2111,7 +2249,7 @@ public sealed class Game : MessageHandler
 
                 foreach (var wrong in _state.Question.Wrong)
                 {
-                    if (!_state.UsedWrongVersions.Contains(wrong))
+                    if (!_state.QuestionPlay.UsedWrongVersions.Contains(wrong))
                     {
                         restwrong.Add(wrong);
                     }
@@ -2123,7 +2261,7 @@ public sealed class Game : MessageHandler
 
                     foreach (var wrong in rejectedAnswers)
                     {
-                        if (!_state.UsedWrongVersions.Contains(wrong))
+                        if (!_state.QuestionPlay.UsedWrongVersions.Contains(wrong))
                         {
                             restwrong.Add(wrong);
                         }
@@ -2139,7 +2277,7 @@ public sealed class Game : MessageHandler
 
                 if (!Controller.HaveMultipleAnswerers())
                 {
-                    _state.UsedWrongVersions.Add(restwrong[wrongIndex]);
+                    _state.QuestionPlay.UsedWrongVersions.Add(restwrong[wrongIndex]);
                 }
 
                 _state.Answerer.Answer = restwrong[wrongIndex].GrowFirstLetter();
@@ -2169,17 +2307,22 @@ public sealed class Game : MessageHandler
                 {
                     if (_state.Answerer != null)
                     {
-                        _actions.SendMessage(Messages.Cancel, _state.Answerer.Name);
+                        _actions.Cancel(_state.Answerer.Name);
                     }
                 }
                 else if (!Controller.HaveMultipleAnswerers())
                 {
-                    _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+                    _actions.Cancel(_state.ShowMan.Name);
                 }
             }
         }
 
         _state.AnswerCount--;
+
+        if (_controller.TryFinishRace())
+        {
+            return;
+        }
 
         if (_state.AnswerCount == 0)
         {
@@ -2209,7 +2352,7 @@ public sealed class Game : MessageHandler
                 && (_state.QuestionPlay.AnswerOptions == null || !_state.Rules.OralPlayersActions))
             {
                 // Cancelling Oral Answer player mode
-                _actions.SendMessage(Messages.Cancel, _state.Answerer.Name);
+                _actions.Cancel(_state.Answerer.Name);
             }
 
             _controller.Stop(StopReason.Decision);
@@ -2257,6 +2400,12 @@ public sealed class Game : MessageHandler
     {
         if (!_state.IsQuestionAskPlaying) // TODO: this condition looks ugly and unnecessary
         {
+            return;
+        }
+
+        if (_state.Decision == DecisionType.Answering && _state.QuestionPlay.IsRace)
+        {
+            OnRacePass(message.Sender);
             return;
         }
 
@@ -2310,7 +2459,7 @@ public sealed class Game : MessageHandler
                                 var stakerIndex = _state.Players.IndexOf(possibleStakers[0]);
                                 _state.Order[_state.OrderIndex] = stakerIndex;
                                 Controller.CheckOrder(_state.OrderIndex);
-                                _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+                                _actions.Cancel(_state.ShowMan.Name);
                                 _controller.Stop(StopReason.Decision);
                             }
                         }
@@ -2361,6 +2510,40 @@ public sealed class Game : MessageHandler
         {
             _controller.MoveToAnswer();
             _controller.ScheduleExecution(Tasks.WaitTry, 1, force: true);
+        }
+    }
+
+    /// <summary>
+    /// Handles player refusal to answer in the "firstCorrect" completion mode.
+    /// The player gets the same outcome as a player who has not answered, but the answering stage does not wait for them anymore.
+    /// </summary>
+    /// <param name="playerName">Passing player name.</param>
+    private void OnRacePass(string playerName)
+    {
+        for (var i = 0; i < _state.Players.Count; i++)
+        {
+            var player = _state.Players[i];
+
+            if (player.Name != playerName)
+            {
+                continue;
+            }
+
+            if (!player.Flag || !_state.QuestionPlay.AnswererIndicies.Contains(i))
+            {
+                return; // The player has already answered or passed, or the race is already finished
+            }
+
+            player.Flag = false;
+            _actions.SendMessageWithArgs(Messages.Pass, i);
+            _state.AnswerCount--;
+
+            if (_state.AnswerCount == 0)
+            {
+                _controller.Stop(StopReason.Decision);
+            }
+
+            return;
         }
     }
 
@@ -2723,7 +2906,7 @@ public sealed class Game : MessageHandler
         {
             case DecisionType.StarterChoosing:
                 // Asking again
-                _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+                _actions.Cancel(_state.ShowMan.Name);
                 _controller.StopWaiting();
                 _controller.PlanExecution(Tasks.AskFirst, 20);
                 break;
@@ -2884,7 +3067,7 @@ public sealed class Game : MessageHandler
                 // Staker has been deleted. We need to move game further
                 if (_state.IsOralNow || _state.Decision == DecisionType.NextPersonStakeMaking)
                 {
-                    _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+                    _actions.Cancel(_state.ShowMan.Name);
                 }
 
                 ContinueMakingStakes();
@@ -2892,7 +3075,7 @@ public sealed class Game : MessageHandler
         }
         else if (_state.Decision == DecisionType.NextPersonStakeMaking)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
             ContinueMakingStakes();
         }
     }
@@ -2900,10 +3083,7 @@ public sealed class Game : MessageHandler
     private void DropCurrentChooser()
     {
         // Give turn to player with least score
-        // TODO: MinBy in .NET 7
-        var hasConnectedPlayers = _state.Players.Any(p => p.IsConnected);
-        var minSum = _state.Players.Where(p => p.IsConnected || !hasConnectedPlayers).Min(p => p.Sum);
-        _state.ChooserIndex = _state.Players.FindIndex(p => p.Sum == minSum && (p.IsConnected || !hasConnectedPlayers));
+        _state.ChooserIndex = _controller.DetectPlayerIndexWithLowestSum();
     }
 
     private void DropCurrentAppelaer()
@@ -2943,13 +3123,13 @@ public sealed class Game : MessageHandler
             // Answerer has been dropped. The game should be moved forward
             Controller.StopWaiting();
 
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
 
             Controller.PlanExecution(Tasks.ContinueQuestion, 1);
         }
         else if (nextTask == Tasks.AskRight || nextTask == Tasks.WaitRight)
         {
-            _actions.SendMessage(Messages.Cancel, _state.ShowMan.Name);
+            _actions.Cancel(_state.ShowMan.Name);
 
             // Player has been removed after giving answer. But the answer has not been validated by showman yet
             if (_state.QuestionPlay.AnswererIndicies.Count == 0)
@@ -3178,7 +3358,7 @@ public sealed class Game : MessageHandler
             newAccount = account;
         }
 
-        _actions.SendMessageWithArgs(Messages.Config, MessageParams.Config_Set, args[2], args[3], args[4], account.IsMale ? '+' : '-');
+        _actions.ConfigSet(args[2], args[3], args[4], account.IsMale);
 
         InformAvatar(newAccount);
         OnPersonsChanged();
@@ -3556,12 +3736,33 @@ public sealed class Game : MessageHandler
         _controller.ScheduleExecution(Tasks.StartGame, 1, 1);
     }
 
+    private void ShareIdentities(string name, string? authProvider, string? externalUserId, string[]? badges)
+    {
+        if (_state.HiddenPersons)
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(authProvider) || string.IsNullOrEmpty(externalUserId))
+        {
+            _state.Identities.Remove(name);
+            return;
+        }
+
+        var personBadges = badges ?? [];
+        _state.Identities[name] = (authProvider, externalUserId, personBadges);
+        _actions.InformUserIdentity(name, authProvider, externalUserId, personBadges, NetworkConstants.Everybody);
+    }
+
     private bool? TryAuthenticateAccount(
         GameRole role,
         string name,
         bool isMale,
         int index,
-        ViewerAccount account)
+        ViewerAccount account,
+        string? authProvider = null,
+        string? externalUserId = null,
+        string[]? badges = null)
     {
         if (account.IsConnected)
         {
@@ -3590,6 +3791,7 @@ public sealed class Game : MessageHandler
         }
 
         _actions.InformConnected(name, role, index, isMale);
+        ShareIdentities(name, authProvider, externalUserId, badges);
 
         if (_state.HiddenPersons && role == GameRole.Player)
         {

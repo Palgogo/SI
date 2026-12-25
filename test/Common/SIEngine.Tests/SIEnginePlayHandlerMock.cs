@@ -13,12 +13,16 @@ internal class SIEnginePlayHandlerMock : ISIEnginePlayHandler
         SelectQuestion = selectCallback;
     }
 
+    public void AskForThemeSelection(IReadOnlyCollection<int> options, Action<int> selectCallback)
+    {
+    }
+
     public void AskForThemeDelete(Action<int> deleteCallback)
     {
         
     }
 
-    public void OnFinalThemes(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay)
+    public void OnThemeList(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay)
     {
         
     }
@@ -46,6 +50,10 @@ internal class SIEnginePlayHandlerMock : ISIEnginePlayHandler
     public void OnQuestionAborted()
     {
 
+    }
+
+    public void OnUnsupportedQuestion()
+    {
     }
 
     public bool OnQuestionEnd(string comments) => false;

@@ -1005,7 +1005,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ","В ПЕРЕВОДЕ","РУССКИЙ МАТ","ИМЕНА"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ","В ПЕРЕВОДЕ","РУССКИЙ МАТ","ИМЕНА"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1033,7 +1033,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Deutschland","ret":false}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ","В ПЕРЕВОДЕ","РУССКИЙ МАТ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ","В ПЕРЕВОДЕ","РУССКИЙ МАТ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1063,7 +1063,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Алехин победил в 1927 Капабланку и стал чемпионом мира по шахматам","ret":false}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ","В ПЕРЕВОДЕ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ","В ПЕРЕВОДЕ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1085,7 +1085,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"в переводе теофиллин означает — божественные листья","ret":false}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ","ИСЛАМ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1105,7 +1105,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"в Рамазан","ret":false}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА","СПОРТ","ФРАНЦИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1121,7 +1121,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Фаворитка Людовика 14-го","ret":false}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА","СПОРТ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА","СПОРТ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1134,7 +1134,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ФЛОРА И ФАУНА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ФЛОРА И ФАУНА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["У жирафа","Жираф"]}

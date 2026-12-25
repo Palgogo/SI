@@ -116,6 +116,14 @@ public sealed class GameActions
         isMale ? 'm' : 'f',
         "");
 
+    public void InformUserIdentity(
+        string name,
+        string authProvider,
+        string externalUserId,
+        string[] badges,
+        string receiver) =>
+        SendMessageToWithArgs(receiver, Messages.UserIdentity, name, authProvider, externalUserId, string.Join(",", badges));
+
     public void InformDisconnected(string name) => SendMessageToWithArgs(
         _state.HiddenPersons ? _state.HostName ?? "" : NetworkConstants.Everybody, 
         Messages.Disconnected,
@@ -153,11 +161,46 @@ public sealed class GameActions
         SendMessage(message.ToString(), person);
     }
 
+    public void Cancel(string person = NetworkConstants.Everybody) => SendMessage(Messages.Cancel, person);
+
+    public void InformOptions(string person = NetworkConstants.Everybody)
+    {
+        var rules = _state.Rules;
+
+        SendMessageToWithArgs(
+            person,
+            Messages.Options2,
+            "",
+            nameof(rules.Oral), rules.Oral,
+            nameof(rules.Managed), rules.Managed,
+            nameof(rules.DisplayAnswerOptionsLabels), rules.DisplayAnswerOptionsLabels,
+            nameof(rules.FalseStart), rules.FalseStart,
+            nameof(rules.ReadingSpeed), rules.Managed ? 0 : rules.ReadingSpeed,
+            "ReadingSpeed2", rules.ReadingSpeed,
+            nameof(rules.PartialText), rules.PartialText,
+            nameof(rules.PartialImages), rules.PartialImages,
+            nameof(rules.HideImageOnAnswerAndPause), rules.HideImageOnAnswerAndPause,
+            nameof(rules.UseAppellations), rules.UseAppellations,
+            nameof(rules.ValidateEqualAnswersSeparately), rules.ValidateEqualAnswersSeparately,
+            nameof(_state.TimeSettings.ButtonBlocking), _state.TimeSettings.ButtonBlocking,
+            nameof(_state.TimeSettings.PartialImage), _state.TimeSettings.PartialImage);
+    }
+
+    public void ConfigSet(string personType, string index, string name, bool isMale) =>
+        SendMessageWithArgs(Messages.Config, MessageParams.Config_Set, personType, index, name, isMale ? '+' : '-');
+
     public void ShowLeaderboard()
     {
+        var validPlayers = _state.Players.Where(player => player.IsConnected).ToList();
+
+        if (validPlayers.Count == 0)
+        {
+            return;
+        }
+
         var message = new MessageBuilder(Messages.Leaderboard);
 
-        foreach (var player in _state.Players.OrderByDescending(player => player.Sum).Take(10))
+        foreach (var player in validPlayers.OrderByDescending(player => player.Sum).Take(12))
         {
             message.Add(player.Name).Add(player.Sum);
         }
@@ -450,11 +493,20 @@ public sealed class GameActions
     internal void InformAnswerDeviation(double deviation, string person = NetworkConstants.Everybody) =>
         SendMessageToWithArgs(person, Messages.AnswerDeviation, deviation);
 
-    internal void AskAnswer(string person, AnswerType answerType) =>
-        SendMessageToWithArgs(
-            person,
-            Messages.Answer,
-            answerType.ToString().ToLowerInvariant());
+    internal void AskAnswer(string person, AnswerType answerType, bool canPass = false)
+    {
+        var answerTypeName = answerType.ToString().ToLowerInvariant();
+
+        if (canPass)
+        {
+            // The player can refuse to answer by sending the PASS message
+            SendMessageToWithArgs(person, Messages.Answer, answerTypeName, '+');
+        }
+        else
+        {
+            SendMessageToWithArgs(person, Messages.Answer, answerTypeName);
+        }
+    }
 
     internal void SendAppellationCancellationsToActivePlayers()
     {
@@ -463,7 +515,7 @@ public sealed class GameActions
             if (player.AppellationFlag)
             {
                 player.AppellationFlag = false;
-                SendMessage(Messages.Cancel, player.Name);
+                Cancel(player.Name);
             }
         }
     }
@@ -520,6 +572,10 @@ public sealed class GameActions
 
         SendMessage(messageBuilder.ToString());
     }
+
+    /// <summary>
+    /// Informs the showman about the index of the content unit that has just been sent.
+    /// </summary>
 
     internal void OnPlayerAnswer(int answererIndex, string answer)
     {

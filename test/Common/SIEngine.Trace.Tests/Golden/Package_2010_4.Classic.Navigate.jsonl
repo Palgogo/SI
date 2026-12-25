@@ -112,27 +112,30 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":2,"price":300}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[3,0],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Накфа"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эта денежная единица состоит из 100 эритрейских центов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта денежная единица состоит из 100 эритрейских центов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Накфа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Накфа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Бриология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Бриология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[3,0],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[1,4],[2,1],[2,3],[3,0],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Нейтронная"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Предположим вы решили избавиться от крыс дома. Тогда из нижеперечисленных четырёх бомб вы бы применили именно эту одну, чтобы нанести максимальный урон крысам и минимальный дому: водородная, атомная, нейтронная или фугасная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Предположим вы решили избавиться от крыс дома. Тогда из нижеперечисленных четырёх бомб вы бы применили именно эту одну, чтобы нанести максимальный урон крысам и минимальный дому: водородная, атомная, нейтронная или фугасная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Нейтронная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Нейтронная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":5,"questionIndex":0,"price":100}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[3,0],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":100}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[0,4],[1,0],[1,2],[1,3],[1,4],[2,1],[2,3],[3,0],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -145,20 +148,20 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Пейсаховка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Пейсаховка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[3,0],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,3],[3,0],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тугрик"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Штрафной балл в Интернет-клубе и одновременно денежная единица Монголии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Штрафной балл в Интернет-клубе и одновременно денежная единица Монголии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["230 рублей","230"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Остап и Киса должны были уплатить на аукционе не 200 рублей, а, с учетом комиссионного сбора, именно эту сумму","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Остап и Киса должны были уплатить на аукционе не 200 рублей, а, с учетом комиссионного сбора, именно эту сумму","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Тугрик","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Тугрик","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,2],[2,3],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"OnContentStart","content":[{"type":"text","value":"230 рублей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"230 рублей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"15 процентов комиссионных","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,1],[2,3],[3,0],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":2,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -171,7 +174,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Этология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Этология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[2,3],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,0],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":1}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -186,7 +189,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"А баба может, но не хочет","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"А баба может, но не хочет","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[2,3],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,0],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -201,7 +204,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Она мне молча место уступила","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Она мне молча место уступила","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[2,3],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,0],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stake","isDefault":false}
@@ -217,7 +220,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Как хороши, как свежи были розы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Как хороши, как свежи были розы","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[2,3],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,2],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,0],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"noRisk","isDefault":false}
@@ -232,93 +235,70 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Сакэ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Сакэ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[2,3],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,0],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Карпология"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Наука, изучающая не рыб, а плоды и семена","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Наука, изучающая не рыб, а плоды и семена","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Тугрик"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Штрафной балл в Интернет-клубе и одновременно денежная единица Монголии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Штрафной балл в Интернет-клубе и одновременно денежная единица Монголии","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Карпология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Карпология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Тугрик","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Тугрик","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":3,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":2,"price":300}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
+{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":4,"price":500}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
+{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Токайские"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Различают следующие типы этих вин: самородные, ассу и эссенцию. Кроме того, есть разновидности: мамлаш, фордиташ и другие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Различают следующие типы этих вин: самородные, ассу и эссенцию. Кроме того, есть разновидности: мамлаш, фордиташ и другие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Накфа"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Эта денежная единица состоит из 100 эритрейских центов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта денежная единица состоит из 100 эритрейских центов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":3,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[3,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["230 рублей","230"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Остап и Киса должны были уплатить на аукционе не 200 рублей, а, с учетом комиссионного сбора, именно эту сумму","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Остап и Киса должны были уплатить на аукционе не 200 рублей, а, с учетом комиссионного сбора, именно эту сумму","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Эта денежная единица состоит из 100 эритрейских центов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта денежная единица состоит из 100 эритрейских центов","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"230 рублей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"230 рублей","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"15 процентов комиссионных","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"secretPublicPrice","isDefault":false}
-{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["На небо"]}
-{"e":"OnSetTheme","themeName":"ДЕТСКАЯ","ret":false}
-{"e":"OnAnnouncePrice","range":{"min":0,"max":0,"step":0},"ret":false}
-{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
-{"e":"OnSetPrice","mode":"select","range":{"min":0,"max":0,"step":0},"ret":false}
-{"e":"OnContentStart","content":[{"type":"text","value":"В английском варианте у нее сгорел дом и убежали дети, поэтому ей нужно было срочно вернуться домой. А по мнению русских детей она должна была отправиться именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В английском варианте у нее сгорел дом и убежали дети, поэтому ей нужно было срочно вернуться домой. А по мнению русских детей она должна была отправиться именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnContentStart","content":[{"type":"text","value":"Накфа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Накфа","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Загадочной славянскою душой","Русскою душой"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"От ловкости еврейской не спастись:","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Прожив на русской почве срок большой,","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Они даже смогли обзавестись…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"От ловкости еврейской не спастись:","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Прожив на русской почве срок большой,","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Они даже смогли обзавестись…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"На небо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"На небо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"Божья коровка должна лететь на небо","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,2],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnContentStart","content":[{"type":"text","value":"Загадочной славянскою душой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Загадочной славянскою душой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,3],[1,4],[2,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Деннис Родман","Родман"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Этот двухметровый «Червяк» на протяжении многих лет поражал коллег и зрителей своей пестрой раскраской и затейливыми узорами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот двухметровый «Червяк» на протяжении многих лет поражал коллег и зрителей своей пестрой раскраской и затейливыми узорами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["У Мери была маленькая овечка","Mary had a lamb","У Мэри был барашек"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Первые слова записанные Эдисоном на фонографе были словами этого детского стишка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Первые слова записанные Эдисоном на фонографе были словами этого детского стишка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"У Мери была маленькая овечка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"У Мери была маленькая овечка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Деннис Родман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Деннис Родман","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"«Червяк» — его прозвище","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,2],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бриология"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Бриология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Бриология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":2,"price":300}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,2],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,2],[1,4],[2,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3]]}
 {"e":"driver.select","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionSelected","themeIndex":1,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -331,41 +311,112 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Дом, который построил Джек","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Дом, который построил Джек","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":0,"price":100}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":2,"questionIndex":2,"price":300}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[2,2],[4,0],[4,1],[4,2],[4,3],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":2,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":2}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[2,3],[4,0],[4,1],[4,2],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":2}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бриология"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Наука, изучающая не вид французского сыра, а мхи","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«Энциклопедия юных сурков»","Блокнот юных сурков","Книга юных сурков"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Три племянника Скруджа МакДака в сложных ситуациях использовали именно эту книгу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Три племянника Скруджа МакДака в сложных ситуациях использовали именно эту книгу","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Бриология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Бриология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"«Энциклопедия юных сурков»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"«Энциклопедия юных сурков»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[4,0],[4,1],[4,2],[4,3],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":4}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[2,3],[4,0],[4,1],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":0,"price":100}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[2,3],[4,0],[4,1],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionRestored","themeIndex":4,"questionIndex":1,"price":200}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[2,3],[4,0],[4,1],[4,3],[4,4],[5,3]]}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Аристофан"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Режиссера фильма «Птицы» знают все. А комедию «Птицы» написал именно он","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Режиссера фильма «Птицы» знают все. А комедию «Птицы» написал именно он","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Аристофан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Аристофан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[2,3],[4,0],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Карпология"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Наука, изучающая не рыб, а плоды и семена","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Наука, изучающая не рыб, а плоды и семена","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Карпология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Карпология","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[4,0],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Нейтронная"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Предположим вы решили избавиться от крыс дома. Тогда из нижеперечисленных четырёх бомб вы бы применили именно эту одну, чтобы нанести максимальный урон крысам и минимальный дому: водородная, атомная, нейтронная или фугасная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Предположим вы решили избавиться от крыс дома. Тогда из нижеперечисленных четырёх бомб вы бы применили именно эту одну, чтобы нанести максимальный урон крысам и минимальный дому: водородная, атомная, нейтронная или фугасная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Нейтронная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Нейтронная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Минимальная ударная сила при высокой радиации","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,0],[1,4],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"secretPublicPrice","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["На небо"]}
+{"e":"OnSetTheme","themeName":"ДЕТСКАЯ","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":0,"max":0,"step":0},"ret":false}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":0,"max":0,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"В английском варианте у нее сгорел дом и убежали дети, поэтому ей нужно было срочно вернуться домой. А по мнению русских детей она должна была отправиться именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В английском варианте у нее сгорел дом и убежали дети, поэтому ей нужно было срочно вернуться домой. А по мнению русских детей она должна была отправиться именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnContentStart","content":[{"type":"text","value":"В английском варианте у нее сгорел дом и убежали дети, поэтому ей нужно было срочно вернуться домой. А по мнению русских детей она должна была отправиться именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В английском варианте у нее сгорел дом и убежали дети, поэтому ей нужно было срочно вернуться домой. А по мнению русских детей она должна была отправиться именно туда","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"На небо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На небо","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"Божья коровка должна лететь на небо","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,4],[4,3],[4,4],[5,3]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
 {"e":"driver.move","move":"MoveToAnswer"}
 {"e":"OnAnswerStart"}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Загадочной славянскою душой","Русскою душой"]}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Не ступала нога человека"]}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Загадочной славянскою душой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Загадочной славянскою душой","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Не ступала нога человека","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Не ступала нога человека","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[4,0],[4,1],[4,2],[4,3],[5,3]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,4],[4,3],[4,4]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бутылка"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"На Руси винная она равнялась 1/16 ведра, а водочная, или пивная — 1/20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На Руси винная она равнялась 1/16 ведра, а водочная, или пивная — 1/20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"driver.move","move":"MoveBack"}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":0,"price":100}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,4],[4,3],[4,4]]}
 {"e":"driver.select","themeIndex":4,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":4,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"secret","isDefault":false}
@@ -382,84 +433,7 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Геринг","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Геринг","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[4,0],[4,1],[4,2],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бутылка"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"На Руси винная она равнялась 1/16 ведра, а водочная, или пивная — 1/20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"На Руси винная она равнялась 1/16 ведра, а водочная, или пивная — 1/20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":0,"price":100}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[4,0],[4,1],[4,2],[5,3]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Нейтронная"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Предположим вы решили избавиться от крыс дома. Тогда из нижеперечисленных четырёх бомб вы бы применили именно эту одну, чтобы нанести максимальный урон крысам и минимальный дому: водородная, атомная, нейтронная или фугасная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Предположим вы решили избавиться от крыс дома. Тогда из нижеперечисленных четырёх бомб вы бы применили именно эту одну, чтобы нанести максимальный урон крысам и минимальный дому: водородная, атомная, нейтронная или фугасная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Нейтронная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Нейтронная","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnQuestionEnd","comments":"Минимальная ударная сила при высокой радиации","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[4,1],[4,2],[5,3]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Токайские"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Различают следующие типы этих вин: самородные, ассу и эссенцию. Кроме того, есть разновидности: мамлаш, фордиташ и другие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Различают следующие типы этих вин: самородные, ассу и эссенцию. Кроме того, есть разновидности: мамлаш, фордиташ и другие","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":3,"price":400}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[1,4],[4,1],[4,2],[5,3]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шалтай-Болтай"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"В Швеции — Тиль-Лиль, во Франции — Буль-Буль, в Германии — Виргилле-Варгилле. А в России именно так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"В Швеции — Тиль-Лиль, во Франции — Буль-Буль, в Германии — Виргилле-Варгилле. А в России именно так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Шалтай-Болтай","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Шалтай-Болтай","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[4,1],[4,2],[5,3]]}
-{"e":"driver.select","themeIndex":5,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Не ступала нога человека"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Я свободен от общества не был","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"И в итоге прожитого века","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Нету места в душе моей, где бы…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Я свободен от общества не был","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"И в итоге прожитого века","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Нету места в душе моей, где бы…","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Не ступала нога человека","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Не ступала нога человека","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[4,1],[4,2]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Аристофан"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Режиссера фильма «Птицы» знают все. А комедию «Птицы» написал именно он","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Режиссера фильма «Птицы» знают все. А комедию «Птицы» написал именно он","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"Аристофан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Аристофан","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,3],[4,2]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,3],[1,4],[4,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -472,9 +446,39 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"Токайские","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Токайские","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"По городу Токай в Венгрии","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[1,3],[4,2]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[1,4],[4,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Шалтай-Болтай"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"В Швеции — Тиль-Лиль, во Франции — Буль-Буль, в Германии — Виргилле-Варгилле. А в России именно так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"В Швеции — Тиль-Лиль, во Франции — Буль-Буль, в Германии — Виргилле-Варгилле. А в России именно так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Шалтай-Болтай","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Шалтай-Болтай","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[4,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бутылка"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"На Руси винная она равнялась 1/16 ведра, а водочная, или пивная — 1/20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"На Руси винная она равнялась 1/16 ведра, а водочная, или пивная — 1/20","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Бутылка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Бутылка","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"0,7687 и 0,615 л соответственно","ret":false}
+{"e":"AskForQuestionSelection","options":[[4,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Деннис Родман","Родман"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот двухметровый «Червяк» на протяжении многих лет поражал коллег и зрителей своей пестрой раскраской и затейливыми узорами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот двухметровый «Червяк» на протяжении многих лет поражал коллег и зрителей своей пестрой раскраской и затейливыми узорами","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"OnRound","name":"2-й раунд","strategy":"SelectByPlayer"}
@@ -540,47 +544,15 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Именно эти две буквы вежливый англичанин поставит в письме, адресуясь к женщине, когда не знает ее семейного положения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":3,"price":800}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["СКЕРЦО"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Название этого музыкального жанра в переводе с итальянского означает «шутка»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Название этого музыкального жанра в переводе с итальянского означает «шутка»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"Именно эти две буквы вежливый англичанин поставит в письме, адресуясь к женщине, когда не знает ее семейного положения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Именно эти две буквы вежливый англичанин поставит в письме, адресуясь к женщине, когда не знает ее семейного положения","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"СКЕРЦО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"СКЕРЦО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,3],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"driver.move","move":"MoveToAnswer"}
-{"e":"OnAnswerStart"}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["MS","M и S","МС"]}
 {"e":"OnSimpleRightAnswerStart"}
 {"e":"OnContentStart","content":[{"type":"text","value":"MS","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"MS","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"Нечто среднее между Miss и Mrs — Missis","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
-{"e":"driver.select","themeIndex":4,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":4}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["ЯМБА","ИАМБА"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Эта дочь бога Пана и нимфы Эхо рассмешила непристойными шутками богиню Деметру, горевавшую после похищения ее дочери","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Персефоны, и косвенно уже упоминалась в этой игре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Эта дочь бога Пана и нимфы Эхо рассмешила непристойными шутками богиню Деметру, горевавшую после похищения ее дочери","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Персефоны, и косвенно уже упоминалась в этой игре","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
-{"e":"OnAnswerStart"}
-{"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"ЯМБА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"ЯМБА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,2],[4,3],[5,0],[5,1],[5,2],[5,3],[5,4]]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4]]}
 {"e":"driver.select","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":5,"questionIndex":3}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
@@ -593,32 +565,68 @@
 {"e":"OnContentStart","content":[{"type":"text","value":"КУРИНАЯ ХОЛЕРА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"КУРИНАЯ ХОЛЕРА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,2],[4,3],[5,0],[5,1],[5,2],[5,4]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":3}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["АЛЕКСАНДР I и АЛЕКСАНДР II","Александр Первый и Александр Второй","Александр 1 и Александр 2"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Единственный случай, когда и дядя, и племянник были русскими царями — это","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Единственный случай, когда и дядя, и племянник были русскими царями — это","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
-{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,4]]}
+{"e":"driver.select","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"secret","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["БОГОМАТЕРИ"]}
+{"e":"OnSetAnswerer","mode":"byCurrent","select":"exceptCurrent","stakeVisibility":null,"ret":false}
+{"e":"OnSetTheme","themeName":"САМЫХ ЧЕСТНЫХ","ret":false}
+{"e":"OnAnnouncePrice","range":{"min":750,"max":750,"step":0},"ret":false}
+{"e":"OnSetPrice","mode":"select","range":{"min":750,"max":750,"step":0},"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Согласно православному канону, песнопение «Честнейшую херувим» положено исполнять во время вечернего богослужения именно перед этим образом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Согласно православному канону, песнопение «Честнейшую херувим» положено исполнять во время вечернего богослужения именно перед этим образом","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"АЛЕКСАНДР I и АЛЕКСАНДР II","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"АЛЕКСАНДР I и АЛЕКСАНДР II","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"БОГОМАТЕРИ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"БОГОМАТЕРИ","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,2],[4,3],[5,0],[5,1],[5,2],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":4}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,0],[5,1],[5,2],[5,4]]}
+{"e":"driver.select","themeIndex":5,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":5,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["«А ТЫ ПОСПИ, И ВСЕ ПРОЙДЕТ»","Ты поспи"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"«Когда приходит ночь, солдату не до сна…». А музыканты команды «Несчастный случай» предлагают ТАКОЙ парадоксальный, но очень","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Широко известный способ борьбы с этим","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«Когда приходит ночь, солдату не до сна…». А музыканты команды «Несчастный случай» предлагают ТАКОЙ парадоксальный, но очень","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Широко известный способ борьбы с этим","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["КАРИЕСА"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Добавка фторида натрия в питьевую воду широко используется для профилактики","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Добавка фторида натрия в питьевую воду широко используется для профилактики","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnSimpleRightAnswerStart"}
-{"e":"OnContentStart","content":[{"type":"text","value":"«А ТЫ ПОСПИ, И ВСЕ ПРОЙДЕТ»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"«А ТЫ ПОСПИ, И ВСЕ ПРОЙДЕТ»","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnContentStart","content":[{"type":"text","value":"КАРИЕСА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"КАРИЕСА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,1],[4,2],[4,3],[4,4],[5,1],[5,2],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"driver.move","move":"MoveToAnswer"}
+{"e":"OnAnswerStart"}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["СКЕРЦО"]}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"СКЕРЦО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"СКЕРЦО","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,2],[1,3],[2,1],[2,2],[2,3],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,2],[4,3],[4,4],[5,1],[5,2],[5,4]]}
+{"e":"driver.select","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["БОКСА"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Джон Шолто Дуглас, девятый маркиз Квинсберри, считается создателем его современных правил","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Джон Шолто Дуглас, девятый маркиз Квинсберри, считается создателем его современных правил","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"БОКСА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"БОКСА","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,3],[1,2],[1,3],[2,1],[2,2],[2,4],[3,0],[3,1],[3,2],[3,4],[4,0],[4,2],[4,3],[4,4],[5,1],[5,2],[5,4]]}
+{"e":"driver.select","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":4,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["ДЖОКЕР"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Этот шутник испортил настроение не одному карточному игроку","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Этот шутник испортил настроение не одному карточному игроку","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"OnRoundEnd","reason":"Manual"}
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"OnRound","name":"3-й раунд","strategy":"SelectByPlayer"}
@@ -768,7 +776,7 @@
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА","ЗАКОНЫ","ВОСТОК — ДЕЛО ТОНКОЕ"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ЛЮБОВЬ","ШУТОЧКИ У ВАС","СПОРТ","ПОРА ПО БАБАМ","ГОЛОСА","ЗАКОНЫ","ВОСТОК — ДЕЛО ТОНКОЕ"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":4}
 {"e":"OnThemeDeleted","themeIndex":4}
@@ -801,4 +809,4 @@
 {"e":"OnQuestionEnd","comments":"","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":348,"stage":"None"}
+{"e":"driver.end","steps":352,"stage":"None"}

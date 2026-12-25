@@ -177,6 +177,12 @@ public partial class MainWindow : MetroWindow
 
     private void Main_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (TryUndoRedoDocument(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (DataContext is MainViewModel mainViewModel && e.Key == Key.Insert)
         {
             var cmd = (e.KeyboardDevice.Modifiers & ModifierKeys.Shift) > 0 ?
@@ -191,8 +197,68 @@ public partial class MainWindow : MetroWindow
         }
     }
 
-    // Prevents some weird WPF automation issues (totally disables automation)
-    protected override AutomationPeer OnCreateAutomationPeer() => new CustomWindowAutomationPeer(this);
+    /// <summary>
+    /// Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) undo and redo document changes, as the toolbar buttons do,
+    /// even when a text box has focus. Otherwise the text box would run its own text undo, which
+    /// writes the text back to the package as one more change and gets out of step with the document history.
+    /// </summary>
+    /// <returns><c>true</c> if the key was handled.</returns>
+    private bool TryUndoRedoDocument(KeyEventArgs e)
+    {
+        if ((e.KeyboardDevice.Modifiers & ModifierKeys.Control) == 0 || e.Key is not (Key.Z or Key.Y))
+        {
+            return false;
+        }
+
+        // Without an open package (or on another tab: import, search) ActiveDocument is null
+        if (DataContext is not MainViewModel mainViewModel || mainViewModel.ActiveDocument is not QDocument document)
+        {
+            return false;
+        }
+
+        var focusedBox = Keyboard.FocusedElement as TextBox;
+
+        // Fields that are not part of the package (document search, side panel filter) are bound
+        // to the workspace itself: they keep their own text undo
+        if (focusedBox?.DataContext is WorkspaceViewModel)
+        {
+            return false;
+        }
+
+        // A field that is saved on focus loss may still hold typed text that is not in the package:
+        // save it first, so that Ctrl+Z undoes exactly this typing
+        if (focusedBox != null && !focusedBox.IsReadOnly)
+        {
+            var binding = focusedBox.TemplatedParent is ComboBox comboBox
+                ? comboBox.GetBindingExpression(ComboBox.TextProperty)
+                : focusedBox.GetBindingExpression(TextBox.TextProperty);
+
+            try
+            {
+                binding?.UpdateSource();
+            }
+            catch (InvalidOperationException)
+            {
+                // One-way binding: nothing to save
+            }
+        }
+
+        var isRedo = e.Key == Key.Y || (e.KeyboardDevice.Modifiers & ModifierKeys.Shift) != 0;
+        var command = isRedo ? document.OperationsManager.Redo : document.OperationsManager.Undo;
+
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+
+        return true;
+    }
+
+    // Keep the existing automation workaround unless explicitly enabled for UI tests.
+    protected override AutomationPeer OnCreateAutomationPeer() =>
+        Environment.GetEnvironmentVariable("SIQUESTER_ENABLE_UI_AUTOMATION") == "1"
+            ? base.OnCreateAutomationPeer()
+            : new CustomWindowAutomationPeer(this);
 
     private sealed class CustomWindowAutomationPeer : FrameworkElementAutomationPeer
     {
@@ -229,6 +295,21 @@ public partial class MainWindow : MetroWindow
         var activeNode = doc.ActiveNode;
         var activeItem = doc.ActiveItem;
 
+        // A picture or files pasted while editing the right answer go to the answer, not to the question
+        if (activeItem is AnswersViewModel answers && answers.IsRight && (Clipboard.ContainsFileDropList() || Clipboard.ContainsImage()))
+        {
+            try
+            {
+                answers.TryPasteMedia(GetClipboardMediaFiles());
+            }
+            catch (Exception ex)
+            {
+                MainViewModel.ShowError(ex);
+            }
+
+            return;
+        }
+
         var contentItemViewModel = activeItem as ContentItemsViewModel;
 
         if (contentItemViewModel == null && activeNode is QuestionViewModel question)
@@ -251,37 +332,15 @@ public partial class MainWindow : MetroWindow
 
         try
         {
+            var mediaFiles = GetClipboardMediaFiles();
 
-            var files = Clipboard.GetFileDropList();
-
-            if (files.Count > 0)
+            if (mediaFiles.Count > 0)
             {
-                foreach (var file in files)
+                foreach (var file in mediaFiles)
                 {
-                    if (file != null)
-                    {
-                        contentItemViewModel.TryImportMedia(file);
-                    }
+                    contentItemViewModel.TryImportMedia(file);
                 }
 
-                return;
-            }
-
-            if (Clipboard.ContainsImage())
-            {
-                var bitmap = Clipboard.GetImage();
-                var stream = new MemoryStream();
-                var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(bitmap));
-                encoder.Save(stream);
-
-                var tempMediaDirectory = Path.Combine(Path.GetTempPath(), AppSettings.ProductName, AppSettings.MediaFolderName);
-                Directory.CreateDirectory(tempMediaDirectory);
-
-                var fileName = Path.Combine(tempMediaDirectory, $"{Guid.NewGuid()}.png");
-                File.WriteAllBytes(fileName, stream.ToArray());
-
-                contentItemViewModel.TryImportMedia(fileName);
                 return;
             }
 
@@ -291,5 +350,39 @@ public partial class MainWindow : MetroWindow
         {
             MainViewModel.ShowError(ex);
         }
+    }
+
+    /// <summary>
+    /// Media files from the clipboard: copied files, or a copied picture (e.g. a screenshot) saved as a temporary PNG.
+    /// </summary>
+    private static List<string> GetClipboardMediaFiles()
+    {
+        var result = new List<string>();
+
+        foreach (var file in Clipboard.GetFileDropList())
+        {
+            if (file != null)
+            {
+                result.Add(file);
+            }
+        }
+
+        if (result.Count == 0 && Clipboard.ContainsImage())
+        {
+            var bitmap = Clipboard.GetImage();
+            using var stream = new MemoryStream();
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            encoder.Save(stream);
+
+            var tempMediaDirectory = Path.Combine(Path.GetTempPath(), AppSettings.ProductName, AppSettings.MediaFolderName);
+            Directory.CreateDirectory(tempMediaDirectory);
+
+            var fileName = Path.Combine(tempMediaDirectory, $"{Guid.NewGuid()}.png");
+            File.WriteAllBytes(fileName, stream.ToArray());
+            result.Add(fileName);
+        }
+
+        return result;
     }
 }

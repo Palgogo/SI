@@ -40,7 +40,7 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
     internal void ControlMedia(string action, double value = 0) =>
         (_boardWindow?.Server ?? RemoteBoardHost.Instance.Server)?.ControlMedia(action, value);
 
-    public override ButtonManagerFactory ButtonManagerFactory => _buttonManagerFactory;
+    public ButtonManagerFactory ButtonManagerFactory => _buttonManagerFactory;
 
     public override void CreatePlayersView(object dataContext)
     {
@@ -106,11 +106,11 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
         ];
     }
 
-    public override string[] GetFonts() => [.. FontManager.Current.SystemFonts.Select(font => font.Name).Order()];
+    public string[] GetFonts() => [.. FontManager.Current.SystemFonts.Select(font => font.Name).Order()];
 
     public override string[] GetLocalComputers() => [];
 
-    public override string[] GetComPorts() => SerialPort.GetPortNames();
+    public string[] GetComPorts() => SerialPort.GetPortNames();
 
     public override bool IsEscapeKey(GameKey key) => (Key)key == Key.Escape;
 
@@ -197,7 +197,7 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
         }
     }
 
-    public override void PlaySound(string name, Action? onFinish = null)
+    public void PlaySound(string name, Action? onFinish = null)
     {
         StopSound();
 
@@ -356,12 +356,12 @@ internal sealed class AvaloniaPlatformManager : PlatformManager, IPlatformServic
             throw new Exception(string.Format(Resources.LogsFolderNotFound, folder));
         }
 
-        return GameLogger.Create(Path.Combine(folder, string.Format("{0}.log", DateTime.Now).Replace(':', '.').Replace('/', '.')));
+        return GameLogger.Create(Path.Combine(folder, $"{DateTime.Now:yyyy-MM-dd HH.mm.ss}.log"));
     }
 
-    public override void ClearMedia() => StopSound();
+    public void ClearMedia() => StopSound();
 
-    public override void InitSettings(AppSettings defaultSettings)
+    public void InitSettings(AppSettings defaultSettings)
     {
     }
 

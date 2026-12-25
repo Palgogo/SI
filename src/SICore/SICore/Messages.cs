@@ -70,6 +70,11 @@ public static class Messages
     public const string AskSelectPlayer = "ASK_SELECT_PLAYER";
 
     /// <summary>
+    /// Asks to select a theme.
+    /// </summary>
+    public const string AskSelectTheme = "ASK_SELECT_THEME";
+
+    /// <summary>
     /// Asks to make a stake.
     /// </summary>
     public const string AskStake = "ASK_STAKE";
@@ -177,7 +182,7 @@ public static class Messages
     public const string ContentAppend = "CONTENT_APPEND";
 
     /// <summary>
-    /// Defines content shape without providing real content.
+    /// Defines content shape without
     /// </summary>
     public const string ContentShape = "CONTENT_SHAPE";
 
@@ -500,13 +505,6 @@ public static class Messages
     public const string QuestionSources = "QUESTION_SOURCES";
 
     /// <summary>
-    /// Скорость чтения вопроса
-    /// </summary>
-    [IdempotencyRequired]
-    [Obsolete("Use Options")]
-    public const string ReadingSpeed = "READINGSPEED";
-
-    /// <summary>
     /// Готовность к игре
     /// </summary>
     public const string Ready = "READY";
@@ -581,6 +579,16 @@ public static class Messages
     /// </summary>
     [IdempotencyRequired]
     public const string RoundThemesComments = "ROUND_THEMES_COMMENTS";
+
+    /// <summary>
+    /// Viewer takes showman or player seat.
+    /// </summary>
+    public const string Seat = "SEAT";
+
+    /// <summary>
+    /// Select theme by index.
+    /// </summary>
+    public const string SelectTheme = "SELECT_THEME";
 
     /// <summary>
     /// Select player.
@@ -736,6 +744,11 @@ public static class Messages
     /// Defines a user-level error.
     /// </summary>
     public const string UserError = "USER_ERROR";
+
+    /// <summary>
+    /// Known external identity of a person: name, auth provider, external user id.
+    /// </summary>
+    public const string UserIdentity = "USER_IDENTITY";
 
     /// <summary>
     /// Answer validation decision.

@@ -172,16 +172,19 @@
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionRestored","themeIndex":0,"questionIndex":4,"price":500}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,1],[1,2],[1,4],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[4,0],[4,1],[4,4],[5,0],[5,2],[5,4]]}
-{"e":"driver.select","themeIndex":3,"questionIndex":2}
-{"e":"OnQuestionSelected","themeIndex":3,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Бэтмэн","Бетмен"]}
-{"e":"OnContentStart","content":[{"type":"text","value":"Вылетая на борьбу с преступностью, Брюс Уэйн называл себя так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
-{"e":"OnQuestionContent","content":[{"type":"text","value":"Вылетая на борьбу с преступностью, Брюс Уэйн называл себя так","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Меди"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Красным золотом называется сплав золота и этого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Красным золотом называется сплав золота и этого","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Меди","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Меди","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
 {"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":3,"questionIndex":2,"price":300}
+{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":4,"price":500}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2],[0,4],[1,1],[1,2],[1,4],[2,1],[2,2],[2,3],[2,4],[3,1],[3,2],[4,0],[4,1],[4,4],[5,0],[5,2],[5,4]]}
 {"e":"driver.select","themeIndex":2,"questionIndex":3}
 {"e":"OnQuestionSelected","themeIndex":2,"questionIndex":3}
@@ -449,13 +452,6 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Этот бог пленился смертной девушкой Психеей и перенес ее на Олимп, чем вызвал всеобщие насмешки и негодование","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionAborted"}
-{"e":"OnQuestionRestored","themeIndex":1,"questionIndex":1,"price":200}
-{"e":"AskForQuestionSelection","options":[[0,0],[0,4],[1,1]]}
-{"e":"driver.select","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionSelected","themeIndex":1,"questionIndex":1}
-{"e":"OnQuestionType","typeName":"simple","isDefault":true}
-{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Амур"]}
 {"e":"OnContentStart","content":[{"type":"text","value":"Этот бог пленился смертной девушкой Психеей и перенес ее на Олимп, чем вызвал всеобщие насмешки и негодование","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Этот бог пленился смертной девушкой Психеей и перенес ее на Олимп, чем вызвал всеобщие насмешки и негодование","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnAskAnswer","mode":"button","duration":0}
@@ -465,10 +461,20 @@
 {"e":"OnQuestionContent","content":[{"type":"text","value":"Амур","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"OnQuestionEnd","comments":"Бог любви","ret":false}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,4]]}
-{"e":"driver.select","themeIndex":0,"questionIndex":4}
-{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Нефть"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Что называют чёрным золотом?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Что называют чёрным золотом?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Нефть","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Нефть","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
 {"e":"driver.move","move":"MoveBack"}
-{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":4,"price":500}
+{"e":"OnQuestionAborted"}
+{"e":"OnQuestionRestored","themeIndex":0,"questionIndex":0,"price":100}
 {"e":"AskForQuestionSelection","options":[[0,0],[0,4]]}
 {"e":"driver.select","themeIndex":0,"questionIndex":4}
 {"e":"OnQuestionSelected","themeIndex":0,"questionIndex":4}
@@ -846,7 +852,7 @@
 {"e":"driver.move","move":"MoveNextRound","moved":true}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ","ПЕЙ ДО ДНА","КВАРТИРНАЯ ТЕМА"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["МЫ СТРОИЛИ, СТРОИЛИ","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","ЗАЙЦЫ","ПЕЙ ДО ДНА","КВАРТИРНАЯ ТЕМА"],"willPlayAllThemes":false,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":3}
 {"e":"OnThemeDeleted","themeIndex":3}
@@ -882,4 +888,4 @@
 {"e":"OnQuestionEnd","comments":"«Звуки Му»","ret":false}
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"OnPackageEnd"}
-{"e":"driver.end","steps":391,"stage":"None"}
+{"e":"driver.end","steps":393,"stage":"None"}

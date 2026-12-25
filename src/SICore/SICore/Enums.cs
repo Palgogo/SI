@@ -16,6 +16,11 @@ public enum DecisionType
     QuestionSelection,
 
     /// <summary>
+    /// Theme selection.
+    /// </summary>
+    ThemeSelection,
+
+    /// <summary>
     /// Player button pressing.
     /// </summary>
     PlayerButtonPressing,
@@ -168,7 +173,7 @@ public enum StopReason
     /// </summary>
     Move,
     /// <summary>
-    /// Throttling on button hit was started.
+    /// Throttling
     /// </summary>
     Wait
 }

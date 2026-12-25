@@ -1005,7 +1005,7 @@
 {"e":"OnRoundEnd","reason":"Completed"}
 {"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
 {"e":"OnRound","name":"ФИНАЛ","strategy":"RemoveOtherThemes"}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","МАТЕМАТИКА","ЕВГЕНИИ","МЫ СТРОИЛИ, СТРОИЛИ"],"willPlayAllThemes":true,"isFirstPlay":true}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","МАТЕМАТИКА","ЕВГЕНИИ","МЫ СТРОИЛИ, СТРОИЛИ"],"willPlayAllThemes":true,"isFirstPlay":true}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1033,7 +1033,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","МАТЕМАТИКА","ЕВГЕНИИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","МАТЕМАТИКА","ЕВГЕНИИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1058,7 +1058,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","МАТЕМАТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС","МАТЕМАТИКА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1080,7 +1080,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ","ШУТОЧКИ У ВАС"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1099,7 +1099,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА","КРОШКИ","ЯПОНИЯ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1115,7 +1115,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"","ret":false}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА","КРОШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА","КРОШКИ"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"AskForThemeDelete"}
 {"e":"driver.deleteTheme","themeIndex":0}
 {"e":"OnThemeDeleted","themeIndex":0}
@@ -1128,7 +1128,7 @@
 {"e":"OnAskAnswer","mode":"direct","duration":0}
 {"e":"OnAnswerStart"}
 {"e":"OnQuestionEnd","comments":"Русская народная сказка","ret":false}
-{"e":"OnFinalThemes","themes":["ПЕЙ ДО ДНА"],"willPlayAllThemes":true,"isFirstPlay":false}
+{"e":"OnThemeList","themes":["ПЕЙ ДО ДНА"],"willPlayAllThemes":true,"isFirstPlay":false}
 {"e":"OnThemeSelected","themeIndex":0,"questionIndex":0}
 {"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
 {"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Дайкири"]}
