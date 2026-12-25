@@ -124,15 +124,17 @@ press() {
 for _ in $(seq 60); do "$HERE/ui.py" "$APP_PID" list 2>/dev/null | grep -q "START GAME" && break; sleep 0.5; done
 echo "SImulator pid $APP_PID, $ENV, board: $BOARD, shots: $OUT"
 
+board_geo() {
+  # The app moves its window after showing it, so the geometry is read again before every shot
+  BOARD_GEO=$(xwininfo -root -tree | grep '"Game table"' | grep -oE '[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+' | head -1)
+  [[ -n $BOARD_GEO ]]
+}
+
 place_board() {
   if [[ $ENV == x11 ]]; then
-    local geo
-    for _ in $(seq 20); do
-      geo=$(xwininfo -root -tree | grep '"Game table"' | grep -oE '[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+' | head -1)
-      [[ -n $geo ]] && break; sleep 0.5
-    done
-    [[ -n $geo ]] || { echo "No Game table window" >&2; return 1; }
-    BOARD_GEO=$geo; sleep 2
+    for _ in $(seq 20); do board_geo && break; sleep 0.5; done
+    [[ -n $BOARD_GEO ]] || { echo "No Game table window" >&2; return 1; }
+    sleep 2; board_geo
     echo "board window $BOARD_GEO"
     return
   fi
@@ -173,6 +175,7 @@ shot() {
   elif [[ $ENV == hyprland ]]; then
     grim -o "$MON" "$OUT/$1.png"
   else
+    board_geo || { echo "No Game table window" >&2; return 1; }
     import -window root "$RUN/root.png"
     convert "$RUN/root.png" -crop "$BOARD_GEO" +repage "$OUT/$1.png"
     [[ -n ${KEEP_LOG:-} ]] && convert "$RUN/root.png" -resize 50% "$OUT/$1-whole.png"
