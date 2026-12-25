@@ -10,7 +10,8 @@ namespace SImulator.Implementation;
 internal static class SettingsStorage
 {
     private static readonly string SettingsFolder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        // Create: without it an absent data folder gives an empty path and settings land next to the app
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
         "Khil-soft",
         "SImulator",
         "Settings");

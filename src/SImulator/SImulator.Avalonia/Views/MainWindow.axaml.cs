@@ -247,6 +247,15 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Closes the window without asking, for a shutdown requested by the system.
+    /// </summary>
+    internal void CloseWithoutConfirmation()
+    {
+        _closeConfirmed = true;
+        Close();
+    }
+
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
         if (_closeConfirmed || DataContext is not MainViewModel main)
