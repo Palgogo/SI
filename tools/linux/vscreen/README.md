@@ -19,7 +19,7 @@ marked after the reveal. After "End game" the browser board must close its own t
 
 `types.xml` has one question of each type the packs use: simple, stake, secret, secretPublicPrice, noRisk,
 forAll, stakeAll and a final round. The board text is read after every NEXT; for each type the question text
-must appear and then its answer.
+must appear and then its answer. No sound may fail to load (empty sound settings used to request "/sounds/").
 
 ## Running
 

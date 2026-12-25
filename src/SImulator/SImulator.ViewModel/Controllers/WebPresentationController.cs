@@ -376,6 +376,13 @@ public sealed class WebPresentationController : IPresentationController, IWebInt
 
     private static string GetSoundUri(string sound)
     {
+        // An empty setting means "no sound" (question selected and player pressed are empty by default);
+        // "../sounds/" made the board request the folder on every question and log "Audio loading error"
+        if (string.IsNullOrWhiteSpace(sound))
+        {
+            return "";
+        }
+
         if (!Uri.TryCreate(sound, UriKind.RelativeOrAbsolute, out var uri))
         {
             return sound;
