@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package name="Question types" version="5" id="00000000-0000-0000-0000-000000000044" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+  <rounds>
+  <round name="Типы"><themes>
+    <theme name="Простой"><questions>
+      <question price="100"><params>
+        <param name="question" type="content"><item>Вопрос «простой»?</item></param>
+      </params><right><answer>Ответ «простой»</answer></right></question>
+    </questions></theme>
+    <theme name="Ставка"><questions>
+      <question price="100" type="stake"><params>
+        <param name="question" type="content"><item>Вопрос «ставка»?</item></param>
+      </params><right><answer>Ответ «ставка»</answer></right></question>
+    </questions></theme>
+    <theme name="Кот"><questions>
+      <question price="100" type="secret"><params>
+        <param name="question" type="content"><item>Вопрос «кот»?</item></param>
+        <param name="selectionMode">any</param>
+        <param name="price" type="numberSet"><numberSet minimum="100" maximum="100" step="0" /></param>
+        <param name="theme">Тайная тема</param>
+      </params><right><answer>Ответ «кот»</answer></right></question>
+    </questions></theme>
+    <theme name="Кот открытый"><questions>
+      <question price="100" type="secretPublicPrice"><params>
+        <param name="question" type="content"><item>Вопрос «кот открытый»?</item></param>
+        <param name="selectionMode">any</param>
+        <param name="price" type="numberSet"><numberSet minimum="100" maximum="100" step="0" /></param>
+        <param name="theme">Тайная тема</param>
+      </params><right><answer>Ответ «кот открытый»</answer></right></question>
+    </questions></theme>
+    <theme name="Без риска"><questions>
+      <question price="100" type="noRisk"><params>
+        <param name="question" type="content"><item>Вопрос «без риска»?</item></param>
+      </params><right><answer>Ответ «без риска»</answer></right></question>
+    </questions></theme>
+    <theme name="Для всех"><questions>
+      <question price="100" type="forAll"><params>
+        <param name="question" type="content"><item>Вопрос «для всех»?</item></param>
+      </params><right><answer>Ответ «для всех»</answer></right></question>
+    </questions></theme>
+    <theme name="Ставка всех"><questions>
+      <question price="100" type="stakeAll"><params>
+        <param name="question" type="content"><item>Вопрос «ставка всех»?</item></param>
+      </params><right><answer>Ответ «ставка всех»</answer></right></question>
+    </questions></theme>
+  </themes></round>
+  <round name="Финал" type="final"><themes>
+    <theme name="Финальная тема"><questions>
+      <question price="100"><params>
+        <param name="question" type="content"><item>Вопрос «финал»?</item></param>
+      </params><right><answer>Ответ «финал»</answer></right></question>
+    </questions></theme>
+  </themes></round>
+  </rounds>
+</package>

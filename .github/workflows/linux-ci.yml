@@ -58,11 +58,15 @@ jobs:
     - name: Build SImulator
       run: dotnet build src/SImulator/SImulator.Avalonia/SImulator.Avalonia.csproj -c Release -o "$RUNNER_TEMP/app"
     - name: Shell syntax
-      run: bash -n tools/linux/vscreen/vscreen.sh tools/linux/vscreen/check.sh
+      run: bash -n tools/linux/vscreen/vscreen.sh tools/linux/vscreen/check.sh tools/linux/vscreen/types.sh
     - name: Board check
       run: |
         dbus-run-session -- xvfb-run -a -s "-screen 0 3840x1080x24" \
           tools/linux/vscreen/check.sh --app "$RUNNER_TEMP/app" --out "$RUNNER_TEMP/shots"
+    - name: Question types on the board
+      run: |
+        dbus-run-session -- xvfb-run -a -s "-screen 0 3840x1080x24" \
+          tools/linux/vscreen/types.sh --app "$RUNNER_TEMP/app" --out "$RUNNER_TEMP/shots"
     - name: Screenshots
       if: always()
       uses: actions/upload-artifact@v4

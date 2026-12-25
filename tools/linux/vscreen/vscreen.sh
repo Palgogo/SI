@@ -1,7 +1,7 @@
 #!/bin/bash
 # Drive the SImulator host window and take screenshots of the board without a real second screen.
 #
-#   vscreen.sh [--board window|browser] [--app DIR] [--pack FILE] [--out DIR] STEP...
+#   vscreen.sh [--board window|browser] [--app DIR] [--pack FILE | --pack-xml content.xml] [--out DIR] STEP...
 #
 # --board window  - the built-in "Game table" window on a virtual second screen (default)
 # --board browser - the board in headless Chromium, screenshots through the DevTools protocol
@@ -15,7 +15,10 @@
 #
 # Steps:  a host button label (NEXT, A, "START GAME"...), LABEL*N (press N times),
 #         until:LABEL (press NEXT until the button LABEL appears),
-#         shot:NAME (screenshot to OUT/NAME.png), sleep:SEC
+#         shot:NAME (screenshot to OUT/NAME.png; on X11 also the host window to OUT/NAME-host.png), sleep:SEC, list (print the host buttons),
+#         board-closed (browser board: fail unless the board tab closed itself),
+#         expect:TEXT (browser board: press NEXT until the board shows TEXT), text:NAME (board text to OUT/NAME.txt),
+#         record:N (browser board: N x NEXT, the board text after each press to OUT/record.log)
 # Every press waits 1.5 s; a missing button is retried for 10 s, then the run fails with the visible buttons.
 # On exit (also Ctrl+C) it stops every process it started by PID and removes the virtual monitor.
 #
@@ -25,12 +28,12 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
-BOARD=window APP=${SIMULATOR_APP:-$ROOT/bin/.Release/SImulator.Avalonia/net10.0} PACK= OUT=$PWD/vscreen-shots
+PACK_XML=$HERE/options.xml BOARD=window APP=${SIMULATOR_APP:-$ROOT/bin/.Release/SImulator.Avalonia/net10.0} PACK= OUT=$PWD/vscreen-shots
 MON=SIGTEST RES=1920x1080 PORT=${VSCREEN_BOARD_PORT:-8094} CDP=${VSCREEN_CDP_PORT:-9334}
 
 while [[ $# -gt 0 && $1 == --* ]]; do
   case $1 in
-    --board) BOARD=$2 ;; --app) APP=$2 ;; --pack) PACK=$2 ;; --out) OUT=$2 ;;
+    --board) BOARD=$2 ;; --app) APP=$2 ;; --pack) PACK=$2 ;; --pack-xml) PACK_XML=$2 ;; --out) OUT=$2 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
   shift 2
@@ -64,7 +67,7 @@ trap cleanup EXIT INT TERM
 if [[ -z $PACK ]]; then
   # The default pack: one select question, options A-D, B is right
   PACK=$RUN/options.siq
-  python3 - "$HERE/options.xml" "$PACK" <<'EOF'
+  python3 - "$PACK_XML" "$PACK" <<'EOF'
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[2], "w") as z:
     z.write(sys.argv[1], "content.xml")
@@ -156,7 +159,7 @@ start_browser() {
   [[ -n $CHROME ]] || { echo "No chromium or google-chrome" >&2; return 1; }
   for _ in $(seq 20); do [[ -s $RUN/url ]] && break; sleep 0.5; done
   [[ -s $RUN/url ]] || { echo "The app did not open the browser board" >&2; return 1; }
-  setsid "$CHROME" --headless=new --no-first-run ${CI:+--no-sandbox} --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" about:blank > "$RUN/chromium.log" 2>&1 &
+  setsid "$CHROME" --headless=new --window-size=1280,720 --no-first-run ${CI:+--no-sandbox} --remote-debugging-port=$CDP --user-data-dir="$RUN/chromium" "$(cat "$RUN/url")" > "$RUN/chromium.log" 2>&1 &
   CHR_PID=$!
   for _ in $(seq 120); do
     curl -s "http://127.0.0.1:$CDP/json/list" >/dev/null && break
@@ -171,6 +174,13 @@ start_browser() {
   echo "board in headless Chromium: $(cut -d'#' -f1 "$RUN/url")"
 }
 
+board_text() {
+  [[ $BOARD == browser ]] || { echo "expect: needs --board browser" >&2; exit 2; }
+  rm -f "$RUN/text-now.txt"; touch "$RUN/req-text-now"
+  for _ in $(seq 20); do [[ -f $RUN/text-now.txt ]] && break; sleep 0.25; done
+  mv "$RUN/text-now.txt" "$1" 2>/dev/null || : > "$1"
+}
+
 shot() {
   if [[ $BOARD == browser ]]; then
     touch "$RUN/req-$1"
@@ -182,6 +192,9 @@ shot() {
     board_geo || { echo "No Game table window" >&2; return 1; }
     import -window root "$RUN/root.png"
     convert "$RUN/root.png" -crop "$BOARD_GEO" +repage "$OUT/$1.png"
+    # X11 also shows the host window, so its answer buttons are checked too
+    host=$(xwininfo -root -tree | grep '"SImulator 0\.' | grep -oE '[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+' | head -1)
+    [[ -n $host ]] && convert "$RUN/root.png" -crop "$host" +repage "$OUT/$1-host.png"
     [[ -n ${KEEP_LOG:-} ]] && convert "$RUN/root.png" -resize 50% "$OUT/$1-whole.png"
   fi
   echo "shot $OUT/$1.png"
@@ -192,6 +205,37 @@ for step in "$@"; do
   case $step in
     shot:*) shot "${step#shot:}" ;;
     sleep:*) sleep "${step#sleep:}" ;;
+    board-closed)
+      # The browser board must close its own tab when the game ends
+      for n in $(seq 20); do
+        curl -s "http://127.0.0.1:$CDP/json/list" | grep -q '/webtable/' || break
+        [[ $n == 20 ]] && { echo "FAIL the browser board is still open" >&2; exit 1; }
+        sleep 0.25
+      done
+      echo "board closed"
+      ;;
+    record:*)
+      # Browser board: press NEXT N times, saving the board text after each press to OUT/record.log
+      for n in $(seq "${step#record:}"); do
+        press NEXT; sleep 1.2
+        board_text "$RUN/now.txt"; printf '%s\t%s\n' "$n" "$(tr '\n' ' ' < "$RUN/now.txt")" >> "$OUT/record.log"
+      done
+      echo "recorded ${step#record:} x NEXT"
+      ;;
+    text:*) board_text "$OUT/${step#text:}.txt"; echo "text ${step#text:}: $(tr '\n' '|' < "$OUT/${step#text:}.txt" | cut -c1-120)" ;;
+    expect:*)
+      # Browser board: press NEXT until the board text contains TEXT (at most 15 times)
+      want=${step#expect:}
+      for n in $(seq 16); do
+        board_text "$RUN/now.txt"
+        echo "--- NEXT x$((n - 1)), want '$want'" >> "$OUT/board-text.log"; cat "$RUN/now.txt" >> "$OUT/board-text.log"
+        grep -qF -- "$want" "$RUN/now.txt" && break
+        [[ $n == 16 ]] && { echo "FAIL the board never showed '$want' (see $OUT/board-text.log)" >&2; exit 1; }
+        press NEXT; sleep 1.5
+      done
+      echo "board shows '$want' after $((n - 1)) x NEXT"
+      ;;
+    list) echo "buttons: $("$HERE/ui.py" "$APP_PID" list | grep -vE 'Viewbox|Thumb|RepeatButton' | cut -d'|' -f2- | paste -sd,)" ;;
     until:*)
       want=${step#until:}
       for n in $(seq 25); do

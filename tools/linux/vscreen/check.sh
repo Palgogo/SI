@@ -15,11 +15,18 @@ for board in "${BOARDS[@]}"; do
   dir=$OUT/$board
   echo "== $board board"
   if ! KEEP_LOG=1 "$HERE/vscreen.sh" "${ARGS[@]}" --board "$board" --out "$dir" \
-      "START GAME" until:A sleep:1 shot:1-options A sleep:1 shot:2-chosen NEXT sleep:1.5 shot:3-reveal; then
+      "START GAME" until:A sleep:1 shot:1-options A sleep:1 shot:2-chosen NEXT sleep:1.5 shot:3-reveal \
+      "End game" sleep:1 Yes sleep:1 $([[ $board == browser ]] && echo board-closed); then
     echo "FAIL $board: the scenario did not finish"; fail=1; continue
   fi
   "$HERE/colors.py" "$dir/1-options.png" A=grey,B=grey,C=grey,D=grey || fail=1
   "$HERE/colors.py" "$dir/2-chosen.png"  A=orange,B=grey,C=grey,D=grey || fail=1
   "$HERE/colors.py" "$dir/3-reveal.png"  A=orange,B=green,C=grey,D=grey || fail=1
+  if [[ -f $dir/1-options-host.png ]]; then
+    # The host sees the same as the audience: every option drawn, the pick kept after the reveal
+    "$HERE/host.py" "$dir/1-options-host.png" A=plain,B=plain,C=plain,D=plain || fail=1
+    "$HERE/host.py" "$dir/2-chosen-host.png"  A=orange,B=plain,C=plain,D=plain || fail=1
+    "$HERE/host.py" "$dir/3-reveal-host.png"  A=orange,B=green,C=plain,D=plain || fail=1
+  fi
 done
 exit $fail
