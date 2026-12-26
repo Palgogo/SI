@@ -73,9 +73,9 @@ pkg-config, and the host/GStreamer development dependencies. The CI workflow
 lists the exact commands for Ubuntu and Arch. From the repository root:
 
 ```sh
-rust/packaging/build-linux.sh "$PWD/dist-native"
+rust/packaging/build-linux.sh "$PWD/rust/target/dist-native"
 # On Arch, as a regular (non-root) user after installing all runtime dependencies:
-(cd dist-native && makepkg --noconfirm --cleanbuild --clean)
+(cd rust/target/dist-native && makepkg --noconfirm --cleanbuild --clean)
 ```
 
 The script compiles both locked workspaces in release mode, stages only the
@@ -87,7 +87,10 @@ The CI build artifacts contain the native packages, archives, checksums and OS
 package inventory. Two **fresh** distro containers consume those artifacts:
 install with the actual package managers; before adding GUI harness tools,
 check all staged file SHA256 hashes, dynamic ELF dependencies, GStreamer plugin
-availability, fonts, licenses and helper linkage. Then run the installed CLI and actual native two-window
+availability, fonts, licenses and helper linkage. The official minimal container
+images exclude some documentation by default; CI temporarily re-includes the
+preview's complete payload to verify it rather than silently ignoring missing
+files. Then run the installed CLI and actual native two-window
 text game, decoded WAV/OGG/MP4/WebM pause/seek/replay/error checks, image and
 media question/answer visual regressions, score/reveal/exit. Remove the native
 package, then exercise the archive in a path containing spaces, including
@@ -108,7 +111,8 @@ available resolved Cargo dependency license and notice files are installed under
 build/dev dependencies, with a flag for membership in the active normal/build
 graph. `active-build-dependencies.txt` records that graph for both workspaces.
 `NOTICE-REVIEW.txt` explicitly flags crates lacking
-a separate notice file. Review omissions and SPDX expressions before a public release. The two Iced
+a separate notice file. An active normal/build dependency without a preserved
+notice fails the build. Review omissions and SPDX expressions before a public release. The two Iced
 icon glyphs match the official Font Awesome 4.7.0 font contours; their license
 and provenance are preserved and the build checks the three reviewed font hashes. The OS supplies GStreamer plugins, system fonts and dynamic
 libraries; those aren't copied into the archive. This is packaging evidence,

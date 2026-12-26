@@ -186,3 +186,10 @@ missing = [
     + "\n".join(missing) + "\n"
 )
 print(f"Collected licenses for {len(inventory)} resolved crates; {len(missing)} need notice-file review.")
+
+active_missing = [
+    f'{item["name"]} {item["version"]}'
+    for item in inventory if item["active_normal_or_build_graph"] and not item["notice_files"]
+]
+if active_missing:
+    raise SystemExit("Active build dependency lacks a preserved license notice: " + ", ".join(active_missing))

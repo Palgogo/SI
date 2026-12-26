@@ -134,7 +134,16 @@ jobs:
           cd "$RUNNER_TEMP/native-dist"
           sha256sum -c SHA256SUMS
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./*.deb
+          # Ubuntu minimal containers omit /usr/share/doc/* except copyright.
+          # Re-include just the preview's own files; the last dpkg path rule
+          # applies. This tests the complete payload, without changing global
+          # docs policy or signature verification.
+          grep -hE '^path-(exclude|include)' /etc/dpkg/dpkg.cfg.d/* || true
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            -o 'DPkg::Options::=--path-include=/usr/share/doc/sigame-rust-preview' \
+            -o 'DPkg::Options::=--path-include=/usr/share/doc/sigame-rust-preview/*' \
+            -o 'DPkg::Options::=--path-include=/usr/share/licenses/sigame-rust-preview' \
+            -o 'DPkg::Options::=--path-include=/usr/share/licenses/sigame-rust-preview/*' ./*.deb
           dpkg -s sigame-rust-preview
       - name: Install actual Arch package
         if: matrix.distro == 'arch'

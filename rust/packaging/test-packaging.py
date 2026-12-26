@@ -54,7 +54,7 @@ class PackagingTests(unittest.TestCase):
             "manifest_path": str(root / "Cargo.toml"),
         }
 
-    def collect(self, packages, check=True):
+    def collect(self, packages, check=True, tree=None):
         metadata = self.work / "metadata.json"
         metadata.write_text(json.dumps({
             "resolve": {"nodes": [{"id": package["id"]} for package in packages]},
@@ -65,8 +65,13 @@ class PackagingTests(unittest.TestCase):
         (sysroot / "share/doc/rust/COPYRIGHT-library.html").write_text("Synthetic Rust attribution")
         (sysroot / "share/doc/rust/licenses/MIT.txt").write_text("Synthetic license")
         out = self.work / "notices"
+        arguments = ["python3", str(HERE / "collect-notices.py"), str(REPO), str(out), str(sysroot), str(metadata)]
+        if tree is not None:
+            tree_file = self.work / "build-tree.txt"
+            tree_file.write_text(tree)
+            arguments.extend(["--build-tree", str(tree_file)])
         process = subprocess.run(
-            ["python3", str(HERE / "collect-notices.py"), str(REPO), str(out), str(sysroot), str(metadata)],
+            arguments,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=check,
         )
         return out, process
@@ -103,6 +108,19 @@ class PackagingTests(unittest.TestCase):
         _, process = self.collect([unknown], check=False)
         self.assertNotEqual(process.returncode, 0)
         self.assertIn("No declared license metadata", process.stderr)
+
+    def test_active_dependency_without_notice_fails_but_inactive_is_inventoried(self):
+        _, active = self.package("fixture-active", "1.0", "MIT")
+        _, inactive = self.package("fixture-optional", "2.0", "MIT")
+        out, process = self.collect([active, inactive], check=False, tree="fixture-active v1.0\n")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn("Active build dependency lacks a preserved license notice: fixture-active 1.0", process.stderr)
+        review = (out / "NOTICE-REVIEW.txt").read_text()
+        self.assertIn("fixture-active 1.0 (MIT) [included in active normal/build graph]", review)
+        self.assertIn("fixture-optional 2.0 (MIT) [outside active normal/build graph]", review)
+        (self.work / "fixture-active-1.0/LICENSE").write_text("Synthetic notice")
+        _, process = self.collect([active, inactive], tree="fixture-active v1.0\n")
+        self.assertEqual(process.returncode, 0)
 
     def test_explicit_license_cannot_escape_source_archive(self):
         (self.work / "outside.txt").write_text("Not a crate license")
