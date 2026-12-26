@@ -81,7 +81,8 @@ logs, and JSON/Markdown summary. Every launch uses a new Xvfb session and a
 fresh C# settings/cache directory; its selection timeout is disabled and
 thinking time is set to 30 seconds in the benchmark (to hold the same
 photo during sampling). The post-sample screenshot must still show that
-photo. Kernel/disk caches are not flushed. Report
+photo. Both clients have automatic selection disabled for manual fixture
+actions. Kernel/disk caches are not flushed. Report
 first and subsequent launch results as such, not as controlled cold/warm runs.
 
 Timing uses monotonic elapsed milliseconds:
@@ -93,9 +94,10 @@ Timing uses monotonic elapsed milliseconds:
   downsampled probes avoid repeated OCR during this measurement; a
   downsampled positive must pass the full matcher on the same captured
   pixels. Only fully checked negatives may tighten the conservative
-  lower bound. Original uses AT-SPI and Rust uses xdotool,
-  so the driver durations are retained separately; the value is a
-  UI-observation bound, not an internal render timestamp. Sampling adds
+  lower bound. Both clients use the same actual X11 mouse action for
+  specifically verified theme/price cells (other original startup controls
+  still use AT-SPI). Driver durations are retained separately; the value is
+  a UI-observation bound, not an internal render timestamp. Sampling adds
   overhead and coarse resolution; do not subtract driver time to claim exact
   render latency.
 - After verified table and verified photo, sample the idle app process tree
@@ -119,6 +121,22 @@ paired run makes benchmark CI fail and retains the partial results.
 An exact known `XNotSupported(XOpenDisplayFailed)` before any table/window
 assertion gets one fresh Xvfb retry; retain the failed-launch log and never
 retry an actual gameplay or visual assertion.
+
+## Actual photo driver regression
+
+An original-client CI failure consumed the first 100 cell while the
+test was still trying to advance the intro: the board screenshot showed
+an empty first-row 100, then the repeated-price accessibility click chose
+100 under "Города Европы" instead. This was a real wrong selection, not
+just missing OCR. The new driver detects the original host's distinct
+NEXT hint ("Space or" versus "random question") and never presses NEXT
+during actual selection; uncertain OCR waits rather than advances.
+Both clients identify the actual "Космос" row label, validate the
+requested number within that row's specific price-column crop, then click
+that verified cell. The full scenario directly verifies that the consumed
+100 cannot be selected in the same row, even though other rows still have
+100, before choosing 200. Actual photo matching, hidden-answer checks,
+subsequent reveal and full-game trace assertions are unchanged.
 
 ## Manual verification / decision log
 
