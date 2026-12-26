@@ -543,11 +543,19 @@ impl Host {
                 .map(|player| self.scores.score(player).unwrap_or_default())
                 .collect(),
             {
-                let mut prices = self.rounds[id.round]
-                    .themes
-                    .iter()
-                    .flat_map(|t| &t.cells)
-                    .map(|c| c.price)
+                // C# removes the selected cell before choosing round min/max.
+                // Exclude invalid/played cells and use the face value as a
+                // deterministic fallback if no other valid cells remain.
+                let mut prices = self
+                    .engine
+                    .available()
+                    .into_iter()
+                    .filter(|remaining| *remaining != id && remaining.round == id.round)
+                    .map(|remaining| {
+                        self.rounds[remaining.round].themes[remaining.theme].cells
+                            [remaining.question]
+                            .price
+                    })
                     .filter(|&p| p > 0);
                 let first = prices.next().unwrap_or(q.price);
                 prices.fold((first, first), |(min, max), p| (min.min(p), max.max(p)))
