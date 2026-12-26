@@ -1,5 +1,11 @@
-use iced::widget::{Column, Row, button, column, container, row, scrollable, text};
-use iced::{Element, Font, Length, Subscription, Task, Theme, keyboard};
+mod board;
+
+use iced::widget::{
+    Column, Row, button, column, container, horizontal_space, responsive, row, scrollable, text,
+};
+use iced::{
+    Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
+};
 use si_engine::Verdict;
 use si_host::{Command, Host, Screen};
 use std::fs::File;
@@ -8,19 +14,66 @@ struct App {
     host: Host,
     error: Option<String>,
     revision: u64,
+    host_window: window::Id,
+    board_window: Option<window::Id>,
+    board_fullscreen: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
 enum Message {
     Action(u64, Command),
-    KeyNext,
+    KeyNext(window::Id),
+    ToggleBoard,
+    Fullscreen(window::Id),
+    CloseRequested(window::Id),
+    Opened,
 }
 
-fn update(app: &mut App, message: Message) {
+fn update(app: &mut App, message: Message) -> Task<Message> {
     let command = match message {
         Message::Action(revision, command) if revision == app.revision => command,
-        Message::Action(..) => return,
-        Message::KeyNext => Command::Next,
+        Message::Action(..) => return Task::none(),
+        Message::KeyNext(id) if id == app.host_window => Command::Next,
+        Message::KeyNext(_) => return Task::none(), // audience has no game controls
+        Message::ToggleBoard => {
+            if let Some(id) = app.board_window.take() {
+                app.board_fullscreen = false;
+                return window::close(id);
+            }
+            let (id, task) = window::open(window::Settings {
+                size: Size::new(1280.0, 720.0),
+                // On wide desktops start away from the host, without forcing a
+                // physical second-monitor assignment (Wayland may ignore positioning).
+                position: window::Position::SpecificWith(|size, monitor| {
+                    iced::Point::new((monitor.width - size.width - 30.0).max(0.0), 30.0)
+                }),
+                min_size: Some(Size::new(480.0, 300.0)),
+                exit_on_close_request: false,
+                ..window::Settings::default()
+            });
+            app.board_window = Some(id);
+            return task.map(|_| Message::Opened);
+        }
+        Message::Fullscreen(id) if Some(id) == app.board_window => {
+            app.board_fullscreen = !app.board_fullscreen;
+            return window::change_mode(
+                id,
+                if app.board_fullscreen {
+                    window::Mode::Fullscreen
+                } else {
+                    window::Mode::Windowed
+                },
+            );
+        }
+        Message::Fullscreen(_) => return Task::none(),
+        Message::CloseRequested(id) if id == app.host_window => return iced::exit(),
+        Message::CloseRequested(id) if Some(id) == app.board_window => {
+            app.board_window = None;
+            app.board_fullscreen = false;
+            return window::close(id);
+        }
+        Message::CloseRequested(_) => return Task::none(),
+        Message::Opened => return Task::none(),
     };
     match app.host.apply(command) {
         Ok(()) => {
@@ -29,19 +82,78 @@ fn update(app: &mut App, message: Message) {
         }
         Err(error) => app.error = Some(error),
     }
+    Task::none()
 }
 
 fn subscription(_: &App) -> Subscription<Message> {
-    keyboard::on_key_release(|key, modifiers| {
-        if key == keyboard::Key::Character("n".into()) && modifiers.is_empty() {
-            Some(Message::KeyNext)
-        } else {
+    Subscription::batch([
+        window::close_requests().map(Message::CloseRequested),
+        iced::event::listen_with(|event, _, id| {
+            if let Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) = event
+                && modifiers.is_empty()
+            {
+                if key == keyboard::Key::Character("n".into()) {
+                    return Some(Message::KeyNext(id));
+                }
+                if key == keyboard::Key::Named(keyboard::key::Named::F11) {
+                    return Some(Message::Fullscreen(id));
+                }
+            }
             None
-        }
-    })
+        }),
+    ])
 }
 
-fn view(app: &App) -> Element<'_, Message> {
+fn title(app: &App, id: window::Id) -> String {
+    if Some(id) == app.board_window {
+        "SIGame Player Board".into()
+    } else {
+        "SIGame Native Host".into()
+    }
+}
+
+fn view(app: &App, id: window::Id) -> Element<'_, Message> {
+    if Some(id) == app.board_window {
+        responsive(move |size| board::view(&app.host, size, app.revision)).into()
+    } else {
+        responsive(move |size| view_host(app, size)).into()
+    }
+}
+
+fn host_panel(color: Color) -> impl Fn(&Theme) -> container::Style {
+    move |_| container::Style {
+        background: Some(color.into()),
+        text_color: Some(Color::WHITE),
+        ..container::Style::default()
+    }
+}
+
+fn host_button(color: Color) -> impl Fn(&Theme, button::Status) -> button::Style {
+    move |_, status| button::Style {
+        background: Some(
+            if status == button::Status::Pressed {
+                Color::from_rgb(color.r * 0.8, color.g * 0.8, color.b * 0.8)
+            } else if status == button::Status::Hovered {
+                Color::from_rgb(
+                    (color.r + 0.12).min(1.0),
+                    (color.g + 0.12).min(1.0),
+                    (color.b + 0.12).min(1.0),
+                )
+            } else {
+                color
+            }
+            .into(),
+        ),
+        text_color: Color::WHITE,
+        border: Border {
+            radius: 3.0.into(),
+            ..Border::default()
+        },
+        ..button::Style::default()
+    }
+}
+
+fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     let host = &app.host;
     let action = |command| Message::Action(app.revision, command);
     let status = match host.screen() {
@@ -50,58 +162,140 @@ fn view(app: &App) -> Element<'_, Message> {
         Screen::Reveal => "ANSWER REVEALED",
         Screen::Finished => "GAME FINISHED",
     };
-    let scores = row![
-        container(text(format!("Player 1: {}", host.score(0).unwrap_or_default())).size(26))
+    let gray = Color::from_rgb8(48, 48, 48);
+    let blue = Color::from_rgb8(0, 121, 205);
+    let button_color = |label, command| {
+        button(text(label).size(20))
             .padding(12)
-            .width(Length::Fill),
-        container(text(format!("Player 2: {}", host.score(1).unwrap_or_default())).size(26))
-            .padding(12)
-            .width(Length::Fill),
-    ]
-    .spacing(12);
+            .style(host_button(gray))
+            .on_press(action(command))
+    };
+    let mut scores = Column::new().spacing(6).push(text("Players").size(20));
+    for (index, name) in host.players().iter().enumerate() {
+        let label = format!("{name}: {}", host.score(index).unwrap_or_default());
+        if host.players().len() > 4 && host.screen() == Screen::Question {
+            scores = scores.push(
+                row![
+                    container(text(label).size(18))
+                        .padding(6)
+                        .width(Length::Fill)
+                        .height(44)
+                        .center_y(44)
+                        .style(host_panel(gray)),
+                    button(
+                        container(text("−").size(23))
+                            .center_x(Length::Fill)
+                            .center_y(Length::Fill)
+                    )
+                    .width(44)
+                    .height(44)
+                    .style(host_button(Color::from_rgb8(132, 29, 30)))
+                    .on_press(action(Command::Judge(index, Verdict::Incorrect))),
+                    button(
+                        container(text("+").size(23))
+                            .center_x(Length::Fill)
+                            .center_y(Length::Fill)
+                    )
+                    .width(44)
+                    .height(44)
+                    .style(host_button(Color::from_rgb8(26, 104, 50)))
+                    .on_press(action(Command::Judge(index, Verdict::Correct))),
+                ]
+                .spacing(5)
+                .align_y(iced::Alignment::Center),
+            );
+        } else {
+            scores = scores.push(
+                container(text(label).size(20))
+                    .padding(6)
+                    .width(Length::Fill)
+                    .style(host_panel(gray)),
+            );
+            if host.screen() == Screen::Question {
+                scores = scores.push(
+                    row![
+                        button(text(format!("Correct P{}", index + 1)).size(16))
+                            .padding(8)
+                            .height(44)
+                            .style(host_button(Color::from_rgb8(26, 104, 50)))
+                            .on_press(action(Command::Judge(index, Verdict::Correct))),
+                        button(text(format!("Incorrect P{}", index + 1)).size(16))
+                            .padding(8)
+                            .height(44)
+                            .style(host_button(Color::from_rgb8(132, 29, 30)))
+                            .on_press(action(Command::Judge(index, Verdict::Incorrect))),
+                    ]
+                    .spacing(6),
+                );
+            }
+        }
+    }
+
     let content: Element<'_, Message> = match host.screen() {
         Screen::Table => {
             let available = host.available();
-            let mut rows = Column::new().spacing(12);
+            let columns = host
+                .round()
+                .themes
+                .iter()
+                .map(|t| t.cells.len())
+                .max()
+                .unwrap_or(1)
+                .max(1);
+            let height = ((size.height - 300.0) / host.round().themes.len().max(1) as f32)
+                .clamp(48.0, 132.0);
+            let mut rows = Column::new().spacing(4);
             for theme in &host.round().themes {
-                let mut cells = Row::new()
-                    .spacing(8)
-                    .push(container(text(&theme.name).size(24)).width(170).padding(10));
-                for cell in &theme.cells {
-                    if available.contains(&cell.id) {
-                        cells = cells.push(
-                            button(text(cell.price.to_string()).size(24))
-                                .width(105)
-                                .padding(12)
+                let mut cells = Row::new().spacing(4).height(height).push(
+                    container(text(&theme.name).size(20))
+                        .center_x(Length::FillPortion(
+                            (3 * columns).min(u16::MAX as usize) as u16
+                        ))
+                        .center_y(Length::Fill),
+                );
+                for index in 0..columns {
+                    if let Some(cell) = theme.cells.get(index) {
+                        if available.contains(&cell.id) {
+                            cells = cells.push(
+                                button(
+                                    container(text(cell.price.to_string()).size(24))
+                                        .center_x(Length::Fill)
+                                        .center_y(Length::Fill),
+                                )
+                                .width(Length::FillPortion(7))
+                                .height(Length::Fill)
+                                .style(host_button(gray))
                                 .on_press(action(Command::Choose(cell.id))),
-                        );
+                            );
+                        } else {
+                            cells = cells.push(
+                                container(text("Played").size(18))
+                                    .center_x(Length::FillPortion(7))
+                                    .center_y(Length::Fill)
+                                    .style(host_panel(Color::from_rgb8(30, 30, 30))),
+                            );
+                        }
                     } else {
-                        // A played cell is visually legible but is no longer a button.
                         cells = cells.push(
-                            container(text("Played").size(24))
-                                .width(105)
-                                .padding(12)
-                                .style(container::rounded_box),
+                            container(text(""))
+                                .width(Length::FillPortion(7))
+                                .height(Length::Fill),
                         );
                     }
                 }
-                rows = rows.push(
-                    scrollable(cells).direction(scrollable::Direction::Horizontal(
-                        scrollable::Scrollbar::default(),
-                    )),
-                );
+                rows = rows.push(cells);
             }
             column![
                 text("Select a value or press NEXT for a random question.").size(18),
-                rows
+                scrollable(rows).height(Length::Fill)
             ]
-            .spacing(18)
+            .spacing(12)
             .into()
         }
         Screen::Question | Screen::Reveal => {
             let mut question = column![
                 text(format!("Value: {}", host.price().unwrap_or_default())).size(20),
-                text(host.prompt().unwrap_or_default()).size(36),
+                text(host.prompt().unwrap_or_default()).size(36)
             ]
             .spacing(20);
             if let Some(answer) = host.answer() {
@@ -110,98 +304,139 @@ fn view(app: &App) -> Element<'_, Message> {
                         column![text("Correct answer").size(20), text(answer).size(38)].spacing(8),
                     )
                     .padding(16)
-                    .style(container::rounded_box),
+                    .style(host_panel(gray)),
                 );
             } else {
                 question = question.push(text("Judge a player or press NEXT to reveal.").size(18));
-                for player in 0..2 {
-                    question = question.push(
-                        row![
-                            button(text(format!("Correct P{}", player + 1)).size(20))
-                                .padding(10)
-                                .style(button::success)
-                                .on_press(action(Command::Judge(player, Verdict::Correct))),
-                            button(text(format!("Incorrect P{}", player + 1)).size(20))
-                                .padding(10)
-                                .style(button::danger)
-                                .on_press(action(Command::Judge(player, Verdict::Incorrect))),
-                        ]
-                        .spacing(12),
-                    );
-                }
             }
-            question.into()
+            scrollable(question).height(Length::Fill).into()
         }
         Screen::Finished => column![
-            text("All questions completed").size(36),
+            text("All questions completed").size(34),
             text("Final scores above.").size(22)
         ]
         .spacing(16)
         .into(),
     };
-    let mut controls = Row::new().spacing(12);
+    let top = row![
+        button(
+            text(if app.board_window.is_some() {
+                "CLOSE BOARD"
+            } else {
+                "OPEN BOARD"
+            })
+            .size(18)
+        )
+        .padding(10)
+        .style(host_button(gray))
+        .on_press(Message::ToggleBoard),
+        text("SIGame / Native host").size(20),
+        horizontal_space(),
+        text(if size.width < 1000.0 && host.name.chars().count() > 22 {
+            host.name
+                .chars()
+                .take(21)
+                .chain(std::iter::once('…'))
+                .collect::<String>()
+        } else {
+            host.name.clone()
+        })
+        .size(20),
+        button(text("EXIT").size(18))
+            .padding(10)
+            .style(host_button(Color::from_rgb8(132, 29, 30)))
+            .on_press(Message::CloseRequested(app.host_window)),
+    ]
+    .spacing(12)
+    .align_y(iced::Alignment::Center);
+    let main = row![
+        column![
+            text(if host.screen() == Screen::Finished {
+                ""
+            } else {
+                &host.round().name
+            })
+            .size(20),
+            text(status).size(28),
+            container(content).width(Length::Fill).height(Length::Fill),
+        ]
+        .spacing(12)
+        .width(Length::FillPortion(7))
+        .height(Length::Fill),
+        scrollable(scores)
+            .width(Length::FillPortion(3))
+            .height(Length::Fill),
+    ]
+    .spacing(12)
+    .height(Length::Fill);
+    let mut controls = Row::new().spacing(10).push(horizontal_space());
     if host.screen() == Screen::Reveal {
-        controls = controls.push(
-            button(text("TABLE").size(22))
-                .padding(14)
-                .style(button::secondary)
-                .on_press(action(Command::Table)),
-        );
+        controls = controls.push(button_color("TABLE", Command::Table));
     }
     if host.screen() != Screen::Finished {
         controls = controls.push(
-            button(text("NEXT").size(26))
+            button(container(text("NEXT").size(26)).center_x(Length::Fill))
+                .width(245)
                 .padding(14)
+                .style(host_button(blue))
                 .on_press(action(Command::Next)),
         );
     }
-    let mut layout = column![
-        text("SIGame / Native host").size(20),
-        text(&host.name).size(28),
-        scores,
-        text(if host.screen() == Screen::Finished {
-            ""
-        } else {
-            &host.round().name
-        })
-        .size(22),
-        text(status).size(30),
-        scrollable(container(content).padding(8))
-            .width(Length::Fill)
-            .height(Length::Fill),
-        controls,
-    ]
-    .spacing(12)
-    .padding(24);
+    let mut layout = column![top, main, controls].spacing(12).padding(12);
     if let Some(error) = &app.error {
         layout = layout.push(text(error).size(16));
     }
     container(layout)
         .width(Length::Fill)
         .height(Length::Fill)
+        .style(host_panel(Color::from_rgb8(0, 0, (app.revision % 2) as u8)))
         .into()
 }
 
 fn run() -> Result<(), String> {
-    let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let [path] = args.as_slice() else {
-        return Err("Usage: si-host <text-only.siq>".into());
-    };
+    let mut args = std::env::args_os().skip(1);
+    let path = args
+        .next()
+        .ok_or("Usage: si-host <text-only.siq> [player-name ...]")?;
+    let players = args
+        .map(|name| {
+            name.into_string()
+                .map_err(|_| "player names must be valid UTF-8".to_owned())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let file = File::open(path).map_err(|error| format!("open pack: {error}"))?;
-    let host = Host::new(siq::load(file)?)?;
-    iced::application("SIGame Native Host", update, view)
-        .theme(|_| Theme::Dark)
+    let package = siq::load(file)?;
+    let host = if players.is_empty() {
+        Host::new(package)?
+    } else {
+        Host::with_players(package, players)?
+    };
+    iced::daemon(title, update, view)
+        .theme(|_, _| Theme::Dark)
         .default_font(Font::with_name("DejaVu Sans"))
-        .window_size((1000.0, 720.0))
+        .font(
+            include_bytes!("../../../../src/SImulator/SImulator/webtable/e30b805477ba6904b1b0.ttf")
+                .as_slice(),
+        )
         .subscription(subscription)
         .run_with(move || {
+            let host_size = Size::new(1000.0, 720.0);
+            let (host_window, task) = window::open(window::Settings {
+                size: host_size,
+                min_size: Some(Size::new(780.0, 580.0)),
+                exit_on_close_request: false,
+                ..window::Settings::default()
+            });
             (
                 App {
                     host,
                     error: None,
                     revision: 0,
+                    host_window,
+                    board_window: None,
+                    board_fullscreen: false,
                 },
-                Task::none(),
+                task.map(|_| Message::Opened),
             )
         })
         .map_err(|error| error.to_string())
@@ -236,17 +471,26 @@ mod tests {
             host: Host::new(siq::load(pack).unwrap()).unwrap(),
             error: None,
             revision: 0,
+            host_window: window::Id::unique(),
+            board_window: Some(window::Id::unique()),
+            board_fullscreen: false,
         };
-        update(&mut app, Message::Action(0, Command::Next));
+        let _ = update(&mut app, Message::Action(0, Command::Next));
         let current = app.host.current_id();
         assert_eq!(app.host.screen(), Screen::Question);
         // An event queued by the previous table view is stale.
-        update(&mut app, Message::Action(0, Command::Next));
+        let _ = update(&mut app, Message::Action(0, Command::Next));
         assert_eq!(app.host.screen(), Screen::Question);
         assert_eq!(app.host.current_id(), current);
         assert_eq!(app.host.answer(), None);
+        let board_id = app.board_window.unwrap();
+        let _ = update(&mut app, Message::KeyNext(board_id));
+        assert_eq!(app.host.screen(), Screen::Question);
+        let _ = update(&mut app, Message::CloseRequested(board_id));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert!(app.board_window.is_none());
         let revision = app.revision;
-        update(&mut app, Message::Action(revision, Command::Next));
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
         assert_eq!(app.host.screen(), Screen::Reveal);
     }
 }

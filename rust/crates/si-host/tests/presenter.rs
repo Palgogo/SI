@@ -160,3 +160,75 @@ fn long_prompt_is_not_truncated_by_presenter() {
     host.apply(Command::Choose(id(0, 0, 0))).unwrap();
     assert_eq!(host.prompt(), Some(long.as_str()));
 }
+
+#[test]
+fn audience_never_contains_unrevealed_answer_or_host_controls() {
+    use si_host::AudienceContent;
+    let mut host = Host::new(fixture()).unwrap();
+    assert!(matches!(host.audience(), AudienceContent::Table { .. }));
+    host.apply(Command::Choose(id(0, 0, 1))).unwrap();
+    assert_eq!(
+        host.audience(),
+        AudienceContent::Question {
+            theme: "Math",
+            price: 200,
+            text: "What is 7 times 8?"
+        }
+    );
+    host.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+    assert_eq!(
+        host.audience(),
+        AudienceContent::Answer {
+            theme: "Math",
+            price: 200,
+            text: "56"
+        }
+    );
+    host.apply(Command::Table).unwrap();
+    let AudienceContent::Table { available, .. } = host.audience() else {
+        panic!("table expected");
+    };
+    assert!(!available.contains(&id(0, 0, 1)));
+}
+#[test]
+fn named_ten_players_can_score_and_are_visible_to_the_audience() {
+    let names = [
+        "Аня",
+        "Борис",
+        "Вера",
+        "Глеб",
+        "Даша",
+        "Егор",
+        "Женя",
+        "Зоя",
+        "Игорь",
+        "Катя",
+    ]
+    .map(str::to_owned)
+    .to_vec();
+    let mut host = Host::with_players(fixture(), names.clone()).unwrap();
+    assert_eq!(host.players(), names);
+    assert_eq!(host.score(9), Some(0));
+    host.apply(Command::Choose(id(0, 0, 1))).unwrap();
+    host.apply(Command::Judge(9, Verdict::Correct)).unwrap();
+    assert_eq!(host.score(9), Some(200));
+    assert_eq!(host.score(0), Some(0));
+    assert_eq!(host.score(10), None);
+}
+#[test]
+fn rejects_empty_or_excessive_player_names() {
+    for names in [vec![], vec![" ".into()], vec!["X".into(); 11]] {
+        assert!(Host::with_players(fixture(), names).is_err());
+    }
+}
+#[test]
+fn audience_after_game_has_no_stale_question_or_answer() {
+    use si_host::AudienceContent;
+    let mut host = Host::new(fixture()).unwrap();
+    for _ in 0..4 {
+        host.apply(Command::Next).unwrap();
+        host.apply(Command::Next).unwrap();
+        host.apply(Command::Table).unwrap();
+    }
+    assert_eq!(host.audience(), AudienceContent::Finished);
+}

@@ -20,17 +20,40 @@ pub enum Command {
     Judge(usize, Verdict),
 }
 
+#[derive(Debug, PartialEq, Eq)]
 pub struct Cell {
     pub id: QuestionId,
     pub price: i32,
 }
+#[derive(Debug, PartialEq, Eq)]
 pub struct ThemeRow {
     pub name: String,
     pub cells: Vec<Cell>,
 }
+#[derive(Debug, PartialEq, Eq)]
 pub struct BoardRound {
     pub name: String,
     pub themes: Vec<ThemeRow>,
+}
+
+/// Deliberately read-only player projection; never carries unrevealed answers.
+#[derive(Debug, PartialEq, Eq)]
+pub enum AudienceContent<'a> {
+    Table {
+        round: &'a BoardRound,
+        available: Vec<QuestionId>,
+    },
+    Question {
+        theme: &'a str,
+        price: i32,
+        text: &'a str,
+    },
+    Answer {
+        theme: &'a str,
+        price: i32,
+        text: &'a str,
+    },
+    Finished,
 }
 
 pub struct Host {
@@ -38,11 +61,24 @@ pub struct Host {
     pub rounds: Vec<BoardRound>,
     engine: Engine,
     scores: ScoreBoard,
+    players: Vec<String>,
     round: usize,
 }
 
 impl Host {
     pub fn new(package: Package) -> Result<Self, String> {
+        Self::with_players(package, vec!["Player 1".into(), "Player 2".into()])
+    }
+
+    pub fn with_players(package: Package, players: Vec<String>) -> Result<Self, String> {
+        if players.is_empty()
+            || players.len() > 10
+            || players
+                .iter()
+                .any(|name| name.trim().is_empty() || name.chars().count() > 40)
+        {
+            return Err("provide 1–10 non-empty player names (up to 40 characters)".into());
+        }
         let name = package.name.clone();
         let rounds = package
             .rounds
@@ -77,12 +113,43 @@ impl Host {
             name,
             rounds,
             engine: Engine::new(package)?,
-            scores: ScoreBoard::new(2),
+            scores: ScoreBoard::new(players.len()),
+            players,
             round: 0,
         };
         host.settle()?;
         Ok(host)
     }
+    pub fn players(&self) -> &[String] {
+        &self.players
+    }
+
+    pub fn audience(&self) -> AudienceContent<'_> {
+        match self.screen() {
+            Screen::Table => AudienceContent::Table {
+                round: self.round(),
+                available: self.available(),
+            },
+            Screen::Question | Screen::Reveal => {
+                let id = self
+                    .current_id()
+                    .expect("visible question has a selected cell");
+                let theme = self.rounds[id.round].themes[id.theme].name.as_str();
+                let price = self.price().expect("visible question has a price");
+                if let Some(text) = self.answer() {
+                    AudienceContent::Answer { theme, price, text }
+                } else {
+                    AudienceContent::Question {
+                        theme,
+                        price,
+                        text: self.prompt().expect("validated text question"),
+                    }
+                }
+            }
+            Screen::Finished => AudienceContent::Finished,
+        }
+    }
+
     pub fn screen(&self) -> Screen {
         match self.engine.stage() {
             Stage::AwaitChoice => Screen::Table,

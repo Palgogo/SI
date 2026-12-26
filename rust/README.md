@@ -151,3 +151,67 @@ xvfb-run -a -s '-screen 0 1280x900x24' python3 tools/native-host-smoke.py \
 
 No media playback, final rounds, real buzzer/timers or production packaging
 are claimed by this slice.
+
+## Stage 4: separate native audience board
+
+The host now runs as an Iced multi-window daemon. Click **OPEN BOARD** to open
+the read-only player display. Move it to the projector/second monitor and press
+F11 there to toggle fullscreen. CLOSE BOARD and reopen preserve the current game;
+EXIT on the host exits both windows. N only advances when the host is focused.
+There is one engine and one score state, not replicated/game-network state.
+One to ten names can be provided after the SIQ path (default two players):
+
+```sh
+./target/release/si-host /tmp/minimal-text.siq "Аня" "Борис" "Вера"
+```
+
+Audience view borrows the host's public projection (table, question, revealed
+answer, finished), with no answer before reveal and no host controls. The layout
+uses the existing Geologica Bold font asset and colors/geometry sampled from the
+checked-in C# reference board: navy backdrop, 10 equal-width score cards, 40/60
+theme/price grid, large white text, blank consumed cells. The host uses the
+original's black/gray grid, right score sidebar and blue NEXT; unimplemented
+timers/media/extra controls are intentionally not drawn as if working.
+
+The Linux visual E2E now verifies both real windows across a whole game,
+including the read-only board, close/reopen without reset, score card values,
+blank consumed cells, round changes and resizing. A separate generated 5×5
+SIQ with ten named players captures a 1920×1080 board and 1366×850 host, checks
+all visible prices/themes/names, compares 30 background regions to the original
+C# reference screenshot, and repeats price checks at 720p. Actual screenshots,
+OCR and palette evidence are uploaded. Original and Rust are compared visually,
+not claimed to be pixel-identical (CSS effects and content differ).
+
+```sh
+xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-host-smoke.py \
+  ./target/release/si-host /tmp/native-host-visual
+xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-board-layout.py \
+  ./target/release/si-host /tmp/native-board-visual
+```
+
+Still text-only; physical projector and automatic placement, media, final/special
+rounds, timers, buzzer and setup UX are not validated or implemented here.
+
+### Responsive native layout and UX checks
+
+Both views use Iced's actual widget layout constraints rather than cached window
+dimensions. This matters when shrinking a Full HD board: a stale size could
+clip digits or names. Full HD and 720p keep the original ten-card row; below
+1100 logical pixels, six to ten player cards wrap into two rows. Price/theme
+type sizes adjust to available space. Overlong names get a visible ellipsis
+on the audience view while remaining in the host state. The host adapts row
+height and keeps NEXT prominent; large games show one compact judgment row per
+player, with 44-pixel controls, and a scrollable score panel. No answer or host
+controls appear on the board before reveal. The board text palettes are checked
+for a contrast ratio above 7:1 (not a formal accessibility certification).
+
+Visual CI checks the rendered 5×5 board at 1920×1080, 1280×720, 1280×800 and
+820×640: all 25 cell values and ten names must remain visible. It also captures
+the compact host. The screenshots are actual virtual-desktop crops after
+verified window geometry. Whole-window OCR and independent C# glyph-mask
+matching (including aspect ratio checks) confirm complete cell values and
+player labels. Exact audience body OCR and numeric glyph bounds guard against
+residual pixels from previous questions. The opaque board background invalidates
+the full surface on each game-state revision to prevent tiny-skia ghosting. The Full HD sample comparison still checks
+30 color regions against the original. Real physical monitor/Wayland and
+projector viewing-distance tests are still needed.
