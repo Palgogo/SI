@@ -17,7 +17,7 @@ def child(parent, tag, attrib=None, text=None):
     e.text = text
     return e
 
-def pack(path, questions, entries):
+def pack(path, questions, entries, *, simultaneous=True):
     package = ET.Element(f"{{{NS}}}package", {"name": "Synthetic media matrix", "version": "5",
         "id": "6ed44be1-1162-41c9-9822-424242424242", "language": "en-US"})
     themes = child(child(child(package, "rounds"), "round", {"name": "Media"}), "themes")
@@ -30,10 +30,13 @@ def pack(path, questions, entries):
         for role, item in (("question", prompt), ("answer", answer)):
             if item is None:
                 continue
-            kind, value = item
+            items = item if isinstance(item, list) else [item]
             param = child(params, "param", {"name": role, "type": "content"})
-            attrib = {} if kind == "text" else {"type": kind, "isRef": "True"}
-            child(param, "item", attrib, value)
+            for index, (kind, value) in enumerate(items):
+                attrib = {} if kind == "text" else {"type": kind, "isRef": "True"}
+                if simultaneous and index < len(items) - 1:
+                    attrib["waitForFinish"] = "False"
+                child(param, "item", attrib, value)
         child(child(q, "right"), "answer", text=f"Synthetic answer {number}")
     xml = ET.tostring(package, encoding="utf-8", xml_declaration=True)
     with zipfile.ZipFile(path, "w") as archive:
@@ -85,6 +88,25 @@ def generate(root):
         (("text", "Regular text question"), None),
     ]
     pack(root / "media-matrix.siq", q, entries)
+    captions = [
+        ([("text", "Caption with PNG"), ("image", "question.png")],
+         [("text", "Caption with MP4 answer"), ("video", "answer.mp4")]),
+        ([("video", "question clip.mp4"), ("text", "Caption after video")],
+         [("image", "answer.jpg"), ("text", "Caption after JPEG answer")]),
+        ([("text", "Caption with WAV"), ("audio", "question.wav")],
+         [("audio", "answer.ogg"), ("text", "Caption after OGG answer")]),
+        ([("image", "question.jpg"), ("text", "Caption after JPEG")],
+         [("text", "Caption with PNG answer"), ("image", "answer.png")]),
+        ([("audio", "question.ogg"), ("text", "Caption after OGG")],
+         [("text", "Caption with WebM answer"), ("video", "answer.webm")]),
+        (( "text", "Text-only prompt"), [("text", "Caption with WAV answer"), ("audio", "answer.wav")]),
+    ]
+    pack(root / "caption-matrix.siq", captions, entries)
+    pack(root / "caption-sequential-unsupported.siq", captions[:1], entries, simultaneous=False)
+    pack(root / "caption-two-media-unsupported.siq",
+         [([("image", "question.png"), ("video", "question clip.mp4")], None)], entries)
+    pack(root / "caption-three-items-unsupported.siq",
+         [([("text", "Caption"), ("image", "question.png"), ("video", "question clip.mp4")], None)], entries)
     for kind, filename, folder in [("image", "broken.png", "Images"), ("video", "broken.mp4", "Video"),
                                     ("audio", "broken.wav", "Audio")]:
         bad = ((kind, filename), ("text", "Unused answer"))
@@ -100,7 +122,7 @@ def generate(root):
     pack(root / "duplicate-decoded.siq", [(("video", "question clip.mp4"), None)],
         {"Video/question%20clip.mp4": (assets / "question clip.mp4").read_bytes(),
          "Video/question clip.mp4": (assets / "question clip.mp4").read_bytes()})
-    manifest = {"questions": q, "archive_entries": {name: {"size": len(data),
+    manifest = {"questions": q, "caption_questions": captions, "archive_entries": {name: {"size": len(data),
         "sha256": hashlib.sha256(data).hexdigest()} for name, data in entries.items()},
         "packs": sorted(p.name for p in root.glob("*.siq"))}
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

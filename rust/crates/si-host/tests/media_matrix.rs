@@ -147,3 +147,121 @@ fn real_bad_zip_media_entries_are_rejected_at_correct_layer() {
         assert_eq!(host.media_ref(), None, "{filename}: leave playback phase");
     }
 }
+
+#[test]
+#[ignore = "requires generated real-media fixture corpus"]
+fn simultaneous_caption_and_media_are_both_preserved_in_all_real_batches() {
+    let (mut host, package) = load(&fixture_dir().join("caption-matrix.siq")).unwrap();
+    let mut count = 0;
+    for (r, round) in package.rounds.iter().enumerate() {
+        for (t, theme) in round.themes.iter().enumerate() {
+            for (q, question) in theme.questions.iter().enumerate() {
+                count += 1;
+                let id = QuestionId {
+                    round: r,
+                    theme: t,
+                    question: q,
+                };
+                host.apply(Command::Choose(id)).unwrap();
+                assert_eq!(host.screen(), Screen::Question);
+                assert_eq!(host.answer(), None);
+                let answer_items = question.content("answer").unwrap();
+                let answer_caption = answer_items
+                    .iter()
+                    .find(|item| item.kind == "text")
+                    .unwrap()
+                    .value
+                    .as_str();
+                assert_ne!(host.prompt(), Some(answer_caption));
+                for revealed in [false, true] {
+                    let parameter = if revealed { "answer" } else { "question" };
+                    let items = question.content(parameter).unwrap();
+                    if items.len() == 1 {
+                        assert_eq!(host.prompt(), Some(items[0].value.as_str()));
+                    } else {
+                        let (idx, caption) = items
+                            .iter()
+                            .enumerate()
+                            .find(|(_, item)| item.kind == "text")
+                            .unwrap();
+                        let asset = items.iter().find(|item| item.is_ref).unwrap();
+                        assert_eq!(host.prompt(), Some(caption.value.as_str()));
+                        assert_eq!(host.caption(), Some((caption.value.as_str(), idx == 0)));
+                        match asset.kind.as_str() {
+                            "image" => {
+                                assert_eq!(host.image_ref(), Some(asset.value.as_str()));
+                                assert!(host.current_image().is_some());
+                                assert_eq!(host.media_ref(), None);
+                                assert_eq!(
+                                    host.audience(),
+                                    AudienceContent::CaptionImage {
+                                        theme: theme.name.as_str(),
+                                        price: question.price,
+                                        caption: caption.value.as_str(),
+                                        reference: asset.value.as_str(),
+                                        caption_first: idx == 0,
+                                        revealed
+                                    }
+                                );
+                            }
+                            "audio" | "video" => {
+                                assert!(host.current_image().is_none());
+                                assert_eq!(
+                                    host.media_ref(),
+                                    Some((asset.kind.as_str(), asset.value.as_str()))
+                                );
+                                assert_eq!(
+                                    host.audience(),
+                                    AudienceContent::CaptionMedia {
+                                        theme: theme.name.as_str(),
+                                        price: question.price,
+                                        caption: caption.value.as_str(),
+                                        kind: asset.kind.as_str(),
+                                        caption_first: idx == 0,
+                                        revealed
+                                    }
+                                );
+                            }
+                            other => panic!("unexpected fixture content: {other}"),
+                        }
+                    }
+                    if !revealed {
+                        host.apply(Command::Next).unwrap();
+                        assert_eq!(host.screen(), Screen::Reveal);
+                    }
+                }
+                host.apply(Command::Table).unwrap();
+                assert!(host.caption().is_none());
+                assert!(host.current_image().is_none());
+                assert_eq!(host.media_ref(), None);
+            }
+        }
+    }
+    assert_eq!(count, 6);
+    assert_eq!(host.screen(), Screen::Finished);
+}
+
+#[test]
+#[ignore = "requires generated real-media fixture corpus"]
+fn sequential_or_multi_asset_caption_packs_fail_explicitly() {
+    let root = fixture_dir();
+    for (filename, expected) in [
+        (
+            "caption-sequential-unsupported.siq",
+            "sequential or unfinished",
+        ),
+        (
+            "caption-two-media-unsupported.siq",
+            "one text caption and one embedded media item",
+        ),
+        (
+            "caption-three-items-unsupported.siq",
+            "one simultaneous caption/media batch",
+        ),
+    ] {
+        let Err(error) = load(&root.join(filename)) else {
+            panic!("{filename} must be rejected")
+        };
+        assert!(error.contains(expected), "{filename}: {error}");
+    }
+}

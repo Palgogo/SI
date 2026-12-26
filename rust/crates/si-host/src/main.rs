@@ -403,6 +403,10 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             let mut question =
                 column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
                     .spacing(20);
+            let caption = host.caption();
+            if let Some((text_value, true)) = caption {
+                question = question.push(text(text_value).size(28));
+            }
             if let Some(handle) = host.current_image() {
                 // In a vertical scrollable, use a finite height so the preview
                 // remains usable with the answer and score controls after reveal.
@@ -433,8 +437,11 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                     );
                     question = question.push(text(app.media.status()).size(16));
                 }
-            } else {
+            } else if caption.is_none() {
                 question = question.push(text(host.prompt().unwrap_or_default()).size(36));
+            }
+            if let Some((text_value, false)) = caption {
+                question = question.push(text(text_value).size(28));
             }
             if let Some(answer) = host.answer() {
                 question = question.push(
@@ -716,7 +723,7 @@ mod tests {
     #[test]
     fn native_update_starts_answer_clip_only_on_reveal_and_clears_on_exit() {
         let xml = include_str!("../../../fixtures/minimal-text/content.xml")
-            .replace("</params>", r#"<param name="answer" type="content"><item type="video" isRef="true">answer.mp4</item></param></params>"#);
+            .replace("</params>", r#"<param name="answer" type="content"><item waitForFinish="false">Answer caption</item><item type="video" isRef="true">answer.mp4</item></param></params>"#);
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
         zip.start_file("content.xml", SimpleFileOptions::default())
             .unwrap();
@@ -751,6 +758,7 @@ mod tests {
         assert_eq!(app.host.screen(), Screen::Reveal);
         assert!(app.media.active());
         assert_eq!(app.host.media_ref(), Some(("video", "answer.mp4")));
+        assert_eq!(app.host.caption(), Some(("Answer caption", true)));
         // Stale double click cannot skip the answer playback or change phase.
         let _ = update(&mut app, Message::Action(revision, Command::Next));
         assert!(app.media.active());

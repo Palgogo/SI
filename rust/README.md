@@ -366,3 +366,23 @@ missing/corrupt/oversized image answers, unsupported/unsafe answer forms,
 and stale repeated NEXT in the native update path. Multiple media items,
 HTML, remote URLs, special/final questions and animated PNG remain outside
 this slice.
+
+### Simultaneous text caption + one media asset
+
+A narrow mixed batch is supported for a question and/or an explicit answer:
+exactly one nonempty screen-text caption and one embedded static PNG/JPEG,
+video (screen), or audio (background), in either order. The first item must
+have `waitForFinish="false"` and the second must have `waitForFinish="true"`
+(the default). This matches the C# engine's one simultaneous content batch;
+the trace keeps both items and their ordering in the same `OnQuestionContent`
+event. Both native projections retain the caption and asset; playback
+remains phase-gated and video still plays in its separate native window.
+
+Two default-`true` items are **sequential** in C#, not a simultaneous caption.
+They, three or more items, two assets, explicit duration, and unsupported
+placements fail clearly; they need a separate sequence/timing implementation.
+
+The fixture generator now also creates `caption-matrix.siq` and three
+unsupported examples with the same original synthetic patterns and tones.
+The existing generated-corpus `media_matrix` test suite validates these
+alongside the original 15 single-item combinations.

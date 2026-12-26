@@ -241,3 +241,44 @@ fn explicit_video_answer_has_reference_contract_and_is_not_emitted_before_reveal
         expected
     );
 }
+
+#[test]
+fn simultaneous_caption_batch_matches_csharp_event_batch_and_order() {
+    let xml = TEXT.replace("</params>", r#"<param name="answer" type="content"><item waitForFinish="false">Answer caption</item><item type="video" isRef="true">answer.mp4</item></param></params>"#);
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(xml.as_bytes()).unwrap();
+    zip.start_file("Video/answer.mp4", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(b"reference-only fixture; actual AV separately tested")
+        .unwrap();
+    let mut file = zip.finish().unwrap();
+    file.set_position(0);
+    let mut game = Engine::new(siq::load(file).unwrap()).unwrap();
+    to_table(&mut game);
+    game.select(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    })
+    .unwrap();
+    for _ in 0..3 {
+        for event in game.advance().unwrap() {
+            assert!(!event.to_string().contains("Answer caption"));
+            assert!(!event.to_string().contains("answer.mp4"));
+        }
+    }
+    let events = game.advance().unwrap();
+    assert_eq!(events.len(), 4);
+    assert_eq!(events[1]["e"], "OnRightAnswer");
+    assert_eq!(events[2]["e"], "OnContentStart");
+    assert_eq!(events[3]["e"], "OnQuestionContent");
+    assert_eq!(events[2]["content"], events[3]["content"]);
+    assert_eq!(events[3]["content"].as_array().unwrap().len(), 2);
+    assert_eq!(events[3]["content"][0]["value"], "Answer caption");
+    assert_eq!(events[3]["content"][0]["waitForFinish"], false);
+    assert_eq!(events[3]["content"][1]["value"], "answer.mp4");
+    assert_eq!(events[3]["content"][1]["waitForFinish"], true);
+    assert_eq!(events[3]["isLast"], true);
+}

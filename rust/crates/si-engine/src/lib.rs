@@ -254,16 +254,51 @@ fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String
         );
     }
     for parameter in &q.parameters {
-        let Some([item]) = parameter.content.as_deref() else {
-            return Err(format!(
-                "only one text or embedded media item per {} is supported",
-                parameter.name
-            ));
-        };
+        let content = parameter
+            .content
+            .as_deref()
+            .ok_or_else(|| format!("{} requires content", parameter.name))?;
         if parameter.kind != "content" || parameter.is_ref {
             return Err(format!("unsupported {} parameter", parameter.name));
         }
-        validate_item(item, media)?;
+        // The C# engine emits a batch up to and including the first item
+        // with WaitForFinish=true. We support a single item or one batch
+        // of a single caption and a single embedded asset, not a sequence.
+        match content {
+            [item] if item.wait_for_finish => validate_item(item, media)?,
+            [first, last] => {
+                if first.wait_for_finish || !last.wait_for_finish {
+                    return Err(format!(
+                        "sequential or unfinished {} content is unsupported: a caption/media batch requires waitForFinish=false on the first item and true on the last",
+                        parameter.name
+                    ));
+                }
+                let (caption, asset) = match (first.kind.as_str(), last.kind.as_str()) {
+                    ("text", "image" | "audio" | "video") => (first, last),
+                    ("image" | "audio" | "video", "text") => (last, first),
+                    _ => {
+                        return Err(format!(
+                            "{} supports only one text caption and one embedded media item per batch",
+                            parameter.name
+                        ));
+                    }
+                };
+                if caption.value.trim().is_empty()
+                    || caption.placement != "screen"
+                    || (asset.kind == "audio" && asset.placement != "background")
+                {
+                    return Err("unsupported caption/media placement or empty caption".into());
+                }
+                validate_item(first, media)?;
+                validate_item(last, media)?;
+            }
+            _ => {
+                return Err(format!(
+                    "{} supports one item or one simultaneous caption/media batch",
+                    parameter.name
+                ));
+            }
+        }
     }
     Ok(())
 }
@@ -271,7 +306,6 @@ fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String
 fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(), String> {
     if !(item.placement == "screen" || (item.kind == "audio" && item.placement == "background"))
         || item.duration != 0
-        || !item.wait_for_finish
     {
         return Err("unsupported content placement or timing".into());
     }
