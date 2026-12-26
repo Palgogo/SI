@@ -77,7 +77,13 @@ def frame(window, name, required=(), forbidden=(), board=False, scores=None):
         rendered, words = ocr(path)
         g = geom(window)
         w, h = int(g["WIDTH"]), int(g["HEIGHT"])
+        valid_render = True
         if board:
+            # X11 can report new geometry before Iced redraws; a stale frame
+            # occupies only the old top-left rectangle. Require the actual
+            # opaque board background near the resized lower-right corner.
+            blue=float(cmd("convert",str(path),"-format",f"%[fx:p{{{w-10},{h-10}}}.b]","info:"))
+            valid_render = blue > 0.08
             body, _ = ocr(path, f"{int(w*.96)}x{int(h*.84)}+{int(w*.02)}+{int(h*.15)}", "6")
             rendered += " " + body
         card_texts = []
@@ -89,20 +95,24 @@ def frame(window, name, required=(), forbidden=(), board=False, scores=None):
             for i, wanted in enumerate(scores):
                 wanted_name, wanted_score = wanted.split(" ",1)
                 x, width = int(w*i/4)+10, int(w/4)-20
-                name, _ = ocr(path, f"{width}x{int(h*.06)}+{x}+0", "7")
+                card_name, _ = ocr(path, f"{width}x{int(h*.06)}+{x}+0", "7")
                 score_data = subprocess.check_output([
                     "convert",str(path),"-crop",f"{width}x{int(h*.056)}+{x}+{int(h*.064)}","+repage",
                     "-colorspace","Gray","-threshold","55%","-negate","-trim","+repage","-bordercolor","white","-border","8","-resize","300%","png:-"
                 ],timeout=15)
-                score = subprocess.run(["tesseract","stdin","stdout","-l","eng","--psm","7","-c","tessedit_char_whitelist=-0123456789"],input=score_data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=15).stdout.decode().strip()
+                def numeric_ocr(psm):
+                    return subprocess.run(["tesseract","stdin","stdout","-l","eng","--psm",psm,"-c","tessedit_char_whitelist=-0123456789"],input=score_data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=15).stdout.decode().strip()
+                score = numeric_ocr("7")
+                if not re.fullmatch(r"-?\d+", score):
+                    score = numeric_ocr("6")
                 expected = wanted_score.replace("minus ","-")
-                valid_scores &= (name == normalize(wanted_name) and score == expected)
-                card_texts.append(f"{name} {score}")
+                valid_scores &= (card_name == normalize(wanted_name) and score == expected)
+                card_texts.append(f"{card_name} {score}")
         else:
             valid_scores = True
         if (all(normalize(s) in rendered for s in required)
                 and not any(normalize(s) in rendered for s in forbidden)
-                and valid_scores):
+                and valid_scores and valid_render):
             (output / f"{name}.txt").write_text(rendered + "\n" + " | ".join(card_texts) + "\n")
             print(name, rendered, card_texts, flush=True)
             return words
@@ -113,7 +123,7 @@ def frame(window, name, required=(), forbidden=(), board=False, scores=None):
 
 def click(words, label, occ=0):
     matches = [r for r in words if normalize(r["text"]) == normalize(label)]
-    if len(matches) <= occ:
+    if not matches or not -len(matches) <= occ < len(matches):
         raise AssertionError(f"cannot click {label!r}: {[r['text'] for r in words]}")
     r = matches[occ]
     cmd("xdotool", "windowraise", host)
@@ -121,6 +131,14 @@ def click(words, label, occ=0):
     cmd("xdotool", "mousemove", "--window", host, str(int(r["left"])+int(r["width"])//2), str(int(r["top"])+int(r["height"])//2), "click", "1")
     cmd("xdotool", "mousemove", "--window", host, "3", "3")
     time.sleep(.15)
+
+
+def next_button(words):
+    # The host help text also contains NEXT. Click the bottom control, not
+    # the explanatory prose; OCR reading order is not a UI action contract.
+    candidates = [r for r in words if normalize(r["text"]) == "next"]
+    target = max(candidates, key=lambda r: int(r["top"]))
+    click([target], "NEXT")
 
 
 def host_frame(name, required=(), forbidden=()):
@@ -169,7 +187,7 @@ with (output / "host.log").open("w") as log:
         words=host_frame("05-final-themes-host",("final theme elimination","History","Nature","Astronomy"))
         for w,h in [(1920,1080),(820,640),(1280,720)]:
             park(board,1170,0,w,h)
-            board_frame(f"05-themes-{w}",("final themes","History","Nature","Astronomy"),("Saturn","planet"))
+            board_frame(f"05-themes-{w}",("final themes","History","Nature","Astronomy"),("Saturn","planet"),scores=("Alice 100","Bob 200","Carol minus 300","Dave 0"))
         click(words,"History")
         words=host_frame("06-theme-removed-host",("removed History","Nature","Astronomy"))
         board_frame("06-theme-removed-board",("Nature","Astronomy"),("History","Saturn"))
@@ -193,7 +211,7 @@ with (output / "host.log").open("w") as log:
         cmd("xdotool","type","--delay","180","125")
         words=host_frame("09-both-wagers",("125","maximum 200","final wagers"),("Saturn",))
         board_frame("09-hidden-wagers",("place your wagers",),("125","Saturn"),scores=("Alice 100","Bob 200","Carol minus 300","Dave 0"))
-        click(words,"NEXT")
+        next_button(words)
         words=host_frame("10-final-question-host",("final question","Saturn","rings","wager 100","wager 125"))
         for w,h in [(1920,1080),(820,640),(1280,720)]:
             park(board,1170,0,w,h)
@@ -209,12 +227,12 @@ with (output / "host.log").open("w") as log:
         board_frame("11-one-verdict-board",("rings",),("Saturn","125"),scores=("Alice 100","Bob 200","Carol minus 300","Dave 0"))
         click(words,"Incorrect",1)
         words=host_frame("12-all-verdicts",("Correct P1 set","Incorrect P2 set","final question"))
-        click(words,"NEXT")
+        next_button(words)
         words=host_frame("13-final-reveal-host",("answer revealed","Saturn","Alice 200","Bob 75"))
         for w,h in [(1920,1080),(820,640),(1280,720)]:
             park(board,1170,0,w,h)
             board_frame(f"13-reveal-{w}",("right answer","Saturn"),("rings","125"),scores=("Alice 200","Bob 75","Carol minus 300","Dave 0"))
-        click(words,"NEXT")
+        next_button(words)
         words=host_frame("14-finished-host",("game finished","Alice 200","Bob 75"),("Saturn",))
         board_frame("14-finished-board",("final scores",),("Saturn","rings"),scores=("Alice 200","Bob 75","Carol minus 300","Dave 0"))
         click(words,"EXIT")
