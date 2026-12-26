@@ -5,15 +5,18 @@ mod timer_ui;
 mod timers;
 
 use iced::widget::{
-    Column, Row, button, column, container, horizontal_space, image, responsive, row, scrollable,
-    text,
+    Column, Row, button, column, container, horizontal_space, image, mouse_area, responsive, row,
+    scrollable, text,
 };
 use iced::{
     Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
 };
 use media::{MediaCommand, MediaController};
 use si_engine::Verdict;
-use si_host::{Command, Host, Screen};
+use si_host::{
+    Command, Host, Screen,
+    selection::{NextInput, SelectionClock},
+};
 use std::fs::File;
 use std::time::{Duration, Instant};
 use timers::{GameTimers, TimerCommand, TimerContext};
@@ -21,6 +24,9 @@ use timers::{GameTimers, TimerCommand, TimerContext};
 struct App {
     host: Host,
     timers: GameTimers,
+    selection: SelectionClock,
+    next_input: NextInput,
+    host_ready: bool,
     media: MediaController,
     player_buttons: Option<buzzer_ui::PlayerButtons>,
     error: Option<String>,
@@ -33,7 +39,9 @@ struct App {
 #[derive(Debug, Clone, Copy)]
 enum Message {
     Action(u64, Command),
+    KeyNextPressed(window::Id),
     KeyNext(window::Id),
+    ClearNextKey(window::Id),
     TimerTick,
     TimerAction(u64, TimerCommand),
     MediaAction(u64, MediaCommand),
@@ -41,24 +49,50 @@ enum Message {
     ToggleBoard,
     Fullscreen(window::Id),
     CloseRequested(window::Id),
-    Opened,
+    Opened(window::Id),
 }
 
 fn update(app: &mut App, message: Message) -> Task<Message> {
+    update_at(app, message, Instant::now())
+}
+
+fn update_at(app: &mut App, message: Message, now: Instant) -> Task<Message> {
     let command = match message {
         Message::Action(revision, command) if revision == app.revision => command,
         Message::Action(..) => return Task::none(),
-        Message::KeyNext(id) if id == app.host_window => Command::Next,
-        Message::KeyNext(_) => return Task::none(), // audience has no game controls
+        Message::KeyNextPressed(id) if id == app.host_window => {
+            app.next_input.key_down(app.revision);
+            return Task::none();
+        }
+        Message::KeyNext(id) if id == app.host_window && app.next_input.key_up(app.revision) => {
+            Command::Next
+        }
+        Message::ClearNextKey(id) if id == app.host_window => {
+            app.next_input.clear_key();
+            return Task::none();
+        }
+        Message::KeyNextPressed(_) | Message::KeyNext(_) | Message::ClearNextKey(_) => {
+            return Task::none();
+        }
         Message::TimerTick => {
-            app.timers.tick(Instant::now());
+            app.timers.tick(now);
             if let Some(buttons) = &mut app.player_buttons {
                 buttons.poll();
             }
-            return Task::none();
+            if app.selection.tick(now) == Some(app.revision)
+                && app.host_ready
+                && app.host.accepts_random_question()
+            {
+                // Recheck the live ordinary-table generation before dispatching
+                // the same immediate random selection used by the manual NEXT.
+                Command::Next
+            } else {
+                return Task::none();
+            }
         }
         Message::TimerAction(revision, command) if revision == app.revision => {
-            app.timers.apply(command, Instant::now());
+            app.timers.apply(command, now);
+            sync_selection(app, now);
             return Task::none();
         }
         Message::TimerAction(..) => return Task::none(),
@@ -93,7 +127,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
                 ..window::Settings::default()
             });
             app.board_window = Some(id);
-            return task.map(|_| Message::Opened);
+            return task.map(Message::Opened);
         }
         Message::Fullscreen(id) if Some(id) == app.board_window => {
             app.board_fullscreen = !app.board_fullscreen;
@@ -117,8 +151,19 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             return window::close(id);
         }
         Message::CloseRequested(_) => return Task::none(),
-        Message::Opened => return Task::none(),
+        Message::Opened(id) => {
+            if id == app.host_window && !app.host_ready {
+                // Startup does not spend the host's three seconds before the
+                // actual native window has been opened.
+                app.host_ready = true;
+                sync_selection(app, now);
+            }
+            return Task::none();
+        }
     };
+    if command == Command::Next && !app.next_input.allow(now) {
+        return Task::none();
+    }
     let old_screen = app.host.screen();
     let old_id = app.host.current_id();
     match app.host.apply(command) {
@@ -129,8 +174,10 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             if app.host.screen() == Screen::Finished {
                 drop(app.player_buttons.take());
             }
-            app.timers.sync(timer_context(&app.host), Instant::now());
+            app.timers.sync(timer_context(&app.host), now);
             app.revision = app.revision.wrapping_add(1);
+            app.next_input.transitioned(now);
+            sync_selection(app, now);
             app.media.sync(app.revision, app.host.media_ref());
             app.error = None;
         }
@@ -139,7 +186,13 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
     Task::none()
 }
 
-/// Translate only an actual visible transition; no timer action calls Host::apply.
+fn sync_selection(app: &mut App, now: Instant) {
+    let turn = (app.host_ready && app.host.accepts_random_question()).then_some(app.revision);
+    app.selection.sync(turn, app.timers.snapshot().paused, now);
+}
+
+/// Translate only an actual visible transition; answer/round timer actions
+/// themselves never advance the game. Ordinary selection expiry is separate.
 fn timer_context(host: &Host) -> TimerContext {
     let screen = host.screen();
     let round = if screen == Screen::Finished {
@@ -176,7 +229,8 @@ fn timer_stream() -> impl iced::futures::Stream<Item = Message> {
 }
 
 fn subscription(app: &App) -> Subscription<Message> {
-    let ticker = if app.timers.is_ticking()
+    let ticker = if app.selection.is_ticking()
+        || app.timers.is_ticking()
         || app.media.active()
         || app
             .player_buttons
@@ -190,18 +244,31 @@ fn subscription(app: &App) -> Subscription<Message> {
     Subscription::batch([
         ticker,
         window::close_requests().map(Message::CloseRequested),
-        iced::event::listen_with(|event, _, id| {
-            if let Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) = event
-                && modifiers.is_empty()
+        iced::event::listen_with(|event, _, id| match event {
+            Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                if modifiers.is_empty() && key == keyboard::Key::Character("n".into()) =>
             {
-                if key == keyboard::Key::Character("n".into()) {
-                    return Some(Message::KeyNext(id));
-                }
-                if key == keyboard::Key::Named(keyboard::key::Named::F11) {
-                    return Some(Message::Fullscreen(id));
+                Some(Message::KeyNextPressed(id))
+            }
+            Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) => {
+                if key == keyboard::Key::Character("n".into())
+                    || key == keyboard::Key::Character("N".into())
+                {
+                    Some(if modifiers.is_empty() {
+                        Message::KeyNext(id)
+                    } else {
+                        Message::ClearNextKey(id)
+                    })
+                } else if modifiers.is_empty()
+                    && key == keyboard::Key::Named(keyboard::key::Named::F11)
+                {
+                    Some(Message::Fullscreen(id))
+                } else {
+                    None
                 }
             }
-            None
+            Event::Window(window::Event::Unfocused) => Some(Message::ClearNextKey(id)),
+            _ => None,
         }),
     ])
 }
@@ -392,8 +459,19 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 }
                 rows = rows.push(cells);
             }
+            let instructions = match app.selection.remaining() {
+                Some(left) if app.timers.snapshot().paused => format!(
+                    "Select a value or NEXT. Random paused ({}s).",
+                    timers::visible_seconds(left)
+                ),
+                Some(left) => format!(
+                    "Select a value or NEXT. Random in {}s.",
+                    timers::visible_seconds(left)
+                ),
+                None => "Select a value or press NEXT for a random question.".to_owned(),
+            };
             column![
-                text("Select a value or press NEXT for a random question.").size(18),
+                text(instructions).size(18),
                 scrollable(rows).height(Length::Fill)
             ]
             .spacing(12)
@@ -546,12 +624,18 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         controls = controls.push(button_color("TABLE", Command::Table));
     }
     if host.screen() != Screen::Finished {
+        // NEXT is a deliberate press-down action, with no release callback.
+        // A held pointer therefore cannot fire against the newly rendered
+        // question on release, and duplicate presses are revision/time-gated.
         controls = controls.push(
-            button(container(text("NEXT").size(26)).center_x(Length::Fill))
-                .width((size.width * 0.38).clamp(245.0, 420.0))
-                .padding(14)
-                .style(host_button(blue))
-                .on_press(action(Command::Next)),
+            mouse_area(
+                button(container(text("NEXT").size(26)).center_x(Length::Fill))
+                    .width((size.width * 0.38).clamp(245.0, 420.0))
+                    .padding(14)
+                    .style(host_button(blue)),
+            )
+            .interaction(iced::mouse::Interaction::Pointer)
+            .on_press(action(Command::Next)),
         );
     }
     let mut layout = column![top, main, controls].spacing(12).padding(12);
@@ -566,7 +650,8 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
 }
 
 fn run() -> Result<(), String> {
-    let (buzzer_address, path, players) = buzzer_ui::parse_args(std::env::args_os().skip(1))?;
+    let (buzzer_address, path, players, selection_seconds) =
+        buzzer_ui::parse_args(std::env::args_os().skip(1))?;
     let mut file = File::open(&path).map_err(|error| format!("open pack: {error}"))?;
     let package = siq::load(&mut file)?;
     let assets = siq::read_image_assets(file, &package)?;
@@ -588,7 +673,9 @@ fn run() -> Result<(), String> {
         )
         .subscription(subscription)
         .run_with(move || {
-            let timers = GameTimers::new(timer_context(&host), Instant::now());
+            let now = Instant::now();
+            let timers = GameTimers::new(timer_context(&host), now);
+            let selection = SelectionClock::new(Duration::from_secs(selection_seconds), now);
             let media = MediaController::new(path, std::env::var_os("SI_MEDIA_PLAYER"));
             let host_size = Size::new(1000.0, 720.0);
             let (host_window, task) = window::open(window::Settings {
@@ -601,6 +688,9 @@ fn run() -> Result<(), String> {
                 App {
                     host,
                     timers,
+                    selection,
+                    next_input: NextInput::default(),
+                    host_ready: false,
                     media,
                     player_buttons,
                     error: None,
@@ -609,7 +699,7 @@ fn run() -> Result<(), String> {
                     board_window: None,
                     board_fullscreen: false,
                 },
-                task.map(|_| Message::Opened),
+                task.map(Message::Opened),
             )
         })
         .map_err(|error| error.to_string())
@@ -631,6 +721,221 @@ mod tests {
     use std::io::{Cursor, Write};
     use zip::{ZipWriter, write::SimpleFileOptions};
 
+    fn timer_app(start: Instant, seconds: u64) -> App {
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        zip.start_file("content.xml", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(include_bytes!("../../../fixtures/host-text/content.xml"))
+            .unwrap();
+        let host = Host::new(siq::load(zip.finish().unwrap()).unwrap()).unwrap();
+        let timers = GameTimers::new(timer_context(&host), start);
+        App {
+            host,
+            timers,
+            selection: SelectionClock::new(Duration::from_secs(seconds), start),
+            next_input: NextInput::default(),
+            host_ready: false,
+            media: MediaController::default(),
+            player_buttons: None,
+            error: None,
+            revision: 0,
+            host_window: window::Id::unique(),
+            board_window: Some(window::Id::unique()),
+            board_fullscreen: false,
+        }
+    }
+
+    #[test]
+    fn native_update_starts_countdown_only_on_host_open_and_consumes_it_once() {
+        let start = Instant::now();
+        let mut app = timer_app(start, 3);
+        let board = app.board_window.unwrap();
+        let host = app.host_window;
+        let _ = update_at(
+            &mut app,
+            Message::Opened(board),
+            start + Duration::from_secs(10),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(30),
+        );
+        assert_eq!(app.host.screen(), Screen::Table);
+        assert_eq!(app.selection.remaining(), None);
+        let available = app.host.available();
+        let _ = update_at(
+            &mut app,
+            Message::Opened(host),
+            start + Duration::from_secs(30),
+        );
+        assert_eq!(app.selection.remaining(), Some(Duration::from_secs(3)));
+        let _ = update_at(
+            &mut app,
+            Message::KeyNextPressed(host),
+            start + Duration::from_secs(31),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_millis(32_999),
+        );
+        assert_eq!(app.host.screen(), Screen::Table);
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(33),
+        );
+        let id = app.host.current_id().unwrap();
+        assert!(available.contains(&id));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert_eq!(app.revision, 1);
+        assert_eq!(app.selection.remaining(), None);
+        // Both stale generation and a fresh redraw of rapid NEXT cannot reveal.
+        let _ = update_at(
+            &mut app,
+            Message::Action(0, Command::Next),
+            start + Duration::from_millis(33_060),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::Action(1, Command::Next),
+            start + Duration::from_millis(33_100),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::KeyNext(host),
+            start + Duration::from_secs(34),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(120),
+        );
+        assert_eq!(app.host.current_id(), Some(id));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert_eq!(app.host.answer(), None);
+        // A later deliberate keyboard press works on the current revision.
+        let _ = update_at(
+            &mut app,
+            Message::KeyNextPressed(host),
+            start + Duration::from_secs(121),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::KeyNext(host),
+            start + Duration::from_millis(121_100),
+        );
+        assert_eq!(app.host.screen(), Screen::Reveal);
+        assert_eq!(app.selection.remaining(), None);
+        let revision = app.revision;
+        let _ = update_at(
+            &mut app,
+            Message::Action(revision, Command::Next),
+            start + Duration::from_secs(122),
+        );
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert_ne!(app.host.current_id(), Some(id));
+    }
+
+    #[test]
+    fn native_pause_resume_and_manual_choose_cancel_the_current_countdown() {
+        let start = Instant::now();
+        let mut app = timer_app(start, 3);
+        let window = app.host_window;
+        let _ = update_at(&mut app, Message::Opened(window), start);
+        let _ = update_at(
+            &mut app,
+            Message::TimerAction(0, TimerCommand::TogglePause),
+            start + Duration::from_secs(1),
+        );
+        assert_eq!(app.selection.remaining(), Some(Duration::from_secs(2)));
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(60),
+        );
+        assert_eq!(app.host.screen(), Screen::Table);
+        assert_eq!(app.selection.remaining(), Some(Duration::from_secs(2)));
+        let _ = update_at(
+            &mut app,
+            Message::TimerAction(0, TimerCommand::TogglePause),
+            start + Duration::from_secs(60),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_millis(61_999),
+        );
+        assert_eq!(app.host.screen(), Screen::Table);
+        let choice = app.host.available()[1];
+        let _ = update_at(
+            &mut app,
+            Message::Action(0, Command::Choose(choice)),
+            start + Duration::from_millis(61_999),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(62),
+        );
+        assert_eq!(app.host.current_id(), Some(choice));
+        assert_eq!(app.host.screen(), Screen::Question);
+        // Reveal and return to the table: a new 3-second turn starts now.
+        let _ = update_at(
+            &mut app,
+            Message::Action(1, Command::Next),
+            start + Duration::from_secs(63),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::Action(2, Command::Table),
+            start + Duration::from_secs(64),
+        );
+        assert_eq!(app.selection.remaining(), Some(Duration::from_secs(3)));
+        assert!(!app.host.available().contains(&choice));
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_millis(66_999),
+        );
+        assert_eq!(app.host.screen(), Screen::Table);
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(67),
+        );
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert_ne!(app.host.current_id(), Some(choice));
+    }
+
+    #[test]
+    fn zero_seconds_and_pause_do_not_delay_the_explicit_next() {
+        let start = Instant::now();
+        let mut app = timer_app(start, 0);
+        let host = app.host_window;
+        let _ = update_at(&mut app, Message::Opened(host), start);
+        let _ = update_at(
+            &mut app,
+            Message::TimerTick,
+            start + Duration::from_secs(999),
+        );
+        assert_eq!(app.host.screen(), Screen::Table);
+        assert_eq!(app.selection.remaining(), None);
+        let _ = update_at(
+            &mut app,
+            Message::TimerAction(0, TimerCommand::TogglePause),
+            start + Duration::from_secs(999),
+        );
+        let _ = update_at(
+            &mut app,
+            Message::Action(0, Command::Next),
+            start + Duration::from_secs(999),
+        );
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert!(app.timers.snapshot().paused);
+    }
+
     #[test]
     fn stale_next_click_cannot_reveal_or_skip_the_freshly_opened_question() {
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
@@ -646,6 +951,9 @@ mod tests {
         let mut app = App {
             host,
             timers,
+            selection: SelectionClock::new(Duration::ZERO, Instant::now()),
+            next_input: NextInput::default(),
+            host_ready: true,
             media: MediaController::default(),
             player_buttons: Some(buttons),
             error: None,
@@ -725,7 +1033,11 @@ mod tests {
         assert_eq!(app.host.screen(), Screen::Question);
         assert!(app.board_window.is_none());
         let revision = app.revision;
-        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        let _ = update_at(
+            &mut app,
+            Message::Action(revision, Command::Next),
+            Instant::now() + Duration::from_secs(1),
+        );
         assert_eq!(app.host.screen(), Screen::Reveal);
         let state = app.player_buttons.as_ref().unwrap().snapshot();
         assert!(!state.armed);
@@ -757,6 +1069,9 @@ mod tests {
         let mut app = App {
             host,
             timers,
+            selection: SelectionClock::new(Duration::ZERO, Instant::now()),
+            next_input: NextInput::default(),
+            host_ready: true,
             media: MediaController::default(),
             player_buttons: None,
             error: None,
@@ -772,7 +1087,11 @@ mod tests {
         assert_eq!(app.host.screen(), Screen::Question);
         assert!(!app.media.active());
         let revision = app.revision;
-        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        let _ = update_at(
+            &mut app,
+            Message::Action(revision, Command::Next),
+            Instant::now() + Duration::from_secs(1),
+        );
         assert_eq!(app.host.screen(), Screen::Reveal);
         assert!(app.media.active());
         assert_eq!(app.host.media_ref(), Some(("video", "answer.mp4")));
@@ -782,7 +1101,11 @@ mod tests {
         assert!(app.media.active());
         assert_eq!(app.host.screen(), Screen::Reveal);
         let revision = app.revision;
-        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        let _ = update_at(
+            &mut app,
+            Message::Action(revision, Command::Next),
+            Instant::now() + Duration::from_secs(2),
+        );
         assert_eq!(app.host.screen(), Screen::Finished);
         assert!(!app.media.active());
     }

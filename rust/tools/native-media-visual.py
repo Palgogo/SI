@@ -258,7 +258,7 @@ def caption_visual():
         [["image", "answer.jpg"], ["text", "Caption after JPEG answer"]],
     ]
     with (output/"host.log").open("w") as log:
-        process = subprocess.Popen([str(binary), str(fixtures/"caption-matrix.siq"), "Alice", "Bob"],
+        process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(fixtures/"caption-matrix.siq"), "Alice", "Bob"],
             env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
             host = wait_window("^SIGame Native Host$")
@@ -333,7 +333,7 @@ if captions_only:
     raise SystemExit(0)
 
 with (output/"host.log").open("w") as log:
-    process = subprocess.Popen([str(binary), str(fixtures/"media-matrix.siq"), "Alice", "Bob"],
+    process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(fixtures/"media-matrix.siq"), "Alice", "Bob"],
         env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         host = wait_window("^SIGame Native Host$")

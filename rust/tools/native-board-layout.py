@@ -198,7 +198,7 @@ players = ["Аня","Борис","Вера","Глеб","Даша","Егор","Ж
 theme_names = ["Космос","География","Наука","Видео","Музыка"]
 prices = [str(x) for x in range(100, 501, 100)]
 with (output / "full-hd.log").open("w") as log:
-    process = subprocess.Popen([str(binary), str(pack), *players], env=dict(os.environ, WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=subprocess.STDOUT)
+    process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(pack), *players], env=dict(os.environ, WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=subprocess.STDOUT)
     try:
         host = window("SIGame Native Host")
         park(host, 0, 0, 1366, 850)

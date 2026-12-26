@@ -114,7 +114,7 @@ def seconds(text):
 
 env=dict(os.environ, WINIT_UNIX_BACKEND="x11")
 with (evidence/"host.log").open("w") as log:
-    process=subprocess.Popen([str(binary),"--buzzer",str(pack),"Alice","Bob"],env=env,stdout=log,stderr=subprocess.STDOUT)
+    process=subprocess.Popen([str(binary),"--selection-seconds","0","--buzzer",str(pack),"Alice","Bob"],env=env,stdout=log,stderr=subprocess.STDOUT)
     try:
         until=time.monotonic()+25
         while time.monotonic()<until:

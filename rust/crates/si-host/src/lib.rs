@@ -2,9 +2,9 @@
 //! Every command ends at one visible state, not an intermediate engine callback.
 pub mod buzzer;
 mod images;
+pub mod selection;
 
 use iced::widget::image::Handle;
-use rand::seq::IndexedRandom;
 use si_engine::{Engine, QuestionId, ScoreBoard, Stage, Verdict};
 use siq::Package;
 use std::collections::HashMap;
@@ -283,6 +283,14 @@ impl Host {
     pub fn available(&self) -> Vec<QuestionId> {
         self.engine.available()
     }
+    /// Only the ordinary table's real engine choice phase may auto-select.
+    /// A final-theme or special-decision screen is never a random question table.
+    pub fn accepts_random_question(&self) -> bool {
+        self.engine.stage() == Stage::AwaitChoice
+            && self.screen() == Screen::Table
+            && self.engine.current_id().is_none()
+            && !self.engine.available().is_empty()
+    }
     pub fn round(&self) -> &BoardRound {
         &self.rounds[self.round]
     }
@@ -412,11 +420,7 @@ impl Host {
         self.settle()
     }
     fn random_choice(&mut self) -> Result<(), String> {
-        let id = self
-            .engine
-            .available()
-            .choose(&mut rand::rng())
-            .copied()
+        let id = selection::choose_available(&self.engine.available(), &mut rand::rng())
             .ok_or("no available question")?;
         self.choose(id)
     }
