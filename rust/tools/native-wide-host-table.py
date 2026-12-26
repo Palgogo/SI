@@ -60,7 +60,7 @@ def frame(window,name,required=(),prices=(),forbidden=(),forbidden_prices=()):
         # OCR occasionally attaches border specks (e.g. =888 or 777°)
         # to a complete numeric token. Strip only non-alphanumeric edges;
         # never concatenate split digits or accept a substring.
-        tokens={re.sub(r"^[^\w]+|[^\w]+$","",r["text"]) for r in words}
+        tokens={re.sub(r"^[^\w+\-]+|[^\w+\-]+$","",r["text"]) for r in words}
         if (all(norm(x) in seen for x in required)
             and all(str(p) in tokens for p in prices)
             and not any(norm(x) in seen for x in forbidden)
@@ -81,7 +81,8 @@ def click(window,words,label):
     x=int(word["left"])+int(word["width"])//2
     y=int(word["top"])+int(word["height"])//2
     cmd("xdotool","windowfocus",window,"mousemove","--window",window,str(x),str(y),"click","1")
-    cmd("xdotool","mousemove","--window",window,"3","3")
+    if label.upper() != "EXIT":
+        cmd("xdotool","mousemove","--window",window,"3","3")
 
 with (output/"host.log").open("w") as log:
     process=sp.Popen([str(binary),str(pack),"Alice","Bob"],env=dict(os.environ,WINIT_UNIX_BACKEND="x11"),stdout=log,stderr=sp.STDOUT)
