@@ -332,9 +332,76 @@ def sequence_visual():
     """Exercise each actual question/reveal batch; EOS never substitutes for NEXT."""
     global process, host, board
 
+    previous_next_end = None
+
     def next_batch():
+        # This is a deliberate user action, not the trailing key/click event
+        # of the preceding NEXT. Respect the 250ms stale-input guard without
+        # waiting for animation, playback completion, or an arbitrary delay.
+        nonlocal previous_next_end
         cmd("xdotool", "windowfocus", host)
+        if previous_next_end is not None:
+            delay = .350 - (time.monotonic() - previous_next_end)
+            if delay > 0:
+                time.sleep(delay)
+        started = time.monotonic()
         cmd("xdotool", "key", "n")
+        previous_next_end = time.monotonic()
+        return started, previous_next_end
+
+    def video_helper_pid(asset):
+        # The actual host's worker can spawn from any of its Linux threads.
+        # Require the exact real helper and its selected SIQ video reference.
+        children = set()
+        for task in Path(f"/proc/{process.pid}/task").glob("*/children"):
+            try:
+                children.update(task.read_text().split())
+            except FileNotFoundError:
+                pass
+        matches = []
+        for pid in children:
+            try:
+                args = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+            except FileNotFoundError:
+                continue
+            args = [os.fsdecode(arg) for arg in args if arg]
+            if (len(args) >= 5 and Path(args[0]).name == helper.name
+                and args[1:3] == ["siq", "video"] and args[4] == asset):
+                matches.append(pid)
+        assert len(matches) == 1, (asset, matches)
+        return matches[0]
+
+    def assert_early_retirement(name, window, pid, opened_at, first_next_end, second_next_at, duration):
+        # Playback cannot have started before the first key was sent. The
+        # earliest possible natural EOS is therefore opened_at + duration.
+        # Requiring both the real process reaped and X11 window retired
+        # before that bound excludes a false pass via natural EOS.
+        earliest_eos = opened_at + duration
+        spacing = second_next_at - first_next_end
+        assert spacing >= .300, (name, "stale/duplicate NEXT", spacing)
+        assert second_next_at < earliest_eos, (name, "NEXT already too late", second_next_at-opened_at)
+        last_windows = []
+        while time.monotonic() < earliest_eos:
+            last_windows = live_helper_windows()
+            retired = (not Path(f"/proc/{pid}").exists()
+                       and not last_windows and window not in windows(".*"))
+            retired_at = time.monotonic()
+            if retired and retired_at < earliest_eos:
+                evidence = {
+                    "retired_video_window": window,
+                    "retired_helper_pid": pid,
+                    "visible_helper_windows": last_windows,
+                    "clip_duration_seconds": duration,
+                    "deliberate_next_spacing_seconds": spacing,
+                    "next_since_video_open_key_seconds": second_next_at-opened_at,
+                    "retired_since_video_open_key_seconds": retired_at-opened_at,
+                    "retired_before_earliest_natural_eos": True,
+                }
+                (output/f"{name}.json").write_text(json.dumps(evidence, indent=2))
+                print(name, evidence, flush=True)
+                return
+            time.sleep(.035)
+        raise AssertionError((name, "helper not retired before earliest natural EOS", pid, last_windows, duration))
 
     def both(name, shown, position, answer, reveal=False, judge=False, image=None,
              hidden_image=None, other=()):
@@ -358,7 +425,7 @@ def sequence_visual():
         assert re.search(r"raw audio buffers [1-9][0-9]*", seen), seen
 
     with (output/"host.log").open("w") as log:
-        process = subprocess.Popen([str(binary), str(fixtures/"sequence-matrix.siq"), "Alice", "Bob"],
+        process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(fixtures/"sequence-matrix.siq"), "Alice", "Bob"],
             env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
             host = wait_window("^SIGame Native Host$")
@@ -417,12 +484,17 @@ def sequence_visual():
             next_batch()
             both("11-text", ("second final clue",), "content 2 of 2", answer,
                  judge=True, other=("question tone caption",))
-            next_batch()
+            opened_at, first_next_end = next_batch()
             early_video = video_frame("12-answer-caption-video", "answer.mp4")
-            # Early explicit NEXT must retire the previous helper; no waiting
-            # for automatic playback completion or hidden engine steps.
-            next_batch()
-            require_no_stale_video("13-retired-early-answer-video", early_video)
+            early_pid = video_helper_pid("answer.mp4")
+            duration = float(cmd("ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                 "-of", "default=noprint_wrappers=1:nokey=1",
+                                 str(fixtures/"assets"/"answer.mp4"), text=True).strip())
+            # This still interrupts actual playback, but it is a separate
+            # deliberate NEXT outside the stale-double-input guard.
+            second_next_at, _ = next_batch()
+            assert_early_retirement("13-retired-early-answer-video", early_video, early_pid,
+                                    opened_at, first_next_end, second_next_at, duration)
             rows = both("13-answer-summary", ("answer summary",), "content 2 of 2", answer,
                         reveal=True, other=("answer movie caption",))
             click(host, rows, "TABLE")
