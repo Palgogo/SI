@@ -14,6 +14,7 @@ import sys
 import time
 import unicodedata
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from xvfb_startup import mark_host_window, record_pre_window_exit
 
 binary = Path(sys.argv[1]).resolve()
 output = Path(sys.argv[2]).resolve()
@@ -86,9 +87,11 @@ with (output / "host.log").open("w") as log:
         window = None
         while time.monotonic() < deadline:
             if process.poll() is not None:
+                record_pre_window_exit(output, process.returncode)
                 raise RuntimeError(f"Native host exited before opening: {process.returncode}")
             try:
                 window = cmd("xdotool", "search", "--onlyvisible", "--name", "^SIGame Native Host$").split()[0]
+                mark_host_window(output, [window])
                 break
             except (subprocess.CalledProcessError, IndexError):
                 time.sleep(0.2)
