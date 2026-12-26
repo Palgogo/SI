@@ -69,15 +69,15 @@ try:
         board.set_viewport_size({'width':820,'height':640});expect(board.locator('.board-text')).to_be_visible();shot(board,'04-question-public-820')
         assert board.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         board.set_viewport_size({'width':1280,'height':720})
-        host.get_by_role('button',name='Correct Alice').click();screen(board,'reveal');expect(board.locator('.board-text')).to_have_text('56');check_score(board,'Alice',200);check_score(board,'Bob',0);shot(board,'05-answer-public')
+        host.get_by_role('button',name='Correct Alice',exact=True).click();screen(board,'reveal');expect(board.locator('.board-text')).to_have_text('56');check_score(board,'Alice',200);check_score(board,'Bob',0);shot(board,'05-answer-public')
         host.get_by_role('button',name='Return to table').click();screen(board,'table');expect(host.get_by_role('button',name='Choose Math 200')).to_be_disabled()
         host.get_by_role('button',name='Choose Science 100').click();screen(board,'question');expect(host.locator('.expected')).to_contain_text('Mercury');assert board.get_by_text('Mercury',exact=True).count()==0
-        host.get_by_role('button',name='Incorrect Bob').click();screen(board,'reveal');check_score(board,'Bob',-100)
+        host.get_by_role('button',name='Incorrect Bob',exact=True).click();screen(board,'reveal');check_score(board,'Bob',-100)
         # The next available cell opens in one NEXT, preserving native workflow.
         host.get_by_role('button',name='NEXT',exact=True).click();screen(board,'question');expect(board.locator('.board-text')).to_have_text('What is 2 plus 2?')
         host.get_by_role('button',name='NEXT',exact=True).click();screen(board,'reveal');check_score(board,'Alice',200)
         host.get_by_role('button',name='NEXT',exact=True).click();screen(board,'question');expect(board.locator('.board-text')).to_have_text('Как по-польски «спасибо»?');expect(host.locator('.expected')).to_contain_text('Dziękuję');assert board.get_by_text('Dziękuję',exact=True).count()==0
-        host.get_by_role('button',name='Correct Alice').click();screen(board,'reveal');check_score(board,'Alice',500);check_score(board,'Bob',-100);expect(board.locator('.board-text')).to_have_text('Dziękuję');shot(board,'06-unicode-answer-public')
+        host.get_by_role('button',name='Correct Alice',exact=True).click();screen(board,'reveal');check_score(board,'Alice',500);check_score(board,'Bob',-100);expect(board.locator('.board-text')).to_have_text('Dziękuję');shot(board,'06-unicode-answer-public')
         host.get_by_role('button',name='NEXT',exact=True).click();screen(board,'finished');expect(board.locator('.board-text')).to_have_text('Final scores');check_score(board,'Alice',500);check_score(board,'Bob',-100);assert host.locator('.expected').count()==0;assert host.get_by_role('button',name='NEXT',exact=True).count()==0;shot(host,'07-finished-host');shot(board,'07-finished-public')
         # Invalid file must not discard the current game. New legitimate load
         # replaces it and resets revision without older public messages winning.
