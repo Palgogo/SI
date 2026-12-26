@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zipfile import ZipFile, ZIP_DEFLATED
+from xvfb_startup import mark_host_window, record_pre_window_exit
 
 binary, evidence = (Path(a).resolve() for a in sys.argv[1:])
 evidence.mkdir(parents=True, exist_ok=True)
@@ -119,9 +120,13 @@ with (evidence/"host.log").open("w") as log:
         until=time.monotonic()+25
         while time.monotonic()<until:
             ids=search("^SIGame Native Host$")
+            if ids:
+                mark_host_window(evidence, ids)
             if len(ids)==1:
                 host=ids[0];break
-            assert process.poll() is None, "host failed to start"
+            if process.poll() is not None:
+                record_pre_window_exit(evidence, process.returncode)
+                raise AssertionError(f"host failed to start: {process.returncode}")
             time.sleep(.2)
         else: raise AssertionError("host window not found")
         cmd("xdotool","windowsize",host,"1366","850")

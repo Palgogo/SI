@@ -100,9 +100,11 @@ jobs:
               reject "$RUNNER_TEMP/siq-media/$invalid.siq"
             done
           fi
+      - name: Startup-only Xvfb retry policy unit checks
+        run: python3 -m unittest discover -s tools -p 'test_xvfb_startup_retry.py' -v
       - name: Real native host visual E2E
         run: |
-          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-host-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-host"
+          python3 tools/run_xvfb_startup_retry.py --output "$RUNNER_TEMP/native-host" -- python3 tools/native-host-smoke.py ./target/release/si-host
       - name: Native selection countdown, manual choice and immediate NEXT E2E
         if: always()
         run: |
@@ -117,7 +119,7 @@ jobs:
       - name: Native timer and real LAN button loopback E2E
         if: always()
         run: |
-          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-buzzer-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-buzzer"
+          python3 tools/run_xvfb_startup_retry.py --output "$RUNNER_TEMP/native-buzzer" -- python3 tools/native-buzzer-smoke.py ./target/release/si-host
       - name: Native timer and player-button visual evidence
         if: always()
         uses: actions/upload-artifact@v4

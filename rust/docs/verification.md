@@ -138,6 +138,16 @@ that verified cell. The full scenario directly verifies that the consumed
 100, before choosing 200. Actual photo matching, hidden-answer checks,
 subsequent reveal and full-game trace assertions are unchanged.
 
+A second original-client failure showed the expected Earthrise answer title
+and caption but a visible loading spinner; the host was already presenting
+`[image] earthrise.jpg`. The real image had not yet rendered. Once either the
+public Right answer state or the host's **current** preview confirms the
+requested answer has begun, the driver now holds that stage and waits up to
+a bounded 30 seconds for the same exact image/text match. It must not issue
+NEXT while media is loading. Timeout remains a genuine test failure, with
+screenshots retained; the image threshold and answer text checks are not
+relaxed.
+
 ## Manual verification / decision log
 
 Do not block automated reversible work on these; keep them separate for

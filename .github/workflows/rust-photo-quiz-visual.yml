@@ -1,7 +1,7 @@
 name: Photo quiz visual comparison
 on:
   push:
-    branches: [rust-experiment/photo-quiz-visual, rust-experiment/ux-parity, rust-experiment/sequential-media, rust-experiment/final-round, rust-experiment/night-integration, rust-experiment/native-benchmark, rust-experiment/multi-asset-media]
+    branches: [rust-experiment/photo-quiz-visual, rust-experiment/ux-parity, rust-experiment/sequential-media, rust-experiment/final-round, rust-experiment/night-integration, rust-experiment/native-benchmark, rust-experiment/multi-asset-media, rust-experiment/photo-reveal-loading-guard]
   workflow_dispatch:
 permissions:
   contents: read

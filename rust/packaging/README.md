@@ -92,9 +92,12 @@ images exclude some documentation by default; CI temporarily re-includes the
 preview's complete payload to verify it rather than silently ignoring missing
 files. Then run the installed CLI and actual native two-window
 text game, decoded WAV/OGG/MP4/WebM pause/seek/replay/error checks, image and
-media question/answer visual regressions, score/reveal/exit. Remove the native
-package, then exercise the archive in a path containing spaces, including
-mixed caption and video-question/answer frames. Evidence includes logs, actual
+media question/answer visual regressions, score/reveal/exit. On the integrated
+candidate, compare the installed CLI to the independently generated 58-line C#
+combined-game oracle and complete an actual two-window special/sequence/final
+game. Remove the native package, then exercise the archive in a path containing
+spaces, including mixed caption and video-question/answer frames and the same
+combined game. Evidence includes logs, actual
 screenshots, and test-generated SIQ; they are test artifacts, not bundled
 commercial packs. Xvfb and headless decoded audio buffers do not verify a
 physical display, audible sound, or a phone on LAN.

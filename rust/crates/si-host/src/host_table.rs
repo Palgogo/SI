@@ -9,7 +9,7 @@ use si_host::Command;
 /// bands rather than leaving a single price on a nearly empty last row.
 fn columns_per_band(panel_width: f32, columns: usize, max_digits: usize) -> usize {
     let columns = columns.max(1);
-    let cell_width = (max_digits as f32 * 15.0 + 10.0).max(60.0);
+    let cell_width = (max_digits as f32 * 15.0 + 20.0).max(60.0);
     let capacity = ((panel_width * 0.7 - 12.0) / (cell_width + 4.0))
         .floor()
         .max(1.0) as usize;
@@ -41,7 +41,8 @@ pub fn view(app: &App, window_height: f32) -> Element<'_, Message> {
             .iter()
             .map(|t| t.cells.len().max(1).div_ceil(band))
             .sum();
-        let height = ((window_height - 330.0) / bands.max(1) as f32).clamp(48.0, 132.0);
+        let height = ((window_height - 330.0) / bands.max(1) as f32)
+            .clamp(if band < columns { 72.0 } else { 48.0 }, 132.0);
         let gray = Color::from_rgb8(48, 48, 48);
         let action = |command| Message::Action(app.revision, command);
 
@@ -131,6 +132,8 @@ mod tests {
     fn compact_wide_themes_wrap_without_splitting_prices_and_normal_tables_fit() {
         assert_eq!(columns_per_band(548.0, 5, 3), 5);
         assert_eq!(columns_per_band(745.0, 5, 4), 5);
+        assert_eq!(columns_per_band(548.0, 5, 4), 3);
+        assert_eq!(columns_per_band(548.0, 9, 4), 3);
         assert_eq!(columns_per_band(548.0, 8, 3), 4);
         assert_eq!(columns_per_band(745.0, 8, 3), 4);
         assert_eq!(columns_per_band(745.0, 9, 3), 5);
