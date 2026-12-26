@@ -1,5 +1,7 @@
 //! Presenter for a deliberately narrow, text-only native host.
 //! Every command ends at one visible state, not an intermediate engine callback.
+pub mod buzzer;
+
 use rand::seq::IndexedRandom;
 use si_engine::{Engine, QuestionId, ScoreBoard, Stage, Verdict};
 use siq::Package;
