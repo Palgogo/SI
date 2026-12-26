@@ -6,8 +6,7 @@ This workspace lives separately from the existing C# application and is not incl
 The existing [engine trace format](../test/Common/SIEngine.Trace.Tests/FORMAT.md) is already a cross-language contract.
 Do not invent a second incompatible format or copy the existing test corpus. The Rust `si-trace` tool validates the
 JSONL envelope, then compares lines exactly, detecting the first differing, missing or additional event. Tests also
-read every current reference trace directly from the C# test directory. This step does **not** implement SIQ reading
-or a game engine and is not evidence that the game is already compatible.
+read every current reference trace directly from the C# test directory. The first step validates trace format; the next slice adds the limited SIQ reader below. Neither is evidence that the complete game is compatible.
 
 ## Run locally
 
@@ -37,3 +36,53 @@ sources are not needed for this step; tests use the reference project's existing
 
 Credit: this experiment uses the format and reference traces from Vladimir Khil's SI project and the Linux fork.
 The repository's MIT [license](../LICENSE) applies. Keep existing attribution when reusing source or fixtures.
+
+## Stage 1: inspect an actual SIQ
+
+The `siq-model` command reads the ZIP and XML without extracting files to disk.
+It prints the same JSONL package-model contract as C# for the supported subset
+and reports missing referenced media on stderr.
+
+```sh
+cargo build --locked --workspace --release
+./target/release/siq-model ../test/Common/SIPackages.Tests/test.siq > /tmp/actual.model.jsonl
+./target/release/si-trace compare ../test/Common/SIEngine.Trace.Tests/Golden/test.model.jsonl /tmp/actual.model.jsonl
+
+python3 fixtures/build-minimal.py /tmp/minimal-text.siq
+./target/release/siq-model /tmp/minimal-text.siq > /tmp/minimal-text.model.jsonl
+./target/release/si-trace compare fixtures/reference/minimal-text.model.jsonl /tmp/minimal-text.model.jsonl
+```
+
+This first parser accepts SIQ v5 packages with simple questions, normal/table rounds,
+text and metadata references to images/audio/video/HTML. It reads package/round/theme
+names, tags, info, ordered parameters, question prices, answers and archive media
+names. File names are decoded, path traversal and duplicate paths are rejected,
+XML is bounded, DTDs are disabled, and malformed or unsupported structures fail
+explicitly. It does not decode media payloads, play the game, load non-empty
+global author/source registries, support final/special questions, question scripts,
+explicit durations, or nested parameter groups yet. Existing C# packs can contain
+features outside this deliberately narrow slice; their compatibility comes later.
+
+
+### Independently generated text fixture oracle
+
+The original minimal pack includes one round, theme and text question. Its model
+and 21-event Classic gameplay reference in `fixtures/reference/` were generated
+by the unchanged C# `ExternalPacks` test against the actual SIQ ZIP. The Rust
+reader's JSONL must match the model byte-for-byte; the Classic trace is **not**
+a Rust gameplay result yet and will gate the next engine slice.
+
+To regenerate intentionally (run from repository root with .NET 10 installed):
+
+```sh
+work=$(mktemp -d)
+mkdir -p "$work/packs" "$work/traces"
+python3 rust/fixtures/build-minimal.py "$work/packs/minimal-text.siq"
+TRACE_PACKS_DIR="$work/packs" TRACE_OUT_DIR="$work/traces" \
+  dotnet test test/Common/SIEngine.Trace.Tests/SIEngine.Trace.Tests.csproj --filter Name=ExternalPacks
+diff -u rust/fixtures/reference/minimal-text.model.jsonl "$work/traces/minimal-text.model.jsonl"
+diff -u rust/fixtures/reference/minimal-text.Classic.jsonl "$work/traces/minimal-text.Classic.jsonl"
+```
+
+Review differences rather than silently updating an oracle to make a test pass.
+CI uploads the generated original SIQ and model outputs for inspection.
