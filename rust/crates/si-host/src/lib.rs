@@ -63,6 +63,22 @@ pub enum AudienceContent<'a> {
         price: i32,
         kind: &'a str,
     },
+    CaptionImage {
+        theme: &'a str,
+        price: i32,
+        caption: &'a str,
+        reference: &'a str,
+        caption_first: bool,
+        revealed: bool,
+    },
+    CaptionMedia {
+        theme: &'a str,
+        price: i32,
+        caption: &'a str,
+        kind: &'a str,
+        caption_first: bool,
+        revealed: bool,
+    },
     ImageAnswer {
         theme: &'a str,
         price: i32,
@@ -180,44 +196,71 @@ impl Host {
                     .expect("visible question has a selected cell");
                 let theme = self.rounds[id.round].themes[id.theme].name.as_str();
                 let price = self.price().expect("visible question has a price");
-                if self.screen() == Screen::Reveal {
-                    match self.answer_item() {
-                        Some(item) if item.kind == "image" => AudienceContent::ImageAnswer {
+                let revealed = self.screen() == Screen::Reveal;
+                if let Some(items) = if revealed {
+                    self.answer_items()
+                } else {
+                    self.question_items()
+                } {
+                    if let Some((caption, caption_first)) = Self::batch_caption(items) {
+                        let asset = Self::asset_item(items).expect("validated caption asset");
+                        if asset.kind == "image" {
+                            return AudienceContent::CaptionImage {
+                                theme,
+                                price,
+                                caption,
+                                reference: asset.value.as_str(),
+                                caption_first,
+                                revealed,
+                            };
+                        }
+                        return AudienceContent::CaptionMedia {
+                            theme,
+                            price,
+                            caption,
+                            kind: asset.kind.as_str(),
+                            caption_first,
+                            revealed,
+                        };
+                    }
+                    let item = &items[0];
+                    match (revealed, item.kind.as_str()) {
+                        (true, "image") => AudienceContent::ImageAnswer {
                             theme,
                             price,
                             reference: item.value.as_str(),
                         },
-                        Some(item) if matches!(item.kind.as_str(), "audio" | "video") => {
-                            AudienceContent::MediaAnswer {
-                                theme,
-                                price,
-                                kind: item.kind.as_str(),
-                            }
-                        }
-                        Some(item) => AudienceContent::Answer {
+                        (true, "audio" | "video") => AudienceContent::MediaAnswer {
+                            theme,
+                            price,
+                            kind: item.kind.as_str(),
+                        },
+                        (true, _) => AudienceContent::Answer {
                             theme,
                             price,
                             text: item.value.as_str(),
                         },
-                        None => AudienceContent::Answer {
+                        (false, "image") => AudienceContent::ImageQuestion {
                             theme,
                             price,
-                            text: self.answer().expect("validated answer"),
+                            reference: item.value.as_str(),
+                        },
+                        (false, "audio" | "video") => AudienceContent::MediaQuestion {
+                            theme,
+                            price,
+                            kind: item.kind.as_str(),
+                        },
+                        (false, _) => AudienceContent::Question {
+                            theme,
+                            price,
+                            text: item.value.as_str(),
                         },
                     }
-                } else if let Some(reference) = self.image_ref() {
-                    AudienceContent::ImageQuestion {
-                        theme,
-                        price,
-                        reference,
-                    }
-                } else if let Some((kind, _)) = self.media_ref() {
-                    AudienceContent::MediaQuestion { theme, price, kind }
                 } else {
-                    AudienceContent::Question {
+                    AudienceContent::Answer {
                         theme,
                         price,
-                        text: self.prompt().expect("validated text question"),
+                        text: self.answer().expect("validated implicit answer"),
                     }
                 }
             }
@@ -244,42 +287,67 @@ impl Host {
         &self.rounds[self.round]
     }
     pub fn prompt(&self) -> Option<&str> {
-        let item = self.current_item()?;
-        (item.kind == "text").then_some(item.value.as_str())
+        self.current_items()?
+            .iter()
+            .find(|item| item.kind == "text")
+            .map(|item| item.value.as_str())
     }
 
-    fn question_item(&self) -> Option<&siq::ContentItem> {
-        self.engine.current_question()?.content("question")?.first()
+    fn question_items(&self) -> Option<&[siq::ContentItem]> {
+        self.engine.current_question()?.content("question")
     }
 
     /// The explicit SIQ answer parameter is private until reveal.
-    fn answer_item(&self) -> Option<&siq::ContentItem> {
+    fn answer_items(&self) -> Option<&[siq::ContentItem]> {
         if self.screen() != Screen::Reveal {
             return None;
         }
-        self.engine.current_question()?.content("answer")?.first()
+        self.engine.current_question()?.content("answer")
     }
 
-    /// Preview an explicit answer if revealed; otherwise preserve the previous
-    /// question preview for compatibility with text-answer host workflows.
-    fn current_item(&self) -> Option<&siq::ContentItem> {
-        self.answer_item().or_else(|| self.question_item())
+    /// Preserve the prior question preview for implicit text-answer workflows.
+    fn current_items(&self) -> Option<&[siq::ContentItem]> {
+        self.answer_items().or_else(|| self.question_items())
+    }
+
+    fn asset_item(items: &[siq::ContentItem]) -> Option<&siq::ContentItem> {
+        items
+            .iter()
+            .find(|item| item.is_ref && matches!(item.kind.as_str(), "image" | "audio" | "video"))
+    }
+
+    fn batch_caption(items: &[siq::ContentItem]) -> Option<(&str, bool)> {
+        if items.len() != 2 {
+            return None;
+        }
+        let (index, item) = items
+            .iter()
+            .enumerate()
+            .find(|(_, item)| item.kind == "text")?;
+        Some((item.value.as_str(), index == 0))
+    }
+
+    /// Caption and its order in the visible/preview batch. Never returns an
+    /// unrevealed explicit answer.
+    pub fn caption(&self) -> Option<(&str, bool)> {
+        Self::batch_caption(self.current_items()?)
     }
 
     pub fn image_ref(&self) -> Option<&str> {
-        let item = self.current_item()?;
+        let item = Self::asset_item(self.current_items()?)?;
         (item.kind == "image").then_some(item.value.as_str())
     }
 
     /// Active clip only. A question clip must stop on reveal, including when
     /// there is no explicit answer media. The next clip gets a fresh revision.
     pub fn media_ref(&self) -> Option<(&str, &str)> {
-        let item = match self.screen() {
-            Screen::Question => self.question_item()?,
-            Screen::Reveal => self.answer_item()?,
+        let items = match self.screen() {
+            Screen::Question => self.question_items()?,
+            Screen::Reveal => self.answer_items()?,
             _ => return None,
         };
-        (item.is_ref && matches!(item.kind.as_str(), "audio" | "video"))
+        let item = Self::asset_item(items)?;
+        matches!(item.kind.as_str(), "audio" | "video")
             .then_some((item.kind.as_str(), item.value.as_str()))
     }
 

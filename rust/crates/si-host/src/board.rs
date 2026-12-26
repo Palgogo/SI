@@ -264,6 +264,101 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ))
             .into(),
         ),
+        AudienceContent::CaptionImage {
+            theme,
+            price,
+            caption,
+            caption_first,
+            revealed,
+            ..
+        } => {
+            let caption: Element<'_, Message> = container(content(
+                caption,
+                Size::new(size.width, size.height * 0.30),
+                metrics.large * 0.55,
+                repaint_back,
+            ))
+            .height(Length::FillPortion(3))
+            .width(Length::Fill)
+            .into();
+            let picture: Element<'_, Message> = container(
+                image(host.current_image().expect("validated image").clone())
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .content_fit(iced::ContentFit::Contain),
+            )
+            .center_x(Length::Fill)
+            .center_y(Length::Fill)
+            .padding(metrics.gap)
+            .height(Length::FillPortion(7))
+            .width(Length::Fill)
+            .style(panel(repaint_back, WHITE, 3.0, 3.0))
+            .into();
+            let body = if caption_first {
+                column![caption, picture]
+            } else {
+                column![picture, caption]
+            };
+            (
+                if revealed {
+                    format!("{theme}, {price} • Answer")
+                } else {
+                    format!("{theme}, {price}")
+                },
+                body.height(Length::Fill)
+                    .width(Length::Fill)
+                    .spacing(metrics.gap)
+                    .into(),
+            )
+        }
+        AudienceContent::CaptionMedia {
+            theme,
+            price,
+            caption,
+            kind,
+            caption_first,
+            revealed,
+        } => {
+            let caption: Element<'_, Message> = container(content(
+                caption,
+                Size::new(size.width, size.height * 0.55),
+                metrics.large * 0.72,
+                repaint_back,
+            ))
+            .height(Length::FillPortion(7))
+            .width(Length::Fill)
+            .into();
+            let status = if kind == "audio" {
+                "Audio • native playback"
+            } else {
+                "Video • separate playback window"
+            };
+            let status: Element<'_, Message> = container(content(
+                status,
+                Size::new(size.width, size.height * 0.20),
+                metrics.large * 0.35,
+                repaint_back,
+            ))
+            .height(Length::FillPortion(3))
+            .width(Length::Fill)
+            .into();
+            let body = if caption_first {
+                column![caption, status]
+            } else {
+                column![status, caption]
+            };
+            (
+                if revealed {
+                    format!("{theme}, {price} • Answer")
+                } else {
+                    format!("{theme}, {price}")
+                },
+                body.height(Length::Fill)
+                    .width(Length::Fill)
+                    .spacing(metrics.gap)
+                    .into(),
+            )
+        }
         AudienceContent::MediaQuestion { theme, price, kind } => (
             format!("{theme}, {price}"),
             content(
