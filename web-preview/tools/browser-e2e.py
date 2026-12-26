@@ -23,6 +23,18 @@ def check_score(page,name,score):
 def screen(page,name):
     expect(page.locator('#audience')).to_have_attribute('data-screen',name)
 
+def host_layout(page):
+    # The embedded board must remain inside its visual card, not overflow
+    # beneath the heading/footer as an earlier screenshot did.
+    assert page.evaluate("""() => {
+      const card = document.querySelector('.preview').getBoundingClientRect();
+      const board = document.querySelector('.preview .audience').getBoundingClientRect();
+      return board.left >= card.left && board.right <= card.right
+        && board.top >= card.top && board.bottom <= card.bottom
+        && document.documentElement.scrollWidth <= innerWidth + 1;
+    }"""), 'host public preview overflows its card or viewport'
+
+
 def shot(page,name):
     page.screenshot(path=str(OUT/f'{name}.png'),full_page=False,animations='disabled')
 
@@ -58,14 +70,15 @@ try:
         shot(host,'02-unsupported-file')
         host.locator('#pack').set_input_files(str(FIX/'host-text.siq'));expect(host.locator('#status')).to_have_text('Ready · local game only')
         screen(board,'table');expect(board.get_by_text('Math',exact=True)).to_be_visible();expect(board.get_by_text('Science',exact=True)).to_be_visible();assert board.get_by_text('56',exact=True).count()==0
-        shot(host,'03-table-host');shot(board,'03-table-public')
+        host_layout(host);shot(host,'03-table-host');shot(board,'03-table-public')
         # Explicit manual selection rather than deterministic NEXT.
         host.get_by_role('button',name='Choose Math 200').click();screen(board,'question')
         expect(host.locator('.expected')).to_contain_text('56');expect(board.locator('.board-text')).to_have_text('What is 7 times 8?');assert board.get_by_text('56',exact=True).count()==0
         public=host.evaluate('window.__sent_public.filter(x=>x.kind==="snapshot"&&x.snapshot!==null)')
         assert public and all('expectedAnswer' not in x['snapshot'] and 'rightAnswers' not in json.dumps(x) for x in public)
         assert '56' not in json.dumps(public[-1]),'raw grading answer leaked into public DTO'
-        shot(host,'04-private-answer-host');shot(board,'04-question-public')
+        host_layout(host);shot(host,'04-private-answer-host');shot(board,'04-question-public')
+        host.set_viewport_size({'width':820,'height':900});host_layout(host);shot(host,'04-private-answer-host-820');host.set_viewport_size({'width':1440,'height':900})
         board.set_viewport_size({'width':820,'height':640});expect(board.locator('.board-text')).to_be_visible();shot(board,'04-question-public-820')
         assert board.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         board.set_viewport_size({'width':1280,'height':720})

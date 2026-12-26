@@ -21,6 +21,9 @@ h1 span { color: #9badc5; font-weight: 500; font-size: .7em; margin-left: .5em; 
 #status.error { color: #ffb8ad; }
 .workspace { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: 20px; margin: 22px clamp(16px,3vw,40px); }
 .moderator, .preview { min-width: 0; background: #171f2e; border: 1px solid #34435b; border-radius: 11px; padding: 16px; }
+.preview { display: flex; flex-direction: column; }
+.preview .audience { height: auto; flex: 1; }
+.preview .section-heading { flex-shrink: 0; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
 .section-heading h2 { font-size: 1.1rem; }
 .private-badge, .public-badge { border-radius: 40px; font-size: .78rem; padding: 5px 10px; font-weight: 600; }
