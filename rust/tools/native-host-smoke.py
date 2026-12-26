@@ -40,8 +40,16 @@ def normalized(value):
 
 
 def ocr(path):
-    # The normal dark theme is captured unchanged. OCR uses the actual pixels.
-    data = cmd("tesseract", str(path), "stdout", "-l", "eng+pol+rus", "--psm", "11", "tsv")
+    # Preserve the original PNG. OCR gets a black-on-white mask of the
+    # same pixels; colored button backgrounds confuse sparse text detection.
+    mask = subprocess.check_output(
+        ["convert", str(path), "-colorspace", "Gray", "-threshold", "55%", "-negate", "png:-"],
+        timeout=15,
+    )
+    data = subprocess.run(
+        ["tesseract", "stdin", "stdout", "-l", "eng+pol", "--psm", "11", "tsv"],
+        input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=True,
+    ).stdout.decode("utf-8")
     words = [r for r in csv.DictReader(io.StringIO(data), delimiter="\t") if r.get("text", "").strip()]
     return normalized(" ".join(r["text"] for r in words)), words
 
@@ -86,7 +94,7 @@ with (output / "host.log").open("w") as log:
 
         def click(words, label, occurrence=0):
             matches = [r for r in words if normalized(r["text"]) == normalized(label)]
-            if len(matches) <= occurrence:
+            if not matches or not -len(matches) <= occurrence < len(matches):
                 raise AssertionError(f"can't find visible control {label!r} in {matches}")
             rect = matches[occurrence]
             x = int(rect["left"]) + int(rect["width"]) // 2
@@ -102,7 +110,7 @@ with (output / "host.log").open("w") as log:
         _, words = frame("03-reveal-positive", ["answer revealed", "correct answer", "56", "player 1 200", "table", "next"])
         click(words, "TABLE")
         _, words = frame("04-table-played", ["choose question", "played", "player 1 200", "100", "next"])
-        click(words, "NEXT")
+        click(words, "NEXT", -1)
         questions = ["what is 2 plus 2", "which planet is closest to the sun"]
         shown, words = frame("05-random-question", ["value 100", "correct", "next"], forbidden=["correct answer"], alternatives=questions)
         previous = next(question for question in questions if question in shown)
@@ -110,12 +118,12 @@ with (output / "host.log").open("w") as log:
         click(words, "Incorrect", 1)
         _, words = frame("06-reveal-negative", ["answer revealed", "player 1 200", "player 2 minus 100", "correct answer"], alternatives=["mercury" if "planet" in previous else "4"])
         # One click on NEXT must skip table/animations and show the only remaining cell.
-        click(words, "NEXT")
+        click(words, "NEXT", -1)
         remaining = next(question for question in questions if question != previous)
         _, words = frame("07-next-question", [remaining, "value 100", "next"], forbidden=["correct answer", previous])
-        click(words, "NEXT")
+        click(words, "NEXT", -1)
         _, words = frame("08-reveal-pass", ["answer revealed", "correct answer", "next"])
-        click(words, "NEXT")
+        click(words, "NEXT", -1)
         _, words = frame("09-next-round", ["round 2", "value 300", "next"], forbidden=["answer revealed"])
         # Verify the same actual native view after a real window resize.
         cmd("xdotool", "windowsize", window, "820", "640")
@@ -124,7 +132,7 @@ with (output / "host.log").open("w") as log:
         cmd("xdotool", "windowfocus", window)
         cmd("xdotool", "key", "n")
         _, words = frame("11-unicode-answer", ["answer revealed", "dziekuje", "next"])
-        click(words, "NEXT")
+        click(words, "NEXT", -1)
         frame("12-finished", ["game finished", "all questions completed", "player 1 200", "player 2 minus 100"], forbidden=["next"])
         print("Native rendering and interactive gameplay smoke passed", flush=True)
     finally:

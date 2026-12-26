@@ -68,23 +68,22 @@ fn view(app: &App) -> Element<'_, Message> {
                     .spacing(8)
                     .push(container(text(&theme.name).size(24)).width(170).padding(10));
                 for cell in &theme.cells {
-                    cells = cells.push(
-                        button(
-                            text(if available.contains(&cell.id) {
-                                cell.price.to_string()
-                            } else {
-                                "Played".to_owned()
-                            })
-                            .size(24),
-                        )
-                        .width(105)
-                        .padding(12)
-                        .on_press_maybe(
-                            available
-                                .contains(&cell.id)
-                                .then(|| action(Command::Choose(cell.id))),
-                        ),
-                    );
+                    if available.contains(&cell.id) {
+                        cells = cells.push(
+                            button(text(cell.price.to_string()).size(24))
+                                .width(105)
+                                .padding(12)
+                                .on_press(action(Command::Choose(cell.id))),
+                        );
+                    } else {
+                        // A played cell is visually legible but is no longer a button.
+                        cells = cells.push(
+                            container(text("Played").size(24))
+                                .width(105)
+                                .padding(12)
+                                .style(container::rounded_box),
+                        );
+                    }
                 }
                 rows = rows.push(
                     scrollable(cells).direction(scrollable::Direction::Horizontal(
