@@ -1,7 +1,7 @@
 //! Presenter for a Classic text and embedded-image native host.
 //! Every command ends at one visible state, not an intermediate engine callback.
-mod images;
 pub mod buzzer;
+mod images;
 
 use iced::widget::image::Handle;
 use rand::seq::IndexedRandom;
@@ -59,6 +59,16 @@ pub enum AudienceContent<'a> {
         reference: &'a str,
     },
     MediaQuestion {
+        theme: &'a str,
+        price: i32,
+        kind: &'a str,
+    },
+    ImageAnswer {
+        theme: &'a str,
+        price: i32,
+        reference: &'a str,
+    },
+    MediaAnswer {
         theme: &'a str,
         price: i32,
         kind: &'a str,
@@ -170,8 +180,31 @@ impl Host {
                     .expect("visible question has a selected cell");
                 let theme = self.rounds[id.round].themes[id.theme].name.as_str();
                 let price = self.price().expect("visible question has a price");
-                if let Some(text) = self.answer() {
-                    AudienceContent::Answer { theme, price, text }
+                if self.screen() == Screen::Reveal {
+                    match self.answer_item() {
+                        Some(item) if item.kind == "image" => AudienceContent::ImageAnswer {
+                            theme,
+                            price,
+                            reference: item.value.as_str(),
+                        },
+                        Some(item) if matches!(item.kind.as_str(), "audio" | "video") => {
+                            AudienceContent::MediaAnswer {
+                                theme,
+                                price,
+                                kind: item.kind.as_str(),
+                            }
+                        }
+                        Some(item) => AudienceContent::Answer {
+                            theme,
+                            price,
+                            text: item.value.as_str(),
+                        },
+                        None => AudienceContent::Answer {
+                            theme,
+                            price,
+                            text: self.answer().expect("validated answer"),
+                        },
+                    }
                 } else if let Some(reference) = self.image_ref() {
                     AudienceContent::ImageQuestion {
                         theme,
@@ -215,14 +248,22 @@ impl Host {
         (item.kind == "text").then_some(item.value.as_str())
     }
 
+    fn question_item(&self) -> Option<&siq::ContentItem> {
+        self.engine.current_question()?.content("question")?.first()
+    }
+
+    /// The explicit SIQ answer parameter is private until reveal.
+    fn answer_item(&self) -> Option<&siq::ContentItem> {
+        if self.screen() != Screen::Reveal {
+            return None;
+        }
+        self.engine.current_question()?.content("answer")?.first()
+    }
+
+    /// Preview an explicit answer if revealed; otherwise preserve the previous
+    /// question preview for compatibility with text-answer host workflows.
     fn current_item(&self) -> Option<&siq::ContentItem> {
-        self.engine
-            .current_question()?
-            .parameters
-            .first()?
-            .content
-            .as_ref()?
-            .first()
+        self.answer_item().or_else(|| self.question_item())
     }
 
     pub fn image_ref(&self) -> Option<&str> {
@@ -230,9 +271,14 @@ impl Host {
         (item.kind == "image").then_some(item.value.as_str())
     }
 
-    /// Internal audio/video selected for this question; never an external URL.
+    /// Active clip only. A question clip must stop on reveal, including when
+    /// there is no explicit answer media. The next clip gets a fresh revision.
     pub fn media_ref(&self) -> Option<(&str, &str)> {
-        let item = self.current_item()?;
+        let item = match self.screen() {
+            Screen::Question => self.question_item()?,
+            Screen::Reveal => self.answer_item()?,
+            _ => return None,
+        };
         (item.is_ref && matches!(item.kind.as_str(), "audio" | "video"))
             .then_some((item.kind.as_str(), item.value.as_str()))
     }

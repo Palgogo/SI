@@ -1,7 +1,8 @@
 //! Bounded PNG/JPEG decoding for the native presenter.
 use iced::widget::image::Handle;
 use image::{
-    ImageFormat,
+    ImageDecoder, ImageFormat,
+    codecs::png::PngDecoder,
     io::{Limits, Reader},
 };
 use std::{collections::HashMap, io::Cursor};
@@ -37,9 +38,23 @@ fn decode_image(bytes: &[u8], remaining: &mut u64) -> Result<Handle, String> {
     if !matches!(format, ImageFormat::Png | ImageFormat::Jpeg) {
         return Err("only PNG and JPEG image questions are supported".into());
     }
-    let (width, height) = Reader::with_format(Cursor::new(bytes), format)
-        .into_dimensions()
-        .map_err(|e| e.to_string())?;
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(MAX_SIDE);
+    limits.max_image_height = Some(MAX_SIDE);
+    // Allow intermediate 16-bit PNG pixels but still constrain decoder allocations.
+    limits.max_alloc = Some(96 * 1024 * 1024);
+    let (width, height) = if format == ImageFormat::Png {
+        let decoder = PngDecoder::with_limits(Cursor::new(bytes), limits.clone())
+            .map_err(|e| e.to_string())?;
+        if decoder.is_apng() {
+            return Err("animated PNG is not supported as a still image".into());
+        }
+        decoder.dimensions()
+    } else {
+        Reader::with_format(Cursor::new(bytes), format)
+            .into_dimensions()
+            .map_err(|e| e.to_string())?
+    };
     if width == 0 || height == 0 || width > MAX_SIDE || height > MAX_SIDE {
         return Err("image dimensions exceed decoding budget".into());
     }
@@ -49,11 +64,6 @@ fn decode_image(bytes: &[u8], remaining: &mut u64) -> Result<Handle, String> {
         return Err("image dimensions exceed decoding budget".into());
     }
     let mut reader = Reader::with_format(Cursor::new(bytes), format);
-    let mut limits = Limits::default();
-    limits.max_image_width = Some(MAX_SIDE);
-    limits.max_image_height = Some(MAX_SIDE);
-    // Allow intermediate 16-bit PNG pixels but still constrain decoder allocations.
-    limits.max_alloc = Some(96 * 1024 * 1024);
     reader.limits(limits);
     let decoded_image = reader.decode().map_err(|e| e.to_string())?.into_rgba8();
     if decoded_image.dimensions() != (width, height) {

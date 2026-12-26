@@ -249,7 +249,10 @@ mod tests {
         let start = Instant::now();
         let mut clocks = GameTimers::new(context(0, Some(0)), start);
         clocks.apply(TimerCommand::TogglePause, start + Duration::from_secs(2));
-        clocks.apply(TimerCommand::AddAnswerTime, start + Duration::from_secs(100));
+        clocks.apply(
+            TimerCommand::AddAnswerTime,
+            start + Duration::from_secs(100),
+        );
         assert_eq!(clocks.snapshot().answer, Some(Duration::from_secs(38)));
         clocks.sync(context(0, Some(1)), start + Duration::from_secs(200));
         clocks.tick(start + Duration::from_secs(201));

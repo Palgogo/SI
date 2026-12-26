@@ -1,4 +1,10 @@
+use gst::prelude::*;
+use gstreamer as gst;
 use si_media::{MediaAsset, MediaKind, Playback, PlaybackEvent};
+use std::sync::{
+    Arc,
+    atomic::{AtomicU64, Ordering},
+};
 use std::{
     env,
     io::{self, BufRead},
@@ -7,13 +13,50 @@ use std::{
     time::Duration,
 };
 
+/// Opt-in headless test sink: receives real decoded raw buffers from playbin,
+/// preserving clock timing. Never selected by default in production.
+#[derive(Default)]
+struct DecodeCounter {
+    buffers: AtomicU64,
+    bytes: AtomicU64,
+    raw_buffers: AtomicU64,
+}
+fn counting_sink(media: &'static str, counter: Arc<DecodeCounter>) -> Result<gst::Element, String> {
+    let sink = gst::ElementFactory::make("fakesink")
+        .property("sync", true)
+        .property("signal-handoffs", true)
+        .build()
+        .map_err(|error| format!("test sink: {error}"))?;
+    sink.connect("handoff", false, move |values| {
+        if let (Ok(buffer), Ok(pad)) = (values[1].get::<gst::Buffer>(), values[2].get::<gst::Pad>())
+        {
+            counter.buffers.fetch_add(1, Ordering::Relaxed);
+            counter
+                .bytes
+                .fetch_add(buffer.size() as u64, Ordering::Relaxed);
+            if pad
+                .current_caps()
+                .and_then(|caps| caps.structure(0).map(|s| s.name().to_string()))
+                .is_some_and(|name| name == media)
+            {
+                counter.raw_buffers.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+        None
+    });
+    Ok(sink)
+}
+
 fn usage() -> String {
     "usage: si-media-play file <audio|video> <local-file>\n       si-media-play siq <audio|video> <package.siq> <decoded-asset-name>".into()
 }
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = env::args_os().skip(1).collect();
-    let mode = args.first().and_then(|arg| arg.to_str()).ok_or_else(usage)?;
+    let mode = args
+        .first()
+        .and_then(|arg| arg.to_str())
+        .ok_or_else(usage)?;
     let kind = match args.get(1).and_then(|arg| arg.to_str()) {
         Some("audio") => MediaKind::Audio,
         Some("video") => MediaKind::Video,
@@ -28,7 +71,32 @@ fn run() -> Result<(), String> {
         }
         _ => return Err(usage()),
     };
-    let playback = Playback::open(asset)?;
+    let headless = env::var_os("SI_MEDIA_TEST_SINKS").is_some_and(|s| s == "1");
+    let ximage = env::var_os("SI_MEDIA_TEST_XIMAGE").is_some_and(|s| s == "1");
+    let audio_counter = Arc::new(DecodeCounter::default());
+    let video_counter = Arc::new(DecodeCounter::default());
+    let playback = if headless {
+        gst::init().map_err(|e| format!("initialize GStreamer: {e}"))?;
+        Playback::open_with_sinks(
+            asset,
+            Some(counting_sink("audio/x-raw", audio_counter.clone())?),
+            Some(counting_sink("video/x-raw", video_counter.clone())?),
+        )?
+    } else if ximage {
+        // Xvfb visual E2E: real native X11 video window (not an offscreen
+        // sink), with synchronized decoded audio to avoid requiring speakers.
+        gst::init().map_err(|e| format!("initialize GStreamer: {e}"))?;
+        let video = gst::ElementFactory::make("ximagesink")
+            .build()
+            .map_err(|e| format!("create X11 visual test sink: {e}"))?;
+        Playback::open_with_sinks(
+            asset,
+            Some(counting_sink("audio/x-raw", audio_counter.clone())?),
+            Some(video),
+        )?
+    } else {
+        Playback::open(asset)?
+    };
     playback.play()?;
     println!("SI_MEDIA_STATUS Playing");
     println!("Playing. Commands: play, pause, seek <ms>, volume <0..1>, status, stop, quit");
@@ -73,9 +141,17 @@ fn run() -> Result<(), String> {
                         .parse::<i64>()
                         .map_err(|_| "seek-relative requires signed milliseconds".into())
                         .and_then(|offset| {
-                            let current = playback.position_ms().ok_or("media position is not available")?;
-                            let target = if offset >= 0 { current.saturating_add(offset as u64) } else { current.saturating_sub(offset.unsigned_abs()) };
-                            let target = playback.duration_ms().map_or(target, |duration| target.min(duration));
+                            let current = playback
+                                .position_ms()
+                                .ok_or("media position is not available")?;
+                            let target = if offset >= 0 {
+                                current.saturating_add(offset as u64)
+                            } else {
+                                current.saturating_sub(offset.unsigned_abs())
+                            };
+                            let target = playback
+                                .duration_ms()
+                                .map_or(target, |duration| target.min(duration));
                             playback.seek_ms(target)
                         }),
                     ["volume", value] => value
@@ -88,6 +164,17 @@ fn run() -> Result<(), String> {
                             playback.position_ms(),
                             playback.duration_ms()
                         );
+                        if headless {
+                            println!(
+                                "DECODE audio_buffers={} audio_raw={} audio_bytes={} video_buffers={} video_raw={} video_bytes={}",
+                                audio_counter.buffers.load(Ordering::Relaxed),
+                                audio_counter.raw_buffers.load(Ordering::Relaxed),
+                                audio_counter.bytes.load(Ordering::Relaxed),
+                                video_counter.buffers.load(Ordering::Relaxed),
+                                video_counter.raw_buffers.load(Ordering::Relaxed),
+                                video_counter.bytes.load(Ordering::Relaxed)
+                            );
+                        }
                         Ok(())
                     }
                     ["quit"] => return playback.stop(),

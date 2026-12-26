@@ -71,6 +71,19 @@ pub struct Question {
     pub info: Info,
 }
 
+impl Question {
+    /// Resolve by SIQ parameter name, not element order. The metadata reader
+    /// preserves ordered parameters for the C# model contract; the engine
+    /// separately validates the playable subset.
+    pub fn content(&self, name: &str) -> Option<&[ContentItem]> {
+        self.parameters
+            .iter()
+            .find(|p| p.name == name)?
+            .content
+            .as_deref()
+    }
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Parameter {
