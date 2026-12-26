@@ -170,6 +170,7 @@ fn centered<'a>(label: impl Into<String>, size: f32) -> iced::widget::Text<'a> {
     text(label.into())
         .font(TYPE)
         .size(size)
+        .wrapping(iced::widget::text::Wrapping::WordOrGlyph)
         .color(WHITE)
         .width(Length::Fill)
         .align_x(alignment::Horizontal::Center)

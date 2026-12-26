@@ -191,6 +191,28 @@ def verify(name, w, h, phrase, image, question, hidden_text, hidden_image=None):
     raise AssertionError(f"{path.name}: {failure}")
 
 
+def verify_theme(w, h):
+    """The long authored theme must remain whole and readable, not ellipsized."""
+    park(board, 1450, 0, w, h)
+    path = output / f"theme-label-{w}x{h}.png"
+    crop = f"{int(w*.36)}x{int(h*.25)}+{int(w*.02)}+{int(h*.735)}"
+    deadline = time.monotonic()+20
+    failure = None
+    while time.monotonic() < deadline:
+        capture(board,path)
+        try:
+            title,rows=ocr(path,crop=crop,langs="rus",psm="6")
+            assert norm("Литература и кино") in title, title
+            height=max(int(r["height"]) for r in rows)
+            assert height>=w*.022, height
+            print("full theme name visible", w,h,title,height,flush=True)
+            return
+        except AssertionError as error:
+            failure=error
+            time.sleep(.3)
+    raise AssertionError(f"{path.name}: {failure}")
+
+
 sizes = [(1920,1080), (1280,720), (820,640)]
 with (output / "host.log").open("w") as log:
     process = sp.Popen([str(binary), str(pack), "Player 1", "Player 2"],
@@ -200,6 +222,8 @@ with (output / "host.log").open("w") as log:
         park(host, 0, 0, 1100, 720)
         click("OPEN")
         board = window("^SIGame Player Board$")
+        for w,h in sizes:
+            verify_theme(w,h)
         park(board, 1450, 0, 1280, 720)
         # 200: prompt is text, expected image appears only on actual reveal.
         click("200")
