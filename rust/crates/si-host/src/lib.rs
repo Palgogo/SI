@@ -1,6 +1,9 @@
 //! Presenter for a Classic text and embedded-image native host.
 //! Every command ends at one visible state, not an intermediate engine callback.
 pub mod buzzer;
+mod final_round;
+pub use final_round::FinalPlayer;
+use final_round::FinalSession;
 mod images;
 
 use iced::widget::image::Handle;
@@ -12,6 +15,8 @@ use std::collections::HashMap;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
     Table,
+    FinalThemes,
+    FinalWagers,
     Question,
     Reveal,
     Finished,
@@ -21,6 +26,9 @@ pub enum Screen {
 pub enum Command {
     Next,
     Choose(QuestionId),
+    DeleteFinalTheme(usize),
+    FinalWager(usize, i64),
+    FinalJudge(usize, Verdict),
     Table,
     Judge(usize, Verdict),
 }
@@ -47,6 +55,13 @@ pub enum AudienceContent<'a> {
     Table {
         round: &'a BoardRound,
         available: Vec<QuestionId>,
+    },
+    FinalThemes {
+        round: &'a BoardRound,
+        remaining: Vec<QuestionId>,
+    },
+    FinalWagers {
+        theme: &'a str,
     },
     Question {
         theme: &'a str,
@@ -105,6 +120,7 @@ pub struct Host {
     images: HashMap<String, Handle>,
     players: Vec<String>,
     round: usize,
+    final_session: Option<FinalSession>,
 }
 
 impl Host {
@@ -176,6 +192,7 @@ impl Host {
             scores: ScoreBoard::new(players.len()),
             players,
             round: 0,
+            final_session: None,
         };
         host.settle()?;
         Ok(host)
@@ -189,6 +206,13 @@ impl Host {
             Screen::Table => AudienceContent::Table {
                 round: self.round(),
                 available: self.available(),
+            },
+            Screen::FinalThemes => AudienceContent::FinalThemes {
+                round: self.round(),
+                remaining: self.available(),
+            },
+            Screen::FinalWagers => AudienceContent::FinalWagers {
+                theme: &self.round().themes[self.current_id().expect("final selected").theme].name,
             },
             Screen::Question | Screen::Reveal => {
                 let id = self
@@ -271,11 +295,34 @@ impl Host {
     pub fn screen(&self) -> Screen {
         match self.engine.stage() {
             Stage::AwaitChoice => Screen::Table,
+            Stage::AwaitThemeDelete => Screen::FinalThemes,
+            Stage::ShowQuestion
+                if self.is_final_round()
+                    && self
+                        .final_session
+                        .as_ref()
+                        .is_some_and(|session| !session.locked()) =>
+            {
+                Screen::FinalWagers
+            }
             Stage::AwaitAnswer => Screen::Question,
             Stage::CloseQuestion => Screen::Reveal,
             Stage::Finished => Screen::Finished,
             _ => unreachable!("presenter left an internal engine transition visible"),
         }
+    }
+    pub fn is_final_round(&self) -> bool {
+        self.engine.is_final_round()
+    }
+    pub fn uses_buttons(&self) -> bool {
+        self.screen() == Screen::Question && !self.is_final_round()
+    }
+    /// Host-only information; not included in the audience projection.
+    pub fn final_player(&self, player: usize) -> Option<FinalPlayer> {
+        self.final_session.as_ref()?.player(player)
+    }
+    pub fn final_ready(&self) -> bool {
+        self.final_session.as_ref().is_some_and(FinalSession::ready)
     }
     pub fn current_id(&self) -> Option<QuestionId> {
         self.engine.current_id()
@@ -294,6 +341,9 @@ impl Host {
     }
 
     fn question_items(&self) -> Option<&[siq::ContentItem]> {
+        if !matches!(self.screen(), Screen::Question | Screen::Reveal) {
+            return None;
+        }
         self.engine.current_question()?.content("question")
     }
 
@@ -358,7 +408,9 @@ impl Host {
     }
 
     pub fn price(&self) -> Option<i32> {
-        self.engine.current_question().map(|q| q.price)
+        self.engine
+            .current_question()
+            .map(|q| if self.is_final_round() { 0 } else { q.price })
     }
     /// The moderator's canonical grading answer. This is separate from the
     /// audience projection and from the explicit answer content/clip, which
@@ -387,6 +439,40 @@ impl Host {
         match (self.screen(), command) {
             (Screen::Table, Command::Choose(id)) => self.choose(id),
             (Screen::Table, Command::Next) => self.random_choice(),
+            (Screen::FinalThemes, Command::DeleteFinalTheme(theme)) => {
+                self.delete_final_theme(theme)
+            }
+            (Screen::FinalThemes, Command::Next) => {
+                let theme = self
+                    .available()
+                    .choose(&mut rand::rng())
+                    .ok_or("no final themes")?
+                    .theme;
+                self.delete_final_theme(theme)
+            }
+            (Screen::FinalWagers, Command::FinalWager(player, wager)) => self
+                .final_session
+                .as_mut()
+                .expect("final session")
+                .set_wager(player, wager),
+            (Screen::FinalWagers, Command::Next) => {
+                self.final_session.as_mut().expect("final session").lock();
+                self.settle()
+            }
+            (Screen::Question, Command::FinalJudge(player, verdict)) if self.is_final_round() => {
+                self.final_session
+                    .as_mut()
+                    .expect("final session")
+                    .judge(player, verdict)
+            }
+            (Screen::Question, Command::Next) if self.is_final_round() => {
+                self.final_session
+                    .as_ref()
+                    .expect("final session")
+                    .settle(&mut self.scores, &self.engine)?;
+                self.engine.advance()?;
+                Ok(())
+            }
             (Screen::Question, Command::Next) => {
                 self.engine.advance()?;
                 Ok(())
@@ -407,6 +493,10 @@ impl Host {
             _ => Err("command is not available in the current screen".into()),
         }
     }
+    fn delete_final_theme(&mut self, theme: usize) -> Result<(), String> {
+        self.engine.delete_theme(theme)?;
+        self.settle()
+    }
     fn choose(&mut self, id: QuestionId) -> Result<(), String> {
         self.engine.select(id)?;
         self.settle()
@@ -424,16 +514,30 @@ impl Host {
         // Only a bounded sequence of internal transitions can occur between screens.
         for _ in 0..16 {
             match self.engine.stage() {
+                Stage::ShowQuestion
+                    if self.is_final_round()
+                        && self
+                            .final_session
+                            .as_ref()
+                            .is_none_or(|session| !session.locked()) =>
+                {
+                    if self.final_session.is_none() {
+                        self.final_session =
+                            Some(FinalSession::new(&self.scores, self.players.len()));
+                    }
+                    self.round = self.engine.round_index();
+                    return Ok(());
+                }
                 Stage::AwaitChoice
+                | Stage::AwaitThemeDelete
                 | Stage::AwaitAnswer
                 | Stage::CloseQuestion
                 | Stage::Finished => {
-                    if let Some(id) = self
-                        .engine
-                        .current_id()
-                        .or_else(|| self.engine.available().first().copied())
-                    {
-                        self.round = id.round;
+                    if self.engine.stage() != Stage::Finished {
+                        self.round = self.engine.round_index();
+                    }
+                    if !self.engine.is_final_round() {
+                        self.final_session = None;
                     }
                     return Ok(());
                 }

@@ -73,8 +73,10 @@ impl PlayerButtons {
             self.invites.clear();
             self.invites_open = false;
             self.selected = None;
-        } else if screen == Screen::Table
-            || (screen == Screen::Question && (old_screen != screen || old_id != id))
+        } else if matches!(
+            screen,
+            Screen::Table | Screen::FinalThemes | Screen::FinalWagers
+        ) || (screen == Screen::Question && (old_screen != screen || old_id != id))
         {
             self.buttons.reset();
         } else if screen == Screen::Reveal || matches!(command, Command::Judge(..)) {
@@ -142,7 +144,7 @@ impl PlayerButtons {
                 .on_press(action(Action::ToggleInvites))
         ]
         .spacing(6);
-        if app.host.screen() == Screen::Question {
+        if app.host.uses_buttons() {
             let (label, color, command) = if self.visible.armed {
                 ("CLOSE BUTTONS", red, Action::Close(self.visible.epoch))
             } else if self.visible.winner.is_some() {

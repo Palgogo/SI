@@ -1,0 +1,51 @@
+name: Rust final round
+on:
+  push:
+    branches: ["rust-experiment/**"]
+    paths: ["rust/**", ".github/workflows/rust-final-round.yml"]
+  pull_request:
+    branches: ["rust-experiment/**"]
+    paths: ["rust/**", ".github/workflows/rust-final-round.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  final-round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Linux native visual dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+      - name: Build original fixture and C# engine reference
+        run: |
+          python3 rust/fixtures/final-round/build.py "$RUNNER_TEMP/final-packs/final-round.siq"
+          TRACE_PACKS_DIR="$RUNNER_TEMP/final-packs" TRACE_OUT_DIR="$RUNNER_TEMP/final-reference" dotnet test test/Common/SIEngine.Trace.Tests/SIEngine.Trace.Tests.csproj -c Release --filter FullyQualifiedName~ExternalPacks
+      - name: Build native Rust host and CLI
+        working-directory: rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo build --locked --release -p si-host -p si-engine -p si-trace
+      - name: Exact Classic trace parity
+        run: |
+          rust/target/release/si-engine "$RUNNER_TEMP/final-packs/final-round.siq" > "$RUNNER_TEMP/final-round-rust.jsonl"
+          rust/target/release/si-trace compare "$RUNNER_TEMP/final-reference/final-round.Classic.jsonl" "$RUNNER_TEMP/final-round-rust.jsonl"
+      - name: Actual native final round, host and audience
+        if: always()
+        run: xvfb-run -a -s '-screen 0 3840x1200x24' python3 rust/tools/native-final-round.py rust/target/release/si-host "$RUNNER_TEMP/final-packs/final-round.siq" "$RUNNER_TEMP/final-visual"
+      - name: Final evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-round-evidence
+          path: |
+            ${{ runner.temp }}/final-packs/
+            ${{ runner.temp }}/final-reference/final-round.Classic.jsonl
+            ${{ runner.temp }}/final-round-rust.jsonl
+            ${{ runner.temp }}/final-visual/
+          if-no-files-found: warn

@@ -1,7 +1,7 @@
 name: Photo quiz visual comparison
 on:
   push:
-    branches: [rust-experiment/photo-quiz-visual, rust-experiment/ux-parity]
+    branches: [rust-experiment/photo-quiz-visual, rust-experiment/ux-parity, rust-experiment/final-round]
   workflow_dispatch:
 permissions:
   contents: read

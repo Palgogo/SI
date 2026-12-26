@@ -311,6 +311,48 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             }
             (String::new(), rows.into())
         }
+        AudienceContent::FinalThemes { round, remaining } => {
+            let mut rows = Column::new()
+                .spacing(metrics.gap)
+                .height(Length::Fill)
+                .padding(metrics.gap);
+            for (index, theme) in round.themes.iter().enumerate() {
+                let active = remaining.iter().any(|id| id.theme == index);
+                let label = if active { theme.name.as_str() } else { "" };
+                rows = rows.push(
+                    container(centered(
+                        label,
+                        wrapped_font(
+                            label,
+                            size.width * 0.94,
+                            stage_size.height / round.themes.len().max(1) as f32 - 12.0,
+                            metrics.large,
+                        )
+                        .0,
+                    ))
+                    .center_x(Length::Fill)
+                    .center_y(Length::FillPortion(1))
+                    .padding(metrics.gap + 3.0)
+                    .style(panel(
+                        if active { VALUE } else { BACK },
+                        if active { OUTLINE } else { BACK },
+                        4.0,
+                        1.5,
+                    )),
+                );
+            }
+            ("Final themes".into(), rows.into())
+        }
+        AudienceContent::FinalWagers { theme } => (
+            format!("Final • {theme}"),
+            content(
+                "Place your wagers",
+                stage_size,
+                metrics.large,
+                repaint_back,
+                false,
+            ),
+        ),
         AudienceContent::Question { theme, price, text } => (
             format!("{theme}, {price}"),
             content(text, stage_size, metrics.large, repaint_back, false),
@@ -423,6 +465,17 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
     };
+    let heading =
+        if host.is_final_round() && matches!(host.screen(), Screen::Question | Screen::Reveal) {
+            let theme = &host.round().themes[host.current_id().expect("final selected").theme].name;
+            if host.screen() == Screen::Reveal {
+                format!("Right answer • {theme}")
+            } else {
+                format!("Final • {theme}")
+            }
+        } else {
+            heading
+        };
     let caption_size = (banner_height * 0.61).max(12.0);
     // Keep the content/title centered. The answer countdown is a read-only
     // chip in the existing banner and never consumes space from the question.

@@ -6,7 +6,7 @@ mod timers;
 
 use iced::widget::{
     Column, Row, button, column, container, horizontal_space, image, responsive, row, scrollable,
-    text,
+    text, text_input,
 };
 use iced::{
     Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
@@ -30,9 +30,10 @@ struct App {
     board_fullscreen: bool,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum Message {
     Action(u64, Command),
+    FinalWagerInput(u64, usize, String),
     KeyNext(window::Id),
     TimerTick,
     TimerAction(u64, TimerCommand),
@@ -48,7 +49,25 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
     let command = match message {
         Message::Action(revision, command) if revision == app.revision => command,
         Message::Action(..) => return Task::none(),
-        Message::KeyNext(id) if id == app.host_window => Command::Next,
+        Message::FinalWagerInput(revision, player, value) if revision == app.revision => {
+            match if value.is_empty() {
+                Ok(0)
+            } else {
+                value.parse::<i64>()
+            } {
+                Ok(wager) => Command::FinalWager(player, wager),
+                Err(_) => {
+                    app.error = Some("Enter a whole-number final wager".into());
+                    return Task::none();
+                }
+            }
+        }
+        Message::FinalWagerInput(..) => return Task::none(),
+        Message::KeyNext(id)
+            if id == app.host_window && app.host.screen() != Screen::FinalWagers =>
+        {
+            Command::Next
+        }
         Message::KeyNext(_) => return Task::none(), // audience has no game controls
         Message::TimerTick => {
             app.timers.tick(Instant::now());
@@ -71,7 +90,12 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::MediaAction(..) => return Task::none(),
         Message::BuzzerAction(revision, action) if revision == app.revision => {
             if let Some(buttons) = &mut app.player_buttons {
-                return buttons.action(app.host.screen(), action);
+                let screen = if app.host.uses_buttons() {
+                    Screen::Question
+                } else {
+                    Screen::FinalWagers
+                };
+                return buttons.action(screen, action);
             }
             return Task::none();
         }
@@ -131,7 +155,9 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             }
             app.timers.sync(timer_context(&app.host), Instant::now());
             app.revision = app.revision.wrapping_add(1);
-            app.media.sync(app.revision, app.host.media_ref());
+            if !matches!(command, Command::FinalJudge(..)) {
+                app.media.sync(app.revision, app.host.media_ref());
+            }
             app.error = None;
         }
         Err(error) => app.error = Some(error),
@@ -142,7 +168,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
 /// Translate only an actual visible transition; no timer action calls Host::apply.
 fn timer_context(host: &Host) -> TimerContext {
     let screen = host.screen();
-    let round = if screen == Screen::Finished {
+    let round = if screen == Screen::Finished || host.is_final_round() {
         None
     } else {
         host.current_id()
@@ -261,6 +287,9 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     let action = |command| Message::Action(app.revision, command);
     let status = match host.screen() {
         Screen::Table => "CHOOSE QUESTION",
+        Screen::FinalThemes => "FINAL THEME ELIMINATION",
+        Screen::FinalWagers => "FINAL WAGERS",
+        Screen::Question if host.is_final_round() => "FINAL QUESTION",
         Screen::Question => "QUESTION",
         Screen::Reveal => "ANSWER REVEALED",
         Screen::Finished => "GAME FINISHED",
@@ -280,7 +309,46 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     scores = scores.push(text("Players").size(20));
     for (index, name) in host.players().iter().enumerate() {
         let label = format!("{name}: {}", host.score(index).unwrap_or_default());
-        if host.players().len() > 4 && host.screen() == Screen::Question {
+        if host.is_final_round() && host.screen() == Screen::Question {
+            scores = scores.push(
+                container(text(label).size(20))
+                    .padding(6)
+                    .width(Length::Fill)
+                    .style(host_panel(gray)),
+            );
+            if let Some(player) = host.final_player(index) {
+                scores = scores.push(text(format!("Wager: {}", player.wager)).size(16));
+                for (verdict, caption, color) in [
+                    (Verdict::Correct, "Correct", Color::from_rgb8(26, 104, 50)),
+                    (
+                        Verdict::Incorrect,
+                        "Incorrect",
+                        Color::from_rgb8(132, 29, 30),
+                    ),
+                ] {
+                    let label = format!(
+                        "{} P{}{}",
+                        caption,
+                        index + 1,
+                        if player.verdict == Some(verdict) {
+                            " SET"
+                        } else {
+                            ""
+                        }
+                    );
+                    scores = scores.push(
+                        button(text(label).size(16))
+                            .padding(8)
+                            .height(44)
+                            .width(Length::Fill)
+                            .style(host_button(color))
+                            .on_press(action(Command::FinalJudge(index, verdict))),
+                    );
+                }
+            } else {
+                scores = scores.push(text("Not eligible").size(15));
+            }
+        } else if host.players().len() > 4 && host.screen() == Screen::Question {
             scores = scores.push(
                 row![
                     container(text(label).size(18))
@@ -399,10 +467,80 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             .spacing(12)
             .into()
         }
+        Screen::FinalThemes => {
+            let remaining = host.available();
+            let mut rows = Column::new().spacing(8);
+            for (index, theme) in host.round().themes.iter().enumerate() {
+                let active = remaining.iter().any(|id| id.theme == index);
+                let label = format!(
+                    "{} {}",
+                    if active { "REMOVE" } else { "REMOVED" },
+                    theme.name
+                );
+                rows = rows.push(
+                    button(text(label).size(22))
+                        .width(Length::Fill)
+                        .padding(12)
+                        .style(host_button(gray))
+                        .on_press_maybe(active.then(|| action(Command::DeleteFinalTheme(index)))),
+                );
+            }
+            column![
+                text("Remove a theme or press NEXT to remove one randomly.").size(18),
+                scrollable(rows).height(Length::Fill)
+            ]
+            .spacing(12)
+            .into()
+        }
+        Screen::FinalWagers => {
+            let theme = &host.round().themes[host.current_id().expect("final selected").theme];
+            let mut rows = Column::new().spacing(10);
+            for (index, name) in host.players().iter().enumerate() {
+                if let Some(player) = host.final_player(index) {
+                    let value = player.wager.to_string();
+                    rows = rows.push(text(format!("{name} (maximum {})", player.maximum)).size(20));
+                    rows = rows.push(
+                        row![
+                            text_input("0", &value)
+                                .on_input(move |value| Message::FinalWagerInput(
+                                    app.revision,
+                                    index,
+                                    value
+                                ))
+                                .size(20)
+                                .padding(8)
+                                .width(Length::Fill),
+                            button(text("ZERO"))
+                                .on_press(action(Command::FinalWager(index, 0)))
+                                .padding(8),
+                            button(text(format!("ALL IN P{}", index + 1)))
+                                .on_press(action(Command::FinalWager(index, player.maximum)))
+                                .padding(8),
+                        ]
+                        .spacing(8),
+                    );
+                } else {
+                    rows = rows.push(text(format!("{name}: not eligible")).size(18));
+                }
+            }
+            column![
+                text(&theme.name).size(32),
+                text("Enter hidden wagers. NEXT locks them and opens the question.").size(18),
+                scrollable(rows).height(Length::Fill)
+            ]
+            .spacing(12)
+            .into()
+        }
         Screen::Question | Screen::Reveal => {
-            let mut question =
-                column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
-                    .spacing(12);
+            let mut question = column![
+                text(if host.is_final_round() {
+                    "Final • individual wagers".into()
+                } else {
+                    format!("Value: {}", host.price().unwrap_or_default())
+                })
+                .size(20)
+            ]
+            .spacing(12);
             let caption = host.caption();
             if let Some((text_value, true)) = caption {
                 question = question.push(text(text_value).size(28));
@@ -447,7 +585,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 question = question.push(text(text_value).size(28));
             }
             if host.screen() == Screen::Question {
-                question = question.push(text("Judge a player or press NEXT to reveal.").size(18));
+                question = question.push(text(if host.is_final_round() { "Collect final answers privately. Mark every eligible player's verdict, then NEXT reveals and settles scores." } else { "Judge a player or press NEXT to reveal." }).size(18));
             }
             scrollable(question).height(Length::Fill).into()
         }
@@ -542,7 +680,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         controls = controls.push(timer_ui::controls(app));
     }
     controls = controls.push(horizontal_space());
-    if host.screen() == Screen::Reveal {
+    if host.screen() == Screen::Reveal && !host.is_final_round() {
         controls = controls.push(button_color("TABLE", Command::Table));
     }
     if host.screen() != Screen::Finished {
@@ -551,7 +689,12 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 .width((size.width * 0.38).clamp(245.0, 420.0))
                 .padding(14)
                 .style(host_button(blue))
-                .on_press(action(Command::Next)),
+                .on_press_maybe(
+                    (host.screen() != Screen::Question
+                        || !host.is_final_round()
+                        || host.final_ready())
+                    .then(|| action(Command::Next)),
+                ),
         );
     }
     let mut layout = column![top, main, controls].spacing(12).padding(12);

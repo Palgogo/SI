@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package name="Final night" version="5" id="00000000-0000-0000-0000-000000000250" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+ <rounds>
+  <round name="Warmup"><themes>
+   <theme name="Numbers"><questions>
+    <question price="100"><params><param name="question" type="content"><item>How many sides on a triangle?</item></param></params><right><answer>Three</answer></right></question>
+    <question price="200"><params><param name="question" type="content"><item>How many minutes in one hour?</item></param></params><right><answer>Sixty</answer></right></question>
+    <question price="300"><params><param name="question" type="content"><item>How many days in one week?</item></param></params><right><answer>Seven</answer></right></question>
+   </questions></theme>
+  </themes></round>
+  <round name="Final round" type="final"><themes>
+   <theme name="History"><questions>
+    <question price="0"><params><param name="question" type="content"><item>Which civilization built the Colosseum?</item></param></params><right><answer>Rome</answer></right></question>
+   </questions></theme>
+   <theme name="Nature"><questions>
+    <question price="0"><params><param name="question" type="content"><item>Which gas do trees absorb?</item></param></params><right><answer>Carbon dioxide</answer></right></question>
+   </questions></theme>
+   <theme name="Astronomy"><questions>
+    <question price="999"><params><param name="question" type="content"><item>Which planet is famous for its rings?</item></param></params><right><answer>Saturn</answer></right></question>
+    <question price="0"><params><param name="question" type="content"><item>Never play this second final question.</item></param></params><right><answer>Unused</answer></right></question>
+   </questions></theme>
+  </themes></round>
+ </rounds>
+</package>

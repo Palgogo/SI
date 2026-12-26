@@ -392,7 +392,7 @@ fn parse_info(node: Node<'_, '_>) -> Result<Info, String> {
 fn parse_round(node: Node<'_, '_>) -> Result<Round, String> {
     only_children(node, &["info", "themes"])?;
     let kind = attr(node, "type", "standart");
-    if kind != "standart" && kind != "table" {
+    if !matches!(kind.as_str(), "standart" | "table" | "final") {
         return Err(format!("round type {kind} is not supported yet"));
     }
     Ok(Round {
@@ -421,7 +421,7 @@ fn parse_theme(node: Node<'_, '_>) -> Result<Theme, String> {
 fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     only_children(node, &["info", "params", "right", "wrong"])?;
     let type_name = attr(node, "type", "");
-    if !type_name.is_empty() && type_name != "simple" {
+    if !matches!(type_name.as_str(), "" | "simple" | "stakeAll") {
         return Err(format!("question type {type_name} is not supported yet"));
     }
     let parameters = children(node, "params", "param")?

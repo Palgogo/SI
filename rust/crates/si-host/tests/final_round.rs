@@ -1,0 +1,156 @@
+use si_engine::{QuestionId, Verdict};
+use si_host::{AudienceContent, Command, Host, Screen};
+use std::io::{Cursor, Write};
+use zip::{ZipWriter, write::SimpleFileOptions};
+
+fn fixture() -> siq::Package {
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(include_bytes!("../../../fixtures/final-round/content.xml"))
+        .unwrap();
+    let mut file = zip.finish().unwrap();
+    file.set_position(0);
+    siq::load(file).unwrap()
+}
+fn to_final(scored: bool) -> Host {
+    let mut host = Host::with_players(
+        fixture(),
+        vec!["Alice".into(), "Bob".into(), "Carol".into(), "Dave".into()],
+    )
+    .unwrap();
+    for (question, verdict) in [
+        (0, Verdict::Correct),
+        (1, Verdict::Correct),
+        (2, Verdict::Incorrect),
+    ] {
+        host.apply(Command::Choose(QuestionId {
+            round: 0,
+            theme: 0,
+            question,
+        }))
+        .unwrap();
+        host.apply(if scored {
+            Command::Judge(question, verdict)
+        } else {
+            Command::Next
+        })
+        .unwrap();
+        host.apply(Command::Table).unwrap();
+    }
+    assert_eq!(host.screen(), Screen::FinalThemes);
+    assert!(matches!(
+        host.audience(),
+        AudienceContent::FinalThemes { .. }
+    ));
+    host
+}
+fn to_wagers(scored: bool) -> Host {
+    let mut host = to_final(scored);
+    host.apply(Command::DeleteFinalTheme(0)).unwrap();
+    assert!(host.apply(Command::DeleteFinalTheme(0)).is_err());
+    host.apply(Command::DeleteFinalTheme(1)).unwrap();
+    assert_eq!(host.screen(), Screen::FinalWagers);
+    assert_eq!(
+        host.audience(),
+        AudienceContent::FinalWagers { theme: "Astronomy" }
+    );
+    assert!(host.prompt().is_none());
+    assert!(host.expected_answer().is_none());
+    assert!(host.media_ref().is_none());
+    host
+}
+#[test]
+fn wagers_verdicts_hidden_until_one_atomic_reveal() {
+    let mut host = to_wagers(true);
+    assert_eq!(host.final_player(0).unwrap().maximum, 100);
+    assert_eq!(host.final_player(1).unwrap().maximum, 200);
+    assert!(host.final_player(2).is_none());
+    assert!(host.final_player(3).is_none());
+    assert!(host.apply(Command::FinalWager(0, -1)).is_err());
+    assert!(host.apply(Command::FinalWager(0, 101)).is_err());
+    assert!(host.apply(Command::FinalWager(2, 0)).is_err());
+    assert!(
+        host.apply(Command::FinalJudge(0, Verdict::Correct))
+            .is_err()
+    );
+    host.apply(Command::FinalWager(0, 100)).unwrap();
+    host.apply(Command::FinalWager(1, 125)).unwrap();
+    assert_eq!(
+        host.audience(),
+        AudienceContent::FinalWagers { theme: "Astronomy" }
+    );
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Question);
+    assert!(!host.uses_buttons());
+    assert_eq!(host.expected_answer(), Some("Saturn"));
+    assert_eq!(host.answer(), None);
+    assert_eq!(
+        host.audience(),
+        AudienceContent::Question {
+            theme: "Astronomy",
+            price: 0,
+            text: "Which planet is famous for its rings?"
+        }
+    );
+    assert!(host.apply(Command::FinalWager(0, 0)).is_err());
+    assert!(host.apply(Command::Judge(0, Verdict::Correct)).is_err());
+    assert!(host.apply(Command::Next).is_err());
+    host.apply(Command::FinalJudge(0, Verdict::Incorrect))
+        .unwrap();
+    host.apply(Command::FinalJudge(0, Verdict::Correct))
+        .unwrap();
+    assert!(
+        host.apply(Command::FinalJudge(2, Verdict::Correct))
+            .is_err()
+    );
+    assert!(host.apply(Command::Next).is_err());
+    host.apply(Command::FinalJudge(1, Verdict::Incorrect))
+        .unwrap();
+    assert!(host.final_ready());
+    assert_eq!(host.score(0), Some(100));
+    assert_eq!(host.score(1), Some(200));
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Reveal);
+    assert_eq!(host.answer(), Some("Saturn"));
+    assert_eq!(host.score(0), Some(200));
+    assert_eq!(host.score(1), Some(75));
+    assert_eq!(host.score(2), Some(-300));
+    assert_eq!(host.score(3), Some(0));
+    assert!(
+        host.apply(Command::FinalJudge(0, Verdict::Correct))
+            .is_err()
+    );
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Finished);
+    assert_eq!(host.audience(), AudienceContent::Finished);
+    assert!(host.expected_answer().is_none());
+    assert_eq!(host.score(1), Some(75));
+}
+#[test]
+fn all_nonpositive_scores_allow_unscored_final_like_offline_reference() {
+    let mut host = to_wagers(false);
+    for index in 0..4 {
+        assert!(host.final_player(index).is_none());
+    }
+    host.apply(Command::Next).unwrap();
+    assert!(host.final_ready());
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.answer(), Some("Saturn"));
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Finished);
+    for index in 0..4 {
+        assert_eq!(host.score(index), Some(0));
+    }
+}
+#[test]
+fn random_elimination_removes_exactly_one_theme_without_opening_question() {
+    let mut host = to_final(false);
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::FinalThemes);
+    assert_eq!(host.available().len(), 2);
+    assert!(host.prompt().is_none());
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::FinalWagers);
+    assert!(host.expected_answer().is_none());
+}
