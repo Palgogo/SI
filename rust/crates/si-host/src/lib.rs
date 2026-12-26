@@ -1,8 +1,12 @@
-//! Presenter for a deliberately narrow, text-only native host.
+//! Presenter for a Classic text and embedded-image native host.
 //! Every command ends at one visible state, not an intermediate engine callback.
+mod images;
+
+use iced::widget::image::Handle;
 use rand::seq::IndexedRandom;
 use si_engine::{Engine, QuestionId, ScoreBoard, Stage, Verdict};
 use siq::Package;
+use std::collections::HashMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
@@ -48,6 +52,16 @@ pub enum AudienceContent<'a> {
         price: i32,
         text: &'a str,
     },
+    ImageQuestion {
+        theme: &'a str,
+        price: i32,
+        reference: &'a str,
+    },
+    MediaQuestion {
+        theme: &'a str,
+        price: i32,
+        kind: &'a str,
+    },
     Answer {
         theme: &'a str,
         price: i32,
@@ -61,6 +75,7 @@ pub struct Host {
     pub rounds: Vec<BoardRound>,
     engine: Engine,
     scores: ScoreBoard,
+    images: HashMap<String, Handle>,
     players: Vec<String>,
     round: usize,
 }
@@ -71,6 +86,16 @@ impl Host {
     }
 
     pub fn with_players(package: Package, players: Vec<String>) -> Result<Self, String> {
+        Self::with_image_assets(package, players, HashMap::new())
+    }
+
+    /// The caller loads actual ZIP assets separately from metadata. Decode
+    /// only referenced images, upfront, before any question can be played.
+    pub fn with_image_assets(
+        package: Package,
+        players: Vec<String>,
+        assets: HashMap<String, Vec<u8>>,
+    ) -> Result<Self, String> {
         if players.is_empty()
             || players.len() > 10
             || players
@@ -109,10 +134,18 @@ impl Host {
                     .collect(),
             })
             .collect();
+        let refs: Vec<String> = package
+            .image_refs()
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        let engine = Engine::new(package)?;
+        let images = images::decode_referenced(refs, assets)?;
         let mut host = Self {
             name,
             rounds,
-            engine: Engine::new(package)?,
+            engine,
+            images,
             scores: ScoreBoard::new(players.len()),
             players,
             round: 0,
@@ -138,6 +171,14 @@ impl Host {
                 let price = self.price().expect("visible question has a price");
                 if let Some(text) = self.answer() {
                     AudienceContent::Answer { theme, price, text }
+                } else if let Some(reference) = self.image_ref() {
+                    AudienceContent::ImageQuestion {
+                        theme,
+                        price,
+                        reference,
+                    }
+                } else if let Some((kind, _)) = self.media_ref() {
+                    AudienceContent::MediaQuestion { theme, price, kind }
                 } else {
                     AudienceContent::Question {
                         theme,
@@ -169,13 +210,38 @@ impl Host {
         &self.rounds[self.round]
     }
     pub fn prompt(&self) -> Option<&str> {
-        Some(
-            &self.engine.current_question()?.parameters[0]
-                .content
-                .as_ref()?[0]
-                .value,
-        )
+        let item = self.current_item()?;
+        (item.kind == "text").then_some(item.value.as_str())
     }
+
+    fn current_item(&self) -> Option<&siq::ContentItem> {
+        self.engine
+            .current_question()?
+            .parameters
+            .first()?
+            .content
+            .as_ref()?
+            .first()
+    }
+
+    pub fn image_ref(&self) -> Option<&str> {
+        let item = self.current_item()?;
+        (item.kind == "image").then_some(item.value.as_str())
+    }
+
+    /// Internal audio/video selected for this question; never an external URL.
+    pub fn media_ref(&self) -> Option<(&str, &str)> {
+        let item = self.current_item()?;
+        (item.is_ref && matches!(item.kind.as_str(), "audio" | "video"))
+            .then_some((item.kind.as_str(), item.value.as_str()))
+    }
+
+    /// Both native windows use one predecoded handle for the current image;
+    /// no filename or network URL is ever given to the renderer.
+    pub fn current_image(&self) -> Option<&Handle> {
+        self.images.get(self.image_ref()?)
+    }
+
     pub fn price(&self) -> Option<i32> {
         self.engine.current_question().map(|q| q.price)
     }

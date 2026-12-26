@@ -1,0 +1,26 @@
+[package]
+name = "si-media"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Deliberately standalone for the opt-in native Linux playback experiment.
+# The main game workspace stays buildable without GStreamer development packages.
+[workspace]
+resolver = "3"
+
+[features]
+default = []
+native = ["dep:gstreamer"]
+
+[dependencies]
+gstreamer = { version = "0.23", optional = true }
+zip = { version = "4.6", default-features = false, features = ["deflate"] }
+percent-encoding = "2.3"
+tempfile = "3"
+
+[[bin]]
+name = "si-media-play"
+path = "src/main.rs"
+required-features = ["native"]

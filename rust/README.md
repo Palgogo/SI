@@ -189,8 +189,8 @@ xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-board-layout.py \
   ./target/release/si-host /tmp/native-board-visual
 ```
 
-Still text-only; physical projector and automatic placement, media, final/special
-rounds, timers, buzzer and setup UX are not validated or implemented here.
+The stage 4 baseline was text-only; physical projector and automatic placement,
+final/special rounds, buzzer and setup UX remain outside this slice.
 
 ### Responsive native layout and UX checks
 
@@ -215,3 +215,89 @@ residual pixels from previous questions. The opaque board background invalidates
 the full surface on each game-state revision to prevent tiny-skia ghosting. The Full HD sample comparison still checks
 30 color regions against the original. Real physical monitor/Wayland and
 projector viewing-distance tests are still needed.
+
+## Stage 5: embedded image questions (draft)
+
+The native host now also accepts a single embedded PNG/JPEG question item and
+a text answer. Host and audience board render the same predecoded image;
+the board keeps aspect ratio, scales to its available area, and shows the
+answer instead of the image on reveal. Text-only questions behave as before.
+
+The SIQ ZIP reader resolves existing internal image references with the same
+percent-decoded archive names as the metadata parser. It reads referenced
+entries only, without extraction or network requests. Missing, unsafe,
+duplicate, unsupported or corrupt assets fail explicitly. Image limits are
+12 MiB encoded per image, 64 MiB total encoded, 4096 pixels per side,
+12 megapixels per image and a 128 MiB decoded RGBA cache per pack.
+Images are decoded as still pictures; HTML, external references,
+multiple content items and special questions remain unsupported.
+
+Source tests cover a synthetic original PNG and an existing SIQ archive
+image reference. This draft intentionally has **not** been built or tested
+locally; image layout, decoding and gameplay still need verification.
+
+
+## Stage 5: native round and answer clocks (experimental)
+
+The host has independent round and answer countdowns, initially **120 minutes**
+and **30 seconds**. The round clock runs throughout the visible round and
+resets only on the next round. The answer clock starts for each selected
+question and disappears on reveal; the next question gets a fresh clock.
+These are experimental defaults, not a claim of parity with every C# timer
+mode or all SIQ question types.
+
+- **Pause clocks / Resume clocks** freezes/resumes both clocks, while the
+  game remains manually controllable. It does not pause or reject NEXT.
+- **+60s** extends the current round; **+10s** extends the currently active
+  question. Extensions also work on expired/paused clocks.
+- At zero the UI shows TIME UP, but it does not select, reveal, score, or
+  skip a question. Only the host's game controls advance the engine.
+- The player board shows a read-only answer countdown in its existing banner;
+  opening/closing the board never resets game timers.
+
+Clock logic is independent of the GUI and uses monotonic elapsed `Instant`
+values. The bounded background ticker is active only while a clock can count
+down; a delayed/coalesced GUI tick does not cause accumulated drift. Source
+tests cover expiry, pause/resume, extensions, stale ticks and round/question
+transitions without sleeping. This draft was deliberately not built or tested
+during parallel implementation; run those tests and repeat the native visual
+suite before merging. Buzzer-specific thinking time, per-question configurable
+defaults, media/timer coupling and automatic timeout game rules remain
+future work.
+
+
+## Stage 6: integrated local audio/video (draft)
+
+Text, images, independent clocks and internal SIQ audio/video now share the same
+host state machine. This optional native playback path uses the isolated
+GStreamer helper rather than adding system libraries to the default locked host
+workspace. Build and install the helper dependencies as documented in
+[native-media/README.md](native-media/README.md):
+
+```sh
+# from rust/
+cargo build --manifest-path native-media/Cargo.toml --features native --bin si-media-play
+SI_MEDIA_PLAYER="$PWD/native-media/target/debug/si-media-play" \
+  cargo run --locked -p si-host -- /path/to/pack.siq "Player 1" "Player 2"
+```
+
+Classic single-item internal audio (screen/background) and video (screen)
+questions with a text answer are supported by the presenter. On selection of a
+media question the host automatically starts the helper, with no additional click.
+Host controls send Play, Pause, Stop and relative seeks ±10 seconds; use NEXT or
+judge to reveal immediately. On reveal/table/exit the old child receives stdin EOF;
+it has up to 750 ms for cleanup before termination. The worker keeps at most one
+child and a bounded command mailbox; the GUI never waits on decode or seek. Helper
+errors are visible in the host status or terminal. The selected asset only is
+extracted into the helper's private temporary directory; forced termination may
+leave that directory behind. With no helper configured the host continues with a
+clear disabled status and manual gameplay controls.
+
+Audio plays through the system output and video opens in a **separate native
+GStreamer window**, not inside the audience board or automatically on a projector.
+The board displays the question type and its countdown; EOS and clock expiration
+do not advance gameplay. Embedded video frames, automatic output placement,
+media/timer synchronization, multiple content items and special questions remain
+future work. The previous separate native-media crate lockfile was not generated;
+the main workspace retains the image PR's lockfile. No builds, tests, screenshot
+runs or real playback have been performed on this integration draft.

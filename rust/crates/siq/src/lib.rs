@@ -4,13 +4,15 @@ use roxmltree::{Document, Node};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::{
-    collections::HashSet,
-    io::{Read, Seek},
+    collections::{BTreeSet, HashMap, HashSet},
+    io::{Read, Seek, SeekFrom},
 };
 use zip::ZipArchive;
 
 const MAX_XML_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_ENTRIES: usize = 4096;
+const MAX_IMAGE_BYTES: u64 = 12 * 1024 * 1024;
+const MAX_IMAGE_TOTAL_BYTES: u64 = 64 * 1024 * 1024;
 const NS: &str = "https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd";
 
 #[derive(Debug, Serialize, Default)]
@@ -108,13 +110,7 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
         let file = archive
             .by_index(index)
             .map_err(|e| format!("ZIP entry: {e}"))?;
-        let name = percent_decode_str(file.name())
-            .decode_utf8()
-            .map_err(|e| format!("invalid ZIP filename: {e}"))?
-            .into_owned();
-        if file.enclosed_name().is_none() || !safe_path(&name) {
-            return Err(format!("unsafe ZIP path: {name}"));
-        }
+        let name = canonical_entry(&file)?;
         // Reject both raw and percent-decoded name collisions.
         if !names.insert(name.clone()) {
             return Err(format!("duplicate ZIP path: {name}"));
@@ -190,6 +186,77 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
         rounds,
         media,
     })
+}
+
+/// Internal image names use the very same canonicalization as the metadata
+/// reader: percent-decode ZIP entry names once, never percent-decode XML refs.
+fn canonical_entry(file: &zip::read::ZipFile<'_, impl Read>) -> Result<String, String> {
+    let name = percent_decode_str(file.name())
+        .decode_utf8()
+        .map_err(|e| format!("invalid ZIP filename: {e}"))?
+        .into_owned();
+    if file.enclosed_name().is_none() || !safe_path(&name) {
+        return Err(format!("unsafe ZIP path: {name}"));
+    }
+    Ok(name)
+}
+
+/// Read only referenced image entries from the already parsed package's ZIP.
+/// A caller may use the metadata-only reader independently; this operation
+/// refuses missing images rather than filling gaps or touching the filesystem.
+/// Both entry count and actual decompressed bytes are bounded.
+pub fn read_image_assets(
+    mut reader: impl Read + Seek,
+    package: &Package,
+) -> Result<HashMap<String, Vec<u8>>, String> {
+    let wanted = package.image_refs();
+    if wanted.iter().any(|name| !safe_path(name)) {
+        return Err("unsafe image reference".into());
+    }
+    reader
+        .seek(SeekFrom::Start(0))
+        .map_err(|e| format!("seek SIQ: {e}"))?;
+    let mut archive = ZipArchive::new(reader).map_err(|e| format!("invalid SIQ ZIP: {e}"))?;
+    if archive.len() > MAX_ENTRIES {
+        return Err("too many entries in SIQ archive".into());
+    }
+    let mut names = HashSet::new();
+    let mut images = HashMap::new();
+    let mut remaining = MAX_IMAGE_TOTAL_BYTES;
+    for index in 0..archive.len() {
+        let file = archive
+            .by_index(index)
+            .map_err(|e| format!("ZIP entry: {e}"))?;
+        let name = canonical_entry(&file)?;
+        if !names.insert(name.clone()) {
+            return Err(format!("duplicate ZIP path: {name}"));
+        }
+        let Some(reference) = name.strip_prefix("Images/") else {
+            continue;
+        };
+        if file.is_dir() || !wanted.contains(reference) {
+            continue;
+        }
+        let limit = MAX_IMAGE_BYTES.min(remaining);
+        if file.size() > limit {
+            return Err(format!("image {reference} exceeds SIQ image byte budget"));
+        }
+        let mut bytes = Vec::new();
+        file.take(limit + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("read image {reference}: {e}"))?;
+        if bytes.len() as u64 > limit {
+            return Err(format!("image {reference} exceeds SIQ image byte budget"));
+        }
+        remaining -= bytes.len() as u64;
+        images.insert(reference.to_owned(), bytes);
+    }
+    for reference in wanted {
+        if !images.contains_key(reference) {
+            return Err(format!("missing internal image Images/{reference}"));
+        }
+    }
+    Ok(images)
 }
 
 fn safe_path(name: &str) -> bool {
@@ -428,6 +495,20 @@ fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
 }
 
 impl Package {
+    /// Unique internal image references, excluding unrelated archive entries.
+    pub fn image_refs(&self) -> BTreeSet<&str> {
+        self.rounds
+            .iter()
+            .flat_map(|round| &round.themes)
+            .flat_map(|theme| &theme.questions)
+            .flat_map(|question| &question.parameters)
+            .filter_map(|parameter| parameter.content.as_ref())
+            .flatten()
+            .filter(|item| item.kind == "image" && item.is_ref)
+            .map(|item| item.value.as_str())
+            .collect()
+    }
+
     /// Canonical C# PackageModelDump lines for the supported v5 subset.
     pub fn model_trace(&self) -> String {
         let mut lines = Vec::new();

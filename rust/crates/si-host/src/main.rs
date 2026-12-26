@@ -1,7 +1,10 @@
 mod board;
+mod media;
+mod timer_ui;
+mod timers;
 
 use iced::widget::{
-    Column, Row, button, column, container, horizontal_space, responsive, row, scrollable, text,
+    Column, Row, button, column, container, horizontal_space, image, responsive, row, scrollable, text,
 };
 use iced::{
     Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
@@ -9,9 +12,14 @@ use iced::{
 use si_engine::Verdict;
 use si_host::{Command, Host, Screen};
 use std::fs::File;
+use std::time::{Duration, Instant};
+use media::{MediaCommand, MediaController};
+use timers::{GameTimers, TimerCommand, TimerContext};
 
 struct App {
     host: Host,
+    timers: GameTimers,
+    media: MediaController,
     error: Option<String>,
     revision: u64,
     host_window: window::Id,
@@ -23,6 +31,9 @@ struct App {
 enum Message {
     Action(u64, Command),
     KeyNext(window::Id),
+    TimerTick,
+    TimerAction(u64, TimerCommand),
+    MediaAction(u64, MediaCommand),
     ToggleBoard,
     Fullscreen(window::Id),
     CloseRequested(window::Id),
@@ -35,6 +46,20 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::Action(..) => return Task::none(),
         Message::KeyNext(id) if id == app.host_window => Command::Next,
         Message::KeyNext(_) => return Task::none(), // audience has no game controls
+        Message::TimerTick => {
+            app.timers.tick(Instant::now());
+            return Task::none();
+        }
+        Message::TimerAction(revision, command) if revision == app.revision => {
+            app.timers.apply(command, Instant::now());
+            return Task::none();
+        }
+        Message::TimerAction(..) => return Task::none(),
+        Message::MediaAction(revision, command) if revision == app.revision && app.host.screen() == Screen::Question => {
+            app.media.command(command);
+            return Task::none();
+        }
+        Message::MediaAction(..) => return Task::none(),
         Message::ToggleBoard => {
             if let Some(id) = app.board_window.take() {
                 app.board_fullscreen = false;
@@ -77,7 +102,10 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
     };
     match app.host.apply(command) {
         Ok(()) => {
+            app.timers.sync(timer_context(&app.host), Instant::now());
             app.revision = app.revision.wrapping_add(1);
+            let media = if app.host.screen() == Screen::Question { app.host.media_ref() } else { None };
+            app.media.sync(app.revision, media);
             app.error = None;
         }
         Err(error) => app.error = Some(error),
@@ -85,8 +113,50 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
     Task::none()
 }
 
-fn subscription(_: &App) -> Subscription<Message> {
+/// Translate only an actual visible transition; no timer action calls Host::apply.
+fn timer_context(host: &Host) -> TimerContext {
+    let screen = host.screen();
+    let round = if screen == Screen::Finished {
+        None
+    } else {
+        host.current_id()
+            .or_else(|| host.available().first().copied())
+            .map(|id| id.round)
+    };
+    let answering = if screen == Screen::Question {
+        host.current_id()
+    } else {
+        None
+    };
+    TimerContext { round, answering }
+}
+
+/// Bound the message queue and release the worker when the subscription drops.
+/// Sleeping never occupies Iced's event-loop or executor thread.
+fn timer_stream() -> impl iced::futures::Stream<Item = Message> {
+    let (mut sender, receiver) = iced::futures::channel::mpsc::channel(1);
+    let _ = std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(Duration::from_millis(250));
+            if let Err(error) = sender.try_send(Message::TimerTick)
+                && error.is_disconnected()
+            {
+                break;
+            }
+            // A full queue is harmless: the next delivered tick uses Instant::now.
+        }
+    });
+    receiver
+}
+
+fn subscription(app: &App) -> Subscription<Message> {
+    let ticker = if app.timers.is_ticking() || app.media.active() {
+        Subscription::run(timer_stream)
+    } else {
+        Subscription::none()
+    };
     Subscription::batch([
+        ticker,
         window::close_requests().map(Message::CloseRequested),
         iced::event::listen_with(|event, _, id| {
             if let Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) = event
@@ -114,7 +184,10 @@ fn title(app: &App, id: window::Id) -> String {
 
 fn view(app: &App, id: window::Id) -> Element<'_, Message> {
     if Some(id) == app.board_window {
-        responsive(move |size| board::view(&app.host, size, app.revision)).into()
+        responsive(move |size| {
+            board::view(&app.host, size, app.revision, app.timers.snapshot())
+        })
+        .into()
     } else {
         responsive(move |size| view_host(app, size)).into()
     }
@@ -242,7 +315,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 .max()
                 .unwrap_or(1)
                 .max(1);
-            let height = ((size.height - 300.0) / host.round().themes.len().max(1) as f32)
+            let height = ((size.height - 330.0) / host.round().themes.len().max(1) as f32)
                 .clamp(48.0, 132.0);
             let mut rows = Column::new().spacing(4);
             for theme in &host.round().themes {
@@ -293,11 +366,34 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             .into()
         }
         Screen::Question | Screen::Reveal => {
-            let mut question = column![
-                text(format!("Value: {}", host.price().unwrap_or_default())).size(20),
-                text(host.prompt().unwrap_or_default()).size(36)
-            ]
-            .spacing(20);
+            let mut question =
+                column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
+                    .spacing(20);
+            if let Some(handle) = host.current_image() {
+                // In a vertical scrollable, use a finite height so the preview
+                // remains usable with the answer and score controls after reveal.
+                question = question.push(
+                    image(handle.clone())
+                        .width(Length::Fill)
+                        .height((size.height * 0.48).clamp(180.0, 420.0))
+                        .content_fit(iced::ContentFit::Contain),
+                );
+            } else if let Some((kind, _)) = host.media_ref() {
+                question = question.push(text(format!("{kind} question")).size(32));
+                if host.screen() == Screen::Question {
+                    let media_action = |command| Message::MediaAction(app.revision, command);
+                    question = question.push(row![
+                        button(text("−10s")).on_press(media_action(MediaCommand::Back)),
+                        button(text("Play")).on_press(media_action(MediaCommand::Play)),
+                        button(text("Pause")).on_press(media_action(MediaCommand::Pause)),
+                        button(text("Stop")).on_press(media_action(MediaCommand::Stop)),
+                        button(text("+10s")).on_press(media_action(MediaCommand::Forward)),
+                    ].spacing(6));
+                    question = question.push(text(app.media.status()).size(16));
+                }
+            } else {
+                question = question.push(text(host.prompt().unwrap_or_default()).size(36));
+            }
             if let Some(answer) = host.answer() {
                 question = question.push(
                     container(
@@ -369,7 +465,11 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     ]
     .spacing(12)
     .height(Length::Fill);
-    let mut controls = Row::new().spacing(10).push(horizontal_space());
+    let mut controls = Row::new().spacing(10).align_y(iced::Alignment::Center);
+    if host.screen() != Screen::Finished {
+        controls = controls.push(timer_ui::controls(app));
+    }
+    controls = controls.push(horizontal_space());
     if host.screen() == Screen::Reveal {
         controls = controls.push(button_color("TABLE", Command::Table));
     }
@@ -397,20 +497,23 @@ fn run() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
     let path = args
         .next()
-        .ok_or("Usage: si-host <text-only.siq> [player-name ...]")?;
+        .ok_or("Usage: si-host <pack.siq> [player-name ...]")?;
     let players = args
         .map(|name| {
             name.into_string()
                 .map_err(|_| "player names must be valid UTF-8".to_owned())
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let file = File::open(path).map_err(|error| format!("open pack: {error}"))?;
-    let package = siq::load(file)?;
-    let host = if players.is_empty() {
-        Host::new(package)?
+    let path = std::path::PathBuf::from(path);
+    let mut file = File::open(&path).map_err(|error| format!("open pack: {error}"))?;
+    let package = siq::load(&mut file)?;
+    let assets = siq::read_image_assets(file, &package)?;
+    let players = if players.is_empty() {
+        vec!["Player 1".into(), "Player 2".into()]
     } else {
-        Host::with_players(package, players)?
+        players
     };
+    let host = Host::with_image_assets(package, players, assets)?;
     iced::daemon(title, update, view)
         .theme(|_, _| Theme::Dark)
         .default_font(Font::with_name("DejaVu Sans"))
@@ -420,6 +523,8 @@ fn run() -> Result<(), String> {
         )
         .subscription(subscription)
         .run_with(move || {
+            let timers = GameTimers::new(timer_context(&host), Instant::now());
+            let media = MediaController::new(path, std::env::var_os("SI_MEDIA_PLAYER"));
             let host_size = Size::new(1000.0, 720.0);
             let (host_window, task) = window::open(window::Settings {
                 size: host_size,
@@ -430,6 +535,8 @@ fn run() -> Result<(), String> {
             (
                 App {
                     host,
+                    timers,
+                    media,
                     error: None,
                     revision: 0,
                     host_window,
@@ -467,8 +574,12 @@ mod tests {
             .unwrap();
         let mut pack = zip.finish().unwrap();
         pack.set_position(0);
+        let host = Host::new(siq::load(pack).unwrap()).unwrap();
+        let timers = GameTimers::new(timer_context(&host), Instant::now());
         let mut app = App {
-            host: Host::new(siq::load(pack).unwrap()).unwrap(),
+            host,
+            timers,
+            media: MediaController::default(),
             error: None,
             revision: 0,
             host_window: window::Id::unique(),
@@ -483,6 +594,26 @@ mod tests {
         assert_eq!(app.host.screen(), Screen::Question);
         assert_eq!(app.host.current_id(), current);
         assert_eq!(app.host.answer(), None);
+        // Add/pause controls and even an elapsed answer timer never apply engine commands.
+        let revision = app.revision;
+        let _ = update(
+            &mut app,
+            Message::TimerAction(revision, TimerCommand::TogglePause),
+        );
+        assert!(app.timers.snapshot().paused);
+        let _ = update(
+            &mut app,
+            Message::TimerAction(revision, TimerCommand::AddAnswerTime),
+        );
+        assert_eq!(app.host.current_id(), current);
+        assert_eq!(app.host.screen(), Screen::Question);
+        let _ = update(
+            &mut app,
+            Message::TimerAction(revision, TimerCommand::TogglePause),
+        );
+        app.timers.tick(Instant::now() + Duration::from_secs(60));
+        assert_eq!(app.timers.snapshot().answer, Some(Duration::ZERO));
+        assert_eq!(app.host.screen(), Screen::Question);
         let board_id = app.board_window.unwrap();
         let _ = update(&mut app, Message::KeyNext(board_id));
         assert_eq!(app.host.screen(), Screen::Question);
