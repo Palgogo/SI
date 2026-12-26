@@ -3,6 +3,7 @@
 import csv
 import io
 import os
+import re
 from pathlib import Path
 import subprocess as sp
 import sys
@@ -56,7 +57,10 @@ def frame(window,name,required=(),prices=(),forbidden=(),forbidden_prices=()):
         result=sp.run(["tesseract","stdin","stdout","-l","eng","--psm","11","tsv"],input=mask,stdout=sp.PIPE,stderr=sp.PIPE,check=True,timeout=15)
         words=[r for r in csv.DictReader(io.StringIO(result.stdout.decode()),delimiter="\t") if r.get("text","").strip()]
         seen=norm(" ".join(r["text"] for r in words))
-        tokens={r["text"] for r in words}
+        # OCR occasionally attaches border specks (e.g. =888 or 777°)
+        # to a complete numeric token. Strip only non-alphanumeric edges;
+        # never concatenate split digits or accept a substring.
+        tokens={re.sub(r"^[^\w]+|[^\w]+$","",r["text"]) for r in words}
         if (all(norm(x) in seen for x in required)
             and all(str(p) in tokens for p in prices)
             and not any(norm(x) in seen for x in forbidden)
@@ -68,8 +72,12 @@ def frame(window,name,required=(),prices=(),forbidden=(),forbidden_prices=()):
     raise AssertionError((name, required, prices, forbidden, forbidden_prices, seen, sorted(tokens)))
 
 def click(window,words,label):
-    word=next((r for r in words if r["text"].casefold()==label.casefold()),None)
-    assert word, f"no actual OCR control {label}"
+    candidates=[r for r in words if norm(r["text"])==norm(label)]
+    if label.upper() in {"NEXT","TABLE"}:
+        g=geometry(window)
+        candidates=[r for r in candidates if int(r["top"])+int(r["height"])//2 >= g["HEIGHT"]*.80 and int(r["left"])+int(r["width"])//2 >= g["WIDTH"]*.50]
+    assert candidates, f"no actual OCR control {label}"
+    word=max(candidates,key=lambda r:int(r["top"])) if label.upper() in {"NEXT","TABLE"} else candidates[0]
     x=int(word["left"])+int(word["width"])//2
     y=int(word["top"])+int(word["height"])//2
     cmd("xdotool","windowfocus",window,"mousemove","--window",window,str(x),str(y),"click","1")
