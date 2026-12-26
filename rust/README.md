@@ -215,3 +215,32 @@ residual pixels from previous questions. The opaque board background invalidates
 the full surface on each game-state revision to prevent tiny-skia ghosting. The Full HD sample comparison still checks
 30 color regions against the original. Real physical monitor/Wayland and
 projector viewing-distance tests are still needed.
+
+
+## Stage 5: native round and answer clocks (experimental)
+
+The host has independent round and answer countdowns, initially **120 minutes**
+and **30 seconds**. The round clock runs throughout the visible round and
+resets only on the next round. The answer clock starts for each selected
+question and disappears on reveal; the next question gets a fresh clock.
+These are experimental defaults, not a claim of parity with every C# timer
+mode or all SIQ question types.
+
+- **Pause clocks / Resume clocks** freezes/resumes both clocks, while the
+  game remains manually controllable. It does not pause or reject NEXT.
+- **+60s** extends the current round; **+10s** extends the currently active
+  question. Extensions also work on expired/paused clocks.
+- At zero the UI shows TIME UP, but it does not select, reveal, score, or
+  skip a question. Only the host's game controls advance the engine.
+- The player board shows a read-only answer countdown in its existing banner;
+  opening/closing the board never resets game timers.
+
+Clock logic is independent of the GUI and uses monotonic elapsed `Instant`
+values. The bounded background ticker is active only while a clock can count
+down; a delayed/coalesced GUI tick does not cause accumulated drift. Source
+tests cover expiry, pause/resume, extensions, stale ticks and round/question
+transitions without sleeping. This draft was deliberately not built or tested
+during parallel implementation; run those tests and repeat the native visual
+suite before merging. Buzzer-specific thinking time, per-question configurable
+defaults, real media synchronization and automatic timeout game rules remain
+future work.
