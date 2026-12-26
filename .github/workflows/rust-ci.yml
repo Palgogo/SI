@@ -51,7 +51,15 @@ jobs:
           ./target/release/siq-model "$RUNNER_TEMP/minimal-text.siq" > "$RUNNER_TEMP/minimal-text.model.jsonl"
           ./target/release/si-trace compare fixtures/reference/minimal-text.model.jsonl "$RUNNER_TEMP/minimal-text.model.jsonl"
 
-      - name: Synthetic SIQ and actual model artifacts
+      - name: Smoke-test Classic gameplay
+        run: |
+          ./target/release/si-engine "$RUNNER_TEMP/minimal-text.siq" > "$RUNNER_TEMP/minimal-text.rust.Classic.jsonl"
+          ./target/release/si-trace compare fixtures/reference/minimal-text.Classic.jsonl "$RUNNER_TEMP/minimal-text.rust.Classic.jsonl"
+          if ./target/release/si-engine ../test/Common/SIPackages.Tests/test.siq; then
+            echo "Media gameplay unexpectedly accepted"
+            exit 1
+          fi
+      - name: Synthetic SIQ, model and gameplay artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -60,4 +68,6 @@ jobs:
             ${{ runner.temp }}/minimal-text.siq
             ${{ runner.temp }}/minimal-text.model.jsonl
             ${{ runner.temp }}/actual.model.jsonl
+            ${{ runner.temp }}/minimal-text.rust.Classic.jsonl
+            rust/fixtures/reference/minimal-text.Classic.jsonl
           if-no-files-found: ignore
