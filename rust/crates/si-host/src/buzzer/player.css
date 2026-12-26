@@ -1,0 +1,12 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101927; color: #f0f5ff; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+main { width: min(100%, 480px); text-align: center; display: grid; gap: 12px; }
+.eyebrow { color: #a4bbdb; letter-spacing: .15em; font-weight: 700; font-size: .75rem; }
+h1 { overflow-wrap: anywhere; font-size: clamp(1.6rem, 7vw, 2.5rem); margin: 0; }
+#status { min-height: 3em; font-size: 1.15rem; overflow-wrap: anywhere; }
+button { width: 100%; min-height: 140px; min-height: min(44vh, 280px); border: 2px solid #6be4bf; border-radius: 24px; background: #32d196; color: #042518; font-weight: 900; font-size: clamp(2.2rem, 12vw, 4rem); letter-spacing: .04em; touch-action: manipulation; cursor: pointer; }
+button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+button:active:not(:disabled) { background: #1cae79; }
+button:disabled { background: #273448; border-color: #44566f; color: #aebdd2; cursor: default; }
+.hint { color: #a4bbdb; line-height: 1.5; font-size: .9rem; }

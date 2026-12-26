@@ -2,7 +2,8 @@
 //! Palette/geometry based on docs/linux/screenshots/board-table.png and board-video.png:
 //! navy backdrop, cards across the top, 40/60 theme/value grid, white type.
 use crate::Message;
-use iced::widget::{Column, Row, column, container, text};
+use crate::timers::{TimerSnapshot, countdown_label};
+use iced::widget::{Column, Row, column, container, image, row, text};
 use iced::{Border, Color, Element, Font, Length, Size, Theme, alignment, font};
 use si_host::{AudienceContent, Host};
 
@@ -118,7 +119,12 @@ fn centered<'a>(label: impl Into<String>, size: f32) -> iced::widget::Text<'a> {
         .align_x(alignment::Horizontal::Center)
 }
 
-pub fn view(host: &Host, size: Size, revision: u64) -> Element<'_, Message> {
+pub fn view(
+    host: &Host,
+    size: Size,
+    revision: u64,
+    clocks: TimerSnapshot,
+) -> Element<'_, Message> {
     // Tiny-skia's incremental damage can leave pixels from a long question
     // when the next value is shorter. Changing the opaque full-size background
     // by one blue-channel unit invalidates the entire board on a game action.
@@ -239,6 +245,29 @@ pub fn view(host: &Host, size: Size, revision: u64) -> Element<'_, Message> {
             format!("{theme}, {price}"),
             content(text, size, metrics.large, repaint_back),
         ),
+        AudienceContent::ImageQuestion { theme, price, .. } => (
+            format!("{theme}, {price}"),
+            container(
+                image(host.current_image().expect("validated image").clone())
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .content_fit(iced::ContentFit::Contain),
+            )
+            .center_x(Length::Fill)
+            .center_y(Length::Fill)
+            .padding((size.width * 0.025).max(8.0))
+            .style(panel(
+                repaint_back,
+                WHITE,
+                3.0,
+                (size.width / 240.0).clamp(3.0, 8.0),
+            ))
+            .into(),
+        ),
+        AudienceContent::MediaQuestion { theme, price, kind } => (
+            format!("{theme}, {price}"),
+            content(if kind == "audio" { "Audio question" } else { "Video question • separate playback window" }, size, metrics.large, repaint_back),
+        ),
         AudienceContent::Answer { theme, price, text } => (
             format!("{theme}, {price} • Answer"),
             content(text, size, metrics.large, repaint_back),
@@ -248,9 +277,58 @@ pub fn view(host: &Host, size: Size, revision: u64) -> Element<'_, Message> {
             content("Final scores", size, metrics.large, repaint_back),
         ),
     };
-    let banner = container(centered(heading, (metrics.banner * 0.61).max(12.0)))
-        .center_x(Length::Fill)
-        .center_y(metrics.banner)
+    let caption_size = (metrics.banner * 0.61).max(12.0);
+    // Keep the content/title centered. The answer countdown is a read-only
+    // chip in the existing banner and never consumes space from the question.
+    let caption: Element<'_, Message> = if let Some(remaining) = clocks.answer {
+        let side = (size.width * 0.25).clamp(116.0, 240.0);
+        let heading_width = (size.width - 2.0 * side).max(96.0);
+        let heading = short_label(&heading, heading_width);
+        let label = if remaining.is_zero() {
+            "TIME UP".to_owned()
+        } else {
+            format!(
+                "{} {}",
+                if clocks.paused { "PAUSED" } else { "TIME" },
+                countdown_label(Some(remaining)),
+            )
+        };
+        let accent = if clocks.paused || remaining.is_zero() {
+            Color::from_rgb8(255, 181, 82)
+        } else {
+            WHITE
+        };
+        // Refresh the small opaque chip when its digits change, not the board body.
+        let chip = Color::from_rgb8(7, 10, 34 + (clocks.paint_epoch % 2) as u8);
+        row![
+            container(text("")).width(side),
+            container(centered(
+                &heading,
+                fit_label(&heading, caption_size, heading_width),
+            ))
+            .center_x(Length::Fill)
+            .center_y(Length::Fill),
+            container(
+                centered(&label, fit_label(&label, caption_size, side - 6.0))
+                    .color(accent),
+            )
+            .width(side)
+            .center_x(side)
+            .center_y(Length::Fill)
+            .style(panel(chip, chip, 0.0, 0.0)),
+        ]
+        .height(metrics.banner)
+        .width(Length::Fill)
+        .into()
+    } else {
+        container(centered(heading, caption_size))
+            .center_x(Length::Fill)
+            .center_y(metrics.banner)
+            .into()
+    };
+    let banner = container(caption)
+        .width(Length::Fill)
+        .height(metrics.banner)
         .style(panel(BANNER, BANNER, 0.0, 0.0));
     container(
         column![scores, banner, body]
