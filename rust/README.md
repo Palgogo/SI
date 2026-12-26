@@ -301,3 +301,43 @@ media/timer synchronization, multiple content items and special questions remain
 future work. The previous separate native-media crate lockfile was not generated;
 the main workspace retains the image PR's lockfile. No builds, tests, screenshot
 runs or real playback have been performed on this integration draft.
+
+
+## Stage 7: opt-in native LAN player buttons (draft)
+
+Launch without flags for the existing offline-only behavior. Enable player
+buttons explicitly **before** the pack argument:
+
+```sh
+# Local-only rehearsal: host and browsers on the same computer, automatic port.
+cargo run --locked -p si-host -- --buzzer /path/to/pack.siq "Alice" "Bob"
+
+# Trusted LAN: replace with the host's actual private interface address.
+cargo run --locked -p si-host -- --buzzer-bind 192.168.1.23:8088 /path/to/pack.siq "Alice" "Bob"
+```
+
+Choose **PLAYER LINKS** in the host's scrollable player panel, select each
+player and copy their individual link. Share it privately with that player;
+never present it on the audience screen. They can open the link in a phone
+browser on the same trusted local network. For local-only mode the loopback
+address is usable only on the host computer.
+
+During a question, **OPEN BUTTONS** explicitly opens a fresh answer
+opportunity. This is separate from the media/clock controls: the host may
+open buttons while media is playing if they are ready to accept answers.
+The first valid press wins the epoch and closes further presses; the winner
+appears in the host question heading on the next bounded 250ms tick, even
+when the clocks are paused. Close/reopen manually if another opportunity is
+needed. The game still uses the existing manual judge and NEXT controls.
+Reveal closes buttons, a new question/table resets the epoch, and finishing
+the game or closing the host stops the listener. Closing the audience window
+does not stop the listener. The board remains read-only and receives no tokens.
+
+This is local plain HTTP, not an internet service: the server rejects
+wildcard/public binds, requires a deliberate specific private interface, and
+has a bounded listener and per-player secret capability. Do not expose it
+through forwarding, tunnels, or untrusted Wi-Fi. An actual physical phone
+rehearsal, build/tests, browser and visual checks are deferred. The source
+tests cover first-winner concurrency, stale/duplicate capability presses,
+request validation, CLI options and the host's non-advancing buzzer behavior.
+Detailed API and security notes: [buzzer README](crates/si-host/src/buzzer/README.md).

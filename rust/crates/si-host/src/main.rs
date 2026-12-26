@@ -1,4 +1,5 @@
 mod board;
+mod buzzer_ui;
 mod media;
 mod timer_ui;
 mod timers;
@@ -20,6 +21,7 @@ struct App {
     host: Host,
     timers: GameTimers,
     media: MediaController,
+    player_buttons: Option<buzzer_ui::PlayerButtons>,
     error: Option<String>,
     revision: u64,
     host_window: window::Id,
@@ -34,6 +36,7 @@ enum Message {
     TimerTick,
     TimerAction(u64, TimerCommand),
     MediaAction(u64, MediaCommand),
+    BuzzerAction(u64, buzzer_ui::Action),
     ToggleBoard,
     Fullscreen(window::Id),
     CloseRequested(window::Id),
@@ -48,6 +51,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::KeyNext(_) => return Task::none(), // audience has no game controls
         Message::TimerTick => {
             app.timers.tick(Instant::now());
+            if let Some(buttons) = &mut app.player_buttons { buttons.poll(); }
             return Task::none();
         }
         Message::TimerAction(revision, command) if revision == app.revision => {
@@ -60,6 +64,13 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             return Task::none();
         }
         Message::MediaAction(..) => return Task::none(),
+        Message::BuzzerAction(revision, action) if revision == app.revision => {
+            if let Some(buttons) = &mut app.player_buttons {
+                return buttons.action(app.host.screen(), action);
+            }
+            return Task::none();
+        }
+        Message::BuzzerAction(..) => return Task::none(),
         Message::ToggleBoard => {
             if let Some(id) = app.board_window.take() {
                 app.board_fullscreen = false;
@@ -91,7 +102,10 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             );
         }
         Message::Fullscreen(_) => return Task::none(),
-        Message::CloseRequested(id) if id == app.host_window => return iced::exit(),
+        Message::CloseRequested(id) if id == app.host_window => {
+            drop(app.player_buttons.take());
+            return iced::exit();
+        }
         Message::CloseRequested(id) if Some(id) == app.board_window => {
             app.board_window = None;
             app.board_fullscreen = false;
@@ -100,8 +114,14 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::CloseRequested(_) => return Task::none(),
         Message::Opened => return Task::none(),
     };
+    let old_screen = app.host.screen();
+    let old_id = app.host.current_id();
     match app.host.apply(command) {
         Ok(()) => {
+            if let Some(buttons) = &mut app.player_buttons {
+                buttons.after_command(old_screen, old_id, &app.host, command);
+            }
+            if app.host.screen() == Screen::Finished { drop(app.player_buttons.take()); }
             app.timers.sync(timer_context(&app.host), Instant::now());
             app.revision = app.revision.wrapping_add(1);
             let media = if app.host.screen() == Screen::Question { app.host.media_ref() } else { None };
@@ -150,7 +170,7 @@ fn timer_stream() -> impl iced::futures::Stream<Item = Message> {
 }
 
 fn subscription(app: &App) -> Subscription<Message> {
-    let ticker = if app.timers.is_ticking() || app.media.active() {
+    let ticker = if app.timers.is_ticking() || app.media.active() || app.player_buttons.as_ref().is_some_and(buzzer_ui::PlayerButtons::active) {
         Subscription::run(timer_stream)
     } else {
         Subscription::none()
@@ -243,7 +263,11 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             .style(host_button(gray))
             .on_press(action(command))
     };
-    let mut scores = Column::new().spacing(6).push(text("Players").size(20));
+    let mut scores = Column::new().spacing(6);
+    if let Some(buttons) = &app.player_buttons {
+        scores = scores.push(buttons.controls(app));
+    }
+    scores = scores.push(text("Players").size(20));
     for (index, name) in host.players().iter().enumerate() {
         let label = format!("{name}: {}", host.score(index).unwrap_or_default());
         if host.players().len() > 4 && host.screen() == Screen::Question {
@@ -445,20 +469,17 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     ]
     .spacing(12)
     .align_y(iced::Alignment::Center);
+    let mut center = column![
+        text(if host.screen() == Screen::Finished { "" } else { &host.round().name }).size(20),
+        text(status).size(28),
+    ].spacing(12);
+    if let Some(buttons) = &app.player_buttons {
+        center = center.push(text(buttons.label()).size(20));
+    }
+    let center = center.push(container(content).width(Length::Fill).height(Length::Fill))
+        .width(Length::FillPortion(7)).height(Length::Fill);
     let main = row![
-        column![
-            text(if host.screen() == Screen::Finished {
-                ""
-            } else {
-                &host.round().name
-            })
-            .size(20),
-            text(status).size(28),
-            container(content).width(Length::Fill).height(Length::Fill),
-        ]
-        .spacing(12)
-        .width(Length::FillPortion(7))
-        .height(Length::Fill),
+        center,
         scrollable(scores)
             .width(Length::FillPortion(3))
             .height(Length::Fill),
@@ -494,17 +515,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
 }
 
 fn run() -> Result<(), String> {
-    let mut args = std::env::args_os().skip(1);
-    let path = args
-        .next()
-        .ok_or("Usage: si-host <pack.siq> [player-name ...]")?;
-    let players = args
-        .map(|name| {
-            name.into_string()
-                .map_err(|_| "player names must be valid UTF-8".to_owned())
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let path = std::path::PathBuf::from(path);
+    let (buzzer_address, path, players) = buzzer_ui::parse_args(std::env::args_os().skip(1))?;
     let mut file = File::open(&path).map_err(|error| format!("open pack: {error}"))?;
     let package = siq::load(&mut file)?;
     let assets = siq::read_image_assets(file, &package)?;
@@ -514,6 +525,7 @@ fn run() -> Result<(), String> {
         players
     };
     let host = Host::with_image_assets(package, players, assets)?;
+    let player_buttons = buzzer_address.map(|addr| buzzer_ui::PlayerButtons::start(&host, addr)).transpose()?;
     iced::daemon(title, update, view)
         .theme(|_, _| Theme::Dark)
         .default_font(Font::with_name("DejaVu Sans"))
@@ -537,6 +549,7 @@ fn run() -> Result<(), String> {
                     host,
                     timers,
                     media,
+                    player_buttons,
                     error: None,
                     revision: 0,
                     host_window,
@@ -576,16 +589,21 @@ mod tests {
         pack.set_position(0);
         let host = Host::new(siq::load(pack).unwrap()).unwrap();
         let timers = GameTimers::new(timer_context(&host), Instant::now());
+        let (buttons, token) = buzzer_ui::PlayerButtons::fixture();
         let mut app = App {
             host,
             timers,
             media: MediaController::default(),
+            player_buttons: Some(buttons),
             error: None,
             revision: 0,
             host_window: window::Id::unique(),
             board_window: Some(window::Id::unique()),
             board_fullscreen: false,
         };
+        // A table-screen open is ignored; the source fixture never opens a socket.
+        let _ = update(&mut app, Message::BuzzerAction(0, buzzer_ui::Action::Open(0)));
+        assert!(!app.player_buttons.as_ref().unwrap().snapshot().armed);
         let _ = update(&mut app, Message::Action(0, Command::Next));
         let current = app.host.current_id();
         assert_eq!(app.host.screen(), Screen::Question);
@@ -594,6 +612,18 @@ mod tests {
         assert_eq!(app.host.screen(), Screen::Question);
         assert_eq!(app.host.current_id(), current);
         assert_eq!(app.host.answer(), None);
+        let revision = app.revision;
+        let epoch = app.player_buttons.as_ref().unwrap().snapshot().epoch;
+        let _ = update(&mut app, Message::BuzzerAction(revision, buzzer_ui::Action::Open(epoch)));
+        let opened = app.player_buttons.as_ref().unwrap().snapshot().epoch;
+        assert!(app.player_buttons.as_ref().unwrap().snapshot().armed);
+        assert_eq!(app.player_buttons.as_ref().unwrap().press(&token, opened), si_host::buzzer::Press::Accepted);
+        // A delayed duplicate opening action cannot reopen the won epoch.
+        let _ = update(&mut app, Message::BuzzerAction(revision, buzzer_ui::Action::Open(epoch)));
+        let _ = update(&mut app, Message::TimerTick);
+        assert_eq!(app.player_buttons.as_ref().unwrap().snapshot().winner.unwrap().slot, 0);
+        assert_eq!(app.host.current_id(), current);
+        assert_eq!(app.host.screen(), Screen::Question);
         // Add/pause controls and even an elapsed answer timer never apply engine commands.
         let revision = app.revision;
         let _ = update(
@@ -623,5 +653,11 @@ mod tests {
         let revision = app.revision;
         let _ = update(&mut app, Message::Action(revision, Command::Next));
         assert_eq!(app.host.screen(), Screen::Reveal);
+        let state = app.player_buttons.as_ref().unwrap().snapshot();
+        assert!(!state.armed);
+        assert_eq!(state.winner.unwrap().slot, 0);
+        let revision = app.revision;
+        let _ = update(&mut app, Message::BuzzerAction(revision, buzzer_ui::Action::Open(state.epoch)));
+        assert!(!app.player_buttons.as_ref().unwrap().snapshot().armed);
     }
 }

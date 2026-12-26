@@ -1,6 +1,7 @@
 //! Presenter for a Classic text and embedded-image native host.
 //! Every command ends at one visible state, not an intermediate engine callback.
 mod images;
+pub mod buzzer;
 
 use iced::widget::image::Handle;
 use rand::seq::IndexedRandom;
