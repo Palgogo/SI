@@ -69,7 +69,8 @@ def click(window, words, label, occurrence=0):
     cmd("xdotool", "windowfocus", window)
     cmd("xdotool", "mousemove", "--window", window, str(int(r["left"])+int(r["width"])//2),
         str(int(r["top"])+int(r["height"])//2), "click", "1")
-    cmd("xdotool", "mousemove", "--window", window, "3", "3")
+    if label != "EXIT":
+        cmd("xdotool", "mousemove", "--window", window, "3", "3")
 
 def request(link, endpoint, epoch=None):
     parsed = urlsplit(link)
@@ -186,4 +187,3 @@ with (evidence/"host.log").open("w") as log:
             try: process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill();process.wait()
-

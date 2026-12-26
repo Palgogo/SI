@@ -85,7 +85,8 @@ def click(window, rows, word):
     cmd("xdotool", "windowfocus", window)
     cmd("xdotool", "mousemove", "--window", window,
         str(int(r["left"])+int(r["width"])//2), str(int(r["top"])+int(r["height"])//2), "click", "1")
-    cmd("xdotool", "mousemove", "--window", window, "3", "3")
+    if word != "EXIT":
+        cmd("xdotool", "mousemove", "--window", window, "3", "3")
 
 references = {}
 def templates(asset):
@@ -277,4 +278,3 @@ with (output/"host.log").open("w") as log:
                 process.kill()
                 process.wait()
 print("Native media question/reveal screenshot and real video frame matrix passed.")
-
