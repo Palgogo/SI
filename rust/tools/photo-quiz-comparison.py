@@ -101,10 +101,13 @@ def match(path,name,fast=False):
                 if best>.96: break
         scale*=.94
     return best
-def observe(name, image=None, text=None, hide=None, require=True, attempts=8, expected=None):
+def observe(name, image=None, text=None, hide=None, require=True, attempts=8, expected=None, deadline_seconds=None):
     boardpath=out/(name+"-board.png"); hostpath=out/(name+"-host.png")
     last={}
+    deadline=time.monotonic()+deadline_seconds if deadline_seconds is not None else None
     for _ in range(attempts):
+        if deadline is not None and time.monotonic()>=deadline:
+            break
         capture(board,boardpath); capture(host,hostpath)
         raw,_=words(boardpath)
         if text is not None and norm(text) not in norm(raw):
@@ -293,18 +296,53 @@ def original_table(price):
         else:
             time.sleep(.4)
     raise AssertionError(f"no verified first-theme original cell {price}: {last}; {controls()}")
+def original_reveal_started(stage,image,text):
+    snapshot=json.loads((out/(stage+".json")).read_text())
+    if norm("Right answer") in norm(snapshot["text"]):
+        return True
+    path=out/(stage+"-host.png")
+    h,w=cv2.imread(str(path)).shape[:2]
+    # The original host always shows the canonical grading answer in a
+    # lower Answer block. Its upper Question block instead reflects the
+    # currently presented content, including the actual answer filename.
+    # Restrict the crop to that block for this fixture's short preview.
+    preview=region_ocr(path,(0,round(h*.105),round(w*.95),round(h*.08)),
+                       languages="eng+rus",psm=6,dark_background=False,scale=2)
+    if image:
+        return norm(image) in norm(preview)
+    return bool(text and norm(text) in norm(preview))
+
 def original_reveal(name, image=None, text=None):
+    def promote(stage):
+        if stage!=name:
+            for suffix in ("-board.png","-host.png",".json"):
+                (out/(name+suffix)).write_bytes((out/(stage+suffix)).read_bytes())
+
+    def hold_if_revealing(stage):
+        if not original_reveal_started(stage,image,text):
+            return False
+        # The correct-answer title or the host's current answer asset means
+        # NEXT would discard this content. In a real prior run Earthrise was
+        # still loading (visible spinner) despite the correct answer caption.
+        # Wait for the unchanged exact visual assertion, never skip loading.
+        loading=f"{stage}-loading"
+        observe(loading,image,text,attempts=25,deadline_seconds=30)
+        promote(loading)
+        return True
+
     if observe(name,image,text,require=False,attempts=2): return
+    if hold_if_revealing(name): return
     for step in range(7):
         original_click("NEXT"); time.sleep(.8)
         stage=f"{name}-step-{step+1}"
         if observe(stage,image,text,require=False,attempts=3):
-            for suffix in ("-board.png","-host.png",".json"):
-                (out/(name+suffix)).write_bytes((out/(stage+suffix)).read_bytes())
+            promote(stage)
             return
+        if hold_if_revealing(stage): return
         # Do not keep pressing NEXT once the round table is visible.
-        snapshot=(out/(stage+".json")).read_text()
-        if all(label in norm(snapshot) for label in map(norm,("Города Европы","Литература"))):
+        snapshot=json.loads((out/(stage+".json")).read_text())
+        if ("randomquestion" in norm(original_next_hint(out/(stage+"-host.png")))
+                or all(label in norm(snapshot["text"]) for label in map(norm,("Города Европы","Литература")))):
             raise AssertionError(f"original returned to the table before confirmed reveal {name}: {snapshot}")
     raise AssertionError(f"original did not reveal {name}")
 def rust_next():
