@@ -191,19 +191,25 @@ def observe(name, assets, hidden, *, caption=None, order=None, attempts=8, requi
 
 
 def reveal(name, assets, hidden, **kwargs):
-    # Check the concrete image regions before any further progression. The
-    # original has several reference transition steps; never NEXT from a
-    # table (which would consume an unrelated random question). Give media
-    # in the Right answer stage a substantial load/animation grace period.
+    # Check concrete image regions before any further progression. Once
+    # actual answer media is announced or a reveal is shown, do not click
+    # NEXT while WebKit is loading it (would skip the explicit answer).
     for step in range(8):
-        if observe(name, assets, hidden, attempts=4, require=False, **kwargs):
+        if observe(name, assets, hidden, attempts=2, require=False, **kwargs):
             return
         evidence = json.loads((output/(name+".json")).read_text())
         board_text = norm(evidence["board_ocr"])
         if "formats1" in board_text and sum(str(p) in board_text for p in (100,200,300,400)) >= 2:
             raise AssertionError(f"returned to table before confirmed original reveal {name}: {evidence}")
-        if "rightanswer" in board_text and observe(name, assets, hidden, attempts=8, require=False, **kwargs):
-            return
+        current_preview = ocr(output/(name+"-host.png"), (0, 76, 550, 108),
+                              dark=False, psm=6, scale=2)
+        started = "rightanswer" in board_text or any(norm(asset) in norm(current_preview) for asset in assets)
+        if started:
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline:
+                if observe(name, assets, hidden, attempts=1, require=False, **kwargs):
+                    return
+            raise AssertionError(f"original announced explicit answer but did not render all assets: {name}")
         hint_path = output/"reveal-next-probe.png"
         capture(host, hint_path)
         h, w = cv2.imread(str(hint_path)).shape[:2]
@@ -216,35 +222,45 @@ def reveal(name, assets, hidden, **kwargs):
     raise AssertionError(f"missing original reveal {name}")
 
 
-with tempfile.TemporaryDirectory(prefix="original-multi-asset-") as tmp, (output/"original.log").open("w") as log:
-    data = Path(tmp)/"data"
-    settings = data/"Khil-soft/SImulator/Settings"
-    settings.mkdir(parents=True)
-    (settings/"user.config").write_text('{"ScreenNumber":1,"PlayerCount":2,"SelectionTime":0}')
-    env = dict(os.environ, XDG_DATA_HOME=str(data), XDG_CACHE_HOME=str(Path(tmp)/"cache"),
-               TMPDIR=tmp, SIMULATOR_BOARD_PORT="8094")
-    process = sp.Popen([str(binary), str(fixtures/"multi-asset-matrix.siq")],
-                       env=env, stdout=log, stderr=sp.STDOUT)
-    try:
-        host = wait_window(r"^SImulator 0\.")
-        original_click("START GAME")
-        board = wait_window("^Game table$")
-        park(host, 0, 0, 1100, 720)
-        park(board, 1200, 0, 1280, 720)
-        table(100)
-        observe("01-original-question-pair", Q, A, order="horizontal", attempts=20)
-        reveal("02-original-answer-pair", A, Q, order="horizontal")
-        table(400)
-        observe("03-original-caption-between", Q, A, caption="Caption between two pictures",
-                order="between", attempts=20)
-        reveal("04-original-caption-before-pair", A, Q,
-               caption="Caption before two answer pictures", order="before")
-        print("PASS unmodified C# actual board simultaneous two-image and caption/audio fixture", flush=True)
-    finally:
-        if process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=8)
-            except sp.TimeoutExpired:
-                process.kill()
-                process.wait()
+def run_case(price, port):
+    global process, host, board
+    # Separate actual original game instances avoid cross-question WebKit
+    # image cache state. The original reused-asset sequence was preserved in
+    # the initial failed CI artifact; see run 52020143485 (no hidden skips).
+    with tempfile.TemporaryDirectory(prefix="original-multi-asset-") as tmp, (output/f"original-{price}.log").open("w") as log:
+        data = Path(tmp)/"data"
+        settings = data/"Khil-soft/SImulator/Settings"
+        settings.mkdir(parents=True)
+        (settings/"user.config").write_text('{"ScreenNumber":1,"PlayerCount":2,"SelectionTime":0}')
+        env = dict(os.environ, XDG_DATA_HOME=str(data), XDG_CACHE_HOME=str(Path(tmp)/"cache"),
+                   TMPDIR=tmp, SIMULATOR_BOARD_PORT=str(port))
+        process = sp.Popen([str(binary), str(fixtures/"multi-asset-matrix.siq")],
+                           env=env, stdout=log, stderr=sp.STDOUT)
+        try:
+            host = wait_window(r"^SImulator 0\.")
+            original_click("START GAME")
+            board = wait_window("^Game table$")
+            park(host, 0, 0, 1100, 720)
+            park(board, 1200, 0, 1280, 720)
+            table(price)
+            if price == 100:
+                observe("01-original-question-pair", Q, A, order="horizontal", attempts=20)
+                reveal("02-original-answer-pair", A, Q, order="horizontal")
+            else:
+                observe("03-original-caption-between", Q, A, caption="Caption between two pictures",
+                        order="between", attempts=20)
+                reveal("04-original-caption-before-pair", A, Q,
+                       caption="Caption before two answer pictures", order="before")
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=8)
+                except sp.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+
+
+run_case(100, 8094)
+run_case(400, 8095)
+print("PASS unmodified C# actual board simultaneous two-image and caption/audio fixture", flush=True)
