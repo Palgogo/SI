@@ -1,5 +1,6 @@
 mod board;
 mod buzzer_ui;
+mod host_table;
 mod media;
 mod special_ui;
 mod timer_ui;
@@ -445,66 +446,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     }
 
     let content: Element<'_, Message> = match host.screen() {
-        Screen::Table => {
-            let available = host.available();
-            let columns = host
-                .round()
-                .themes
-                .iter()
-                .map(|t| t.cells.len())
-                .max()
-                .unwrap_or(1)
-                .max(1);
-            let height = ((size.height - 330.0) / host.round().themes.len().max(1) as f32)
-                .clamp(48.0, 132.0);
-            let mut rows = Column::new().spacing(4);
-            for theme in &host.round().themes {
-                let mut cells = Row::new().spacing(4).height(height).push(
-                    container(text(&theme.name).size(20))
-                        .center_x(Length::FillPortion(
-                            (3 * columns).min(u16::MAX as usize) as u16
-                        ))
-                        .center_y(Length::Fill),
-                );
-                for index in 0..columns {
-                    if let Some(cell) = theme.cells.get(index) {
-                        if available.contains(&cell.id) {
-                            cells = cells.push(
-                                button(
-                                    container(text(cell.price.to_string()).size(24))
-                                        .center_x(Length::Fill)
-                                        .center_y(Length::Fill),
-                                )
-                                .width(Length::FillPortion(7))
-                                .height(Length::Fill)
-                                .style(host_button(gray))
-                                .on_press(action(Command::Choose(cell.id))),
-                            );
-                        } else {
-                            cells = cells.push(
-                                container(text("Played").size(18))
-                                    .center_x(Length::FillPortion(7))
-                                    .center_y(Length::Fill)
-                                    .style(host_panel(Color::from_rgb8(30, 30, 30))),
-                            );
-                        }
-                    } else {
-                        cells = cells.push(
-                            container(text(""))
-                                .width(Length::FillPortion(7))
-                                .height(Length::Fill),
-                        );
-                    }
-                }
-                rows = rows.push(cells);
-            }
-            column![
-                text("Select a value or press NEXT for a random question.").size(18),
-                scrollable(rows).height(Length::Fill)
-            ]
-            .spacing(12)
-            .into()
-        }
+        Screen::Table => host_table::view(app, size.height),
         Screen::FinalThemes => {
             let remaining = host.available();
             let mut rows = Column::new().spacing(8);
