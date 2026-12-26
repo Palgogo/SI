@@ -1,0 +1,21 @@
+# A local archive built on Arch by build-linux.sh, not a GitHub release.
+pkgname=sigame-rust-preview
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Experimental native Rust SIGame-compatible offline quiz host'
+arch=('x86_64')
+url='https://github.com/Palgogo/SI'
+license=('MIT')
+depends=('glibc' 'libgcc' 'fontconfig' 'freetype2' 'libxkbcommon' 'libxkbcommon-x11'
+         'wayland' 'libx11' 'libxcb' 'libxcursor' 'libxi' 'libxrandr' 'libxrender'
+         'libxfixes' 'ttf-dejavu' 'glib2' 'gstreamer' 'gst-plugins-base'
+         'gst-plugins-good' 'gst-plugins-bad' 'gst-libav')
+options=('!strip' '!debug')
+source=("$pkgname-$pkgver-arch-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver-arch-x86_64"
+    install -d "$pkgdir/usr"
+    cp -a --no-preserve=ownership bin lib share "$pkgdir/usr/"
+}

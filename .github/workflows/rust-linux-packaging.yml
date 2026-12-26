@@ -1,0 +1,204 @@
+name: Rust Linux preview packages
+
+on:
+  push:
+    branches: ["rust-experiment/**"]
+    paths:
+      - "rust/**"
+      - ".github/workflows/rust-linux-packaging.yml"
+  pull_request:
+    branches: ["linux", "rust-experiment/**"]
+    paths:
+      - "rust/**"
+      - ".github/workflows/rust-linux-packaging.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build native ${{ matrix.distro }} artifacts
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu
+            image: ubuntu:24.04
+          - distro: arch
+            image: archlinux:base-devel
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Ubuntu build dependencies
+        if: matrix.distro == 'ubuntu'
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git build-essential pkg-config python3 libxkbcommon-dev libxkbcommon-x11-dev \
+            libfontconfig1-dev libwayland-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+      - name: Arch build and package dependencies
+        if: matrix.distro == 'arch'
+        run: |
+          pacman -Syu --noconfirm --needed git ca-certificates curl python rustup \
+            libgcc fontconfig freetype2 libxkbcommon libxkbcommon-x11 wayland \
+            libx11 libxcb libxcursor libxi libxrandr libxrender libxfixes ttf-dejavu glib2 glib2-devel \
+            gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav
+      - uses: actions/checkout@v4
+      - name: Install Rustup on Ubuntu
+        if: matrix.distro == 'ubuntu'
+        run: |
+          curl -fsSLo /tmp/rustup-init https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
+          curl -fsSLo /tmp/rustup-init.sha256 https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init.sha256
+          (cd /tmp && sha256sum -c rustup-init.sha256)
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Install repository-pinned Rust toolchain
+        working-directory: rust
+        run: |
+          toolchain=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml","rb"))["toolchain"]["channel"])')
+          rustup toolchain install "$toolchain" --profile minimal --component rustfmt --component clippy
+          rustc --version
+      - name: Build actual native distribution files
+        run: rust/packaging/build-linux.sh "$RUNNER_TEMP/native-dist"
+      - name: Make Arch package as an unprivileged user
+        if: matrix.distro == 'arch'
+        run: |
+          useradd -m pkgbuild
+          chown -R pkgbuild "$RUNNER_TEMP/native-dist"
+          runuser -u pkgbuild -- bash -c 'cd "$1" && makepkg --noconfirm --cleanbuild --clean' bash "$RUNNER_TEMP/native-dist"
+          test -f "$RUNNER_TEMP/native-dist/"*.pkg.tar.zst
+      - name: Inventory build environment and checksums
+        run: |
+          cd "$RUNNER_TEMP/native-dist"
+          if [[ "${{ matrix.distro }}" == ubuntu ]]; then
+            dpkg-query -W > build-os-packages.txt
+            dpkg-deb --info ./*.deb
+            sha256sum ./*.deb ./*.tar.gz > SHA256SUMS
+          else
+            pacman -Q > build-os-packages.txt
+            pacman -Qip ./*.pkg.tar.zst
+            sha256sum ./*.pkg.tar.zst ./*.tar.gz ./PKGBUILD > SHA256SUMS
+          fi
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-linux-${{ matrix.distro }}-packages
+          path: |
+            ${{ runner.temp }}/native-dist/*.deb
+            ${{ runner.temp }}/native-dist/*.pkg.tar.zst
+            ${{ runner.temp }}/native-dist/*.tar.gz
+            ${{ runner.temp }}/native-dist/PKGBUILD
+            ${{ runner.temp }}/native-dist/SHA256SUMS
+            ${{ runner.temp }}/native-dist/build-os-packages.txt
+          if-no-files-found: error
+
+  install:
+    name: Clean ${{ matrix.distro }} installation and native E2E
+    needs: build
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu
+            image: ubuntu:24.04
+          - distro: arch
+            image: archlinux:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rust-linux-${{ matrix.distro }}-packages
+          path: ${{ runner.temp }}/native-dist
+      - name: Install actual Ubuntu package
+        if: matrix.distro == 'ubuntu'
+        run: |
+          cd "$RUNNER_TEMP/native-dist"
+          sha256sum -c SHA256SUMS
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./*.deb
+          dpkg -s sigame-rust-preview
+      - name: Install actual Arch package
+        if: matrix.distro == 'arch'
+        run: |
+          cd "$RUNNER_TEMP/native-dist"
+          sha256sum -c SHA256SUMS
+          pacman -Syu --noconfirm
+          pacman -U --noconfirm ./*.pkg.tar.zst
+          pacman -Qi sigame-rust-preview
+      - name: Check runtime before adding harness tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/install-evidence"
+          # At this point no compilation toolchain/test bundle was installed.
+          # Run ldd and dynamic plugin checks directly before checkout.
+          {
+            for binary in /usr/lib/sigame-rust-preview/* /usr/bin/sigame-rust-model /usr/bin/sigame-rust-engine /usr/bin/sigame-rust-trace; do
+              ldd "$binary" | tee /tmp/ldd.txt
+              if grep -Fq 'not found' /tmp/ldd.txt; then exit 1; fi
+            done
+            for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse autoaudiosink; do
+              gst-inspect-1.0 "$element" >/dev/null
+              echo "GStreamer: found $element"
+            done
+          } | tee "$RUNNER_TEMP/install-evidence/runtime-before-test-tools.log"
+          if [[ "${{ matrix.distro }}" == ubuntu ]]; then
+            dpkg-query -W > "$RUNNER_TEMP/install-evidence/installed-os-packages.txt"
+          else
+            pacman -Q > "$RUNNER_TEMP/install-evidence/installed-os-packages.txt"
+          fi
+      - name: Ubuntu GUI test dependencies only
+        if: matrix.distro == 'ubuntu'
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates python3 python3-opencv ffmpeg xvfb xauth xdotool imagemagick \
+            tesseract-ocr tesseract-ocr-eng tesseract-ocr-pol
+      - name: Arch GUI test dependencies only
+        if: matrix.distro == 'arch'
+        run: |
+          pacman -S --noconfirm --needed git ca-certificates python python-opencv ffmpeg \
+            xorg-server-xvfb xorg-xauth xdotool imagemagick tesseract tesseract-data-eng tesseract-data-pol
+      - uses: actions/checkout@v4
+      - name: Installed native runtime and full smoke as non-root
+        run: |
+          rust/packaging/check-runtime.sh /usr | tee "$RUNNER_TEMP/install-evidence/runtime.log"
+          useradd -m gamecheck
+          install -d -o gamecheck -g gamecheck -m700 "$RUNNER_TEMP/game-runtime"
+          chown -R gamecheck "$RUNNER_TEMP/install-evidence"
+          runuser -u gamecheck -- env "XDG_RUNTIME_DIR=$RUNNER_TEMP/game-runtime" \
+            rust/packaging/installed-smoke.sh /usr "$RUNNER_TEMP/install-evidence/installed" package
+      - name: Remove native package and check no installed launcher remains
+        run: |
+          if [[ "${{ matrix.distro }}" == ubuntu ]]; then
+            apt-get remove -y sigame-rust-preview
+          else
+            pacman -R --noconfirm sigame-rust-preview
+          fi
+          test ! -e /usr/bin/sigame-rust-host
+          test ! -e /usr/lib/sigame-rust-preview/si-media-play
+      - name: Relocate archive and verify real game entrypoint
+        run: |
+          archive_root="$RUNNER_TEMP/preview unpacked elsewhere"
+          mkdir -p "$archive_root"
+          tar -xzf "$RUNNER_TEMP/native-dist/"*.tar.gz -C "$archive_root"
+          prefix=$(find "$archive_root" -mindepth 1 -maxdepth 1 -type d)
+          test -d "$prefix"
+          rust/packaging/check-runtime.sh "$prefix" | tee "$RUNNER_TEMP/install-evidence/archive-runtime.log"
+          runuser -u gamecheck -- env "XDG_RUNTIME_DIR=$RUNNER_TEMP/game-runtime" \
+            rust/packaging/installed-smoke.sh "$prefix" "$RUNNER_TEMP/install-evidence/archive" archive
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-linux-${{ matrix.distro }}-installed-evidence
+          path: ${{ runner.temp }}/install-evidence
+          if-no-files-found: warn
