@@ -225,13 +225,13 @@ with (output / "host.log").open("w") as log:
         board_frame("board-01-table", ["math", "science", "200", "100"], [0,0])
         _, words = frame("01b-host-open", ["choose question", "close board", "200"])
         click(words, "200")
-        _, words = frame("02-question", ["question", "what is 7 times 8", "value 200", "correct", "next"], forbidden=["answer revealed", "correct answer"])
+        _, words = frame("02-question", ["question", "what is 7 times 8", "value 200", "correct", "next", "expected answer", "56"], forbidden=["answer revealed"])
         board_frame("board-02-question", ["math 200", "what is 7 times 8"], [0,0], forbidden=["answer", "56"], exact_body="what is 7 times 8")
         # The audience can never advance the game, even with N focused there.
         cmd("xdotool", "windowfocus", board_window)
         cmd("xdotool", "key", "n")
         board_frame("board-02b-read-only", ["what is 7 times 8"], [0,0], forbidden=["answer", "56"], exact_body="what is 7 times 8")
-        _, words = frame("02b-host-unchanged", ["what is 7 times 8", "correct"], forbidden=["correct answer"])
+        _, words = frame("02b-host-unchanged", ["what is 7 times 8", "correct", "expected answer", "56"], forbidden=["answer revealed"])
         click(words, "Correct")
         _, words = frame("03-reveal-positive", ["answer revealed", "correct answer", "56", "player 1 200", "table", "next"])
         board_frame("board-03-answer", ["math 200", "answer", "56"], [200,0], forbidden=["what is 7 times 8"])
@@ -244,7 +244,7 @@ with (output / "host.log").open("w") as log:
         board_frame("board-03b-reopened", ["math 200", "answer", "56"], [200,0])
         _, words = frame("03c-host-board-reopened", ["close board", "answer revealed", "56", "table"])
         click(words, "TABLE")
-        _, words = frame("04-table-played", ["choose question", "played", "player 1 200", "100", "next"])
+        _, words = frame("04-table-played", ["choose question", "played", "player 1 200", "100", "next"], forbidden=["expected answer", "correct answer", "56"])
         board_frame("board-04-played", ["math", "science", "100"], [200,0], forbidden=["played"])
         # The consumed cell is blank on the audience grid, not a clickable label.
         import tempfile
@@ -255,9 +255,11 @@ with (output / "host.log").open("w") as log:
             assert "200" not in grid.split(), grid
         click(words, "NEXT", -1)
         questions = ["what is 2 plus 2", "which planet is closest to the sun"]
-        shown, words = frame("05-random-question", ["value 100", "correct", "next"], forbidden=["correct answer"], alternatives=questions)
+        shown, words = frame("05-random-question", ["value 100", "correct", "next", "expected answer"], forbidden=["answer revealed"], alternatives=questions)
         previous = next(question for question in questions if question in shown)
-        board_frame("board-05-random", [previous], [200,0], forbidden=["answer"], exact_body=previous)
+        expected = "mercury" if "planet" in previous else "4"
+        _, words = frame("05b-random-expected-answer", [previous, "expected answer", expected], forbidden=["answer revealed"])
+        board_frame("board-05-random", [previous], [200,0], forbidden=["answer", expected] if expected == "mercury" else ["answer"], exact_body=previous)
         # Mouse click the visible negative-score control for P2 (second occurrence).
         click(words, "Incorrect", 1)
         _, words = frame("06-reveal-negative", ["answer revealed", "player 1 200", "player 2 minus 100", "correct answer"], alternatives=["mercury" if "planet" in previous else "4"])
@@ -265,19 +267,19 @@ with (output / "host.log").open("w") as log:
         # One click on NEXT must skip table/animations and show the only remaining cell.
         click(words, "NEXT", -1)
         remaining = next(question for question in questions if question != previous)
-        _, words = frame("07-next-question", [remaining, "value 100", "next"], forbidden=["correct answer", previous])
+        _, words = frame("07-next-question", [remaining, "value 100", "next", "expected answer", "mercury" if "planet" in remaining else "4"], forbidden=["answer revealed", previous])
         board_frame("board-07-next", [remaining], [200,-100], forbidden=["answer", previous], exact_body=remaining)
         click(words, "NEXT", -1)
         _, words = frame("08-reveal-pass", ["answer revealed", "correct answer", "next"])
         board_frame("board-08-pass", ["answer", "mercury" if "planet" in remaining else "4"], [200,-100], exact_body="mercury" if "planet" in remaining else None)
         click(words, "NEXT", -1)
-        _, words = frame("09-next-round", ["round 2", "value 300", "next"], forbidden=["answer revealed"])
-        board_frame("board-09-next-round", ["languages 300"], [200,-100], forbidden=["answer"])
+        _, words = frame("09-next-round", ["round 2", "value 300", "next", "expected answer", "dziekuje"], forbidden=["answer revealed"])
+        board_frame("board-09-next-round", ["languages 300"], [200,-100], forbidden=["answer", "dziekuje"])
         # Verify the same actual native view after a real window resize.
         park(window, 0, 0, 820, 640)
-        _, words = frame("10-resized-question", ["round 2", "value 300", "next"], forbidden=["answer revealed"])
+        _, words = frame("10-resized-question", ["round 2", "value 300", "next", "expected answer", "dziekuje"], forbidden=["answer revealed"])
         park(board_window, 1080, 0, 1024, 576)
-        board_frame("board-10-resized", ["languages 300"], [200,-100], forbidden=["answer"])
+        board_frame("board-10-resized", ["languages 300"], [200,-100], forbidden=["answer", "dziekuje"])
         # Key-up shortcut is deliberately tested apart from the mouse path.
         cmd("xdotool", "windowfocus", window)
         cmd("xdotool", "key", "n")

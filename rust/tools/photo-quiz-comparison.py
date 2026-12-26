@@ -93,7 +93,7 @@ def match(path,name):
                 if best>.96: break
         scale*=.94
     return best
-def observe(name, image=None, text=None, hide=None, require=True, attempts=8):
+def observe(name, image=None, text=None, hide=None, require=True, attempts=8, expected=None):
     boardpath=out/(name+"-board.png"); hostpath=out/(name+"-host.png")
     last={}
     for _ in range(attempts):
@@ -103,8 +103,23 @@ def observe(name, image=None, text=None, hide=None, require=True, attempts=8):
             raw=read_board_text(boardpath)
         score=match(boardpath,image) if image else None
         hidden=match(boardpath,hide) if hide else None
-        last={"text":raw,"image":image,"match":score,"hidden":hide,"hidden_match":hidden}
-        ok=(text is None or norm(text) in norm(raw)) and (score is None or score>=.80) and (hidden is None or hidden<.74)
+        host_raw=""
+        expected_ok=True
+        if expected is not None and mode=="rust":
+            # Both windows are captured from actual X11 pixels before any
+            # NEXT click. Check the visible canonical answer on the moderator
+            # window, and ensure the identical text and label are absent from
+            # the audience window until the ordinary reveal.
+            host_raw,_=words(hostpath)
+            expected_ok=(
+                norm("Expected answer") in norm(host_raw)
+                and norm(expected) in norm(host_raw)
+                and norm(expected) not in norm(read_board_text(boardpath))
+                and norm("Expected answer") not in norm(raw)
+            )
+        last={"text":raw,"host_text":host_raw,"expected_host_answer":expected if mode=="rust" else None,
+              "image":image,"match":score,"hidden":hide,"hidden_match":hidden}
+        ok=(text is None or norm(text) in norm(raw)) and (score is None or score>=.80) and (hidden is None or hidden<.74) and expected_ok
         if ok:
             (out/(name+".json")).write_text(json.dumps(last,ensure_ascii=False,indent=2))
             print(name,last,flush=True)
@@ -189,7 +204,7 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
         observe("00-table",text="Космос",attempts=20)
         (original_click if mode=="original" else rust_click)("100")
         time.sleep(2)
-        observe("01-photo-question",image="moon.jpg",attempts=20)
+        observe("01-photo-question",image="moon.jpg",attempts=20,expected="Базз Олдрин")
         if mode=="original":
             original_reveal("02-photo-reveal",text="Олдрин")
             original_table("200")
@@ -199,7 +214,7 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
         observe("03-table-after-answer",text="Космос",hide="moon.jpg")
         (original_click if mode=="original" else rust_click)("200")
         time.sleep(2)
-        observe("04-text-question",text="снимок",hide="earthrise.jpg",attempts=20)
+        observe("04-text-question",text="снимок",hide="earthrise.jpg",attempts=20,expected="Восход Земли")
         if mode=="original":
             original_reveal("05-photo-answer",image="earthrise.jpg",text="Восход")
             original_table("300")
@@ -209,7 +224,7 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
         observe("06-table-after-photo",text="Космос",hide="earthrise.jpg")
         (original_click if mode=="original" else rust_click)("300")
         time.sleep(2)
-        observe("07-caption-photo-question",image="saturn.jpg",text="планета",attempts=20)
+        observe("07-caption-photo-question",image="saturn.jpg",text="планета",attempts=20,expected="Сатурн")
         if mode=="original":
             original_reveal("08-caption-photo-reveal",text="Сатурн")
         else:

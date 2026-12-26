@@ -360,8 +360,11 @@ impl Host {
     pub fn price(&self) -> Option<i32> {
         self.engine.current_question().map(|q| q.price)
     }
-    pub fn answer(&self) -> Option<&str> {
-        if self.screen() != Screen::Reveal {
+    /// The moderator's canonical grading answer. This is separate from the
+    /// audience projection and from the explicit answer content/clip, which
+    /// remain phase-gated by `answer()` and `answer_items()`.
+    pub fn expected_answer(&self) -> Option<&str> {
+        if !matches!(self.screen(), Screen::Question | Screen::Reveal) {
             return None;
         }
         self.engine
@@ -369,6 +372,13 @@ impl Host {
             .right
             .first()
             .map(String::as_str)
+    }
+    /// Audience-visible implicit answer; do not expose it before reveal.
+    pub fn answer(&self) -> Option<&str> {
+        if self.screen() != Screen::Reveal {
+            return None;
+        }
+        self.expected_answer()
     }
     pub fn score(&self, player: usize) -> Option<i64> {
         self.scores.score(player)

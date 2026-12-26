@@ -26,6 +26,7 @@ fn starts_at_table_with_all_three_first_round_cells_and_no_answer() {
     assert_eq!(host.screen(), Screen::Table);
     assert_eq!(host.available(), [id(0, 0, 0), id(0, 0, 1), id(0, 1, 0)]);
     assert_eq!(host.answer(), None);
+    assert_eq!(host.expected_answer(), None);
 }
 #[test]
 fn manual_cell_selection_is_immediate_and_reveal_is_one_click() {
@@ -33,10 +34,17 @@ fn manual_cell_selection_is_immediate_and_reveal_is_one_click() {
     host.apply(Command::Choose(id(0, 0, 1))).unwrap();
     assert_eq!(host.screen(), Screen::Question);
     assert_eq!(host.prompt(), Some("What is 7 times 8?"));
+    assert_eq!(host.expected_answer(), Some("56"));
     assert_eq!(host.answer(), None);
     host.apply(Command::Next).unwrap();
     assert_eq!(host.screen(), Screen::Reveal);
     assert_eq!(host.answer(), Some("56"));
+    assert_eq!(host.expected_answer(), Some("56"));
+    host.apply(Command::Table).unwrap();
+    assert_eq!(host.expected_answer(), None);
+    host.apply(Command::Choose(id(0, 1, 0))).unwrap();
+    assert_eq!(host.expected_answer(), Some("Mercury"));
+    assert_eq!(host.answer(), None);
 }
 #[test]
 fn one_next_after_reveal_opens_another_question_without_reusing_cell() {
@@ -118,12 +126,14 @@ fn next_crosses_round_boundary_and_final_reveal_finishes_without_extra_clicks() 
     assert_eq!(host.current_id(), Some(id(1, 0, 0)));
     assert_eq!(host.round().name, "Round 2");
     assert_eq!(host.prompt(), Some("Как по-польски «спасибо»?"));
+    assert_eq!(host.expected_answer(), Some("Dziękuję"));
     host.apply(Command::Next).unwrap();
     assert_eq!(host.answer(), Some("Dziękuję"));
     host.apply(Command::Next).unwrap();
     assert_eq!(host.screen(), Screen::Finished);
     assert_eq!(host.prompt(), None);
     assert_eq!(host.answer(), None);
+    assert_eq!(host.expected_answer(), None);
 }
 
 #[test]

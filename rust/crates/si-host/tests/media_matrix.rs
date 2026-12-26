@@ -41,6 +41,10 @@ fn all_real_media_matrix_questions_and_answers_are_gated_by_phase() {
                 assert_eq!(host.media_ref(), None);
                 host.apply(Command::Choose(id)).unwrap();
                 assert_eq!(host.screen(), Screen::Question);
+                assert_eq!(
+                    host.expected_answer(),
+                    question.right.first().map(String::as_str)
+                );
                 assert_eq!(host.answer(), None);
                 let item = &question.content("question").unwrap()[0];
                 match item.kind.as_str() {
@@ -101,6 +105,7 @@ fn all_real_media_matrix_questions_and_answers_are_gated_by_phase() {
                     }
                 }
                 host.apply(Command::Table).unwrap();
+                assert_eq!(host.expected_answer(), None);
                 assert_ne!(host.current_id(), Some(id));
                 assert_eq!(host.media_ref(), None);
             }
@@ -164,6 +169,10 @@ fn simultaneous_caption_and_media_are_both_preserved_in_all_real_batches() {
                 };
                 host.apply(Command::Choose(id)).unwrap();
                 assert_eq!(host.screen(), Screen::Question);
+                assert_eq!(
+                    host.expected_answer(),
+                    question.right.first().map(String::as_str)
+                );
                 assert_eq!(host.answer(), None);
                 let answer_items = question.content("answer").unwrap();
                 let answer_caption = answer_items
@@ -231,6 +240,7 @@ fn simultaneous_caption_and_media_are_both_preserved_in_all_real_batches() {
                     }
                 }
                 host.apply(Command::Table).unwrap();
+                assert_eq!(host.expected_answer(), None);
                 assert!(host.caption().is_none());
                 assert!(host.current_image().is_none());
                 assert_eq!(host.media_ref(), None);

@@ -64,6 +64,7 @@ fn actual_embedded_image_is_hidden_until_question_and_replaced_on_reveal() {
     );
     assert!(host.current_image().is_some());
     assert_eq!(host.prompt(), None);
+    assert_eq!(host.expected_answer(), Some("Blue"));
     assert_eq!(host.answer(), None);
     host.apply(Command::Judge(0, Verdict::Correct)).unwrap();
     assert_eq!(
@@ -78,6 +79,7 @@ fn actual_embedded_image_is_hidden_until_question_and_replaced_on_reveal() {
     host.apply(Command::Next).unwrap();
     assert_eq!(host.prompt(), Some("What is 2 + 2?"));
     assert!(host.current_image().is_none());
+    assert_eq!(host.expected_answer(), Some("4"));
     assert_eq!(host.answer(), None);
 }
 
@@ -179,6 +181,7 @@ fn png_question_jpeg_answer_uses_the_right_handle_only_after_reveal() {
     host.apply(Command::Choose(id)).unwrap();
     let question = host.current_image().unwrap().clone();
     assert_eq!(host.image_ref(), Some("blue tile.png"));
+    assert_eq!(host.expected_answer(), Some("Blue"));
     assert_eq!(host.answer(), None);
     assert_eq!(
         host.audience(),
@@ -313,6 +316,7 @@ fn explicit_text_answer_differs_from_judgment_and_remains_hidden() {
     }))
     .unwrap();
     assert_eq!(host.prompt(), None);
+    assert_eq!(host.expected_answer(), Some("Blue"));
     assert_eq!(host.answer(), None);
     host.apply(Command::Next).unwrap();
     assert_eq!(host.prompt(), Some("Detailed explanation"));
@@ -363,6 +367,7 @@ fn audio_video_answer_references_have_exact_phase_and_stop_on_next() {
             }))
             .unwrap();
             assert_eq!(host.media_ref(), Some((qkind, qname)));
+            assert_eq!(host.expected_answer(), Some("Blue"));
             assert_eq!(host.answer(), None);
             assert_eq!(
                 host.audience(),

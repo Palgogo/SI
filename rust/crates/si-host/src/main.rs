@@ -408,12 +408,12 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 question = question.push(text(text_value).size(28));
             }
             if let Some(handle) = host.current_image() {
-                // In a vertical scrollable, use a finite height so the preview
-                // remains usable with the answer and score controls after reveal.
+                // Keep the preview in its own scrollable content area;
+                // the moderator's answer card remains pinned above it.
                 question = question.push(
                     image(handle.clone())
                         .width(Length::Fill)
-                        .height((size.height * 0.48).clamp(180.0, 420.0))
+                        .height((size.height * 0.38).clamp(150.0, 360.0))
                         .content_fit(iced::ContentFit::Contain),
                 );
             } else if let Some((kind, _)) = host.media_ref() {
@@ -443,15 +443,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             if let Some((text_value, false)) = caption {
                 question = question.push(text(text_value).size(28));
             }
-            if let Some(answer) = host.answer() {
-                question = question.push(
-                    container(
-                        column![text("Correct answer").size(20), text(answer).size(38)].spacing(8),
-                    )
-                    .padding(16)
-                    .style(host_panel(gray)),
-                );
-            } else {
+            if host.screen() == Screen::Question {
                 question = question.push(text("Judge a player or press NEXT to reveal.").size(18));
             }
             scrollable(question).height(Length::Fill).into()
@@ -507,6 +499,29 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     if let Some(buttons) = &app.player_buttons {
         center = center.push(text(buttons.label()).size(20));
     }
+    // A pinned host-only answer card stays above the independently scrollable
+    // question preview, so even a full-height image or long prompt cannot hide
+    // the grading answer. Only this native host view uses expected_answer().
+    if let Some(answer) = host.expected_answer() {
+        let label = if host.screen() == Screen::Question {
+            "Expected answer (host only)"
+        } else {
+            "Correct answer"
+        };
+        center = center.push(
+            container(
+                column![
+                    text(label).size(18),
+                    scrollable(text(answer).size(28).width(Length::Fill)).height(Length::Shrink),
+                ]
+                .spacing(4),
+            )
+            .width(Length::Fill)
+            .max_height(136)
+            .padding([8, 12])
+            .style(host_panel(Color::from_rgb8(24, 49, 42))),
+        );
+    }
     let center = center
         .push(container(content).width(Length::Fill).height(Length::Fill))
         .width(Length::FillPortion(7))
@@ -530,7 +545,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     if host.screen() != Screen::Finished {
         controls = controls.push(
             button(container(text("NEXT").size(26)).center_x(Length::Fill))
-                .width(245)
+                .width((size.width * 0.38).clamp(245.0, 420.0))
                 .padding(14)
                 .style(host_button(blue))
                 .on_press(action(Command::Next)),

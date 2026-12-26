@@ -272,8 +272,8 @@ def caption_visual():
                 forbidden=("correct answer", "next", "caption with mp4 answer"))
             rows = wait_frame(host, "01-table", ("choose question", "100"))
             click(host, rows, "100")
-            wait_frame(host, "01-caption-png-question-host", ("question", "value 100", "caption with png"),
-                forbidden=("answer revealed", "caption with mp4 answer", "synthetic answer 1"),
+            wait_frame(host, "01-caption-png-question-host", ("question", "value 100", "caption with png", "expected answer", "synthetic answer 1"),
+                forbidden=("answer revealed", "caption with mp4 answer"),
                 image="question.png")
             wait_frame(board, "01-caption-png-question-board", ("100", "caption with png"),
                 forbidden=("caption with mp4 answer", "synthetic answer 1", "next"), image="question.png")
@@ -294,8 +294,8 @@ def caption_visual():
             rows = wait_frame(host, "02-table", ("choose question", "200"))
             click(host, rows, "200")
             second_video = video_frame("02-video-caption-question-video", "question clip.mp4", "answer.mp4")
-            wait_frame(host, "02-video-caption-question-host", ("question", "value 200", "caption after video", "video"),
-                forbidden=("answer revealed", "caption after jpeg answer", "synthetic answer 2"), hidden_image="answer.jpg")
+            wait_frame(host, "02-video-caption-question-host", ("question", "value 200", "caption after video", "video", "expected answer", "synthetic answer 2"),
+                forbidden=("answer revealed", "caption after jpeg answer"), hidden_image="answer.jpg")
             wait_frame(board, "02-video-caption-question-board", ("200", "caption after video", "video"),
                 forbidden=("caption after jpeg answer", "synthetic answer 2", "next"), hidden_image="answer.jpg")
             cmd("xdotool", "windowfocus", host)
@@ -356,14 +356,20 @@ with (output/"host.log").open("w") as log:
                 video_frame(prefix+"-question-video", question[1],
                     answer[1] if answer and answer[0] == "video" else None)
             qtext = question[1] if question[0]=="text" else None
-            atext = answer[1] if answer and answer[0]=="text" else f"Synthetic answer {number}"
+            canonical = f"Synthetic answer {number}"
+            atext = answer[1] if answer and answer[0]=="text" else canonical
             qimage = question[1] if question[0]=="image" else None
             aimage = answer[1] if answer and answer[0]=="image" else None
             qrequire = (qtext,) if qtext else ((question[0],) if question[0] != "image" else ())
-            wait_frame(host, prefix+"-question-host", ("question", "value "+price, *qrequire),
-                forbidden=("answer revealed", "correct answer", atext), image=qimage, hidden_image=aimage)
+            explicit_text = (atext,) if atext != canonical else ()
+            wait_frame(host, prefix+"-question-host", ("question", "value "+price, *qrequire,
+                "expected answer", canonical), forbidden=("answer revealed", "correct answer", *explicit_text),
+                image=qimage, hidden_image=aimage)
             wait_frame(board, prefix+"-question-board", (price, *qrequire),
-                forbidden=("correct answer", atext, "next"), image=qimage, hidden_image=aimage)
+                forbidden=("correct answer", "expected answer", canonical, atext, "next"),
+                image=qimage, hidden_image=aimage)
+            if answer and answer[0] == "video" and question[0] != "video":
+                require_no_stale_video(prefix+"-answer-video-not-open-before-reveal")
             # Keyboard NEXT uses the existing real host input, just like mouse NEXT.
             cmd("xdotool", "windowfocus", host)
             cmd("xdotool", "key", "n")
@@ -373,7 +379,7 @@ with (output/"host.log").open("w") as log:
             # Media reveals must show the correct asset/type; the independent
             # textual judgement answer may additionally be visible.
             arequire = (atext,) if not answer or answer[0] == "text" else ((answer[0],) if answer[0] != "image" else ())
-            wait_frame(host, prefix+"-answer-host", ("answer revealed", *arequire),
+            wait_frame(host, prefix+"-answer-host", ("answer revealed", "correct answer", canonical, *arequire),
                 image=aimage, hidden_image=qimage)
             wait_frame(board, prefix+"-answer-board", ("answer", *arequire),
                 forbidden=("next",), image=aimage, hidden_image=qimage)
