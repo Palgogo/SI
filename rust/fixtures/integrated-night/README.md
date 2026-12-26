@@ -22,3 +22,17 @@ All actions are actual visible native host controls. CI uses real X11 windows
 and actual GStreamer-decoded video frames, not a fake playback backend or
 injected state. The fixture and screenshots are retained on both success and
 failure.
+
+## Independent engine oracle
+
+`reference.Classic.jsonl` is the 58-line actual unmodified C# reference
+TraceDriver output for this original fixture, generated with the Classic
+policy. The CI regenerates it from C# and compares both the checked-in
+reference and fresh Rust trace exactly. It does not encode moderator
+scoring decisions; those are checked in the native game.
+
+```sh
+python3 rust/fixtures/integrated-night/build.py /tmp/combined
+TRACE_PACKS_DIR=/tmp/combined TRACE_OUT_DIR=/tmp/reference \
+  dotnet test test/Common/SIEngine.Trace.Tests/SIEngine.Trace.Tests.csproj -c Release --filter FullyQualifiedName~ExternalPacks
+```

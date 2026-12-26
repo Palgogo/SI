@@ -33,6 +33,7 @@ jobs:
       - name: Compare exact C# engine callback trace for combined pack
         run: |
           rust/target/release/si-engine "$RUNNER_TEMP/combined-pack/integrated-night.siq" > "$RUNNER_TEMP/combined-rust.jsonl"
+          rust/target/release/si-trace compare rust/fixtures/integrated-night/reference.Classic.jsonl "$RUNNER_TEMP/combined-reference/integrated-night.Classic.jsonl"
           rust/target/release/si-trace compare "$RUNNER_TEMP/combined-reference/integrated-night.Classic.jsonl" "$RUNNER_TEMP/combined-rust.jsonl"
           python3 - "$RUNNER_TEMP/combined-rust.jsonl" <<'PY'
           import json,sys
@@ -42,7 +43,7 @@ jobs:
           assert sum(e["e"]=="OnPackageEnd" for e in events)==1
           assert any(e["e"]=="OnThemeSelected" and e["themeIndex"]==1 for e in events)
           PY
-      - name: One actual native game: special + sequential media + final
+      - name: "One actual native game: special + sequential media + final"
         if: always()
         run: |
           export SI_MEDIA_PLAYER="$PWD/rust/native-media/target/release/si-media-play"

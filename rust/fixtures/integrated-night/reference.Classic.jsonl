@@ -1,0 +1,58 @@
+{"e":"driver.start","pack":"integrated-night.siq","rules":"Classic"}
+{"e":"OnPackage","name":"Integrated game night","rounds":2}
+{"e":"OnGameThemes","themes":["Astronomy","History","Pattern"]}
+{"e":"OnRound","name":"Warmup","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["Pattern"]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"forAll","isDefault":false}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Color bars"]}
+{"e":"OnSetAnswerer","mode":"all","select":null,"stakeVisibility":null,"ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Watch the pattern next","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Identify the test pattern","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"video","value":"test-bars.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Watch the pattern next","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Identify the test pattern","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"video","value":"test-bars.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Color bars","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Pattern illustration","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"answer-bars.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Color bars","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Pattern illustration","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"answer-bars.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Sixty"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"How many minutes in one hour?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"How many minutes in one hour?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"Sixty","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Sixty","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"ShouldPlayRoundWithRemovableThemes","ret":true}
+{"e":"OnRound","name":"Final round","strategy":"RemoveOtherThemes"}
+{"e":"OnThemeList","themes":["History","Astronomy"],"willPlayAllThemes":false,"isFirstPlay":true}
+{"e":"AskForThemeDelete"}
+{"e":"driver.deleteTheme","themeIndex":0}
+{"e":"OnThemeDeleted","themeIndex":0}
+{"e":"OnThemeSelected","themeIndex":1,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"stakeAll","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":false,"rightAnswers":["Buzz Aldrin"]}
+{"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Name the pictured astronaut","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"image","value":"moon.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Name the pictured astronaut","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"moon.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Buzz Aldrin","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Apollo eleven lunar portrait","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"moon.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Buzz Aldrin","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Apollo eleven lunar portrait","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"moon.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":32,"stage":"None"}
