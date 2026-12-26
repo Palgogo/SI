@@ -402,18 +402,21 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         Screen::Question | Screen::Reveal => {
             let mut question =
                 column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
-                    .spacing(20);
+                    .spacing(12);
             let caption = host.caption();
             if let Some((text_value, true)) = caption {
                 question = question.push(text(text_value).size(28));
             }
             if let Some(handle) = host.current_image() {
-                // Keep the preview in its own scrollable content area;
-                // the moderator's answer card remains pinned above it.
+                // Keep the preview in its own scrollable content area.
+                // Reserve additional space for either order of the caption,
+                // so the pinned grading card does not push the caption below
+                // the ordinary host viewport.
+                let preview_fraction = if caption.is_some() { 0.30 } else { 0.38 };
                 question = question.push(
                     image(handle.clone())
                         .width(Length::Fill)
-                        .height((size.height * 0.38).clamp(150.0, 360.0))
+                        .height((size.height * preview_fraction).clamp(120.0, 360.0))
                         .content_fit(iced::ContentFit::Contain),
                 );
             } else if let Some((kind, _)) = host.media_ref() {
