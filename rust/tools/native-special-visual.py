@@ -77,17 +77,26 @@ def click(words,label):
     # Multi-word host controls are laid out on the same row. Find the first
     # word then verify the adjacent words of the same line before clicking.
     wanted=label.split()
+    matches=[]
     for i,word in enumerate(words):
         if norm(word["text"])!=norm(wanted[0]): continue
         if not all(i+j<len(words) and norm(words[i+j]["text"])==norm(v) and words[i+j]["line_num"]==word["line_num"] and words[i+j]["block_num"]==word["block_num"] for j,v in enumerate(wanted)):
             continue
         x=int(word["left"])+int(word["width"])//2
         y=int(word["top"])+int(word["height"])//2
-        cmd("xdotool","windowfocus",host)
-        cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
-        if label!="EXIT":cmd("xdotool","mousemove","--window",host,"3","3")
-        return
-    raise AssertionError(f"no visible host control {label}: {words}")
+        # NEXT occurs in the instructional text too. The actual controls are
+        # located in the bottom-right footer; never click the instruction.
+        if label.upper() in {"NEXT","TABLE"}:
+            g=geom(host)
+            if y < g["HEIGHT"] * .80 or x < g["WIDTH"] * .50:
+                continue
+        matches.append((x,y))
+    if not matches:
+        raise AssertionError(f"no visible host control {label}: {words}")
+    x,y=max(matches,key=lambda point:point[1]) if label.upper() in {"NEXT","TABLE"} else matches[0]
+    cmd("xdotool","windowfocus",host)
+    cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
+    if label!="EXIT":cmd("xdotool","mousemove","--window",host,"3","3")
 
 with (output/"host.log").open("w") as log:
     process=sp.Popen([str(binary),str(pack),"Alice","Bob"],env=dict(os.environ,WINIT_UNIX_BACKEND="x11"),stdout=log,stderr=sp.STDOUT)
