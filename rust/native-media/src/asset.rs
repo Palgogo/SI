@@ -1,14 +1,11 @@
-use percent_encoding::percent_decode_str;
+use crate::siq_archive::{open, safe_file_path};
 use std::{
-    collections::HashSet,
     fs::{self, File, OpenOptions},
     io::{self, Read, Seek, Write},
     path::{Path, PathBuf},
 };
 use tempfile::TempDir;
-use zip::ZipArchive;
 
-const MAX_ENTRIES: usize = 4096;
 const MAX_MEDIA_BYTES: u64 = 512 * 1024 * 1024;
 
 /// SIQ media collections eligible for native playback.
@@ -75,43 +72,16 @@ impl MediaAsset {
         kind: MediaKind,
         reference: &str,
     ) -> Result<Self, String> {
-        if !safe_path(reference) || reference.ends_with('/') {
+        if !safe_file_path(reference) {
             return Err("unsafe media reference".into());
         }
         let extension = extension(Path::new(reference), kind)?;
         let target = format!("{}/{}", kind.folder(), reference);
-        let mut archive = ZipArchive::new(reader).map_err(|e| format!("invalid SIQ ZIP: {e}"))?;
-        if archive.len() > MAX_ENTRIES {
-            return Err("too many entries in SIQ archive".into());
-        }
-        let mut names = HashSet::new();
-        let mut selected = None;
-        for index in 0..archive.len() {
-            let file = archive
-                .by_index(index)
-                .map_err(|e| format!("ZIP entry: {e}"))?;
-            let name = percent_decode_str(file.name())
-                .decode_utf8()
-                .map_err(|e| format!("invalid encoded ZIP name: {e}"))?;
-            if !safe_path(&name) || file.enclosed_name().is_none() {
-                return Err("unsafe ZIP entry path".into());
-            }
-            if !names.insert(name.trim_end_matches('/').to_owned()) {
-                return Err(format!("duplicate decoded ZIP entry: {name}"));
-            }
-            if name == target {
-                if file.is_dir()
-                    || file.unix_mode().is_some_and(|mode| {
-                        let file_type = mode & 0o170000;
-                        file_type != 0 && file_type != 0o100000
-                    })
-                {
-                    return Err("requested media is not a regular ZIP file".into());
-                }
-                selected = Some(index);
-            }
-        }
-        let index = selected.ok_or_else(|| format!("missing media: {target}"))?;
+        let (mut archive, entries) = open(reader)?;
+        let index = entries
+            .iter()
+            .position(|entry| entry.name == target && !entry.is_dir)
+            .ok_or_else(|| format!("missing media: {target}"))?;
         let file = archive
             .by_index(index)
             .map_err(|e| format!("read ZIP media: {e}"))?;
@@ -179,16 +149,6 @@ fn extension(path: &Path, kind: MediaKind) -> Result<String, String> {
     Ok(extension)
 }
 
-fn safe_path(name: &str) -> bool {
-    !name.is_empty()
-        && !name.starts_with('/')
-        && !name.contains(['\\', '\0', ':'])
-        && name
-            .trim_end_matches('/')
-            .split('/')
-            .all(|part| !part.is_empty() && part != "." && part != "..")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -248,6 +208,46 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn standalone_media_refuses_raw_duplicate_names_before_extracting() {
+        let mut bytes =
+            package(&[("Audio/one.wav", b"one"), ("Audio/two.wav", b"two")]).into_inner();
+        let positions: Vec<_> = bytes
+            .windows(b"Audio/two.wav".len())
+            .enumerate()
+            .filter_map(|(i, data)| (data == b"Audio/two.wav").then_some(i))
+            .collect();
+        assert_eq!(positions.len(), 2);
+        for at in positions {
+            bytes[at..at + b"Audio/one.wav".len()].copy_from_slice(b"Audio/one.wav");
+        }
+        let error =
+            MediaAsset::from_siq(Cursor::new(bytes), MediaKind::Audio, "one.wav").unwrap_err();
+        assert!(error.contains("duplicate ZIP path"), "{error}");
+    }
+
+    #[test]
+    fn standalone_media_refuses_forged_size_and_directory_alias() {
+        let mut bytes = package(&[("Audio/clip.wav", b"clip bytes")]).into_inner();
+        let at = bytes
+            .windows(4)
+            .rposition(|window| window == b"PK\x01\x02")
+            .unwrap();
+        bytes[at + 24..at + 28].copy_from_slice(&1u32.to_le_bytes());
+        assert!(MediaAsset::from_siq(Cursor::new(bytes), MediaKind::Audio, "clip.wav").is_err());
+        let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        writer
+            .add_directory("Audio/clip.wav/", SimpleFileOptions::default())
+            .unwrap();
+        writer
+            .start_file("Audio/clip.wav", SimpleFileOptions::default())
+            .unwrap();
+        writer.write_all(b"fixture").unwrap();
+        let error = MediaAsset::from_siq(writer.finish().unwrap(), MediaKind::Audio, "clip.wav")
+            .unwrap_err();
+        assert!(error.contains("duplicate ZIP path"), "{error}");
     }
 
     #[test]
