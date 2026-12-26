@@ -11,6 +11,8 @@ pub enum Rule {
     Simple,
     NoRisk,
     ForAll { first_correct: bool },
+    Stake,
+    StakeAll,
 }
 
 impl Rule {
@@ -25,6 +27,8 @@ impl Rule {
                     Some(_) => return Err("unsupported forAll completionMode".into()),
                 },
             },
+            "stake" => Self::Stake,
+            "stakeAll" => Self::StakeAll,
             other => return Err(format!("unsupported Classic question type {other}")),
         };
         if rule == Self::NoRisk && q.price.checked_mul(2).is_none() {
@@ -38,6 +42,8 @@ impl Rule {
             Self::Simple => "simple",
             Self::NoRisk => "noRisk",
             Self::ForAll { .. } => "forAll",
+            Self::Stake => "stake",
+            Self::StakeAll => "stakeAll",
         }
     }
 
@@ -58,6 +64,12 @@ impl Rule {
             ],
             Self::ForAll { .. } => vec![
                 json!({"e":"OnSetAnswerer","mode":"all","select":null,"stakeVisibility":null,"ret":false}),
+            ],
+            Self::Stake => vec![
+                json!({"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}),
+            ],
+            Self::StakeAll => vec![
+                json!({"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}),
             ],
         }
     }

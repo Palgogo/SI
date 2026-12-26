@@ -114,3 +114,124 @@ fn all_players_first_correct_and_explicit_pass_are_deterministic() {
     assert_eq!(host.screen(), Screen::Reveal);
     assert_eq!(host.score(1), Some(300));
 }
+
+fn auction_host() -> Host {
+    let xml = r#"<package name="Auctions" version="5" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd"><rounds><round name="Round"><themes><theme name="Rules"><questions>
+    <question price="500"><params><param name="question" type="content"><item>Warmup</item></param></params><right><answer>A</answer></right></question>
+    <question price="400"><params><param name="question" type="content"><item>Warmup</item></param></params><right><answer>B</answer></right></question>
+    <question price="800"><params><param name="question" type="content"><item>Warmup</item></param></params><right><answer>C</answer></right></question>
+    <question price="100" type="stake"><params><param name="question" type="content"><item>Auction prompt</item></param></params><right><answer>Auction answer</answer></right></question>
+    <question price="200" type="stakeAll"><params><param name="question" type="content"><item>Hidden prompt</item></param></params><right><answer>Hidden answer</answer></right></question>
+    </questions></theme></themes></round></rounds></package>"#;
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(xml.as_bytes()).unwrap();
+    let mut file = zip.finish().unwrap();
+    file.set_position(0);
+    Host::with_players(
+        siq::load(file).unwrap(),
+        vec!["Alice".into(), "Bob".into(), "Cara".into()],
+    )
+    .unwrap()
+}
+
+fn seed(host: &mut Host) {
+    for i in 0..3 {
+        choose(host, i);
+        host.apply(Command::Judge(i, Verdict::Correct)).unwrap();
+        host.apply(Command::Table).unwrap();
+    }
+    host.apply(Command::SetChooser(0)).unwrap();
+}
+
+#[test]
+fn auction_follows_ascending_eligible_order_raise_and_all_in_forcing() {
+    let mut host = auction_host();
+    seed(&mut host);
+    choose(&mut host, 3);
+    assert_eq!(host.screen(), Screen::SpecialSetup);
+    assert!(host.expected_answer().is_none());
+    assert!(host.apply(Command::Next).is_err());
+    assert!(host.apply(Command::SpecialPass).is_err());
+    let session = host.special_session().unwrap();
+    let input = session.stake_input().unwrap();
+    assert_eq!(
+        (input.player, input.minimum, input.maximum, input.value),
+        (0, 100, 500, 100)
+    );
+    host.apply(Command::SpecialAdjust(100)).unwrap();
+    host.apply(Command::SpecialAdjust(100)).unwrap();
+    host.apply(Command::SpecialConfirm).unwrap();
+    let input = host.special_session().unwrap().stake_input().unwrap();
+    assert_eq!((input.player, input.minimum, input.maximum), (1, 400, 400));
+    host.apply(Command::SpecialConfirm).unwrap();
+    let input = host.special_session().unwrap().stake_input().unwrap();
+    assert_eq!((input.player, input.minimum, input.maximum), (2, 800, 800));
+    host.apply(Command::SpecialConfirm).unwrap();
+    assert!(host.special_session().unwrap().stake_input().is_none());
+    assert_eq!(host.special_session().unwrap().auction_winner(), Some(2));
+    host.apply(Command::Next).unwrap();
+    assert!(host.can_judge(2) && !host.can_judge(0));
+    assert_eq!(host.chooser(), 2);
+    assert_eq!(host.price(), Some(800));
+    host.apply(Command::Judge(2, Verdict::Correct)).unwrap();
+    assert_eq!(host.score(2), Some(1600));
+    assert_eq!(host.screen(), Screen::Reveal);
+}
+
+#[test]
+fn auction_passes_leave_last_bidder_and_unopposed_chooser_gets_nominal() {
+    let mut host = auction_host();
+    seed(&mut host);
+    choose(&mut host, 3);
+    host.apply(Command::SpecialConfirm).unwrap();
+    host.apply(Command::SpecialPass).unwrap();
+    host.apply(Command::SpecialPass).unwrap();
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.price(), Some(100));
+    assert!(host.can_judge(0) && !host.can_judge(1));
+    host.apply(Command::Judge(0, Verdict::Incorrect)).unwrap();
+    assert_eq!(host.score(0), Some(400));
+
+    let mut zero = auction_host();
+    choose(&mut zero, 3);
+    assert!(zero.special_session().unwrap().stake_input().is_none());
+    zero.apply(Command::Next).unwrap();
+    zero.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+    assert_eq!(zero.score(0), Some(100));
+}
+
+#[test]
+fn hidden_individual_wagers_are_private_and_apply_to_each_verdict_only() {
+    let mut host = auction_host();
+    seed(&mut host);
+    choose(&mut host, 4);
+    let s = host.special_session().unwrap();
+    assert_eq!(s.stake_input().unwrap().player, 0);
+    host.apply(Command::SpecialAdjust(200)).unwrap();
+    let public = format!("{:?}", host.audience());
+    assert!(
+        !public.contains("200") && !public.contains("Alice") && !public.contains("Hidden prompt")
+    );
+    assert!(host.apply(Command::Next).is_err());
+    host.apply(Command::SpecialConfirm).unwrap();
+    host.apply(Command::SpecialMaximum).unwrap();
+    host.apply(Command::SpecialConfirm).unwrap();
+    host.apply(Command::SpecialPass).unwrap(); // Cara's zero wager
+    assert_eq!(host.special_session().unwrap().private_wager(0), Some(200));
+    assert_eq!(host.special_session().unwrap().private_wager(1), Some(400));
+    assert_eq!(host.special_session().unwrap().private_wager(2), Some(0));
+    host.apply(Command::Next).unwrap();
+    assert!(!host.question_uses_buzzer());
+    host.apply(Command::Judge(0, Verdict::Incorrect)).unwrap();
+    assert_eq!(host.score(0), Some(300));
+    assert!(host.apply(Command::Judge(0, Verdict::Correct)).is_err());
+    host.apply(Command::Judge(1, Verdict::Correct)).unwrap();
+    assert_eq!(host.score(1), Some(800));
+    assert_eq!(host.screen(), Screen::Question);
+    assert_eq!(host.chooser(), 0);
+    host.apply(Command::Judge(2, Verdict::Correct)).unwrap();
+    assert_eq!(host.score(2), Some(800));
+    assert_eq!(host.screen(), Screen::Reveal);
+}

@@ -28,6 +28,11 @@ pub enum Command {
     Table,
     Judge(usize, Verdict),
     SetChooser(usize),
+    SpecialAdjust(i32),
+    SpecialMaximum,
+    SpecialMinimum,
+    SpecialConfirm,
+    SpecialPass,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -449,8 +454,28 @@ impl Host {
                 Ok(())
             }
             (Screen::SpecialSetup, Command::Next) => {
-                self.special.as_mut().expect("special setup").start()?;
+                let special = self.special.as_mut().expect("special setup");
+                special.start()?;
+                if let Some(winner) = special.auction_winner() {
+                    self.chooser = winner;
+                }
                 self.settle()
+            }
+            (Screen::SpecialSetup, Command::SpecialAdjust(delta)) => self
+                .special
+                .as_mut()
+                .expect("special setup")
+                .adjust_stake(delta),
+            (Screen::SpecialSetup, Command::SpecialMaximum | Command::SpecialMinimum) => self
+                .special
+                .as_mut()
+                .expect("special setup")
+                .set_stake_extreme(command == Command::SpecialMaximum),
+            (Screen::SpecialSetup, Command::SpecialConfirm) => {
+                self.special.as_mut().expect("special setup").commit_stake()
+            }
+            (Screen::SpecialSetup, Command::SpecialPass) => {
+                self.special.as_mut().expect("special setup").pass_stake()
             }
             (Screen::Question, Command::Next) => {
                 self.engine.advance()?;
@@ -464,7 +489,7 @@ impl Host {
                     let (positive, negative) = special.scoring(player)?;
                     self.scores
                         .judge_special(&self.engine, player, verdict, positive, negative)?;
-                    if verdict == Verdict::Correct {
+                    if verdict == Verdict::Correct && !special.hidden_stakes() {
                         self.chooser = player;
                     }
                     if special.record(player, verdict) {
@@ -501,7 +526,9 @@ impl Host {
             Rule::from_question(q)?,
             q.price,
             self.chooser,
-            self.players.len(),
+            (0..self.players.len())
+                .map(|player| self.scores.score(player).unwrap_or_default())
+                .collect(),
         );
         if self.special.is_some() {
             Ok(())

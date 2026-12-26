@@ -49,6 +49,8 @@ fn no_risk_and_all_players_special_callbacks_match_independent_csharp_trace() {
     ));
     for (kind, text, right, extras) in [
         ("noRisk", "No risk", "norisk", ""),
+        ("stake", "Auction", "stake", ""),
+        ("stakeAll", "Stake for all", "stakeall", ""),
         ("forAll", "For all", "forall", ""),
         (
             "forAll",

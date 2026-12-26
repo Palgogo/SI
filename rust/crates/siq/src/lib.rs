@@ -421,7 +421,10 @@ fn parse_theme(node: Node<'_, '_>) -> Result<Theme, String> {
 fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     only_children(node, &["info", "params", "right", "wrong"])?;
     let type_name = attr(node, "type", "");
-    if !matches!(type_name.as_str(), "" | "simple" | "noRisk" | "forAll") {
+    if !matches!(
+        type_name.as_str(),
+        "" | "simple" | "noRisk" | "forAll" | "stake" | "stakeAll"
+    ) {
         return Err(format!("question type {type_name} is not supported yet"));
     }
     let parameters = children(node, "params", "param")?

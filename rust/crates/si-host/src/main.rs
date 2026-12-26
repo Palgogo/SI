@@ -291,7 +291,13 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         scores = scores.push(text(format!("Chooser: {}", host.players()[host.chooser()])).size(16));
     }
     for (index, name) in host.players().iter().enumerate() {
-        let label = format!("{name}: {}", host.score(index).unwrap_or_default());
+        let mut label = format!("{name}: {}", host.score(index).unwrap_or_default());
+        if let Some(wager) = host
+            .special_session()
+            .and_then(|session| session.private_wager(index))
+        {
+            label.push_str(&format!(" • Stake {wager}"));
+        }
         if host.players().len() > 4 && host.can_judge(index) {
             scores = scores.push(
                 row![
@@ -421,9 +427,15 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         }
         Screen::SpecialSetup => special_ui::setup(app),
         Screen::Question | Screen::Reveal => {
-            let mut question =
-                column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
-                    .spacing(12);
+            let value_label = if host
+                .special_session()
+                .is_some_and(|session| session.hidden_stakes())
+            {
+                "Private individual stakes".to_owned()
+            } else {
+                format!("Value: {}", host.price().unwrap_or_default())
+            };
+            let mut question = column![text(value_label).size(20)].spacing(12);
             let caption = host.caption();
             if let Some((text_value, true)) = caption {
                 question = question.push(text(text_value).size(28));

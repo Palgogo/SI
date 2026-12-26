@@ -321,14 +321,14 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
         AudienceContent::Question { theme, price, text } => (
-            format!("{theme}, {price}"),
+            public_stage_heading(host, theme, price, false),
             content(text, stage_size, metrics.large, repaint_back, false),
         ),
         AudienceContent::ImageQuestion { theme, price, .. }
         | AudienceContent::ImageAnswer { theme, price, .. } => {
             let revealed = host.screen() == Screen::Reveal;
             (
-                stage_heading(theme, price, revealed),
+                public_stage_heading(host, theme, price, revealed),
                 stage_frame(picture(host), stage_size, repaint_back, revealed),
             )
         }
@@ -348,7 +348,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 column![picture, caption]
             };
             (
-                stage_heading(theme, price, revealed),
+                public_stage_heading(host, theme, price, revealed),
                 stage_frame(
                     body.height(Length::Fill).width(Length::Fill).into(),
                     stage_size,
@@ -380,7 +380,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 column![status, caption]
             };
             (
-                stage_heading(theme, price, revealed),
+                public_stage_heading(host, theme, price, revealed),
                 stage_frame(
                     body.height(Length::Fill).width(Length::Fill).into(),
                     stage_size,
@@ -390,7 +390,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             )
         }
         AudienceContent::MediaQuestion { theme, price, kind } => (
-            stage_heading(theme, price, false),
+            public_stage_heading(host, theme, price, false),
             content(
                 if kind == "audio" {
                     "Audio question"
@@ -404,7 +404,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
         AudienceContent::MediaAnswer { theme, price, kind } => (
-            stage_heading(theme, price, true),
+            public_stage_heading(host, theme, price, true),
             content(
                 if kind == "audio" {
                     "Audio answer"
@@ -418,7 +418,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
         AudienceContent::Answer { theme, price, text } => (
-            stage_heading(theme, price, true),
+            public_stage_heading(host, theme, price, true),
             content(text, stage_size, metrics.large, repaint_back, true),
         ),
         AudienceContent::Finished => (
@@ -498,6 +498,21 @@ fn repaint_background(revision: u64) -> Color {
         BACK
     } else {
         Color::from_rgb8(10, 14, 49)
+    }
+}
+
+fn public_stage_heading(host: &Host, theme: &str, price: i32, revealed: bool) -> String {
+    if host
+        .special_session()
+        .is_some_and(|session| session.hidden_stakes())
+    {
+        if revealed {
+            format!("{theme} • Right answer")
+        } else {
+            format!("{theme} • Hidden stakes")
+        }
+    } else {
+        stage_heading(theme, price, revealed)
     }
 }
 
