@@ -81,13 +81,21 @@ impl Buzzer {
         for byte in rand::random::<[u8; 32]>() {
             write!(&mut token, "{byte:02x}").expect("writing to String cannot fail");
         }
-        state.players.push(Player { slot, name: name.to_owned(), token: token.clone() });
+        state.players.push(Player {
+            slot,
+            name: name.to_owned(),
+            token: token.clone(),
+        });
         Ok(token)
     }
 
     /// Revoke a player's access. A recorded winner remains for this epoch.
     pub fn revoke(&self, slot: PlayerSlot) {
-        self.inner.lock().expect("buzzer state poisoned").players.retain(|p| p.slot != slot);
+        self.inner
+            .lock()
+            .expect("buzzer state poisoned")
+            .players
+            .retain(|p| p.slot != slot);
     }
 
     /// Explicitly open a fresh answer opportunity, clearing any previous winner.
@@ -103,7 +111,9 @@ impl Buzzer {
     /// Atomically guard a queued host-open event against a changed epoch.
     pub fn arm_if_epoch(&self, expected: u64) -> bool {
         let mut state = self.inner.lock().expect("buzzer state poisoned");
-        if state.epoch != expected || state.armed { return false; }
+        if state.epoch != expected || state.armed {
+            return false;
+        }
         state.next_epoch();
         state.winner = None;
         state.armed = true;
@@ -118,7 +128,9 @@ impl Buzzer {
     /// Atomically guard a queued host-close event against a later opportunity.
     pub fn disarm_if_epoch(&self, expected: u64) -> bool {
         let mut state = self.inner.lock().expect("buzzer state poisoned");
-        if state.epoch != expected { return false; }
+        if state.epoch != expected {
+            return false;
+        }
         state.armed = false;
         true
     }
@@ -151,7 +163,11 @@ impl Buzzer {
         if !state.armed {
             return Press::Closed;
         }
-        state.winner = Some(Winner { slot: player.slot, name: player.name, epoch });
+        state.winner = Some(Winner {
+            slot: player.slot,
+            name: player.name,
+            epoch,
+        });
         state.armed = false;
         Press::Accepted
     }
@@ -168,7 +184,11 @@ impl State {
     }
 
     fn snapshot(&self) -> Snapshot {
-        Snapshot { epoch: self.epoch, armed: self.armed, winner: self.winner.clone() }
+        Snapshot {
+            epoch: self.epoch,
+            armed: self.armed,
+            winner: self.winner.clone(),
+        }
     }
 
     fn authenticate(&self, token: &str) -> Option<&Player> {
@@ -177,7 +197,11 @@ impl State {
         }
         self.players.iter().find(|p| {
             // Fixed-size comparison avoids early exit on a matching prefix.
-            p.token.bytes().zip(token.bytes()).fold(0u8, |diff, (a, b)| diff | (a ^ b)) == 0
+            p.token
+                .bytes()
+                .zip(token.bytes())
+                .fold(0u8, |diff, (a, b)| diff | (a ^ b))
+                == 0
         })
     }
 }
@@ -217,27 +241,42 @@ mod tests {
         let b = buzzer.register(1, "B").unwrap();
         let epoch = buzzer.arm();
         let gate = Arc::new(Barrier::new(3));
-        let workers: Vec<_> = [a, b].into_iter().map(|token| {
-            let buzzer = buzzer.clone();
-            let gate = gate.clone();
-            thread::spawn(move || {
-                gate.wait();
-                buzzer.press(&token, epoch)
+        let workers: Vec<_> = [a, b]
+            .into_iter()
+            .map(|token| {
+                let buzzer = buzzer.clone();
+                let gate = gate.clone();
+                thread::spawn(move || {
+                    gate.wait();
+                    buzzer.press(&token, epoch)
+                })
             })
-        }).collect();
+            .collect();
         gate.wait();
         let results: Vec<_> = workers.into_iter().map(|w| w.join().unwrap()).collect();
         assert_eq!(results.iter().filter(|&&r| r == Press::Accepted).count(), 1);
-        assert_eq!(results.iter().filter(|&&r| r == Press::AlreadyWon).count(), 1);
+        assert_eq!(
+            results.iter().filter(|&&r| r == Press::AlreadyWon).count(),
+            1
+        );
     }
 
     #[test]
     fn registrations_are_bounded_by_unique_slots() {
         let buzzer = Buzzer::default();
-        assert_eq!(buzzer.register(32, "A"), Err(RegistrationError::InvalidSlot));
-        assert_eq!(buzzer.register(0, "A\nB"), Err(RegistrationError::InvalidName));
+        assert_eq!(
+            buzzer.register(32, "A"),
+            Err(RegistrationError::InvalidSlot)
+        );
+        assert_eq!(
+            buzzer.register(0, "A\nB"),
+            Err(RegistrationError::InvalidName)
+        );
         let a = buzzer.register(0, "A").unwrap();
-        assert_eq!(buzzer.register(0, "B"), Err(RegistrationError::SlotOccupied));
+        assert_eq!(
+            buzzer.register(0, "B"),
+            Err(RegistrationError::SlotOccupied)
+        );
         buzzer.revoke(0);
         let b = buzzer.register(0, "B").unwrap();
         assert_ne!(a, b);
