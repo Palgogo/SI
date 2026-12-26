@@ -1,0 +1,21 @@
+{"e":"driver.start","pack":"minimal-text.siq","rules":"Classic"}
+{"e":"OnPackage","name":"Тестовый пакет","rounds":1}
+{"e":"OnGameThemes","themes":["Математика"]}
+{"e":"OnRound","name":"Раунд 1","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["Математика"]}
+{"e":"AskForQuestionSelection","options":[[0,0]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["4"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Сколько будет 2 & 2, если их сложить?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Сколько будет 2 & 2, если их сложить?","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnSimpleRightAnswerStart"}
+{"e":"OnContentStart","content":[{"type":"text","value":"4","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"4","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":12,"stage":"None"}

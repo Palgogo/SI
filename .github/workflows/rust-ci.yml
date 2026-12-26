@@ -8,7 +8,7 @@ on:
       - "test/Common/SIEngine.Trace.Tests/Golden/**"
       - ".github/workflows/rust-ci.yml"
   pull_request:
-    branches: ["linux"]
+    branches: ["linux", "rust-experiment/**"]
     paths:
       - "rust/**"
       - "test/Common/SIEngine.Trace.Tests/Golden/**"
@@ -42,3 +42,22 @@ jobs:
           trace=../test/Common/SIEngine.Trace.Tests/Golden/synthetic-features.Classic.jsonl
           ./target/release/si-trace validate "$trace"
           ./target/release/si-trace compare "$trace" "$trace"
+
+      - name: Smoke-test real SIQ model
+        run: |
+          ./target/release/siq-model ../test/Common/SIPackages.Tests/test.siq > "$RUNNER_TEMP/actual.model.jsonl"
+          ./target/release/si-trace compare ../test/Common/SIEngine.Trace.Tests/Golden/test.model.jsonl "$RUNNER_TEMP/actual.model.jsonl"
+          python3 fixtures/build-minimal.py "$RUNNER_TEMP/minimal-text.siq"
+          ./target/release/siq-model "$RUNNER_TEMP/minimal-text.siq" > "$RUNNER_TEMP/minimal-text.model.jsonl"
+          ./target/release/si-trace compare fixtures/reference/minimal-text.model.jsonl "$RUNNER_TEMP/minimal-text.model.jsonl"
+
+      - name: Synthetic SIQ and actual model artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-siq-fixtures
+          path: |
+            ${{ runner.temp }}/minimal-text.siq
+            ${{ runner.temp }}/minimal-text.model.jsonl
+            ${{ runner.temp }}/actual.model.jsonl
+          if-no-files-found: ignore

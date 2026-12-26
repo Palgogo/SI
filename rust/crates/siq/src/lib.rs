@@ -1,0 +1,492 @@
+//! Limited SIQ v5 reader for the first Rust walking-skeleton slice.
+use percent_encoding::percent_decode_str;
+use roxmltree::{Document, Node};
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::{
+    collections::HashSet,
+    io::{Read, Seek},
+};
+use zip::ZipArchive;
+
+const MAX_XML_BYTES: u64 = 2 * 1024 * 1024;
+const MAX_ENTRIES: usize = 4096;
+const NS: &str = "https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd";
+
+#[derive(Debug, Serialize, Default)]
+pub struct Info {
+    pub authors: Vec<String>,
+    pub sources: Vec<String>,
+    pub comments: String,
+}
+
+#[derive(Debug, Serialize, Default)]
+pub struct MediaFiles {
+    pub images: Vec<String>,
+    pub audio: Vec<String>,
+    pub video: Vec<String>,
+    pub html: Vec<String>,
+}
+
+#[derive(Debug)]
+pub struct Package {
+    pub name: String,
+    pub version: u32,
+    pub restriction: String,
+    pub publisher: String,
+    pub difficulty: i32,
+    pub date: String,
+    pub language: String,
+    pub logo: String,
+    pub tags: Vec<String>,
+    pub info: Info,
+    pub rounds: Vec<Round>,
+    pub media: MediaFiles,
+}
+
+#[derive(Debug)]
+pub struct Round {
+    pub name: String,
+    pub kind: String,
+    pub info: Info,
+    pub themes: Vec<Theme>,
+}
+
+#[derive(Debug)]
+pub struct Theme {
+    pub name: String,
+    pub info: Info,
+    pub questions: Vec<Question>,
+}
+
+#[derive(Debug)]
+pub struct Question {
+    pub price: i32,
+    pub type_name: String,
+    pub parameters: Vec<Parameter>,
+    pub right: Vec<String>,
+    pub wrong: Vec<String>,
+    pub info: Info,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Parameter {
+    pub name: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub is_ref: bool,
+    pub simple: String,
+    pub content: Option<Vec<ContentItem>>,
+    pub group: Option<()>,
+    pub numbers: Option<()>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContentItem {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub value: String,
+    pub is_ref: bool,
+    pub placement: String,
+    pub duration: u64,
+    pub wait_for_finish: bool,
+}
+
+/// Read metadata from a real SIQ ZIP without extracting or decoding media.
+/// Only modern v5 simple questions are accepted in this first slice.
+pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
+    let mut archive = ZipArchive::new(reader).map_err(|e| format!("invalid SIQ ZIP: {e}"))?;
+    if archive.len() > MAX_ENTRIES {
+        return Err("too many entries in SIQ archive".into());
+    }
+    let mut names = HashSet::new();
+    let mut media = MediaFiles::default();
+    let mut content = None;
+    for index in 0..archive.len() {
+        let file = archive
+            .by_index(index)
+            .map_err(|e| format!("ZIP entry: {e}"))?;
+        let name = percent_decode_str(file.name())
+            .decode_utf8()
+            .map_err(|e| format!("invalid ZIP filename: {e}"))?
+            .into_owned();
+        if file.enclosed_name().is_none() || !safe_path(&name) {
+            return Err(format!("unsafe ZIP path: {name}"));
+        }
+        // Reject both raw and percent-decoded name collisions.
+        if !names.insert(name.clone()) {
+            return Err(format!("duplicate ZIP path: {name}"));
+        }
+        if file.is_dir() {
+            continue;
+        }
+        match name.as_str() {
+            "content.xml" => content = Some(read_bounded_xml(file)?),
+            "Texts/authors.xml" | "Texts/sources.xml" => {
+                let xml = read_bounded_xml(file)?;
+                let doc = parse_xml(&xml)?;
+                if doc.root_element().children().any(|n| n.is_element()) {
+                    return Err("non-empty author/source registries are not supported yet".into());
+                }
+            }
+            _ => {
+                if let Some((collection, filename)) = name.split_once('/') {
+                    let files = match collection {
+                        "Images" => Some(&mut media.images),
+                        "Audio" => Some(&mut media.audio),
+                        "Video" => Some(&mut media.video),
+                        "Html" => Some(&mut media.html),
+                        _ => None,
+                    };
+                    if let Some(files) = files {
+                        files.push(filename.to_owned());
+                    }
+                }
+            }
+        }
+    }
+    for files in [
+        &mut media.images,
+        &mut media.audio,
+        &mut media.video,
+        &mut media.html,
+    ] {
+        // C# StringComparer.Ordinal orders UTF-16 code units.
+        files.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+    }
+    let xml = content.ok_or("SIQ archive is missing content.xml")?;
+    let doc = parse_xml(&xml)?;
+    let root = doc.root_element();
+    if root.tag_name().name() != "package" || root.tag_name().namespace() != Some(NS) {
+        return Err("expected a v5 SIQ package root and namespace".into());
+    }
+    let version = root.attribute("version").unwrap_or("5");
+    if version != "5" && version != "5.0" {
+        return Err(format!("unsupported package version {version}"));
+    }
+    only_children(root, &["tags", "info", "rounds"])?;
+    if !attr(root, "logo", "").is_empty() {
+        return Err("package logo is not supported yet".into());
+    }
+    let rounds = children(root, "rounds", "round")?
+        .into_iter()
+        .map(parse_round)
+        .collect::<Result<_, _>>()?;
+    Ok(Package {
+        name: required_attr(root, "name")?,
+        version: 5,
+        restriction: attr(root, "restriction", ""),
+        publisher: attr(root, "publisher", ""),
+        difficulty: attr(root, "difficulty", "5")
+            .parse()
+            .map_err(|_| "invalid difficulty")?,
+        date: attr(root, "date", ""),
+        language: attr(root, "language", ""),
+        logo: String::new(),
+        tags: text_list(root, "tags", "tag")?,
+        info: parse_info(root)?,
+        rounds,
+        media,
+    })
+}
+
+fn safe_path(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('/')
+        && !name.contains(['\\', '\0', ':'])
+        && name
+            .trim_end_matches('/')
+            .split('/')
+            .all(|part| !part.is_empty() && part != "." && part != "..")
+}
+
+fn read_bounded_xml(file: zip::read::ZipFile<'_, impl Read>) -> Result<String, String> {
+    if file.size() > MAX_XML_BYTES {
+        return Err("SIQ XML exceeds 2 MiB limit".into());
+    }
+    let mut data = String::new();
+    file.take(MAX_XML_BYTES + 1)
+        .read_to_string(&mut data)
+        .map_err(|e| format!("read SIQ XML: {e}"))?;
+    if data.len() as u64 > MAX_XML_BYTES {
+        return Err("SIQ XML exceeds 2 MiB limit".into());
+    }
+    Ok(data)
+}
+
+fn parse_xml(xml: &str) -> Result<Document<'_>, String> {
+    Document::parse(xml.trim_start_matches('\u{feff}')).map_err(|e| format!("invalid SIQ XML: {e}"))
+}
+
+fn attr(node: Node<'_, '_>, name: &str, default: &str) -> String {
+    node.attribute(name).unwrap_or(default).to_owned()
+}
+
+fn required_attr(node: Node<'_, '_>, name: &str) -> Result<String, String> {
+    node.attribute(name)
+        .map(str::to_owned)
+        .ok_or_else(|| format!("{} missing attribute {name}", node.tag_name().name()))
+}
+
+fn bool_attr(node: Node<'_, '_>, name: &str, default: bool) -> Result<bool, String> {
+    match node.attribute(name) {
+        None => Ok(default),
+        Some(value) if value.eq_ignore_ascii_case("true") => Ok(true),
+        Some(value) if value.eq_ignore_ascii_case("false") => Ok(false),
+        Some(_) => Err(format!("invalid boolean attribute {name}")),
+    }
+}
+
+fn only_children(node: Node<'_, '_>, allowed: &[&str]) -> Result<(), String> {
+    for child in node.children().filter(Node::is_element) {
+        if child.tag_name().namespace() != Some(NS) || !allowed.contains(&child.tag_name().name()) {
+            return Err(format!(
+                "unsupported XML element {} in {}",
+                child.tag_name().name(),
+                node.tag_name().name()
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn child<'a, 'input>(
+    node: Node<'a, 'input>,
+    name: &str,
+) -> Result<Option<Node<'a, 'input>>, String> {
+    let mut found = node
+        .children()
+        .filter(|n| n.is_element() && n.tag_name().name() == name);
+    let first = found.next();
+    if found.next().is_some() {
+        return Err(format!("duplicate {name} element"));
+    }
+    Ok(first)
+}
+
+fn children<'a, 'input>(
+    node: Node<'a, 'input>,
+    container: &str,
+    item: &str,
+) -> Result<Vec<Node<'a, 'input>>, String> {
+    let Some(list) = child(node, container)? else {
+        return Ok(Vec::new());
+    };
+    only_children(list, &[item])?;
+    Ok(list.children().filter(Node::is_element).collect())
+}
+
+fn text(node: Node<'_, '_>) -> Result<String, String> {
+    only_children(node, &[])?;
+    Ok(node
+        .children()
+        .filter(Node::is_text)
+        .filter_map(|n| n.text())
+        .collect())
+}
+
+fn text_list(node: Node<'_, '_>, container: &str, item: &str) -> Result<Vec<String>, String> {
+    children(node, container, item)?
+        .into_iter()
+        .map(text)
+        .collect()
+}
+
+fn parse_info(node: Node<'_, '_>) -> Result<Info, String> {
+    let Some(info) = child(node, "info")? else {
+        return Ok(Info::default());
+    };
+    only_children(info, &["authors", "sources", "comments"])?;
+    Ok(Info {
+        authors: text_list(info, "authors", "author")?,
+        sources: text_list(info, "sources", "source")?,
+        comments: child(info, "comments")?
+            .map(text)
+            .transpose()?
+            .unwrap_or_default(),
+    })
+}
+
+fn parse_round(node: Node<'_, '_>) -> Result<Round, String> {
+    only_children(node, &["info", "themes"])?;
+    let kind = attr(node, "type", "standart");
+    if kind != "standart" && kind != "table" {
+        return Err(format!("round type {kind} is not supported yet"));
+    }
+    Ok(Round {
+        name: required_attr(node, "name")?,
+        kind,
+        info: parse_info(node)?,
+        themes: children(node, "themes", "theme")?
+            .into_iter()
+            .map(parse_theme)
+            .collect::<Result<_, _>>()?,
+    })
+}
+
+fn parse_theme(node: Node<'_, '_>) -> Result<Theme, String> {
+    only_children(node, &["info", "questions"])?;
+    Ok(Theme {
+        name: required_attr(node, "name")?,
+        info: parse_info(node)?,
+        questions: children(node, "questions", "question")?
+            .into_iter()
+            .map(parse_question)
+            .collect::<Result<_, _>>()?,
+    })
+}
+
+fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
+    only_children(node, &["info", "params", "right", "wrong"])?;
+    let type_name = attr(node, "type", "");
+    if !type_name.is_empty() && type_name != "simple" {
+        return Err(format!("question type {type_name} is not supported yet"));
+    }
+    let parameters = children(node, "params", "param")?
+        .into_iter()
+        .map(parse_parameter)
+        .collect::<Result<Vec<_>, _>>()?;
+    if parameters
+        .iter()
+        .filter(|p| p.name == "question" && p.content.is_some())
+        .count()
+        != 1
+    {
+        return Err("simple question requires exactly one content parameter named question".into());
+    }
+    Ok(Question {
+        price: required_attr(node, "price")?
+            .parse()
+            .map_err(|_| "invalid question price")?,
+        type_name,
+        parameters,
+        right: text_list(node, "right", "answer")?,
+        wrong: text_list(node, "wrong", "answer")?,
+        info: parse_info(node)?,
+    })
+}
+
+fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
+    let name = required_attr(node, "name")?;
+    let kind = attr(node, "type", "simple");
+    let is_ref = bool_attr(node, "isRef", false)?;
+    let (simple, content) = match kind.as_str() {
+        "content" if !is_ref => {
+            only_children(node, &["item"])?;
+            let items = node
+                .children()
+                .filter(Node::is_element)
+                .map(parse_item)
+                .collect::<Result<_, _>>()?;
+            (String::new(), Some(items))
+        }
+        "simple" => (text(node)?, None),
+        _ => return Err(format!("parameter type {kind} is not supported yet")),
+    };
+    Ok(Parameter {
+        name,
+        kind,
+        is_ref,
+        simple,
+        content,
+        group: None,
+        numbers: None,
+    })
+}
+
+fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
+    let kind = attr(node, "type", "text");
+    if !matches!(kind.as_str(), "text" | "image" | "audio" | "video" | "html") {
+        return Err(format!("content type {kind} is not supported yet"));
+    }
+    if node.attribute("duration").is_some() {
+        return Err("explicit media duration is not supported yet".into());
+    }
+    let is_ref = bool_attr(node, "isRef", false)?;
+    let value = text(node)?;
+    if is_ref && !safe_path(&value) {
+        return Err("unsafe media reference".into());
+    }
+    Ok(ContentItem {
+        placement: attr(
+            node,
+            "placement",
+            if kind == "audio" {
+                "background"
+            } else {
+                "screen"
+            },
+        ),
+        kind,
+        value,
+        is_ref,
+        duration: 0,
+        wait_for_finish: bool_attr(node, "waitForFinish", true)?,
+    })
+}
+
+impl Package {
+    /// Canonical C# PackageModelDump lines for the supported v5 subset.
+    pub fn model_trace(&self) -> String {
+        let mut lines = Vec::new();
+        let mut write = |event: Value| lines.push(event.to_string());
+        write(
+            json!({"e":"package","name":self.name,"version":self.version,"restriction":self.restriction,
+            "publisher":self.publisher,"difficulty":self.difficulty,"date":self.date,"language":self.language,
+            "logo":self.logo,"authors":[],"tags":self.tags,"info":self.info,"rounds":self.rounds.len()}),
+        );
+        write(
+            json!({"e":"files","images":self.media.images,"audio":self.media.audio,
+            "video":self.media.video,"html":self.media.html}),
+        );
+        for (r, round) in self.rounds.iter().enumerate() {
+            write(
+                json!({"e":"round","r":r,"name":round.name,"type":round.kind,"info":round.info,"themes":round.themes.len()}),
+            );
+            for (t, theme) in round.themes.iter().enumerate() {
+                write(
+                    json!({"e":"theme","r":r,"t":t,"name":theme.name,"info":theme.info,"questions":theme.questions.len()}),
+                );
+                for (q, question) in theme.questions.iter().enumerate() {
+                    write(
+                        json!({"e":"question","r":r,"t":t,"q":q,"price":question.price,
+                        "typeName":question.type_name,"parameters":question.parameters,"right":question.right,
+                        "wrong":question.wrong,"script":null,"info":question.info}),
+                    );
+                }
+            }
+        }
+        lines.join("\n") + "\n"
+    }
+
+    /// Missing internal references are reported separately; loading metadata is still useful.
+    pub fn missing_media(&self) -> Vec<String> {
+        let mut missing = Vec::new();
+        for item in self
+            .rounds
+            .iter()
+            .flat_map(|r| &r.themes)
+            .flat_map(|t| &t.questions)
+            .flat_map(|q| &q.parameters)
+            .filter_map(|p| p.content.as_ref())
+            .flatten()
+            .filter(|i| i.is_ref)
+        {
+            let (folder, files) = match item.kind.as_str() {
+                "image" => ("Images", &self.media.images),
+                "audio" => ("Audio", &self.media.audio),
+                "video" => ("Video", &self.media.video),
+                "html" => ("Html", &self.media.html),
+                _ => continue,
+            };
+            if !files.contains(&item.value) {
+                missing.push(format!("{folder}/{}", item.value));
+            }
+        }
+        missing.sort();
+        missing.dedup();
+        missing
+    }
+}
