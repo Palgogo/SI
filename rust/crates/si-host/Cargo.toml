@@ -1,0 +1,15 @@
+[package]
+name = "si-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+si-engine = { path = "../si-engine" }
+siq = { path = "../siq" }
+iced = { version = "=0.13.1", default-features = false, features = ["tiny-skia", "fira-sans"] }
+rand = "0.9"
+
+[dev-dependencies]
+zip = { version = "4.6", default-features = false, features = ["deflate"] }
