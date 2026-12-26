@@ -1,7 +1,8 @@
 mod board;
 
 use iced::widget::{
-    Column, Row, button, column, container, horizontal_space, responsive, row, scrollable, text,
+    Column, Row, button, column, container, horizontal_space, image, responsive, row, scrollable,
+    text,
 };
 use iced::{
     Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
@@ -293,11 +294,21 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             .into()
         }
         Screen::Question | Screen::Reveal => {
-            let mut question = column![
-                text(format!("Value: {}", host.price().unwrap_or_default())).size(20),
-                text(host.prompt().unwrap_or_default()).size(36)
-            ]
-            .spacing(20);
+            let mut question =
+                column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
+                    .spacing(20);
+            if let Some(handle) = host.current_image() {
+                // In a vertical scrollable, use a finite height so the preview
+                // remains usable with the answer and score controls after reveal.
+                question = question.push(
+                    image(handle.clone())
+                        .width(Length::Fill)
+                        .height((size.height * 0.48).clamp(180.0, 420.0))
+                        .content_fit(iced::ContentFit::Contain),
+                );
+            } else {
+                question = question.push(text(host.prompt().unwrap_or_default()).size(36));
+            }
             if let Some(answer) = host.answer() {
                 question = question.push(
                     container(
@@ -397,20 +408,22 @@ fn run() -> Result<(), String> {
     let mut args = std::env::args_os().skip(1);
     let path = args
         .next()
-        .ok_or("Usage: si-host <text-only.siq> [player-name ...]")?;
+        .ok_or("Usage: si-host <pack.siq> [player-name ...]")?;
     let players = args
         .map(|name| {
             name.into_string()
                 .map_err(|_| "player names must be valid UTF-8".to_owned())
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let file = File::open(path).map_err(|error| format!("open pack: {error}"))?;
-    let package = siq::load(file)?;
-    let host = if players.is_empty() {
-        Host::new(package)?
+    let mut file = File::open(path).map_err(|error| format!("open pack: {error}"))?;
+    let package = siq::load(&mut file)?;
+    let assets = siq::read_image_assets(file, &package)?;
+    let players = if players.is_empty() {
+        vec!["Player 1".into(), "Player 2".into()]
     } else {
-        Host::with_players(package, players)?
+        players
     };
+    let host = Host::with_image_assets(package, players, assets)?;
     iced::daemon(title, update, view)
         .theme(|_, _| Theme::Dark)
         .default_font(Font::with_name("DejaVu Sans"))

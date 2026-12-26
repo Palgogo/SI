@@ -2,7 +2,7 @@
 //! Palette/geometry based on docs/linux/screenshots/board-table.png and board-video.png:
 //! navy backdrop, cards across the top, 40/60 theme/value grid, white type.
 use crate::Message;
-use iced::widget::{Column, Row, column, container, text};
+use iced::widget::{Column, Row, column, container, image, text};
 use iced::{Border, Color, Element, Font, Length, Size, Theme, alignment, font};
 use si_host::{AudienceContent, Host};
 
@@ -238,6 +238,25 @@ pub fn view(host: &Host, size: Size, revision: u64) -> Element<'_, Message> {
         AudienceContent::Question { theme, price, text } => (
             format!("{theme}, {price}"),
             content(text, size, metrics.large, repaint_back),
+        ),
+        AudienceContent::ImageQuestion { theme, price, .. } => (
+            format!("{theme}, {price}"),
+            container(
+                image(host.current_image().expect("validated image").clone())
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .content_fit(iced::ContentFit::Contain),
+            )
+            .center_x(Length::Fill)
+            .center_y(Length::Fill)
+            .padding((size.width * 0.025).max(8.0))
+            .style(panel(
+                repaint_back,
+                WHITE,
+                3.0,
+                (size.width / 240.0).clamp(3.0, 8.0),
+            ))
+            .into(),
         ),
         AudienceContent::Answer { theme, price, text } => (
             format!("{theme}, {price} • Answer"),

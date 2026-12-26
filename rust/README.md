@@ -189,8 +189,8 @@ xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-board-layout.py \
   ./target/release/si-host /tmp/native-board-visual
 ```
 
-Still text-only; physical projector and automatic placement, media, final/special
-rounds, timers, buzzer and setup UX are not validated or implemented here.
+The stage 4 baseline was text-only; physical projector and automatic placement,
+final/special rounds, timers, buzzer and setup UX remain outside this slice.
 
 ### Responsive native layout and UX checks
 
@@ -215,3 +215,23 @@ residual pixels from previous questions. The opaque board background invalidates
 the full surface on each game-state revision to prevent tiny-skia ghosting. The Full HD sample comparison still checks
 30 color regions against the original. Real physical monitor/Wayland and
 projector viewing-distance tests are still needed.
+
+## Stage 5: embedded image questions (draft)
+
+The native host now also accepts a single embedded PNG/JPEG question item and
+a text answer. Host and audience board render the same predecoded image;
+the board keeps aspect ratio, scales to its available area, and shows the
+answer instead of the image on reveal. Text-only questions behave as before.
+
+The SIQ ZIP reader resolves existing internal image references with the same
+percent-decoded archive names as the metadata parser. It reads referenced
+entries only, without extraction or network requests. Missing, unsafe,
+duplicate, unsupported or corrupt assets fail explicitly. Image limits are
+12 MiB encoded per image, 64 MiB total encoded, 4096 pixels per side,
+12 megapixels per image and a 128 MiB decoded RGBA cache per pack.
+Images are decoded as still pictures; audio/video, HTML, external references,
+multiple content items and special questions remain unsupported.
+
+Source tests cover a synthetic original PNG and an existing SIQ archive
+image reference. This draft intentionally has **not** been built or tested
+locally; image layout, decoding and gameplay still need verification.
