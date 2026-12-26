@@ -235,3 +235,85 @@ fn hidden_individual_wagers_are_private_and_apply_to_each_verdict_only() {
     assert_eq!(host.score(2), Some(800));
     assert_eq!(host.screen(), Screen::Reveal);
 }
+
+fn secret_host(players: Vec<String>) -> Result<Host, String> {
+    let xml = r#"<package name="Secrets" version="5" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd"><rounds><round name="Round"><themes><theme name="Rules"><questions>
+    <question price="100" type="secret"><params><param name="question" type="content"><item>Secret prompt</item></param><param name="selectionMode">exceptCurrent</param><param name="price" type="numberSet"><numberSet minimum="125" maximum="225" step="25"/></param><param name="theme">Hidden theme</param></params><right><answer>Secret answer</answer></right></question>
+    <question price="500" type="secretPublicPrice"><params><param name="question" type="content"><item>Public price prompt</item></param><param name="selectionMode">any</param><param name="price" type="numberSet"><numberSet/></param></params><right><answer>Public answer</answer></right></question>
+    </questions></theme></themes></round></rounds></package>"#;
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(xml.as_bytes()).unwrap();
+    let mut file = zip.finish().unwrap();
+    file.set_position(0);
+    Host::with_players(siq::load(file).unwrap(), players)
+}
+
+#[test]
+fn secret_recipient_precedes_private_theme_price_and_score() {
+    let mut h = secret_host(vec!["Alice".into(), "Bob".into(), "Cara".into()]).unwrap();
+    choose(&mut h, 0);
+    let s = h.special_session().unwrap();
+    assert_eq!(s.eligible_recipients(), &[1, 2]);
+    assert!(
+        matches!(h.audience(), AudienceContent::SpecialSetup{text,..} if text=="Chooser selects recipient")
+    );
+    assert!(h.apply(Command::SpecialChoose(0)).is_err());
+    assert!(h.apply(Command::Next).is_err());
+    assert!(h.expected_answer().is_none());
+    h.apply(Command::SpecialChoose(2)).unwrap();
+    assert!(
+        matches!(h.audience(), AudienceContent::SpecialSetup{text,..} if text.contains("Hidden theme") && text.contains("125 to 225") && text.contains("Cara"))
+    );
+    assert_eq!(h.special_session().unwrap().stake_input().unwrap().step, 25);
+    h.apply(Command::SpecialAdjust(25)).unwrap();
+    assert_eq!(
+        h.special_session().unwrap().stake_input().unwrap().value,
+        150
+    );
+    h.apply(Command::SpecialConfirm).unwrap();
+    h.apply(Command::Next).unwrap();
+    assert!(matches!(
+        h.audience(),
+        AudienceContent::Question {
+            theme: "Hidden theme",
+            price: 150,
+            ..
+        }
+    ));
+    assert!(h.expected_answer().is_some() && h.answer().is_none());
+    assert!(!h.can_judge(0) && !h.can_judge(1) && h.can_judge(2));
+    h.apply(Command::Judge(2, Verdict::Incorrect)).unwrap();
+    assert_eq!(h.score(2), Some(-150));
+    assert_eq!(h.screen(), Screen::Reveal);
+}
+
+#[test]
+fn public_round_price_announced_before_recipient_and_only_min_max_are_available() {
+    let mut h = secret_host(vec!["Alice".into(), "Bob".into()]).unwrap();
+    choose(&mut h, 1);
+    assert!(
+        matches!(h.audience(),AudienceContent::SpecialSetup{text,..} if text.contains("100 to 500 points") && text.contains("Choose recipient"))
+    );
+    h.apply(Command::SpecialChoose(0)).unwrap();
+    h.apply(Command::SpecialMaximum).unwrap();
+    h.apply(Command::SpecialConfirm).unwrap();
+    h.apply(Command::Next).unwrap();
+    assert_eq!(h.price(), Some(500));
+    h.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+    assert_eq!(h.score(0), Some(500));
+    h.apply(Command::Table).unwrap();
+    choose(&mut h, 0);
+    assert!(
+        h.special_session()
+            .unwrap()
+            .eligible_recipients()
+            .is_empty()
+    );
+    assert_eq!(
+        h.special_session().unwrap().stake_input().unwrap().player,
+        1
+    );
+    assert!(secret_host(vec!["Alice".into()]).is_err());
+}

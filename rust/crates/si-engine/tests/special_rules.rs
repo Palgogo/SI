@@ -49,6 +49,24 @@ fn no_risk_and_all_players_special_callbacks_match_independent_csharp_trace() {
     ));
     for (kind, text, right, extras) in [
         ("noRisk", "No risk", "norisk", ""),
+        (
+            "secret",
+            "Secret, fixed price",
+            "secret",
+            r#"<param name="selectionMode">exceptCurrent</param><param name="price" type="numberSet"><numberSet minimum="100" maximum="100" step="0"/></param><param name="theme">Hidden theme</param>"#,
+        ),
+        (
+            "secret",
+            "Secret, price range",
+            "range",
+            r#"<param name="selectionMode">any</param><param name="price" type="numberSet"><numberSet minimum="100" maximum="500" step="100"/></param><param name="theme"></param>"#,
+        ),
+        (
+            "secretPublicPrice",
+            "Secret, public price",
+            "public",
+            r#"<param name="selectionMode">exceptCurrent</param><param name="price" type="numberSet"><numberSet minimum="0" maximum="0" step="0"/></param>"#,
+        ),
         ("stake", "Auction", "stake", ""),
         ("stakeAll", "Stake for all", "stakeall", ""),
         ("forAll", "For all", "forall", ""),

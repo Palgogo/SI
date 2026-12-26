@@ -32,6 +32,7 @@ pub enum Command {
     SpecialMaximum,
     SpecialMinimum,
     SpecialConfirm,
+    SpecialChoose(usize),
     SpecialPass,
 }
 
@@ -147,6 +148,9 @@ impl Host {
         {
             return Err("provide 1–10 non-empty player names (up to 40 characters)".into());
         }
+        if players.len() == 1 && package.rounds.iter().flat_map(|r| &r.themes).flat_map(|t| &t.questions).any(|q| matches!(Rule::from_question(q), Ok(Rule::Secret { selection, .. }) if selection != Some(si_engine::special::SelectionMode::Any))) {
+            return Err("secret questions excluding the chooser require at least two players".into());
+        }
         let name = package.name.clone();
         let rounds = package
             .rounds
@@ -222,7 +226,11 @@ impl Host {
                 let id = self
                     .current_id()
                     .expect("visible question has a selected cell");
-                let theme = self.rounds[id.round].themes[id.theme].name.as_str();
+                let theme = self
+                    .special
+                    .as_ref()
+                    .and_then(SpecialSession::active_theme)
+                    .unwrap_or(self.rounds[id.round].themes[id.theme].name.as_str());
                 let price = self.price().expect("visible question has a price");
                 let revealed = self.screen() == Screen::Reveal;
                 if let Some(items) = if revealed {
@@ -471,6 +479,11 @@ impl Host {
                 .as_mut()
                 .expect("special setup")
                 .set_stake_extreme(command == Command::SpecialMaximum),
+            (Screen::SpecialSetup, Command::SpecialChoose(player)) => self
+                .special
+                .as_mut()
+                .expect("special setup")
+                .choose_recipient(player),
             (Screen::SpecialSetup, Command::SpecialConfirm) => {
                 self.special.as_mut().expect("special setup").commit_stake()
             }
@@ -524,11 +537,21 @@ impl Host {
         let q = self.engine.current_question().expect("selected question");
         self.special = SpecialSession::new(
             Rule::from_question(q)?,
-            q.price,
+            q,
             self.chooser,
             (0..self.players.len())
                 .map(|player| self.scores.score(player).unwrap_or_default())
                 .collect(),
+            {
+                let mut prices = self.rounds[id.round]
+                    .themes
+                    .iter()
+                    .flat_map(|t| &t.cells)
+                    .map(|c| c.price)
+                    .filter(|&p| p > 0);
+                let first = prices.next().unwrap_or(q.price);
+                prices.fold((first, first), |(min, max), p| (min.min(p), max.max(p)))
+            },
         );
         if self.special.is_some() {
             Ok(())

@@ -94,7 +94,14 @@ pub struct Parameter {
     pub simple: String,
     pub content: Option<Vec<ContentItem>>,
     pub group: Option<()>,
-    pub numbers: Option<()>,
+    pub numbers: Option<NumberSet>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Eq, PartialEq)]
+pub struct NumberSet {
+    pub min: i32,
+    pub max: i32,
+    pub step: i32,
 }
 
 #[derive(Debug, Serialize)]
@@ -423,7 +430,7 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     let type_name = attr(node, "type", "");
     if !matches!(
         type_name.as_str(),
-        "" | "simple" | "noRisk" | "forAll" | "stake" | "stakeAll"
+        "" | "simple" | "noRisk" | "forAll" | "stake" | "stakeAll" | "secret" | "secretPublicPrice"
     ) {
         return Err(format!("question type {type_name} is not supported yet"));
     }
@@ -438,6 +445,15 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
         != 1
     {
         return Err("question requires exactly one content parameter named question".into());
+    }
+    if matches!(type_name.as_str(), "secret" | "secretPublicPrice")
+        && parameters
+            .iter()
+            .filter(|p| p.name == "price" && p.numbers.is_some())
+            .count()
+            != 1
+    {
+        return Err("secret requires exactly one numberSet price".into());
     }
     Ok(Question {
         price: required_attr(node, "price")?
@@ -455,7 +471,7 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
     let name = required_attr(node, "name")?;
     let kind = attr(node, "type", "simple");
     let is_ref = bool_attr(node, "isRef", false)?;
-    let (simple, content) = match kind.as_str() {
+    let (simple, content, numbers) = match kind.as_str() {
         "content" if !is_ref => {
             only_children(node, &["item"])?;
             let items = node
@@ -463,9 +479,32 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
                 .filter(Node::is_element)
                 .map(parse_item)
                 .collect::<Result<_, _>>()?;
-            (String::new(), Some(items))
+            (String::new(), Some(items), None)
         }
-        "simple" => (text(node)?, None),
+        "simple" => (text(node)?, None, None),
+        "numberSet" if !is_ref => {
+            only_children(node, &["numberSet"])?;
+            let mut children = node.children().filter(Node::is_element);
+            let ns = children.next().ok_or("missing numberSet")?;
+            if children.next().is_some() {
+                return Err("duplicate numberSet".into());
+            }
+            only_children(ns, &[])?;
+            let number = |name| -> Result<i32, String> {
+                attr(ns, name, "0")
+                    .parse()
+                    .map_err(|_| format!("invalid numberSet {name}"))
+            };
+            (
+                String::new(),
+                None,
+                Some(NumberSet {
+                    min: number("minimum")?,
+                    max: number("maximum")?,
+                    step: number("step")?,
+                }),
+            )
+        }
         _ => return Err(format!("parameter type {kind} is not supported yet")),
     };
     Ok(Parameter {
@@ -475,7 +514,7 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
         simple,
         content,
         group: None,
-        numbers: None,
+        numbers,
     })
 }
 

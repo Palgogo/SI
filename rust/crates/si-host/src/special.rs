@@ -1,6 +1,10 @@
 //! Moderator decisions for the standard-round built-in special rules.
 //! All wagers reside privately in this host session, never in the audience projection.
-use si_engine::{Verdict, special::Rule};
+use si_engine::{
+    Verdict,
+    special::{Rule, SelectionMode},
+};
+use siq::{NumberSet, Question};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -11,6 +15,7 @@ pub struct StakeInput {
     pub value: i32,
     pub can_pass: bool,
     pub hidden: bool,
+    pub step: i32,
 }
 
 #[derive(Debug)]
@@ -18,6 +23,8 @@ enum Setup {
     Ready,
     Auction(Auction),
     Hidden(HiddenStakes),
+    Recipient(Vec<usize>),
+    SecretPrice(i32),
 }
 
 #[derive(Debug)]
@@ -60,6 +67,7 @@ impl Auction {
             value: self.value,
             can_pass: !self.first,
             hidden: false,
+            step: 100,
         }
     }
 
@@ -141,6 +149,7 @@ impl HiddenStakes {
             value: self.value,
             can_pass: true,
             hidden: true,
+            step: 1,
         })
     }
 
@@ -170,10 +179,21 @@ pub struct SpecialSession {
     judged: BTreeSet<usize>,
     setup: Setup,
     started: bool,
+    secret_range: Option<NumberSet>,
+    secret_theme: Option<String>,
 }
 
 impl SpecialSession {
-    pub fn new(rule: Rule, face_price: i32, chooser: usize, balances: Vec<i64>) -> Option<Self> {
+    pub fn new(
+        rule: Rule,
+        q: &Question,
+        chooser: usize,
+        balances: Vec<i64>,
+        round_price: (i32, i32),
+    ) -> Option<Self> {
+        let face_price = q.price;
+        let mut secret_range = None;
+        let mut secret_theme = None;
         let players = balances.len();
         // SImulator's question prices and wager editor use signed 32-bit amounts.
         let balances = balances
@@ -192,6 +212,28 @@ impl SpecialSession {
                     (vec![], Setup::Auction(auction), vec![])
                 }
             }
+            Rule::Secret {
+                selection, price, ..
+            } => {
+                secret_range = Some(if price.min == 0 {
+                    NumberSet {
+                        min: round_price.0,
+                        max: round_price.1,
+                        step: 0,
+                    }
+                } else {
+                    price
+                });
+                secret_theme = q
+                    .parameters
+                    .iter()
+                    .find(|p| p.name == "theme")
+                    .map(|p| p.simple.clone());
+                let eligible: Vec<_> = (0..players)
+                    .filter(|&p| selection == Some(SelectionMode::Any) || p != chooser)
+                    .collect();
+                (vec![], Setup::Recipient(eligible), vec![])
+            }
             Rule::StakeAll => {
                 let hidden = HiddenStakes::new(balances);
                 if hidden.input().is_none() {
@@ -201,7 +243,7 @@ impl SpecialSession {
                 }
             }
         };
-        Some(Self {
+        let mut session = Self {
             rule,
             face_price,
             common_price: if rule == Rule::NoRisk {
@@ -214,7 +256,16 @@ impl SpecialSession {
             judged: BTreeSet::new(),
             setup,
             started: false,
-        })
+            secret_range,
+            secret_theme,
+        };
+        if session.eligible_recipients().len() == 1 {
+            let player = session.eligible_recipients()[0];
+            session
+                .choose_recipient(player)
+                .expect("only eligible recipient");
+        }
+        Some(session)
     }
 
     pub fn started(&self) -> bool {
@@ -226,7 +277,7 @@ impl SpecialSession {
             return Err("special question already started".into());
         }
         if !matches!(self.setup, Setup::Ready) {
-            return Err("finish the stake decisions first".into());
+            return Err("finish the special-question decisions first".into());
         }
         self.started = true;
         Ok(())
@@ -238,6 +289,13 @@ impl SpecialSession {
             Rule::ForAll { .. } => "For all",
             Rule::Stake => "Auction stake",
             Rule::StakeAll => "Hidden stakes",
+            Rule::Secret { public_price, .. } => {
+                if public_price {
+                    "Secret (public price)"
+                } else {
+                    "Secret question"
+                }
+            }
             Rule::Simple => unreachable!(),
         }
     }
@@ -270,7 +328,67 @@ impl SpecialSession {
                     "Players enter private stakes".into()
                 }
             }
+            Rule::Secret { public_price, .. } => {
+                let range = self.secret_range.expect("secret range");
+                let theme = self
+                    .secret_theme
+                    .as_deref()
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or("Secret question");
+                let amount = if range.min == range.max {
+                    range.min.to_string()
+                } else {
+                    format!("{} to {}", range.min, range.max)
+                };
+                if matches!(self.setup, Setup::Recipient(_)) {
+                    if public_price {
+                        format!("{theme} • {amount} points • Choose recipient")
+                    } else {
+                        "Chooser selects recipient".into()
+                    }
+                } else if matches!(self.setup, Setup::SecretPrice(_)) {
+                    format!(
+                        "{} answers • {theme} • Choose price {amount}",
+                        players[self.recipients[0]]
+                    )
+                } else {
+                    format!(
+                        "{} answers • {theme} • {} points",
+                        players[self.recipients[0]], self.common_price
+                    )
+                }
+            }
             Rule::Simple => unreachable!(),
+        }
+    }
+
+    pub fn eligible_recipients(&self) -> &[usize] {
+        match &self.setup {
+            Setup::Recipient(players) => players,
+            _ => &[],
+        }
+    }
+
+    pub fn choose_recipient(&mut self, player: usize) -> Result<(), String> {
+        if !self.eligible_recipients().contains(&player) {
+            return Err("not an eligible secret recipient".into());
+        }
+        self.recipients = vec![player];
+        let range = self.secret_range.expect("secret range");
+        self.common_price = range.min;
+        self.setup = if range.min == range.max {
+            Setup::Ready
+        } else {
+            Setup::SecretPrice(range.min)
+        };
+        Ok(())
+    }
+
+    pub fn active_theme(&self) -> Option<&str> {
+        if self.started {
+            self.secret_theme.as_deref()
+        } else {
+            None
         }
     }
 
@@ -294,7 +412,23 @@ impl SpecialSession {
         match &self.setup {
             Setup::Auction(auction) => Some(auction.input()),
             Setup::Hidden(hidden) => hidden.input(),
-            Setup::Ready => None,
+            Setup::SecretPrice(value) => {
+                let range = self.secret_range.expect("secret range");
+                Some(StakeInput {
+                    player: self.recipients[0],
+                    minimum: range.min,
+                    maximum: range.max,
+                    value: *value,
+                    can_pass: false,
+                    hidden: false,
+                    step: if range.step > 0 {
+                        range.step
+                    } else {
+                        range.max - range.min
+                    },
+                })
+            }
+            Setup::Ready | Setup::Recipient(_) => None,
         }
     }
 
@@ -311,14 +445,17 @@ impl SpecialSession {
         let input = self.stake_input().ok_or("no stake input is active")?;
         if amount < input.minimum
             || amount > input.maximum
-            || (!input.hidden && amount != input.maximum && (amount - input.minimum) % 100 != 0)
+            || (!input.hidden
+                && amount != input.maximum
+                && (amount - input.minimum) % input.step != 0)
         {
             return Err("stake is outside the legal range or increment".into());
         }
         match &mut self.setup {
             Setup::Auction(auction) => auction.value = amount,
             Setup::Hidden(hidden) => hidden.value = amount,
-            Setup::Ready => unreachable!(),
+            Setup::SecretPrice(value) => *value = amount,
+            Setup::Ready | Setup::Recipient(_) => unreachable!(),
         }
         Ok(())
     }
@@ -331,11 +468,12 @@ impl SpecialSession {
                 .saturating_add(delta)
                 .clamp(input.minimum, input.maximum)
         } else if delta > 0 {
-            let steps = i64::from(input.value - input.minimum) / 100 + 1;
-            (i64::from(input.minimum) + steps * 100).min(i64::from(input.maximum)) as i32
+            let steps = i64::from(input.value - input.minimum) / i64::from(input.step) + 1;
+            (i64::from(input.minimum) + steps * i64::from(input.step)).min(i64::from(input.maximum))
+                as i32
         } else if delta < 0 {
             let diff = input.value - input.minimum;
-            input.minimum + ((diff.saturating_sub(1)) / 100) * 100
+            input.minimum + ((diff.saturating_sub(1)) / input.step) * input.step
         } else {
             input.value
         };
@@ -357,7 +495,11 @@ impl SpecialSession {
                     self.setup = Setup::Ready;
                 }
             }
-            Setup::Ready => return Err("no stake input is active".into()),
+            Setup::SecretPrice(value) => {
+                self.common_price = *value;
+                self.setup = Setup::Ready;
+            }
+            Setup::Ready | Setup::Recipient(_) => return Err("no stake input is active".into()),
         }
         Ok(())
     }
@@ -376,7 +518,9 @@ impl SpecialSession {
                 self.set_stake_value(0)?;
                 self.commit_stake()
             }
-            Setup::Ready => Err("no stake input is active".into()),
+            Setup::Ready | Setup::Recipient(_) | Setup::SecretPrice(_) => {
+                Err("no stake pass is available".into())
+            }
         }
     }
 

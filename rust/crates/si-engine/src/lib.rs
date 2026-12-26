@@ -177,7 +177,7 @@ impl Engine {
                 let mut events = vec![
                     json!({"e":"OnQuestionStart","buttonsRequired":rule.buttons_required(),"rightAnswers":q.right}),
                 ];
-                events.extend(rule.prelude());
+                events.extend(rule.prelude(q));
                 events.extend([
                     json!({"e":"OnContentStart","content":content}),
                     json!({"e":"OnQuestionContent","content":content,"isLast":true}),

@@ -11,7 +11,7 @@ pub fn setup(app: &App) -> Element<'_, Message> {
         .expect("special setup requires a session");
     let action = |command| Message::Action(app.revision, command);
     let gray = Color::from_rgb8(48, 48, 48);
-    let control = |title: &'static str, command| {
+    let control = |title: String, command| {
         button(text(title).size(18))
             .padding(10)
             .style(host_button(gray))
@@ -21,7 +21,15 @@ pub fn setup(app: &App) -> Element<'_, Message> {
         .spacing(18)
         .push(text(session.title()).size(36))
         .push(text(session.setup_text(host.players())).size(24));
-    if let Some(input) = session.stake_input() {
+    if !session.eligible_recipients().is_empty() {
+        for &player in session.eligible_recipients() {
+            body = body.push(control(
+                format!("SELECT P{} • {}", player + 1, host.players()[player]),
+                Command::SpecialChoose(player),
+            ));
+        }
+        body = body.push(text("Select an eligible recipient before NEXT.").size(18));
+    } else if let Some(input) = session.stake_input() {
         body = body
             .push(
                 text(format!(
@@ -36,26 +44,32 @@ pub fn setup(app: &App) -> Element<'_, Message> {
             .push(
                 Row::new()
                     .spacing(8)
-                    .push(control("-100", Command::SpecialAdjust(-100)))
-                    .push(control("+100", Command::SpecialAdjust(100)))
-                    .push(control("MIN", Command::SpecialMinimum))
-                    .push(control("MAX", Command::SpecialMaximum)),
+                    .push(control(
+                        format!("-{}", if input.hidden { 100 } else { input.step }),
+                        Command::SpecialAdjust(if input.hidden { -100 } else { -input.step }),
+                    ))
+                    .push(control(
+                        format!("+{}", if input.hidden { 100 } else { input.step }),
+                        Command::SpecialAdjust(if input.hidden { 100 } else { input.step }),
+                    ))
+                    .push(control("MIN".into(), Command::SpecialMinimum))
+                    .push(control("MAX".into(), Command::SpecialMaximum)),
             );
         if input.hidden {
             body = body.push(
                 Row::new()
                     .spacing(8)
-                    .push(control("-10", Command::SpecialAdjust(-10)))
-                    .push(control("+10", Command::SpecialAdjust(10)))
-                    .push(control("-1", Command::SpecialAdjust(-1)))
-                    .push(control("+1", Command::SpecialAdjust(1))),
+                    .push(control("-10".into(), Command::SpecialAdjust(-10)))
+                    .push(control("+10".into(), Command::SpecialAdjust(10)))
+                    .push(control("-1".into(), Command::SpecialAdjust(-1)))
+                    .push(control("+1".into(), Command::SpecialAdjust(1))),
             );
         }
         let mut decisions = Row::new()
             .spacing(8)
-            .push(control("CONFIRM STAKE", Command::SpecialConfirm));
+            .push(control("CONFIRM STAKE".into(), Command::SpecialConfirm));
         if input.can_pass {
-            decisions = decisions.push(control("PASS STAKE", Command::SpecialPass));
+            decisions = decisions.push(control("PASS STAKE".into(), Command::SpecialPass));
         }
         body = body
             .push(decisions)

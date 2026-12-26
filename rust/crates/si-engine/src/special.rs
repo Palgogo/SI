@@ -4,15 +4,36 @@
 //! The native moderator separately resolves the human-facing decisions;
 //! callbacks themselves do not invent players, scores or wager choices.
 use serde_json::{Value, json};
-use siq::Question;
+use siq::{NumberSet, Question};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Rule {
     Simple,
     NoRisk,
-    ForAll { first_correct: bool },
+    ForAll {
+        first_correct: bool,
+    },
     Stake,
     StakeAll,
+    Secret {
+        public_price: bool,
+        selection: Option<SelectionMode>,
+        price: NumberSet,
+    },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SelectionMode {
+    Any,
+    ExceptCurrent,
+}
+impl SelectionMode {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Any => "any",
+            Self::ExceptCurrent => "exceptCurrent",
+        }
+    }
 }
 
 impl Rule {
@@ -29,6 +50,38 @@ impl Rule {
             },
             "stake" => Self::Stake,
             "stakeAll" => Self::StakeAll,
+            "secret" | "secretPublicPrice" => {
+                let selection = match simple_parameter(q, "selectionMode")? {
+                    None => None,
+                    Some("any") => Some(SelectionMode::Any),
+                    Some("exceptCurrent") => Some(SelectionMode::ExceptCurrent),
+                    _ => return Err("unsupported secret selectionMode".into()),
+                };
+                simple_parameter(q, "theme")?;
+                let mut prices = q.parameters.iter().filter(|p| p.name == "price");
+                let p = prices.next().ok_or("secret price is required")?;
+                let price = p.numbers.ok_or("secret price must be a numberSet")?;
+                if prices.next().is_some()
+                    || p.is_ref
+                    || !(price
+                        == (NumberSet {
+                            min: 0,
+                            max: 0,
+                            step: 0,
+                        })
+                        || (price.min > 0
+                            && price.max >= price.min
+                            && ((price.min == price.max && price.step == 0)
+                                || (price.step > 0 && (price.max - price.min) % price.step == 0))))
+                {
+                    return Err("invalid or duplicate secret numberSet".into());
+                }
+                Self::Secret {
+                    public_price: q.type_name == "secretPublicPrice",
+                    selection,
+                    price,
+                }
+            }
             other => return Err(format!("unsupported Classic question type {other}")),
         };
         if rule == Self::NoRisk && q.price.checked_mul(2).is_none() {
@@ -44,6 +97,13 @@ impl Rule {
             Self::ForAll { .. } => "forAll",
             Self::Stake => "stake",
             Self::StakeAll => "stakeAll",
+            Self::Secret { public_price, .. } => {
+                if public_price {
+                    "secretPublicPrice"
+                } else {
+                    "secret"
+                }
+            }
         }
     }
 
@@ -52,10 +112,14 @@ impl Rule {
     }
 
     pub fn accepts_parameter(self, name: &str) -> bool {
-        matches!((self, name), (Self::ForAll { .. }, "completionMode"))
+        matches!(
+            (self, name),
+            (Self::ForAll { .. }, "completionMode")
+                | (Self::Secret { .. }, "selectionMode" | "price" | "theme")
+        )
     }
 
-    pub fn prelude(self) -> Vec<Value> {
+    pub fn prelude(self, q: &Question) -> Vec<Value> {
         match self {
             Self::Simple => vec![],
             Self::NoRisk => vec![
@@ -68,6 +132,26 @@ impl Rule {
             Self::Stake => vec![
                 json!({"e":"OnSetAnswerer","mode":"stake","select":"highest","stakeVisibility":"visible","ret":false}),
             ],
+            Self::Secret {
+                public_price,
+                selection,
+                price,
+            } => {
+                let recipient = json!({"e":"OnSetAnswerer","mode":"byCurrent","select":selection.map(SelectionMode::name),"stakeVisibility":null,"ret":false});
+                let mut events = Vec::new();
+                if !public_price {
+                    events.push(recipient.clone());
+                }
+                if let Some(theme) = q.parameters.iter().find(|p| p.name == "theme") {
+                    events.push(json!({"e":"OnSetTheme","themeName": theme.simple,"ret":false}));
+                }
+                events.push(json!({"e":"OnAnnouncePrice","range":price,"ret":false}));
+                if public_price {
+                    events.push(recipient);
+                }
+                events.push(json!({"e":"OnSetPrice","mode":"select","range":price,"ret":false}));
+                events
+            }
             Self::StakeAll => vec![
                 json!({"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}),
             ],
