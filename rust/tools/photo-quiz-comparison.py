@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Exercise the same playable quiz in actual C# and Rust host windows.
+Run each mode in independent Xvfb sessions. Screenshots are actual X11 pixels.
+"""
+import csv
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import sys
+import tempfile
+import time
+import cv2
+
+mode, binary, pack, out = sys.argv[1:]
+assert mode in ("original", "rust")
+binary, pack, out = map(lambda p: Path(p).resolve(), (binary, pack, out))
+out.mkdir(parents=True, exist_ok=True)
+repo = Path(__file__).resolve().parents[2]
+assets = repo/"rust/fixtures/photo-quiz"
+ui = repo/"tools/linux/vscreen/ui.py"
+cv2.setNumThreads(1)
+def cmd(*args):
+    return sp.check_output(args, stderr=sp.PIPE, timeout=15, text=True)
+def windows(pattern):
+    try: return cmd("xdotool","search","--onlyvisible","--name",pattern).split()
+    except sp.CalledProcessError: return []
+def geom(win):
+    return {k:int(v) for k,v in (line.split("=",1) for line in cmd("xdotool","getwindowgeometry","--shell",win).splitlines() if "=" in line) if k in {"WIDTH","HEIGHT","X","Y"}}
+def park(win,x,y,w,h):
+    cmd("xdotool","windowsize",win,str(w),str(h))
+    deadline=time.monotonic()+10
+    while time.monotonic()<deadline:
+        cmd("xdotool","windowmove",win,str(x),str(y))
+        g=geom(win)
+        if abs(g["X"]-x)<=2 and abs(g["Y"]-y)<=2 and g["WIDTH"]==w and g["HEIGHT"]==h: return
+        time.sleep(.25)
+    raise RuntimeError(f"window geometry not confirmed {g}")
+def capture(win,path):
+    cmd("xdotool","windowraise",win)
+    g=geom(win)
+    cmd("import","-window","root","-crop",f"{g['WIDTH']}x{g['HEIGHT']}+{g['X']}+{g['Y']}","+repage",str(path))
+def wait_window(name):
+    for _ in range(150):
+        found=windows(name)
+        if found: return found[0]
+        if process.poll() is not None: raise RuntimeError(f"early process exit {process.returncode}")
+        time.sleep(.2)
+    raise RuntimeError(f"missing window {name}")
+def words(path):
+    mask=sp.check_output(["convert",str(path),"-colorspace","Gray","-threshold","55%","-negate","png:-"],timeout=15)
+    p=sp.run(["tesseract","stdin","stdout","-l","eng+rus","--psm","11","tsv"],input=mask,stdout=sp.PIPE,stderr=sp.PIPE,timeout=15,check=True)
+    rows=[r for r in csv.DictReader(io.StringIO(p.stdout.decode()),delimiter="\t") if r.get("text","").strip()]
+    return " ".join(r["text"] for r in rows),rows
+def norm(s): return re.sub(r"[^a-zа-яё0-9]+","",s.casefold())
+def match(path,name):
+    screen=cv2.imread(str(path))
+    image=cv2.imread(str(assets/name))
+    assert screen is not None and image is not None
+    screen=cv2.resize(screen,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
+    h,w=screen.shape[:2]; ih,iw=image.shape[:2]
+    scale=min(w/iw,h/ih); best=0.
+    while scale*max(ih,iw)>=40:
+        size=(max(1,round(iw*scale)),max(1,round(ih*scale)))
+        if min(size)>=18 and size[0]<=w and size[1]<=h:
+            template=cv2.resize(image,size,interpolation=cv2.INTER_AREA)
+            score=cv2.minMaxLoc(cv2.matchTemplate(screen,template,cv2.TM_CCOEFF_NORMED))[1]
+            best=max(best,float(score))
+            if best>.96: break
+        scale*=.94
+    return best
+def observe(name, image=None, text=None, hide=None, require=True, attempts=8):
+    boardpath=out/(name+"-board.png"); hostpath=out/(name+"-host.png")
+    last={}
+    for _ in range(attempts):
+        capture(board,boardpath); capture(host,hostpath)
+        raw,_=words(boardpath)
+        score=match(boardpath,image) if image else None
+        hidden=match(boardpath,hide) if hide else None
+        last={"text":raw,"image":image,"match":score,"hidden":hide,"hidden_match":hidden}
+        ok=(text is None or norm(text) in norm(raw)) and (score is None or score>=.80) and (hidden is None or hidden<.74)
+        if ok:
+            (out/(name+".json")).write_text(json.dumps(last,ensure_ascii=False,indent=2))
+            print(name,last,flush=True)
+            return True
+        time.sleep(.4)
+    (out/(name+".json")).write_text(json.dumps(last,ensure_ascii=False,indent=2))
+    if require: raise AssertionError((name,last,text))
+    return False
+def rust_click(label):
+    path=out/"current-control.png"
+    for _ in range(12):
+        capture(host,path); _,rows=words(path)
+        matches=[r for r in rows if norm(r["text"])==norm(label)]
+        if matches:
+            r=min(matches,key=lambda r:(int(r["top"]),int(r["left"])))
+            x=int(r["left"])+int(r["width"])//2; y=int(r["top"])+int(r["height"])//2
+            cmd("xdotool","windowfocus",host)
+            cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
+            cmd("xdotool","mousemove","--window",host,"3","3")
+            return
+        time.sleep(.4)
+    raise AssertionError(f"no visible Rust control {label}")
+def original_click(label):
+    for _ in range(10):
+        p=sp.run([str(ui),str(process.pid),label],text=True,stdout=sp.PIPE,stderr=sp.PIPE,timeout=15)
+        if p.returncode==0 and p.stdout.strip()=="ok": return
+        time.sleep(.4)
+    raise AssertionError(f"original control {label}: {p.stdout} {p.stderr}")
+def controls():
+    return cmd(str(ui),str(process.pid),"list")
+def original_table(price):
+    for n in range(18):
+        if f"button | {price}" in controls().splitlines():
+            time.sleep(.7); return
+        original_click("NEXT"); time.sleep(1.5)
+    raise AssertionError(f"no original price {price}: {controls()}")
+def original_reveal(name, image=None, text=None):
+    if observe(name,image,text,require=False,attempts=2): return
+    for _ in range(7):
+        original_click("NEXT"); time.sleep(1.25)
+        if observe(name,image,text,require=False,attempts=3): return
+    raise AssertionError(f"original did not reveal {name}")
+def rust_next():
+    cmd("xdotool","windowfocus",host); cmd("xdotool","key","n"); time.sleep(.5)
+
+with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").open("w") as log:
+    env=dict(os.environ,WINIT_UNIX_BACKEND="x11")
+    if mode=="original":
+        data=Path(tmp)/"data"; settings=data/"Khil-soft/SImulator/Settings"; settings.mkdir(parents=True)
+        (settings/"user.config").write_text('{"ScreenNumber":1}')
+        env.update(XDG_DATA_HOME=str(data),XDG_CACHE_HOME=str(Path(tmp)/"cache"),TMPDIR=tmp,SIMULATOR_BOARD_PORT="8094")
+    args=[str(binary),str(pack)]+(["Player 1","Player 2"] if mode=="rust" else [])
+    process=sp.Popen(args,env=env,stdout=log,stderr=sp.STDOUT)
+    try:
+        if mode=="original":
+            host=wait_window(r"^SImulator 0\.")
+            original_click("START GAME")
+            board=wait_window("^Game table$")
+        else:
+            host=wait_window("^SIGame Native Host$")
+            park(host,0,0,1100,720)
+            rust_click("OPEN")
+            board=wait_window("^SIGame Player Board$")
+        park(host,0,0,1100,720); park(board,1200,0,1280,720)
+        if mode=="original": original_table("100")
+        observe("00-table",text="Космос",attempts=20)
+        (original_click if mode=="original" else rust_click)("100")
+        time.sleep(2)
+        observe("01-photo-question",image="moon.jpg",attempts=20)
+        if mode=="original":
+            original_reveal("02-photo-reveal",text="Олдрин")
+            original_table("200")
+        else:
+            rust_next(); observe("02-photo-reveal",text="Олдрин",hide="moon.jpg")
+            rust_click("TABLE")
+        observe("03-table-after-answer",text="Космос",hide="moon.jpg")
+        (original_click if mode=="original" else rust_click)("200")
+        time.sleep(2)
+        observe("04-text-question",text="снимок",hide="earthrise.jpg",attempts=20)
+        if mode=="original":
+            original_reveal("05-photo-answer",image="earthrise.jpg",text="Восход")
+            original_table("300")
+        else:
+            rust_next(); observe("05-photo-answer",image="earthrise.jpg",text="Восход")
+            rust_click("TABLE")
+        observe("06-table-after-photo",text="Космос",hide="earthrise.jpg")
+        (original_click if mode=="original" else rust_click)("300")
+        time.sleep(2)
+        observe("07-caption-photo-question",image="saturn.jpg",text="планета",attempts=20)
+        if mode=="original":
+            original_reveal("08-caption-photo-reveal",text="Сатурн")
+        else:
+            rust_next(); observe("08-caption-photo-reveal",text="Сатурн")
+            rust_click("EXIT")
+            assert process.wait(timeout=10)==0
+        print("PASS real-window photo quiz",mode,flush=True)
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try: process.wait(timeout=8)
+            except sp.TimeoutExpired: process.kill(); process.wait()
