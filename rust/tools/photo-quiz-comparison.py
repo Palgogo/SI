@@ -54,7 +54,22 @@ def words(path):
     p=sp.run(["tesseract","stdin","stdout","-l","eng+rus","--psm","11","tsv"],input=mask,stdout=sp.PIPE,stderr=sp.PIPE,timeout=15,check=True)
     rows=[r for r in csv.DictReader(io.StringIO(p.stdout.decode()),delimiter="\t") if r.get("text","").strip()]
     return " ".join(r["text"] for r in rows),rows
-def norm(s): return re.sub(r"[^a-zа-яё0-9]+","",s.casefold())
+def norm(s):
+    # Tesseract's mixed English/Russian recognition can use visually
+    # identical Latin letters in Cyrillic words.
+    return re.sub(r"[^a-zа-яё0-9]+","",s.casefold()).translate(str.maketrans("асекмортухвн","acekmoptyxbh"))
+
+def read_board_text(path):
+    raw,_=words(path)
+    # The answer is large, centered, and sometimes classified as Latin.
+    # A Russian-only pass and central crop avoid that ambiguity.
+    h,w=cv2.imread(str(path)).shape[:2]
+    mask=sp.check_output(["convert",str(path),"-gravity","center","-crop",f"{int(w*.90)}x{int(h*.65)}+0+0","+repage",
+        "-colorspace","Gray","-threshold","55%","-negate","-trim","+repage",
+        "-bordercolor","white","-border","12","png:-"],timeout=15)
+    p=sp.run(["tesseract","stdin","stdout","-l","rus","--psm","6"],input=mask,
+        stdout=sp.PIPE,stderr=sp.PIPE,timeout=15,check=True)
+    return raw + " " + p.stdout.decode()
 def match(path,name):
     screen=cv2.imread(str(path))
     image=cv2.imread(str(assets/name))
@@ -84,6 +99,8 @@ def observe(name, image=None, text=None, hide=None, require=True, attempts=8):
     for _ in range(attempts):
         capture(board,boardpath); capture(host,hostpath)
         raw,_=words(boardpath)
+        if text is not None and norm(text) not in norm(raw):
+            raw=read_board_text(boardpath)
         score=match(boardpath,image) if image else None
         hidden=match(boardpath,hide) if hide else None
         last={"text":raw,"image":image,"match":score,"hidden":hide,"hidden_match":hidden}
@@ -106,7 +123,8 @@ def rust_click(label):
             x=int(r["left"])+int(r["width"])//2; y=int(r["top"])+int(r["height"])//2
             cmd("xdotool","windowfocus",host)
             cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
-            cmd("xdotool","mousemove","--window",host,"3","3")
+            if label != "EXIT":
+                cmd("xdotool","mousemove","--window",host,"3","3")
             return
         time.sleep(.4)
     raise AssertionError(f"no visible Rust control {label}")
@@ -133,9 +151,17 @@ def original_table(price):
     raise AssertionError(f"no original price {price}: {controls()}")
 def original_reveal(name, image=None, text=None):
     if observe(name,image,text,require=False,attempts=2): return
-    for _ in range(7):
-        original_click("NEXT"); time.sleep(1.25)
-        if observe(name,image,text,require=False,attempts=3): return
+    for step in range(7):
+        original_click("NEXT"); time.sleep(.8)
+        stage=f"{name}-step-{step+1}"
+        if observe(stage,image,text,require=False,attempts=3):
+            for suffix in ("-board.png","-host.png",".json"):
+                (out/(name+suffix)).write_bytes((out/(stage+suffix)).read_bytes())
+            return
+        # Do not keep pressing NEXT once the round table is visible.
+        snapshot=(out/(stage+".json")).read_text()
+        if all(label in norm(snapshot) for label in map(norm,("Города Европы","Литература"))):
+            raise AssertionError(f"original returned to the table before confirmed reveal {name}: {snapshot}")
     raise AssertionError(f"original did not reveal {name}")
 def rust_next():
     cmd("xdotool","windowfocus",host); cmd("xdotool","key","n"); time.sleep(.5)
