@@ -513,36 +513,52 @@ fn validate_question(
         while start < content.len() {
             let range = batch_range(content, start);
             start = range.end;
-            match &content[range] {
-                [item] => validate_item(item, media)?,
-                [first, last] => {
-                    let (caption, asset) = match (first.kind.as_str(), last.kind.as_str()) {
-                        ("text", "image" | "audio" | "video") => (first, last),
-                        ("image" | "audio" | "video", "text") => (last, first),
-                        _ => {
-                            return Err(format!(
-                                "{} supports only one text caption and one embedded media item per batch",
-                                parameter.name
-                            ));
-                        }
-                    };
-                    if caption.value.trim().is_empty()
-                        || caption.placement != "screen"
-                        || (asset.kind == "audio" && asset.placement != "background")
-                    {
-                        return Err("unsupported caption/media placement or empty caption".into());
-                    }
-                    validate_item(first, media)?;
-                    validate_item(last, media)?;
-                }
-                _ => {
-                    return Err(format!(
-                        "{} supports one item or one simultaneous caption/media batch",
-                        parameter.name
-                    ));
-                }
-            }
+            validate_batch(&parameter.name, &content[range], media)?;
         }
+    }
+    Ok(())
+}
+
+/// Keep the existing single item and caption+video behavior. An expanded
+/// image batch is deliberately bounded to two screen images, one caption,
+/// and one independently played background audio clip. Never discard an
+/// unsupported simultaneous item or silently replace one clip with another.
+fn validate_batch(
+    parameter: &str,
+    items: &[siq::ContentItem],
+    media: &siq::MediaFiles,
+) -> Result<(), String> {
+    if let [item] = items {
+        return validate_item(item, media);
+    }
+    let count = |kind: &str| items.iter().filter(|item| item.kind == kind).count();
+    let (texts, images, audios, videos) = (
+        count("text"),
+        count("image"),
+        count("audio"),
+        count("video"),
+    );
+    let caption_video = items.len() == 2 && texts == 1 && videos == 1;
+    let caption_audio = items.len() == 2 && texts == 1 && audios == 1;
+    let image_group = (1..=2).contains(&images)
+        && texts <= 1
+        && audios <= 1
+        && videos == 0
+        && items.len() == texts + images + audios;
+    if !(caption_video || caption_audio || image_group) {
+        return Err(format!(
+            "{parameter} supports one item, a caption with one video/audio, or an image batch with at most two images, one caption, and one background audio"
+        ));
+    }
+    for item in items {
+        if (item.kind == "text" && item.value.trim().is_empty())
+            || (item.kind == "audio" && item.placement != "background")
+        {
+            return Err(format!(
+                "{parameter} has unsupported caption/media placement or empty caption"
+            ));
+        }
+        validate_item(item, media)?;
     }
     Ok(())
 }

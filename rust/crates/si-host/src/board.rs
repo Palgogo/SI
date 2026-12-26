@@ -5,7 +5,7 @@ use crate::Message;
 use crate::timers::{TimerSnapshot, countdown_label};
 use iced::widget::{Column, Row, column, container, image, row, text};
 use iced::{Border, Color, Element, Font, Length, Size, Theme, alignment, font};
-use si_host::{AudienceContent, Host, Screen};
+use si_host::{AudienceContent, Host, Screen, ScreenVisual};
 
 const BACK: Color = Color::from_rgb(10.0 / 255.0, 14.0 / 255.0, 48.0 / 255.0);
 const BANNER: Color = Color::from_rgb(7.0 / 255.0, 10.0 / 255.0, 34.0 / 255.0);
@@ -431,6 +431,21 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 ),
             )
         }
+        AudienceContent::ImageGroup {
+            theme,
+            price,
+            items,
+            background_audio,
+            revealed,
+        } => (
+            public_stage_heading(host, theme, price, revealed),
+            stage_frame(
+                picture_group(host, items, stage_size, metrics.large, background_audio),
+                stage_size,
+                repaint_back,
+                revealed,
+            ),
+        ),
         AudienceContent::MediaQuestion { theme, price, kind } => (
             public_stage_heading(host, theme, price, false),
             content(
@@ -605,8 +620,12 @@ fn stage_frame<'a>(
 }
 
 fn picture(host: &Host) -> Element<'_, Message> {
+    picture_handle(host.current_image().expect("validated image"))
+}
+
+fn picture_handle(handle: &iced::widget::image::Handle) -> Element<'_, Message> {
     container(
-        image(host.current_image().expect("validated image").clone())
+        image(handle.clone())
             .width(Length::Fill)
             .height(Length::Fill)
             // Preserve natural resolution, centered within the remaining
@@ -616,6 +635,59 @@ fn picture(host: &Host) -> Element<'_, Message> {
     .center_x(Length::Fill)
     .center_y(Length::Fill)
     .into()
+}
+
+/// Match the original webtable's ordered text groups and contiguous visual
+/// groups. With two images, a wide stage uses two columns; a tall stage uses
+/// two rows. A caption explicitly between the images remains between them.
+fn picture_group<'a>(
+    host: &'a Host,
+    items: Vec<ScreenVisual<'a>>,
+    size: Size,
+    preferred: f32,
+    background_audio: bool,
+) -> Element<'a, Message> {
+    let mut body = Column::new()
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .spacing(8);
+    let mut items = items.into_iter().peekable();
+    while let Some(item) = items.next() {
+        match item {
+            ScreenVisual::Text(value) => {
+                body = body.push(caption_region(value, size, preferred));
+            }
+            ScreenVisual::Image(reference) => {
+                let first = picture_handle(host.image_handle(reference).expect("validated image"));
+                if size.width >= size.height
+                    && let Some(ScreenVisual::Image(second)) = items.peek().copied()
+                {
+                    items.next();
+                    let second =
+                        picture_handle(host.image_handle(second).expect("validated image"));
+                    body = body.push(
+                        row![first, second]
+                            .spacing(8)
+                            .width(Length::Fill)
+                            .height(Length::Fill),
+                    );
+                } else {
+                    body = body.push(first);
+                }
+            }
+        }
+    }
+    if background_audio {
+        body = body.push(
+            container(centered(
+                "Audio • native playback",
+                (preferred * 0.32).clamp(12.0, 30.0),
+            ))
+            .center_x(Length::Fill)
+            .height((size.height * 0.07).clamp(20.0, 42.0)),
+        );
+    }
+    body.into()
 }
 
 fn caption_region(value: &str, size: Size, preferred: f32) -> Element<'_, Message> {

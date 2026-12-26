@@ -394,9 +394,14 @@ The original C# and Rust Classic trace files are compared event-for-event and
 step-for-step in CI. The host cannot return to the table until the final visible
 answer batch.
 
-Each batch still supports only one item or one caption plus one embedded asset.
-Simultaneous multiple assets, three or more simultaneous items, explicit
-duration, remote/HTML assets and unsupported placements fail clearly.
+Each batch supports one item, a caption with one embedded video/audio, or an
+ordered simultaneous image group (up to two embedded PNG/JPEG images, one
+screen caption, one background audio). Adjacent images share a responsive
+row at landscape and stack on tall boards; a caption between authored images
+remains between them. The background clip plays independently and retires on
+NEXT; it is never counted as a screen slot. Multiple videos, video+image,
+multiple audio clips, >2 images, explicit duration, remote/HTML assets and
+unsupported placements fail clearly.
 
 The fixture generator now also creates `caption-matrix.siq` and two
 unsupported examples, plus `sequence-matrix.siq` and `caption-sequential.siq` with the same original synthetic patterns and tones.
@@ -413,3 +418,16 @@ The sequential visual case also captures actual X11 frames of question and
 answer batches, checks positive raw decoded audio buffer counts at EOS, and
 asserts playback retirement and no automatic advancement. It does not prove
 physical-speaker output or projector placement.
+
+### Simultaneous screen images and background audio
+
+`fixtures/media/generate_multi_asset.py` generates original pattern pairs,
+standalone tones, and negative packs. See the C# reference layout and exact
+60-line Classic trace in `fixtures/media/MULTI_ASSET_CONTRACT.md`.
+Native multi-asset CI asserts two images occupy independent regions, a tall
+viewport stacks adjacent images, caption order is retained, no explicit
+answer assets leak during question, and one real background audio helper
+has decoded buffers at EOS and is retired/replaced on NEXT or Table.
+A separate generated-corpus regression also combines the image/audio group
+with sequential special forAll and final wager/score settlement. No physical
+speaker/projector test is claimed.

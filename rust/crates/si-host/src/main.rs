@@ -14,7 +14,7 @@ use iced::{
 };
 use media::{MediaCommand, MediaController};
 use si_engine::Verdict;
-use si_host::{Command, Host, Screen};
+use si_host::{Command, Host, Screen, ScreenVisual};
 use std::fs::File;
 use std::time::{Duration, Instant};
 use timers::{GameTimers, TimerCommand, TimerContext};
@@ -267,6 +267,55 @@ fn view(app: &App, id: window::Id) -> Element<'_, Message> {
     } else {
         responsive(move |size| view_host(app, size)).into()
     }
+}
+
+/// Independent moderator thumbnail group. It stays scrollable under the
+/// pinned answer card but reserves a compact total height for audio controls.
+fn host_image_group<'a>(
+    host: &'a Host,
+    items: Vec<ScreenVisual<'a>>,
+    size: Size,
+    audio: bool,
+) -> Element<'a, Message> {
+    let adjacent = matches!(
+        items.as_slice(),
+        [.., ScreenVisual::Image(_), ScreenVisual::Image(_)]
+            | [ScreenVisual::Image(_), ScreenVisual::Image(_), ..]
+    );
+    let images = items
+        .iter()
+        .filter(|item| matches!(item, ScreenVisual::Image(_)))
+        .count();
+    let horizontal = size.width * 0.68 >= size.height * 0.45;
+    let rows = if adjacent && horizontal { 1 } else { images };
+    let total_height = (size.height * if audio { 0.26 } else { 0.36 }).clamp(100.0, 360.0);
+    let image_height = total_height / rows.max(1) as f32;
+    let picture = |reference| {
+        image(
+            host.image_handle(reference)
+                .expect("validated image")
+                .clone(),
+        )
+        .width(Length::Fill)
+        .height(image_height)
+        .content_fit(iced::ContentFit::Contain)
+    };
+    let mut body = Column::new().width(Length::Fill).spacing(6);
+    let mut items = items.into_iter().peekable();
+    while let Some(item) = items.next() {
+        match item {
+            ScreenVisual::Text(value) => body = body.push(text(value).size(24)),
+            ScreenVisual::Image(reference) => {
+                if horizontal && let Some(ScreenVisual::Image(second)) = items.peek().copied() {
+                    items.next();
+                    body = body.push(row![picture(reference), picture(second)].spacing(8));
+                } else {
+                    body = body.push(picture(reference));
+                }
+            }
+        }
+    }
+    body.into()
 }
 
 fn host_panel(color: Color) -> impl Fn(&Theme) -> container::Style {
@@ -586,53 +635,61 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             if let Some((number, total)) = sequence {
                 question = question.push(text(format!("Content {number} of {total}")).size(18));
             }
-            let caption = host.caption();
-            if let Some((text_value, true)) = caption {
-                question = question.push(text(text_value).size(28));
-            }
-            if let Some(handle) = host.current_image() {
-                // Keep the preview in its own scrollable content area.
-                // Reserve additional space for either order of the caption,
-                // so the pinned grading card does not push the caption below
-                // the ordinary host viewport.
-                let preview_fraction = match (caption.is_some(), sequence.is_some()) {
-                    (true, true) => 0.26,
-                    (true, false) => 0.30,
-                    (false, true) => 0.34,
-                    (false, false) => 0.38,
-                };
-                question = question.push(
-                    image(handle.clone())
-                        .width(Length::Fill)
-                        .height((size.height * preview_fraction).clamp(120.0, 360.0))
-                        .content_fit(iced::ContentFit::Contain),
-                );
-            } else if let Some((kind, _)) = host.media_ref() {
+            let media_controls = |kind: &str, compact: bool| {
                 let phase = if host.screen() == Screen::Reveal {
                     "answer"
                 } else {
                     "question"
                 };
-                question = question.push(text(format!("{kind} {phase}")).size(32));
-                {
-                    let media_action = |command| Message::MediaAction(app.revision, command);
-                    question = question.push(
-                        row![
-                            button(text("−10s")).on_press(media_action(MediaCommand::Back)),
-                            button(text("Play")).on_press(media_action(MediaCommand::Play)),
-                            button(text("Pause")).on_press(media_action(MediaCommand::Pause)),
-                            button(text("Stop")).on_press(media_action(MediaCommand::Stop)),
-                            button(text("+10s")).on_press(media_action(MediaCommand::Forward)),
-                        ]
-                        .spacing(6),
-                    );
-                    question = question.push(text(app.media.status()).size(16));
+                let media_action = |command| Message::MediaAction(app.revision, command);
+                column![
+                    text(format!("{kind} {phase}")).size(if compact { 24 } else { 32 }),
+                    row![
+                        button(text("−10s")).on_press(media_action(MediaCommand::Back)),
+                        button(text("Play")).on_press(media_action(MediaCommand::Play)),
+                        button(text("Pause")).on_press(media_action(MediaCommand::Pause)),
+                        button(text("Stop")).on_press(media_action(MediaCommand::Stop)),
+                        button(text("+10s")).on_press(media_action(MediaCommand::Forward)),
+                    ]
+                    .spacing(6),
+                    text(app.media.status()).size(16),
+                ]
+                .spacing(if compact { 4 } else { 12 })
+            };
+            if let Some(group) = host.current_image_group() {
+                let audio = host.media_ref().map(|(kind, _)| kind);
+                question = question.push(host_image_group(host, group, size, audio.is_some()));
+                if let Some(kind) = audio {
+                    question = question.push(media_controls(kind, true));
                 }
-            } else if caption.is_none() {
-                question = question.push(text(host.prompt().unwrap_or_default()).size(36));
-            }
-            if let Some((text_value, false)) = caption {
-                question = question.push(text(text_value).size(28));
+            } else {
+                let caption = host.caption();
+                if let Some((text_value, true)) = caption {
+                    question = question.push(text(text_value).size(28));
+                }
+                if let Some(handle) = host.current_image() {
+                    // Reserve space for captions so the pinned grading card
+                    // does not push the caption below ordinary host viewports.
+                    let preview_fraction = match (caption.is_some(), sequence.is_some()) {
+                        (true, true) => 0.26,
+                        (true, false) => 0.30,
+                        (false, true) => 0.34,
+                        (false, false) => 0.38,
+                    };
+                    question = question.push(
+                        image(handle.clone())
+                            .width(Length::Fill)
+                            .height((size.height * preview_fraction).clamp(120.0, 360.0))
+                            .content_fit(iced::ContentFit::Contain),
+                    );
+                } else if let Some((kind, _)) = host.media_ref() {
+                    question = question.push(media_controls(kind, false));
+                } else if caption.is_none() {
+                    question = question.push(text(host.prompt().unwrap_or_default()).size(36));
+                }
+                if let Some((text_value, false)) = caption {
+                    question = question.push(text(text_value).size(28));
+                }
             }
             if host.answering() {
                 question = question.push(text(if host.is_final_round() { "Collect final answers privately. Mark every eligible player's verdict, then NEXT reveals and settles scores." } else { "Judge a player or press NEXT to reveal." }).size(18));

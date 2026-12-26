@@ -60,6 +60,14 @@ pub struct BoardRound {
     pub themes: Vec<ThemeRow>,
 }
 
+/// Authored screen ordering for bounded simultaneous image groups. Background
+/// audio is selected independently, so it never consumes an image grid slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScreenVisual<'a> {
+    Text(&'a str),
+    Image(&'a str),
+}
+
 /// Deliberately read-only player projection; never carries unrevealed answers.
 #[derive(Debug, PartialEq, Eq)]
 pub enum AudienceContent<'a> {
@@ -107,6 +115,13 @@ pub enum AudienceContent<'a> {
         caption: &'a str,
         kind: &'a str,
         caption_first: bool,
+        revealed: bool,
+    },
+    ImageGroup {
+        theme: &'a str,
+        price: i32,
+        items: Vec<ScreenVisual<'a>>,
+        background_audio: bool,
         revealed: bool,
     },
     ImageAnswer {
@@ -262,6 +277,15 @@ impl Host {
                 } else {
                     self.question_items()
                 } {
+                    if let Some(visuals) = Self::image_group(items) {
+                        return AudienceContent::ImageGroup {
+                            theme,
+                            price,
+                            items: visuals,
+                            background_audio: items.iter().any(|item| item.kind == "audio"),
+                            revealed,
+                        };
+                    }
                     if let Some((caption, caption_first)) = Self::batch_caption(items) {
                         let asset = Self::asset_item(items).expect("validated caption asset");
                         if asset.kind == "image" {
@@ -427,6 +451,36 @@ impl Host {
             .find(|item| item.is_ref && matches!(item.kind.as_str(), "image" | "audio" | "video"))
     }
 
+    fn image_group(items: &[siq::ContentItem]) -> Option<Vec<ScreenVisual<'_>>> {
+        let images = items.iter().filter(|item| item.kind == "image").count();
+        let audio = items.iter().any(|item| item.kind == "audio");
+        // Preserve the established single image and caption+image projections.
+        if images < 2 && !(images == 1 && audio) {
+            return None;
+        }
+        Some(
+            items
+                .iter()
+                .filter_map(|item| match item.kind.as_str() {
+                    "text" => Some(ScreenVisual::Text(item.value.as_str())),
+                    "image" => Some(ScreenVisual::Image(item.value.as_str())),
+                    _ => None,
+                })
+                .collect(),
+        )
+    }
+
+    /// The moderator's current visible image group, independently of audio.
+    /// On implicit answer reveal the question image preview may remain only
+    /// on the host; media_ref() still never carries its old question audio.
+    pub fn current_image_group(&self) -> Option<Vec<ScreenVisual<'_>>> {
+        Self::image_group(self.current_items()?)
+    }
+
+    pub fn image_handle(&self, reference: &str) -> Option<&Handle> {
+        self.images.get(reference)
+    }
+
     fn batch_caption(items: &[siq::ContentItem]) -> Option<(&str, bool)> {
         if items.len() != 2 {
             return None;
@@ -445,8 +499,10 @@ impl Host {
     }
 
     pub fn image_ref(&self) -> Option<&str> {
-        let item = Self::asset_item(self.current_items()?)?;
-        (item.kind == "image").then_some(item.value.as_str())
+        self.current_items()?
+            .iter()
+            .find(|item| item.kind == "image" && item.is_ref)
+            .map(|item| item.value.as_str())
     }
 
     /// Active clip only. A question clip must stop on reveal, including when
@@ -457,9 +513,10 @@ impl Host {
             Screen::Reveal => self.answer_items()?,
             _ => return None,
         };
-        let item = Self::asset_item(items)?;
-        matches!(item.kind.as_str(), "audio" | "video")
-            .then_some((item.kind.as_str(), item.value.as_str()))
+        let item = items
+            .iter()
+            .find(|item| item.is_ref && matches!(item.kind.as_str(), "audio" | "video"))?;
+        Some((item.kind.as_str(), item.value.as_str()))
     }
 
     /// Both native windows use one predecoded handle for the current image;
