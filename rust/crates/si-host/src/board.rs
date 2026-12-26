@@ -240,8 +240,13 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             format!("{theme}, {price}"),
             content(text, size, metrics.large, repaint_back),
         ),
-        AudienceContent::ImageQuestion { theme, price, .. } => (
-            format!("{theme}, {price}"),
+        AudienceContent::ImageQuestion { theme, price, .. }
+        | AudienceContent::ImageAnswer { theme, price, .. } => (
+            if host.screen() == si_host::Screen::Reveal {
+                format!("{theme}, {price} • Answer")
+            } else {
+                format!("{theme}, {price}")
+            },
             container(
                 image(host.current_image().expect("validated image").clone())
                     .width(Length::Fill)
@@ -266,6 +271,19 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                     "Audio question"
                 } else {
                     "Video question • separate playback window"
+                },
+                size,
+                metrics.large,
+                repaint_back,
+            ),
+        ),
+        AudienceContent::MediaAnswer { theme, price, kind } => (
+            format!("{theme}, {price} • Answer"),
+            content(
+                if kind == "audio" {
+                    "Audio answer"
+                } else {
+                    "Video answer • separate playback window"
                 },
                 size,
                 metrics.large,

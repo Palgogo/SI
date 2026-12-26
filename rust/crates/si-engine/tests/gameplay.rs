@@ -200,3 +200,44 @@ fn round_identity_keeps_scores_and_does_not_repeat_cells() {
     assert_eq!(game.stage(), Stage::Finished);
     assert_eq!(scores.score(0), Some(300));
 }
+
+#[test]
+fn explicit_video_answer_has_reference_contract_and_is_not_emitted_before_reveal() {
+    let xml = TEXT.replace("</params>", r#"<param name="answer" type="content"><item type="video" isRef="true">answer.mp4</item></param></params>"#);
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(xml.as_bytes()).unwrap();
+    zip.start_file("Video/answer.mp4", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(b"reference-only fixture").unwrap();
+    let mut file = zip.finish().unwrap();
+    file.set_position(0);
+    let mut game = Engine::new(siq::load(file).unwrap()).unwrap();
+    to_table(&mut game);
+    game.select(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    })
+    .unwrap();
+    for _ in 0..3 {
+        for event in game.advance().unwrap() {
+            assert!(!event.to_string().contains("answer.mp4"));
+        }
+    }
+    let events = game.advance().unwrap();
+    let expected = [
+        r#"{"e":"OnAnswerStart"}"#,
+        r#"{"e":"OnRightAnswer","ret":false}"#,
+        r#"{"e":"OnContentStart","content":[{"type":"video","value":"answer.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}"#,
+        r#"{"e":"OnQuestionContent","content":[{"type":"video","value":"answer.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}"#,
+    ];
+    assert_eq!(
+        events
+            .iter()
+            .map(|event| event.to_string())
+            .collect::<Vec<_>>(),
+        expected
+    );
+}

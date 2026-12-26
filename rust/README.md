@@ -341,3 +341,28 @@ rehearsal, build/tests, browser and visual checks are deferred. The source
 tests cover first-winner concurrency, stale/duplicate capability presses,
 request validation, CLI options and the host's non-advancing buzzer behavior.
 Detailed API and security notes: [buzzer README](crates/si-host/src/buzzer/README.md).
+
+### Explicit media answers
+
+Modern SIQ v5 packages may supply an optional content parameter named
+`answer`, distinct from the textual accepted answer in `right`. This slice
+supports one text, static PNG/JPEG, embedded audio or embedded video item
+in each of the question and answer parameters. Parameter order is immaterial.
+Legacy implicit text answers retain their original C# trace. Explicit answer
+content uses the C# `OnRightAnswer` event after `OnAnswerStart`.
+
+Image answer payloads are subject to the same bounds and safety checks as
+question images. Answer handles and playback references are not exposed in
+the public host projection until reveal. The native playback controller
+retires the question clip before starting an answer clip, and clears it on
+NEXT; video remains a separate native playback window. The host can pause,
+seek or stop an active answer clip after reveal. Model loading is not a
+decoder check; real AV corruption and codec errors are surfaced by the
+GStreamer helper when the selected asset is opened.
+
+The Rust tests exercise a real ZIP image fixture matrix, phase-gated image
+and AV references, C# explicit answer event shape, order independence,
+missing/corrupt/oversized image answers, unsupported/unsafe answer forms,
+and stale repeated NEXT in the native update path. Multiple media items,
+HTML, remote URLs, special/final questions and animated PNG remain outside
+this slice.

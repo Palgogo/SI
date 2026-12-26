@@ -1,0 +1,77 @@
+name: Rust native media playback
+
+on:
+  push:
+    branches: ["rust-experiment/**"]
+    paths:
+      - "rust/native-media/**"
+      - "rust/fixtures/media/**"
+      - "rust/tools/native-media-smoke.py"
+      - "rust/tools/native-media-visual.py"
+      - "rust/crates/si-host/**"
+      - "rust/crates/si-engine/**"
+      - "rust/crates/siq/**"
+      - ".github/workflows/rust-native-media-ci.yml"
+  pull_request:
+    branches: ["rust-experiment/**", "linux"]
+    paths:
+      - "rust/native-media/**"
+      - "rust/fixtures/media/**"
+      - "rust/tools/native-media-smoke.py"
+      - "rust/tools/native-media-visual.py"
+      - "rust/crates/si-host/**"
+      - "rust/crates/si-engine/**"
+      - "rust/crates/siq/**"
+      - ".github/workflows/rust-native-media-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native decoder plugins and synthetic generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core python3-opencv
+          gst-inspect-1.0 --version
+          for plugin in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse; do gst-inspect-1.0 "$plugin" >/dev/null; done
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.101.0 --profile minimal --component rustfmt
+      - name: Generate original media and SIQ format/answer matrix
+        run: python3 rust/fixtures/media/generate.py "$RUNNER_TEMP/siq-media"
+      - name: Build and unit-test native media crate
+        run: |
+          cargo +1.101.0 build --locked --manifest-path rust/native-media/Cargo.toml --features native --bin si-media-play
+          cargo +1.101.0 test --locked --manifest-path rust/native-media/Cargo.toml --features native -- --nocapture
+      - name: Real playback / pause / seek / stop / EOS via CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-media-evidence"
+          set -o pipefail
+          python3 rust/tools/native-media-smoke.py rust/native-media/target/debug/si-media-play "$RUNNER_TEMP/siq-media" "$RUNNER_TEMP/native-media-evidence" | tee "$RUNNER_TEMP/native-media-evidence/summary.log"
+      - name: Release native host for actual media visual test
+        run: cargo +1.101.0 build --locked --manifest-path rust/Cargo.toml --release -p si-host
+      - name: Actual native question and answer screenshots and video frames
+        run: |
+          export SI_MEDIA_PLAYER="$PWD/rust/native-media/target/debug/si-media-play"
+          xvfb-run -a -s '-screen 0 3840x1200x24' /usr/bin/python3 rust/tools/native-media-visual.py rust/target/release/si-host "$RUNNER_TEMP/siq-media" "$RUNNER_TEMP/native-media-visual"
+      - name: Native host and audience media screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-media-visual
+          path: ${{ runner.temp }}/native-media-visual
+          if-no-files-found: warn
+      - name: Original synthetic fixtures and decoded-buffer evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-media-fixtures-and-playback
+          path: |
+            ${{ runner.temp }}/siq-media
+            ${{ runner.temp }}/native-media-evidence
+          if-no-files-found: warn

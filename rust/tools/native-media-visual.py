@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Real native X11 media question/reveal regression, using synthetic SIQ assets.
+
+Usage under Xvfb:
+  SI_MEDIA_PLAYER=/absolute/path/si-media-play python3 tools/native-media-visual.py \
+    target/release/si-host /tmp/fixtures /tmp/evidence
+Requires xdotool, ImageMagick, tesseract, OpenCV, ffmpeg and actual GStreamer
+video output. No fake player, test-only injection or screenshots from assets.
+"""
+import csv
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+import cv2
+
+binary, fixtures, output = (Path(arg).resolve() for arg in sys.argv[1:])
+output.mkdir(parents=True, exist_ok=True)
+helper = Path(os.environ["SI_MEDIA_PLAYER"]).resolve()
+assert helper.is_file(), helper
+manifest = json.loads((fixtures / "manifest.json").read_text())
+assert len(manifest["questions"]) == 15
+env = dict(os.environ, WINIT_UNIX_BACKEND="x11")
+env.pop("SI_MEDIA_TEST_SINKS", None)  # real visible sink, never fakesink
+env["SI_MEDIA_TEST_XIMAGE"] = "1"  # real ximagesink video; headless synchronized audio sink
+cv2.setNumThreads(1)
+# Headless CI has no speakers; actual audio decoding is verified separately.
+# If the helper supports a deliberate audio sink override, use its real decoded
+# buffers in its own lifecycle test, not synthetic metadata in this one.
+
+def cmd(*args, **kwargs):
+    return subprocess.check_output(args, timeout=15, stderr=subprocess.PIPE, **kwargs)
+
+def geometry(window):
+    return {k: int(v) for k, v in (line.split("=", 1) for line in
+        cmd("xdotool", "getwindowgeometry", "--shell", window, text=True).splitlines()
+        if "=" in line) if k in {"X", "Y", "WIDTH", "HEIGHT"}}
+
+def windows(pattern):
+    try:
+        return cmd("xdotool", "search", "--onlyvisible", "--name", pattern, text=True).split()
+    except subprocess.CalledProcessError:
+        return []
+
+def capture(window, path, focus=True):
+    if focus:
+        cmd("xdotool", "windowraise", window)
+    g = geometry(window)
+    assert min(g["X"], g["Y"]) >= 0, g
+    cmd("import", "-window", "root", "-crop",
+        f"{g['WIDTH']}x{g['HEIGHT']}+{g['X']}+{g['Y']}", "+repage", str(path))
+
+def park(window, x, y, w, h):
+    cmd("xdotool", "windowsize", window, str(w), str(h))
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        cmd("xdotool", "windowmove", window, str(x), str(y))
+        g = geometry(window)
+        if abs(g["X"]-x) <= 2 and abs(g["Y"]-y) <= 2 and (g["WIDTH"], g["HEIGHT"]) == (w, h):
+            return
+        time.sleep(.15)
+    raise AssertionError(f"window geometry not confirmed: {g}")
+
+def norm(s):
+    return " ".join(re.sub(r"[^a-z0-9 ]", " ", s.lower()).split())
+
+def ocr(path):
+    mask = cmd("convert", str(path), "-colorspace", "Gray", "-threshold", "55%",
+        "-negate", "png:-")
+    data = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11", "tsv"],
+        input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=True).stdout.decode()
+    rows = [r for r in csv.DictReader(io.StringIO(data), delimiter="\t") if r.get("text", "").strip()]
+    return norm(" ".join(r["text"] for r in rows)), rows
+
+def click(window, rows, word):
+    matches = [r for r in rows if norm(r["text"]) == norm(word)]
+    assert len(matches) == 1, (word, matches)
+    r = matches[0]
+    cmd("xdotool", "windowraise", window)
+    cmd("xdotool", "windowfocus", window)
+    cmd("xdotool", "mousemove", "--window", window,
+        str(int(r["left"])+int(r["width"])//2), str(int(r["top"])+int(r["height"])//2), "click", "1")
+    cmd("xdotool", "mousemove", "--window", window, "3", "3")
+
+references = {}
+def templates(asset):
+    if asset not in references:
+        path = fixtures / "assets" / asset
+        if path.suffix in (".png", ".jpg"):
+            references[asset] = [cv2.imread(str(path))]
+        else:
+            video = cv2.VideoCapture(str(path))
+            images = []
+            for t in (0, 0.5, 1, 1.5, 2, 2.5, 3):
+                video.set(cv2.CAP_PROP_POS_MSEC, t*1000)
+                ok, frame = video.read()
+                if ok:
+                    images.append(frame)
+            video.release()
+            references[asset] = images
+        assert references[asset] and all(i is not None for i in references[asset]), asset
+    return references[asset]
+
+def similarity(path, asset):
+    """Match substantial, aspect-ratio-preserving color patterns at real display scales.
+
+    Uses recorded pixels; the reference asset is never rendered in place of output.
+    Search is spatial over the frame, independent of host or board layout.
+    """
+    frame = cv2.imread(str(path))
+    assert frame is not None, path
+    frame = cv2.resize(frame, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+    h, w = frame.shape[:2]
+    best = -1.0
+    for template in templates(asset):
+        th, tw = template.shape[:2]
+        max_scale = min(w/tw, h/th)
+        min_scale = min(60/max(tw, th), max_scale)
+        # 6% spacing ensures near-native match even when aspect-ratio scaling
+        # differs between the two native windows.
+        scale = max_scale
+        while scale >= min_scale and scale > 0:
+            width, height = round(tw*scale), round(th*scale)
+            if min(width, height) >= 24 and width <= w and height <= h:
+                candidate = cv2.resize(template, (width, height), interpolation=cv2.INTER_AREA)
+                result = cv2.matchTemplate(frame, candidate, cv2.TM_CCOEFF_NORMED)
+                score = cv2.minMaxLoc(result)[1]
+                best = max(best, float(score))
+                if best >= .96:
+                    return best
+            scale *= .94
+    return best
+
+def image_visible(path, asset, threshold=.86):
+    score = similarity(path, asset)
+    return score >= threshold, score
+
+def wait_frame(window, name, require=(), forbidden=(), image=None, hidden_image=None):
+    path = output / f"{name}.png"
+    deadline = time.monotonic() + 25
+    report = {}
+    while time.monotonic() < deadline:
+        assert process.poll() is None, "native host exited"
+        capture(window, path)
+        seen, rows = ocr(path)
+        # For long text on the board, also OCR the central content at PSM 6.
+        if window == board:
+            g = geometry(window)
+            mask = cmd("convert", str(path), "-crop",
+                f"{int(g['WIDTH']*.9)}x{int(g['HEIGHT']*.7)}+{int(g['WIDTH']*.05)}+{int(g['HEIGHT']*.23)}",
+                "+repage", "-colorspace", "Gray", "-threshold", "55%", "-trim",
+                "+repage", "-negate", "-bordercolor", "white", "-border", "15", "png:-")
+            body = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "6"],
+                input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=True).stdout.decode()
+            seen += " " + norm(body)
+        score = similarity(path, image) if image else None
+        hidden_score = similarity(path, hidden_image) if hidden_image else None
+        report = {"ocr": seen, "image": image, "score": score, "hidden_image": hidden_image,
+                  "hidden_score": hidden_score}
+        if (all(norm(word) in seen for word in require)
+            and not any(norm(word) in seen for word in forbidden)
+            and (score is None or score >= .86)
+            and (hidden_score is None or hidden_score < .80)):
+            (output / f"{name}.json").write_text(json.dumps(report, indent=2))
+            print(name, report, flush=True)
+            return rows
+        time.sleep(.2)
+    (output / f"{name}.json").write_text(json.dumps(report, indent=2))
+    raise AssertionError((name, require, forbidden, report))
+
+def video_frame(name, asset, forbidden_asset=None):
+    """Find a visible actual helper video window and match a decoded frame."""
+    deadline = time.monotonic() + 10
+    last = []
+    while time.monotonic() < deadline:
+        for window in windows(".*"):
+            if window in (host, board):
+                continue
+            try:
+                g = geometry(window)
+                # Omit root, input-only and irrelevant windows.
+                if not (80 <= g["WIDTH"] < 1920 and 80 <= g["HEIGHT"] < 1100):
+                    continue
+                path = output / f"{name}.png"
+                capture(window, path)
+                score = similarity(path, asset)
+                other = similarity(path, forbidden_asset) if forbidden_asset else None
+                last.append((window, score, other))
+                if score >= .76 and (other is None or other < .76):
+                    evidence = {"window": window, "geometry": g, "asset": asset,
+                                "decoded_frame_match": score, "forbidden_asset_match": other}
+                    (output/f"{name}.json").write_text(json.dumps(evidence, indent=2))
+                    print(name, evidence, flush=True)
+                    return
+            except subprocess.CalledProcessError:
+                continue  # transient/closed native helper window
+        time.sleep(.1)
+    raise AssertionError(f"no actual video window matched {asset}: {last[-10:]}")
+
+def wait_window(title):
+    deadline = time.monotonic()+25
+    while time.monotonic() < deadline:
+        ids = windows(title)
+        if len(ids) == 1:
+            return ids[0]
+        if process.poll() is not None:
+            raise RuntimeError(f"native host exited: {process.returncode}")
+        time.sleep(.15)
+    raise AssertionError(f"window not found: {title}")
+
+with (output/"host.log").open("w") as log:
+    process = subprocess.Popen([str(binary), str(fixtures/"media-matrix.siq"), "Alice", "Bob"],
+        env=env, stdout=log, stderr=subprocess.STDOUT)
+    try:
+        host = wait_window("^SIGame Native Host$")
+        board = ""  # wait_frame uses this after board is opened
+        park(host, 0, 0, 1000, 720)
+        rows = wait_frame(host, "00-host-table", ("choose question", "formats", "next"))
+        click(host, rows, "OPEN")
+        board = wait_window("^SIGame Player Board$")
+        park(board, 1080, 0, 1280, 720)
+        wait_frame(board, "00-board-table", ("formats", "100", "1500"),
+            forbidden=("correct answer", "next"))
+        # Ordered picks, not random. Every question and answer in the manifest
+        # is opened using the actual host's clickable cells.
+        for number, (question, answer) in enumerate(manifest["questions"], 1):
+            price = str(number*100)
+            prefix = f"{number:02d}-{question[0]}-to-{answer[0] if answer else 'text'}"
+            rows = wait_frame(host, prefix+"-table", ("choose question", price))
+            click(host, rows, price)
+            if question[0] == "video":
+                video_frame(prefix+"-question-video", question[1],
+                    answer[1] if answer and answer[0] == "video" else None)
+            qtext = question[1] if question[0]=="text" else None
+            atext = answer[1] if answer and answer[0]=="text" else f"Synthetic answer {number}"
+            qimage = question[1] if question[0]=="image" else None
+            aimage = answer[1] if answer and answer[0]=="image" else None
+            qrequire = (qtext,) if qtext else ((question[0],) if question[0] != "image" else ())
+            wait_frame(host, prefix+"-question-host", ("question", "value "+price, *qrequire),
+                forbidden=("answer revealed", "correct answer", atext), image=qimage, hidden_image=aimage)
+            wait_frame(board, prefix+"-question-board", (price, *qrequire),
+                forbidden=("correct answer", atext, "next"), image=qimage, hidden_image=aimage)
+            # Keyboard NEXT uses the existing real host input, just like mouse NEXT.
+            cmd("xdotool", "windowfocus", host)
+            cmd("xdotool", "key", "n")
+            if answer and answer[0] == "video":
+                video_frame(prefix+"-answer-video", answer[1],
+                    question[1] if question[0] == "video" else None)
+            # Media reveals must show the correct asset/type; the independent
+            # textual judgement answer may additionally be visible.
+            arequire = (atext,) if not answer or answer[0] == "text" else ((answer[0],) if answer[0] != "image" else ())
+            wait_frame(host, prefix+"-answer-host", ("answer revealed", *arequire),
+                image=aimage, hidden_image=qimage)
+            wait_frame(board, prefix+"-answer-board", ("answer", *arequire),
+                forbidden=("next",), image=aimage, hidden_image=qimage)
+            if number < len(manifest["questions"]):
+                rows = wait_frame(host, prefix+"-return", ("answer revealed", "table"))
+                click(host, rows, "TABLE")
+        cmd("xdotool", "windowfocus", host)
+        cmd("xdotool", "key", "n")
+        wait_frame(host, "99-finished-host", ("game finished",))
+        wait_frame(board, "99-finished-board", ("game finished",))
+        rows = wait_frame(host, "99-exit", ("game finished", "exit"))
+        click(host, rows, "EXIT")
+        assert process.wait(timeout=10) == 0
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+print("Native media question/reveal screenshot and real video frame matrix passed.")
+

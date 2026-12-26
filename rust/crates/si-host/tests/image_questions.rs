@@ -133,3 +133,317 @@ fn repository_image_reference_loads_actual_archive_bytes() {
     .unwrap();
     assert!(host.current_image().is_some());
 }
+
+fn with_explicit_answer(xml: &str, item: &str) -> String {
+    xml.replacen(
+        "</params>",
+        &format!(r#"<param name="answer" type="content">{item}</param></params>"#),
+        1,
+    )
+}
+
+fn jpeg() -> Vec<u8> {
+    let mut bytes = Cursor::new(Vec::new());
+    DynamicImage::ImageRgb8(image::RgbImage::from_pixel(
+        15,
+        20,
+        image::Rgb([200, 80, 20]),
+    ))
+    .write_to(&mut bytes, ImageOutputFormat::Jpeg(90))
+    .unwrap();
+    bytes.into_inner()
+}
+
+#[test]
+fn png_question_jpeg_answer_uses_the_right_handle_only_after_reveal() {
+    let xml = with_explicit_answer(
+        XML,
+        r#"<item type="image" isRef="True">orange photo.jpeg</item>"#,
+    );
+    let png = png(12, 8);
+    let jpg = jpeg();
+    let mut host = host(fixture(
+        &xml,
+        &[
+            ("Images/blue%20tile.png", &png),
+            ("Images/orange%20photo.jpeg", &jpg),
+        ],
+    ))
+    .unwrap();
+    let id = QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    };
+    assert!(host.current_image().is_none());
+    host.apply(Command::Choose(id)).unwrap();
+    let question = host.current_image().unwrap().clone();
+    assert_eq!(host.image_ref(), Some("blue tile.png"));
+    assert_eq!(host.answer(), None);
+    assert_eq!(
+        host.audience(),
+        AudienceContent::ImageQuestion {
+            theme: "Colours",
+            price: 100,
+            reference: "blue tile.png"
+        }
+    );
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.image_ref(), Some("orange photo.jpeg"));
+    assert_ne!(&question, host.current_image().unwrap());
+    assert_eq!(
+        host.audience(),
+        AudienceContent::ImageAnswer {
+            theme: "Colours",
+            price: 100,
+            reference: "orange photo.jpeg"
+        }
+    );
+    assert_eq!(host.answer(), Some("Blue"));
+    assert!(host.apply(Command::Choose(id)).is_err());
+    host.apply(Command::Next).unwrap();
+    assert!(host.current_image().is_none());
+    assert_eq!(host.answer(), None);
+    assert_eq!(host.prompt(), Some("What is 2 + 2?"));
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.answer(), Some("4"));
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Finished);
+    assert!(host.current_image().is_none());
+}
+
+#[test]
+fn jpeg_question_png_answer_and_reordered_params_are_supported() {
+    let question = r#"<param name="question" type="content"><item type="image" isRef="true">orange photo.jpeg</item></param>"#;
+    let answer = r#"<param name="answer" type="content"><item type="image" isRef="true">blue tile.png</item></param>"#;
+    let xml = XML.replacen(r#"<param name="question" type="content"><item type="image" isRef="true">blue tile.png</item></param>"#, &format!("{answer}{question}"), 1);
+    let png = png(4, 9);
+    let jpg = jpeg();
+    let mut host = host(fixture(
+        &xml,
+        &[
+            ("Images/blue tile.png", &png),
+            ("Images/orange photo.jpeg", &jpg),
+        ],
+    ))
+    .unwrap();
+    host.apply(Command::Choose(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    }))
+    .unwrap();
+    assert_eq!(host.image_ref(), Some("orange photo.jpeg"));
+    host.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+    assert_eq!(host.image_ref(), Some("blue tile.png"));
+    assert_eq!(host.score(0), Some(100));
+}
+
+#[test]
+fn explicit_answer_image_rejected_if_missing_corrupt_unsafe_or_unsupported() {
+    let answer = r#"<item type="image" isRef="true">answer.png</item>"#;
+    let xml = with_explicit_answer(XML, answer);
+    let question = png(2, 2);
+    assert!(host(fixture(&xml, &[("Images/blue tile.png", &question)])).is_err());
+    assert!(
+        host(fixture(
+            &xml,
+            &[
+                ("Images/blue tile.png", &question),
+                ("Images/answer.png", b"truncated")
+            ]
+        ))
+        .is_err()
+    );
+    let oversized = png(4097, 1);
+    assert!(
+        host(fixture(
+            &xml,
+            &[
+                ("Images/blue tile.png", &question),
+                ("Images/answer.png", &oversized)
+            ]
+        ))
+        .is_err()
+    );
+    for bad in [
+        r#"<item type="image" isRef="true">../answer.png</item>"#,
+        r#"<item type="image" isRef="false">https://example.invalid/answer.png</item>"#,
+        r#"<item type="html" isRef="true">answer.html</item>"#,
+        r#"<item type="image" isRef="true" duration="3">answer.png</item>"#,
+        r#"<item type="image" isRef="true" placement="background">answer.png</item>"#,
+        r#"<item type="image" isRef="true">answer.png</item><item>mixed</item>"#,
+        "",
+    ] {
+        let xml = with_explicit_answer(XML, bad);
+        assert!(
+            host(fixture(
+                &xml,
+                &[
+                    ("Images/blue tile.png", &question),
+                    ("Images/answer.png", &question)
+                ]
+            ))
+            .is_err(),
+            "{bad}"
+        );
+    }
+    let duplicate = with_explicit_answer(&xml, answer);
+    assert!(
+        host(fixture(
+            &duplicate,
+            &[
+                ("Images/blue tile.png", &question),
+                ("Images/answer.png", &question)
+            ]
+        ))
+        .is_err()
+    );
+}
+
+#[test]
+fn explicit_text_answer_differs_from_judgment_and_remains_hidden() {
+    let xml = with_explicit_answer(XML, "<item>Detailed explanation</item>");
+    let image = png(3, 5);
+    let mut host = host(fixture(&xml, &[("Images/blue tile.png", &image)])).unwrap();
+    host.apply(Command::Choose(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    }))
+    .unwrap();
+    assert_eq!(host.prompt(), None);
+    assert_eq!(host.answer(), None);
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.prompt(), Some("Detailed explanation"));
+    assert_eq!(host.answer(), Some("Blue"));
+    assert!(host.current_image().is_none());
+    assert_eq!(
+        host.audience(),
+        AudienceContent::Answer {
+            theme: "Colours",
+            price: 100,
+            text: "Detailed explanation"
+        }
+    );
+}
+
+#[test]
+fn audio_video_answer_references_have_exact_phase_and_stop_on_next() {
+    // These are reference-only fixtures; actual decoding is owned by the
+    // real native-media helper's separately generated GStreamer matrix.
+    for (qkind, qcollection, qname) in [
+        ("audio", "Audio", "question.wav"),
+        ("video", "Video", "question.mp4"),
+    ] {
+        for (akind, acollection, aname) in [
+            ("audio", "Audio", "answer.wav"),
+            ("video", "Video", "answer.mp4"),
+        ] {
+            let item = format!(r#"<item type="{qkind}" isRef="true">{qname}</item>"#);
+            let xml = XML.replacen(
+                r#"<item type="image" isRef="true">blue tile.png</item>"#,
+                &item,
+                1,
+            );
+            let answer = format!(r#"<item type="{akind}" isRef="true">{aname}</item>"#);
+            let xml = with_explicit_answer(&xml, &answer);
+            let qpath = format!("{qcollection}/{qname}");
+            let apath = format!("{acollection}/{aname}");
+            let mut host = host(fixture(
+                &xml,
+                &[(&qpath, b"reference only"), (&apath, b"reference only")],
+            ))
+            .unwrap();
+            assert_eq!(host.media_ref(), None);
+            host.apply(Command::Choose(QuestionId {
+                round: 0,
+                theme: 0,
+                question: 0,
+            }))
+            .unwrap();
+            assert_eq!(host.media_ref(), Some((qkind, qname)));
+            assert_eq!(host.answer(), None);
+            assert_eq!(
+                host.audience(),
+                AudienceContent::MediaQuestion {
+                    theme: "Colours",
+                    price: 100,
+                    kind: qkind
+                }
+            );
+            host.apply(Command::Next).unwrap();
+            assert_eq!(host.media_ref(), Some((akind, aname)));
+            assert_eq!(
+                host.audience(),
+                AudienceContent::MediaAnswer {
+                    theme: "Colours",
+                    price: 100,
+                    kind: akind
+                }
+            );
+            host.apply(Command::Next).unwrap();
+            assert_eq!(host.media_ref(), None);
+            assert_eq!(host.prompt(), Some("What is 2 + 2?"));
+        }
+    }
+}
+
+#[test]
+fn video_question_to_image_answer_stops_clip_and_implicit_answer_stops_clip() {
+    let xml = XML.replacen(
+        r#"<item type="image" isRef="true">blue tile.png</item>"#,
+        r#"<item type="video" isRef="true">question.mp4</item>"#,
+        1,
+    );
+    let image = png(7, 6);
+    let explicit =
+        with_explicit_answer(&xml, r#"<item type="image" isRef="true">answer.png</item>"#);
+    for xml in [&explicit, &xml] {
+        let mut host = host(fixture(
+            xml,
+            &[
+                ("Video/question.mp4", b"reference only"),
+                ("Images/answer.png", &image),
+            ],
+        ))
+        .unwrap();
+        host.apply(Command::Choose(QuestionId {
+            round: 0,
+            theme: 0,
+            question: 0,
+        }))
+        .unwrap();
+        assert_eq!(host.media_ref(), Some(("video", "question.mp4")));
+        assert!(host.current_image().is_none());
+        host.apply(Command::Next).unwrap();
+        assert_eq!(host.media_ref(), None);
+        assert_eq!(host.current_image().is_some(), xml == &explicit);
+    }
+}
+
+#[test]
+fn image_question_to_video_answer_does_not_expose_video_before_reveal() {
+    let xml = with_explicit_answer(XML, r#"<item type="video" isRef="true">answer.mp4</item>"#);
+    let image = png(9, 5);
+    assert!(host(fixture(&xml, &[("Images/blue tile.png", &image)])).is_err());
+    let mut host = host(fixture(
+        &xml,
+        &[
+            ("Images/blue tile.png", &image),
+            ("Video/answer.mp4", b"reference only"),
+        ],
+    ))
+    .unwrap();
+    host.apply(Command::Choose(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    }))
+    .unwrap();
+    assert_eq!(host.media_ref(), None);
+    assert!(host.current_image().is_some());
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.media_ref(), Some(("video", "answer.mp4")));
+    assert!(host.current_image().is_none());
+}

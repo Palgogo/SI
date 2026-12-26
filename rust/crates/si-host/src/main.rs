@@ -63,7 +63,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         }
         Message::TimerAction(..) => return Task::none(),
         Message::MediaAction(revision, command)
-            if revision == app.revision && app.host.screen() == Screen::Question =>
+            if revision == app.revision && app.host.media_ref().is_some() =>
         {
             app.media.command(command);
             return Task::none();
@@ -131,12 +131,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             }
             app.timers.sync(timer_context(&app.host), Instant::now());
             app.revision = app.revision.wrapping_add(1);
-            let media = if app.host.screen() == Screen::Question {
-                app.host.media_ref()
-            } else {
-                None
-            };
-            app.media.sync(app.revision, media);
+            app.media.sync(app.revision, app.host.media_ref());
             app.error = None;
         }
         Err(error) => app.error = Some(error),
@@ -418,8 +413,13 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                         .content_fit(iced::ContentFit::Contain),
                 );
             } else if let Some((kind, _)) = host.media_ref() {
-                question = question.push(text(format!("{kind} question")).size(32));
-                if host.screen() == Screen::Question {
+                let phase = if host.screen() == Screen::Reveal {
+                    "answer"
+                } else {
+                    "question"
+                };
+                question = question.push(text(format!("{kind} {phase}")).size(32));
+                {
                     let media_action = |command| Message::MediaAction(app.revision, command);
                     question = question.push(
                         row![
@@ -711,5 +711,53 @@ mod tests {
             Message::BuzzerAction(revision, buzzer_ui::Action::Open(state.epoch)),
         );
         assert!(!app.player_buttons.as_ref().unwrap().snapshot().armed);
+    }
+
+    #[test]
+    fn native_update_starts_answer_clip_only_on_reveal_and_clears_on_exit() {
+        let xml = include_str!("../../../fixtures/minimal-text/content.xml")
+            .replace("</params>", r#"<param name="answer" type="content"><item type="video" isRef="true">answer.mp4</item></param></params>"#);
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        zip.start_file("content.xml", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(xml.as_bytes()).unwrap();
+        zip.start_file("Video/answer.mp4", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(b"reference-only fixture; helper test uses real video")
+            .unwrap();
+        let mut file = zip.finish().unwrap();
+        file.set_position(0);
+        let host = Host::new(siq::load(file).unwrap()).unwrap();
+        let timers = GameTimers::new(timer_context(&host), Instant::now());
+        let mut app = App {
+            host,
+            timers,
+            media: MediaController::default(),
+            player_buttons: None,
+            error: None,
+            revision: 0,
+            host_window: window::Id::unique(),
+            board_window: None,
+            board_fullscreen: false,
+        };
+        let _ = update(&mut app, Message::Action(0, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert!(!app.media.active());
+        let _ = update(&mut app, Message::Action(0, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert!(!app.media.active());
+        let revision = app.revision;
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Reveal);
+        assert!(app.media.active());
+        assert_eq!(app.host.media_ref(), Some(("video", "answer.mp4")));
+        // Stale double click cannot skip the answer playback or change phase.
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        assert!(app.media.active());
+        assert_eq!(app.host.screen(), Screen::Reveal);
+        let revision = app.revision;
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Finished);
+        assert!(!app.media.active());
     }
 }
