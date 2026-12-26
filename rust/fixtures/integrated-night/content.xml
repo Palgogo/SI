@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package name="Integrated game night" version="5" id="00000000-0000-4000-8000-000000000326" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+  <rounds>
+    <round name="Warmup"><themes>
+      <theme name="Pattern"><questions>
+        <question price="100" type="forAll"><params>
+          <param name="question" type="content">
+            <item>Watch the pattern next</item>
+            <item waitForFinish="False">Identify the test pattern</item>
+            <item type="video" isRef="True">test-bars.mp4</item>
+          </param>
+          <param name="answer" type="content">
+            <item>Color bars</item>
+            <item waitForFinish="False">Pattern illustration</item>
+            <item type="image" isRef="True">answer-bars.png</item>
+          </param>
+        </params><right><answer>Color bars</answer></right></question>
+        <question price="200"><params>
+          <param name="question" type="content"><item>How many minutes in one hour?</item></param>
+        </params><right><answer>Sixty</answer></right></question>
+      </questions></theme>
+    </themes></round>
+    <round name="Final round" type="final"><themes>
+      <theme name="History"><questions>
+        <question price="0"><params><param name="question" type="content"><item>Which civilization built the Colosseum?</item></param></params><right><answer>Rome</answer></right></question>
+      </questions></theme>
+      <theme name="Astronomy"><questions>
+        <question price="0"><params>
+          <param name="question" type="content">
+            <item>Name the pictured astronaut</item>
+            <item type="image" isRef="True">moon.jpg</item>
+          </param>
+          <param name="answer" type="content">
+            <item>Buzz Aldrin</item>
+            <item waitForFinish="False">Apollo eleven lunar portrait</item>
+            <item type="image" isRef="True">moon.jpg</item>
+          </param>
+        </params><right><answer>Buzz Aldrin</answer></right></question>
+      </questions></theme>
+    </themes></round>
+  </rounds>
+</package>
