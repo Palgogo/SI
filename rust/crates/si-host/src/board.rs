@@ -5,7 +5,7 @@ use crate::Message;
 use crate::timers::{TimerSnapshot, countdown_label};
 use iced::widget::{Column, Row, column, container, image, row, text};
 use iced::{Border, Color, Element, Font, Length, Size, Theme, alignment, font};
-use si_host::{AudienceContent, Host};
+use si_host::{AudienceContent, Host, Screen};
 
 const BACK: Color = Color::from_rgb(10.0 / 255.0, 14.0 / 255.0, 48.0 / 255.0);
 const BANNER: Color = Color::from_rgb(7.0 / 255.0, 10.0 / 255.0, 34.0 / 255.0);
@@ -62,7 +62,7 @@ impl Metrics {
                 .min(player_width * 0.28)
                 .min(card_height * 0.38)
                 .max(12.0),
-            topic: (58.0 * scale).min(row_height * 0.42).max(12.0),
+            topic: (78.0 * scale).min(row_height * 0.42).max(12.0),
             value: (100.0 * scale)
                 .min(row_height * 0.58)
                 .min(cell_width * 0.43)
@@ -77,6 +77,62 @@ fn fit_label(label: &str, max_size: f32, width: f32) -> f32 {
     max_size
         .min(width / (label.chars().count().max(1) as f32 * 0.70))
         .max(10.0)
+}
+
+/// Estimate wrapped lines conservatively for mixed Cyrillic and Latin.
+fn wrapped_lines(value: &str, line_units: f32) -> usize {
+    fn units(word: &str) -> f32 {
+        word.chars()
+            .map(|c| match c {
+                'M' | 'W' | 'М' | 'Ш' | 'Щ' | 'Ж' | 'Ю' | 'Ы' | 'Ф' | 'ш' | 'щ' | 'ж' | 'ы' => {
+                    1.0
+                }
+                '.' | ',' | ':' | '!' | 'i' | 'l' => 0.40,
+                _ => 0.70,
+            })
+            .sum()
+    }
+    let mut total = 0usize;
+    for paragraph in value.split('\n') {
+        let mut lines = 1usize;
+        let mut used = 0.0;
+        for word in paragraph.split_whitespace() {
+            let width = units(word);
+            if used > 0.0 && used + 0.40 + width > line_units {
+                lines += 1;
+                used = 0.0;
+            }
+            if width > line_units {
+                // Very long words can break at glyph boundaries.
+                let extra = (width / line_units).ceil() as usize - 1;
+                lines += extra;
+                used = width - extra as f32 * line_units;
+            } else {
+                used += if used > 0.0 { 0.40 + width } else { width };
+            }
+        }
+        total += lines;
+    }
+    total.max(1)
+}
+
+/// Fit whole wrapped lines within the available region, not just character count.
+fn wrapped_font(value: &str, width: f32, height: f32, preferred: f32) -> (f32, usize) {
+    let mut font = preferred;
+    while font > 10.0 {
+        let lines = wrapped_lines(value, (width / font).max(1.0));
+        if font * 1.35 * lines as f32 <= height {
+            return (font, lines);
+        }
+        font *= 0.95;
+    }
+    (10.0, wrapped_lines(value, (width / 10.0).max(1.0)))
+}
+
+fn mixed_caption(value: &str, stage: Size, preferred: f32) -> (f32, f32) {
+    let (font, lines) = wrapped_font(value, stage.width * 0.95, stage.height * 0.38, preferred);
+    let height = (font * 1.35 * lines as f32 + 16.0).min(stage.height * 0.42);
+    (font, height)
 }
 
 fn short_label(label: &str, width: f32) -> String {
@@ -132,6 +188,17 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
         .unwrap_or(1)
         .max(1);
     let metrics = Metrics::new(size, host.players().len(), themes.len(), columns);
+    // The original round table uses a small empty banner; active stages
+    // reserve a taller label so it is readable from the back of a room.
+    let banner_height = if host.screen() == Screen::Table {
+        metrics.banner
+    } else {
+        size.height * 0.061
+    };
+    let stage_size = Size::new(
+        size.width,
+        (size.height - metrics.cards - banner_height).max(1.0),
+    );
     let mut scores = Column::new()
         .spacing(if metrics.card_rows > 1 {
             metrics.gap
@@ -198,12 +265,19 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 row = row.push(
                     container(centered(
                         &theme.name,
-                        fit_label(&theme.name, metrics.topic, size.width * 0.38),
+                        wrapped_font(
+                            &theme.name,
+                            size.width * 0.40 - 20.0,
+                            stage_size.height / themes.len().max(1) as f32 - 12.0,
+                            metrics.topic,
+                        )
+                        .0,
                     ))
                     .center_x(Length::FillPortion(
                         (2 * columns).min(u16::MAX as usize) as u16
                     ))
                     .center_y(Length::Fill)
+                    .padding(metrics.gap + 3.0)
                     .style(panel(TOPIC, OUTLINE, 3.0, 1.5)),
                 );
                 for idx in 0..columns {
@@ -238,32 +312,16 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
         }
         AudienceContent::Question { theme, price, text } => (
             format!("{theme}, {price}"),
-            content(text, size, metrics.large, repaint_back),
+            content(text, stage_size, metrics.large, repaint_back, false),
         ),
         AudienceContent::ImageQuestion { theme, price, .. }
-        | AudienceContent::ImageAnswer { theme, price, .. } => (
-            if host.screen() == si_host::Screen::Reveal {
-                format!("{theme}, {price} • Answer")
-            } else {
-                format!("{theme}, {price}")
-            },
-            container(
-                image(host.current_image().expect("validated image").clone())
-                    .width(Length::Fill)
-                    .height(Length::Fill)
-                    .content_fit(iced::ContentFit::Contain),
+        | AudienceContent::ImageAnswer { theme, price, .. } => {
+            let revealed = host.screen() == Screen::Reveal;
+            (
+                stage_heading(theme, price, revealed),
+                stage_frame(picture(host), stage_size, repaint_back, revealed),
             )
-            .center_x(Length::Fill)
-            .center_y(Length::Fill)
-            .padding((size.width * 0.025).max(8.0))
-            .style(panel(
-                repaint_back,
-                WHITE,
-                3.0,
-                (size.width / 240.0).clamp(3.0, 8.0),
-            ))
-            .into(),
-        ),
+        }
         AudienceContent::CaptionImage {
             theme,
             price,
@@ -272,43 +330,21 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             revealed,
             ..
         } => {
-            let caption: Element<'_, Message> = container(content(
-                caption,
-                Size::new(size.width, size.height * 0.30),
-                metrics.large * 0.55,
-                repaint_back,
-            ))
-            .height(Length::FillPortion(3))
-            .width(Length::Fill)
-            .into();
-            let picture: Element<'_, Message> = container(
-                image(host.current_image().expect("validated image").clone())
-                    .width(Length::Fill)
-                    .height(Length::Fill)
-                    .content_fit(iced::ContentFit::Contain),
-            )
-            .center_x(Length::Fill)
-            .center_y(Length::Fill)
-            .padding(metrics.gap)
-            .height(Length::FillPortion(7))
-            .width(Length::Fill)
-            .style(panel(repaint_back, WHITE, 3.0, 3.0))
-            .into();
+            let caption = caption_region(caption, stage_size, metrics.large);
+            let picture = picture(host);
             let body = if caption_first {
                 column![caption, picture]
             } else {
                 column![picture, caption]
             };
             (
-                if revealed {
-                    format!("{theme}, {price} • Answer")
-                } else {
-                    format!("{theme}, {price}")
-                },
-                body.height(Length::Fill)
-                    .width(Length::Fill)
-                    .spacing(metrics.gap)
-                    .into(),
+                stage_heading(theme, price, revealed),
+                stage_frame(
+                    body.height(Length::Fill).width(Length::Fill).into(),
+                    stage_size,
+                    repaint_back,
+                    revealed,
+                ),
             )
         }
         AudienceContent::CaptionMedia {
@@ -319,82 +355,74 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             caption_first,
             revealed,
         } => {
-            let caption: Element<'_, Message> = container(content(
-                caption,
-                Size::new(size.width, size.height * 0.55),
-                metrics.large * 0.72,
-                repaint_back,
-            ))
-            .height(Length::FillPortion(7))
-            .width(Length::Fill)
-            .into();
+            let caption = caption_region(caption, stage_size, metrics.large);
             let status = if kind == "audio" {
                 "Audio • native playback"
             } else {
                 "Video • separate playback window"
             };
-            let status: Element<'_, Message> = container(content(
-                status,
-                Size::new(size.width, size.height * 0.20),
-                metrics.large * 0.35,
-                repaint_back,
-            ))
-            .height(Length::FillPortion(3))
-            .width(Length::Fill)
-            .into();
+            let status = container(centered(status, metrics.large * 0.42))
+                .center_x(Length::Fill)
+                .center_y(Length::Fill);
             let body = if caption_first {
                 column![caption, status]
             } else {
                 column![status, caption]
             };
             (
-                if revealed {
-                    format!("{theme}, {price} • Answer")
-                } else {
-                    format!("{theme}, {price}")
-                },
-                body.height(Length::Fill)
-                    .width(Length::Fill)
-                    .spacing(metrics.gap)
-                    .into(),
+                stage_heading(theme, price, revealed),
+                stage_frame(
+                    body.height(Length::Fill).width(Length::Fill).into(),
+                    stage_size,
+                    repaint_back,
+                    revealed,
+                ),
             )
         }
         AudienceContent::MediaQuestion { theme, price, kind } => (
-            format!("{theme}, {price}"),
+            stage_heading(theme, price, false),
             content(
                 if kind == "audio" {
                     "Audio question"
                 } else {
                     "Video question • separate playback window"
                 },
-                size,
+                stage_size,
                 metrics.large,
                 repaint_back,
+                false,
             ),
         ),
         AudienceContent::MediaAnswer { theme, price, kind } => (
-            format!("{theme}, {price} • Answer"),
+            stage_heading(theme, price, true),
             content(
                 if kind == "audio" {
                     "Audio answer"
                 } else {
                     "Video answer • separate playback window"
                 },
-                size,
+                stage_size,
                 metrics.large,
                 repaint_back,
+                true,
             ),
         ),
         AudienceContent::Answer { theme, price, text } => (
-            format!("{theme}, {price} • Answer"),
-            content(text, size, metrics.large, repaint_back),
+            stage_heading(theme, price, true),
+            content(text, stage_size, metrics.large, repaint_back, true),
         ),
         AudienceContent::Finished => (
             "Game finished".into(),
-            content("Final scores", size, metrics.large, repaint_back),
+            content(
+                "Final scores",
+                stage_size,
+                metrics.large,
+                repaint_back,
+                true,
+            ),
         ),
     };
-    let caption_size = (metrics.banner * 0.61).max(12.0);
+    let caption_size = (banner_height * 0.61).max(12.0);
     // Keep the content/title centered. The answer countdown is a read-only
     // chip in the existing banner and never consumes space from the question.
     let caption: Element<'_, Message> = if let Some(remaining) = clocks.answer {
@@ -431,18 +459,18 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 .center_y(Length::Fill)
                 .style(panel(chip, chip, 0.0, 0.0)),
         ]
-        .height(metrics.banner)
+        .height(banner_height)
         .width(Length::Fill)
         .into()
     } else {
         container(centered(heading, caption_size))
             .center_x(Length::Fill)
-            .center_y(metrics.banner)
+            .center_y(banner_height)
             .into()
     };
     let banner = container(caption)
         .width(Length::Fill)
-        .height(metrics.banner)
+        .height(banner_height)
         .style(panel(BANNER, BANNER, 0.0, 0.0));
     container(
         column![scores, banner, body]
@@ -463,25 +491,67 @@ fn repaint_background(revision: u64) -> Color {
     }
 }
 
-fn content(value: &str, size: Size, preferred: f32, background: Color) -> Element<'_, Message> {
-    let usable_w = size.width * 0.90;
-    let usable_h = size.height * if size.width < 1100.0 { 0.65 } else { 0.75 };
-    let chars = value.chars().count().max(1) as f32;
-    let fit = (usable_w * usable_h / (chars * 0.9))
-        .sqrt()
-        .min(preferred)
-        .max(15.0);
-    container(centered(value, fit))
+fn stage_heading(theme: &str, price: i32, revealed: bool) -> String {
+    if revealed {
+        format!("{theme}, {price} • Right answer")
+    } else {
+        format!("{theme}, {price}")
+    }
+}
+
+/// One common stage for text and media. A question has a single white
+/// outline, like the original. A reveal has a distinct banner and no outline.
+fn stage_frame<'a>(
+    body: Element<'a, Message>,
+    size: Size,
+    background: Color,
+    revealed: bool,
+) -> Element<'a, Message> {
+    let border = if revealed {
+        0.0
+    } else {
+        (size.width / 160.0).clamp(3.0, 10.0)
+    };
+    container(body)
         .center_x(Length::Fill)
         .center_y(Length::Fill)
-        .padding((size.width * 0.025).max(8.0))
-        .style(panel(
-            background,
-            WHITE,
-            3.0,
-            (size.width / 240.0).clamp(3.0, 8.0),
-        ))
+        .padding((size.width / 100.0).clamp(8.0, 20.0))
+        .style(panel(background, WHITE, 3.0, border))
         .into()
+}
+
+fn picture(host: &Host) -> Element<'_, Message> {
+    container(
+        image(host.current_image().expect("validated image").clone())
+            .width(Length::Fill)
+            .height(Length::Fill)
+            // Preserve natural resolution, centered within the remaining
+            // stage. Never crop, stretch or upscale an authored photograph.
+            .content_fit(iced::ContentFit::ScaleDown),
+    )
+    .center_x(Length::Fill)
+    .center_y(Length::Fill)
+    .into()
+}
+
+fn caption_region(value: &str, size: Size, preferred: f32) -> Element<'_, Message> {
+    let (font, height) = mixed_caption(value, size, preferred);
+    container(centered(value, font))
+        .center_x(Length::Fill)
+        .center_y(height)
+        .padding([0.0, 8.0])
+        .into()
+}
+
+fn content(
+    value: &str,
+    size: Size,
+    preferred: f32,
+    background: Color,
+    revealed: bool,
+) -> Element<'_, Message> {
+    let (fit, _) = wrapped_font(value, size.width * 0.90, size.height * 0.90, preferred);
+    stage_frame(centered(value, fit).into(), size, background, revealed)
 }
 
 #[cfg(test)]
@@ -522,6 +592,49 @@ mod tests {
             assert!(m.cards + m.banner < size.height * 0.35);
         }
     }
+    #[test]
+    fn wrapped_theme_keeps_room_for_readable_two_lines() {
+        let title = "Литература и кино";
+        let size = Size::new(1280.0, 720.0);
+        let m = Metrics::new(size, 2, 3, 5);
+        let row_height = (size.height - m.cards - m.banner) / 3.0 - 12.0;
+        let (font, lines) = wrapped_font(title, size.width * 0.4 - 20.0, row_height, m.topic);
+        assert!(font > fit_label(title, m.topic, size.width * 0.38));
+        assert!(font >= 48.0 && lines <= 2);
+    }
+
+    #[test]
+    fn mixed_caption_uses_full_size_and_leaves_image_area() {
+        let question = "Какая планета на этом снимке?";
+        for size in [
+            Size::new(1920.0, 1080.0),
+            Size::new(1280.0, 720.0),
+            Size::new(820.0, 640.0),
+        ] {
+            let m = Metrics::new(size, 2, 3, 5);
+            let stage = Size::new(
+                size.width - 24.0,
+                size.height - m.cards - size.height * 0.061 - 24.0,
+            );
+            let (font, height) = mixed_caption(question, stage, m.large);
+            assert!(font >= m.large * 0.90);
+            assert!(height <= stage.height * 0.42);
+            assert!(height >= font * 1.35);
+            let longer = question.repeat(7);
+            let (smaller, wrapped_height) = mixed_caption(&longer, stage, m.large);
+            assert!(smaller < font && wrapped_height <= stage.height * 0.42);
+        }
+    }
+
+    #[test]
+    fn reveal_heading_keeps_context_and_distinct_answer_label() {
+        assert_eq!(stage_heading("Космос", 300, false), "Космос, 300");
+        assert_eq!(
+            stage_heading("Космос", 300, true),
+            "Космос, 300 • Right answer"
+        );
+    }
+
     #[test]
     fn each_game_revision_invalidates_opaque_board_background() {
         let first = repaint_background(0);
