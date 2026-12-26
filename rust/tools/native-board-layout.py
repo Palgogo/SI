@@ -7,7 +7,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -109,38 +108,48 @@ def color(path, x, y):
 
 
 
-def exact_cell_number(path, geometry):
-    # Sparse whole-board OCR reads Geologica's 300 as 500. Use pixel crops,
-    # trim background and run single-row numeric OCR, not accepted aliases.
-    mask = subprocess.check_output(
-        ["convert", str(path), "-crop", geometry, "+repage", "-colorspace", "Gray",
-         "-threshold", "55%", "-trim", "+repage", "-negate", "-bordercolor", "white",
-         "-border", "15", "-resize", "300%", "png:-"], timeout=15)
-    return subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7",
-         "-c", "tessedit_char_whitelist=-0123456789"],
-        input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=15,
-    ).stdout.decode().strip()
-
-
-def verify_grid(path):
-    w,h = map(int, cmd("identify", "-format", "%w %h", str(path)).split())
+def glyph_geometry(w, h, row, col):
     header = .165 if w >= 1100 else .267
     row_height = h*(1-header)/5
     cell_width = w*.12
     inset = max(6, int(w/192))
+    x = int(w*.4 + col*cell_width + inset)
+    y = int(h*header + row*row_height + inset)
+    return f"{int(cell_width-2*inset)}x{int(row_height-2*inset)}+{x}+{y}"
+
+
+def glyph_mask(path, geometry):
+    # The original board uses the exact same Geologica font. Compare the
+    # shape of actual rendered digits to independently captured C# glyphs.
+    # This avoids otherwise frequent 300/500 OCR confusion. Aspect ratio
+    # catches missing/truncated digits before the normalized shape comparison.
+    args = ["convert",str(path),"-crop",geometry,"+repage","-colorspace","Gray",
+            "-threshold","55%","-trim","+repage"]
+    w,h = map(int,cmd(*args,"-format","%w %h","info:").split())
+    raw = subprocess.check_output([*args,"-resize","96x52!","-depth","8","gray:-"],timeout=15)
+    assert len(raw)==96*52 and w>6 and h>6,(path.name,geometry,w,h)
+    return raw,w/h
+
+
+def verify_grid(path):
+    w,h = map(int,cmd("identify","-format","%w %h",str(path)).split())
+    ref = output/"original-board-table.png"
+    templates = [glyph_mask(ref,glyph_geometry(1920,1080,0,col)) for col in range(5)]
     evidence = []
     for row in range(5):
         for col in range(5):
-            x = int(w*.4 + col*cell_width + inset)
-            y = int(h*header + row*row_height + inset)
-            geometry = f"{int(cell_width-2*inset)}x{int(row_height-2*inset)}+{x}+{y}"
-            actual = exact_cell_number(path, geometry)
-            expected = str((col+1)*100)
-            assert actual == expected, (path.name,row,col,expected,actual)
-            evidence.append(f"row={row+1} col={col+1} value={actual}")
+            actual,aspect = glyph_mask(path,glyph_geometry(w,h,row,col))
+            distances = [sum(abs(a-b) for a,b in zip(actual,mask))/(255*len(actual))
+                         for mask,_ in templates]
+            nearest = min(range(5),key=distances.__getitem__)
+            expected = (col+1)*100
+            distance = distances[col]
+            aspect_delta = abs(aspect/templates[col][1]-1)
+            assert nearest==col and distance<=.16 and aspect_delta<=.18, (
+                path.name,row,col,expected,(nearest+1)*100,distances,aspect_delta)
+            assert sorted(distances)[1]-distance>.008,(path.name,row,col,distances)
+            evidence.append(f"row={row+1} col={col+1} value={expected} glyph_distance={distance:.3f} aspect_delta={aspect_delta:.3f}")
     (path.with_suffix(".cells.txt")).write_text("\n".join(evidence)+"\n")
-
 
 
 def verify_at_resolution(board, path, width, height, names):
@@ -152,20 +161,28 @@ def verify_at_resolution(board, path, width, height, names):
         try:
             assert cmd("identify","-format","%wx%h",str(path)) == f"{width}x{height}"
             verify_grid(path)
-            # Verify each presented player name, using the same actual pixels.
+            # Compare ten name glyphs to the original board, not only OCR
+            # (the latter confuses some short Cyrillic labels at small sizes).
             rows = 2 if width < 1100 else 1
             cols = (len(names)+rows-1)//rows
             cards_h = height*(.224 if rows==2 else .122)
-            with tempfile.TemporaryDirectory() as temp:
-                for i,name in enumerate(names):
-                    c,r = i%cols,i//cols
-                    crop = Path(temp)/"name.png"
-                    cell_width = width/cols
-                    cell_h = cards_h/rows
-                    cmd("convert",str(path),"-crop",f"{int(cell_width)}x{int(cell_h*.53)}+{int(c*cell_width)}+{int(r*cell_h)}",
-                        "+repage","-resize","250%",str(crop))
-                    actual = "".join(w["text"] for w in words(crop,"rus+eng"))
-                    assert name.casefold() in actual.casefold(), (path.name,name,actual)
+            ref = output/"original-board-table.png"
+            templates = [glyph_mask(ref,f"192x70+{i*192}+0") for i in range(len(names))]
+            name_evidence = []
+            for i,name in enumerate(names):
+                c,r = i%cols,i//cols
+                cell_width = width/cols
+                cell_h = cards_h/rows
+                geometry = f"{int(cell_width)}x{int(cell_h*.53)}+{int(c*cell_width)}+{int(r*cell_h)}"
+                actual,aspect = glyph_mask(path,geometry)
+                distances = [sum(abs(a-b) for a,b in zip(actual,mask))/(255*len(actual))
+                             for mask,_ in templates]
+                closest = min(range(len(names)), key=distances.__getitem__)
+                aspect_delta=abs(aspect/templates[i][1]-1)
+                assert closest==i and distances[i]<=.20 and aspect_delta<=.22, (
+                    path.name,name,names[closest],distances,aspect_delta)
+                name_evidence.append(f"{name}: glyph_distance={distances[i]:.3f}, aspect_delta={aspect_delta:.3f}")
+            path.with_suffix(".names.txt").write_text("\n".join(name_evidence)+"\n", encoding="utf-8")
             return
         except AssertionError as error:
             failure = error

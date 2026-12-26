@@ -118,7 +118,11 @@ fn centered<'a>(label: impl Into<String>, size: f32) -> iced::widget::Text<'a> {
         .align_x(alignment::Horizontal::Center)
 }
 
-pub fn view(host: &Host, size: Size) -> Element<'_, Message> {
+pub fn view(host: &Host, size: Size, revision: u64) -> Element<'_, Message> {
+    // Tiny-skia's incremental damage can leave pixels from a long question
+    // when the next value is shorter. Changing the opaque full-size background
+    // by one blue-channel unit invalidates the entire board on a game action.
+    let repaint_back = repaint_background(revision);
     let themes = &host.round().themes;
     let columns = themes
         .iter()
@@ -233,15 +237,15 @@ pub fn view(host: &Host, size: Size) -> Element<'_, Message> {
         }
         AudienceContent::Question { theme, price, text } => (
             format!("{theme}, {price}"),
-            content(text, size, metrics.large),
+            content(text, size, metrics.large, repaint_back),
         ),
         AudienceContent::Answer { theme, price, text } => (
             format!("{theme}, {price} • Answer"),
-            content(text, size, metrics.large),
+            content(text, size, metrics.large, repaint_back),
         ),
         AudienceContent::Finished => (
             "Game finished".into(),
-            content("Final scores", size, metrics.large),
+            content("Final scores", size, metrics.large, repaint_back),
         ),
     };
     let banner = container(centered(heading, (metrics.banner * 0.61).max(12.0)))
@@ -255,11 +259,19 @@ pub fn view(host: &Host, size: Size) -> Element<'_, Message> {
     )
     .width(Length::Fill)
     .height(Length::Fill)
-    .style(panel(BACK, BACK, 0.0, 0.0))
+    .style(panel(repaint_back, repaint_back, 0.0, 0.0))
     .into()
 }
 
-fn content(value: &str, size: Size, preferred: f32) -> Element<'_, Message> {
+fn repaint_background(revision: u64) -> Color {
+    if revision.is_multiple_of(2) {
+        BACK
+    } else {
+        Color::from_rgb8(10, 14, 49)
+    }
+}
+
+fn content(value: &str, size: Size, preferred: f32, background: Color) -> Element<'_, Message> {
     let usable_w = size.width * 0.90;
     let usable_h = size.height * if size.width < 1100.0 { 0.65 } else { 0.75 };
     let chars = value.chars().count().max(1) as f32;
@@ -272,7 +284,7 @@ fn content(value: &str, size: Size, preferred: f32) -> Element<'_, Message> {
         .center_y(Length::Fill)
         .padding((size.width * 0.025).max(8.0))
         .style(panel(
-            BACK,
+            background,
             WHITE,
             3.0,
             (size.width / 240.0).clamp(3.0, 8.0),
@@ -317,6 +329,15 @@ mod tests {
             assert!(glyphs * 3.0 * 0.7 <= width + 0.01);
             assert!(m.cards + m.banner < size.height * 0.35);
         }
+    }
+    #[test]
+    fn each_game_revision_invalidates_opaque_board_background() {
+        let first = repaint_background(0);
+        let second = repaint_background(1);
+        assert_ne!(first, second);
+        assert_eq!(first, repaint_background(2));
+        assert_eq!(first.a, 1.0);
+        assert!((first.b - second.b).abs() < 0.004);
     }
     #[test]
     fn audience_text_has_strong_contrast_on_original_palette() {

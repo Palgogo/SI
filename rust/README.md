@@ -208,8 +208,10 @@ for a contrast ratio above 7:1 (not a formal accessibility certification).
 Visual CI checks the rendered 5×5 board at 1920×1080, 1280×720, 1280×800 and
 820×640: all 25 cell values and ten names must remain visible. It also captures
 the compact host. The screenshots are actual virtual-desktop crops after
-verified window geometry. Whole-window OCR and isolated glyph crops confirm
-content and numeric values; do not treat OCR-only failures as rendering defects
-without inspecting the saved PNGs. The Full HD sample comparison still checks
+verified window geometry. Whole-window OCR and independent C# glyph-mask
+matching (including aspect ratio checks) confirm complete cell values and
+player labels. Exact audience body OCR and numeric glyph bounds guard against
+residual pixels from previous questions. The opaque board background invalidates
+the full surface on each game-state revision to prevent tiny-skia ghosting. The Full HD sample comparison still checks
 30 color regions against the original. Real physical monitor/Wayland and
 projector viewing-distance tests are still needed.

@@ -141,7 +141,8 @@ with (output / "host.log").open("w") as log:
             cmd("xdotool", "windowfocus", window)
             cmd("xdotool", "mousemove", "--window", window, str(x), str(y), "click", "1")
             # Move the cursor off the control so hover doesn't affect screenshots.
-            cmd("xdotool", "mousemove", "--window", window, "3", "3")
+            if label != "EXIT":
+                cmd("xdotool", "mousemove", "--window", window, "3", "3")
 
         def find_board(present=True):
             deadline = time.monotonic() + 15
@@ -191,16 +192,31 @@ with (output / "host.log").open("w") as log:
                     assert normalized(expectation).replace(" ","") == normalized(actual).replace(" ",""), (name, player, part, actual)
             print(f"{name}: score cards {expected} verified", flush=True)
 
-        def board_frame(name, required, scores, forbidden=(), alternatives=()):
+        def board_frame(name, required, scores, forbidden=(), alternatives=(), exact_body=None):
             numbers = [s for s in required if s.isdecimal() and "answer" in required]
             frame(name, [s for s in required if s not in numbers],
                   forbidden=tuple(forbidden)+("next", "correct p1", "incorrect p1", "open board"), alternatives=alternatives, target=board_window)
             score_cards(name, scores)
-            if numbers:
+            if numbers or exact_body is not None:
                 path = output/f"{name}.png"
                 w,h = map(int,cmd("identify","-format","%w %h",str(path)).split())
-                actual = crop_ocr(path, f"{int(w*.9)}x{int(h*.70)}+{int(w*.05)}+{int(h*.23)}", True)
-                assert actual == numbers[0], (name, numbers[0], actual)
+                geom = f"{int(w*.9)}x{int(h*.70)}+{int(w*.05)}+{int(h*.23)}"
+                if numbers:
+                    actual = crop_ocr(path, geom, True)
+                    assert actual == numbers[0], (name, numbers[0], actual)
+                    # Numeric-only content must not contain leftover glyphs
+                    # from longer previous questions outside the centered answer.
+                    glyph_w = int(cmd("convert",str(path),"-crop",geom,"+repage","-colorspace","Gray",
+                        "-threshold","55%","-trim","+repage","-format","%w","info:"))
+                    assert glyph_w < w * (0.12*len(numbers[0])), (name, "stale text pixels", glyph_w)
+                if exact_body is not None:
+                    # This directly catches ghost text surrounding a shorter reply.
+                    mask = subprocess.check_output(["convert",str(path),"-crop",geom,"+repage","-colorspace","Gray",
+                        "-threshold","55%","-trim","+repage","-negate","-bordercolor","white","-border","15","png:-"],timeout=15)
+                    actual = subprocess.run(["tesseract","stdin","stdout","-l","eng+pol","--psm","6"],
+                        input=mask,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=15).stdout.decode()
+                    (output/f"{name}.body.txt").write_text(actual)
+                    assert normalized(actual)==normalized(exact_body),(name, exact_body, actual)
 
         _, words = frame("01-table", ["choose question", "math", "science", "200", "next"], forbidden=["answer revealed"])
         click(words, "OPEN")
@@ -210,11 +226,11 @@ with (output / "host.log").open("w") as log:
         _, words = frame("01b-host-open", ["choose question", "close board", "200"])
         click(words, "200")
         _, words = frame("02-question", ["question", "what is 7 times 8", "value 200", "correct", "next"], forbidden=["answer revealed", "correct answer"])
-        board_frame("board-02-question", ["math 200", "what is 7 times 8"], [0,0], forbidden=["answer", "56"])
+        board_frame("board-02-question", ["math 200", "what is 7 times 8"], [0,0], forbidden=["answer", "56"], exact_body="what is 7 times 8")
         # The audience can never advance the game, even with N focused there.
         cmd("xdotool", "windowfocus", board_window)
         cmd("xdotool", "key", "n")
-        board_frame("board-02b-read-only", ["what is 7 times 8"], [0,0], forbidden=["answer", "56"])
+        board_frame("board-02b-read-only", ["what is 7 times 8"], [0,0], forbidden=["answer", "56"], exact_body="what is 7 times 8")
         _, words = frame("02b-host-unchanged", ["what is 7 times 8", "correct"], forbidden=["correct answer"])
         click(words, "Correct")
         _, words = frame("03-reveal-positive", ["answer revealed", "correct answer", "56", "player 1 200", "table", "next"])
@@ -241,19 +257,19 @@ with (output / "host.log").open("w") as log:
         questions = ["what is 2 plus 2", "which planet is closest to the sun"]
         shown, words = frame("05-random-question", ["value 100", "correct", "next"], forbidden=["correct answer"], alternatives=questions)
         previous = next(question for question in questions if question in shown)
-        board_frame("board-05-random", [previous], [200,0], forbidden=["answer"])
+        board_frame("board-05-random", [previous], [200,0], forbidden=["answer"], exact_body=previous)
         # Mouse click the visible negative-score control for P2 (second occurrence).
         click(words, "Incorrect", 1)
         _, words = frame("06-reveal-negative", ["answer revealed", "player 1 200", "player 2 minus 100", "correct answer"], alternatives=["mercury" if "planet" in previous else "4"])
-        board_frame("board-06-negative", ["answer", "mercury" if "planet" in previous else "4"], [200,-100])
+        board_frame("board-06-negative", ["answer", "mercury" if "planet" in previous else "4"], [200,-100], exact_body="mercury" if "planet" in previous else None)
         # One click on NEXT must skip table/animations and show the only remaining cell.
         click(words, "NEXT", -1)
         remaining = next(question for question in questions if question != previous)
         _, words = frame("07-next-question", [remaining, "value 100", "next"], forbidden=["correct answer", previous])
-        board_frame("board-07-next", [remaining], [200,-100], forbidden=["answer", previous])
+        board_frame("board-07-next", [remaining], [200,-100], forbidden=["answer", previous], exact_body=remaining)
         click(words, "NEXT", -1)
         _, words = frame("08-reveal-pass", ["answer revealed", "correct answer", "next"])
-        board_frame("board-08-pass", ["answer", "mercury" if "planet" in remaining else "4"], [200,-100])
+        board_frame("board-08-pass", ["answer", "mercury" if "planet" in remaining else "4"], [200,-100], exact_body="mercury" if "planet" in remaining else None)
         click(words, "NEXT", -1)
         _, words = frame("09-next-round", ["round 2", "value 300", "next"], forbidden=["answer revealed"])
         board_frame("board-09-next-round", ["languages 300"], [200,-100], forbidden=["answer"])
@@ -266,10 +282,10 @@ with (output / "host.log").open("w") as log:
         cmd("xdotool", "windowfocus", window)
         cmd("xdotool", "key", "n")
         _, words = frame("11-unicode-answer", ["answer revealed", "dziekuje", "next"])
-        board_frame("board-11-unicode-answer", ["languages 300", "answer", "dziekuje"], [200,-100])
+        board_frame("board-11-unicode-answer", ["languages 300", "answer", "dziekuje"], [200,-100], exact_body="dziekuje")
         click(words, "NEXT", -1)
         _, words = frame("12-finished", ["game finished", "all questions completed", "player 1 200", "player 2 minus 100"], forbidden=["next"])
-        board_frame("board-12-finished", ["game finished", "final scores"], [200,-100], forbidden=["dziekuje"])
+        board_frame("board-12-finished", ["game finished", "final scores"], [200,-100], forbidden=["dziekuje"], exact_body="final scores")
         click(words, "EXIT")
         assert process.wait(timeout=10) == 0
         print("Native rendering and both synchronized windows passed", flush=True)

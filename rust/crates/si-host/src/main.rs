@@ -114,7 +114,7 @@ fn title(app: &App, id: window::Id) -> String {
 
 fn view(app: &App, id: window::Id) -> Element<'_, Message> {
     if Some(id) == app.board_window {
-        responsive(move |size| board::view(&app.host, size)).into()
+        responsive(move |size| board::view(&app.host, size, app.revision)).into()
     } else {
         responsive(move |size| view_host(app, size)).into()
     }
@@ -389,7 +389,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     container(layout)
         .width(Length::Fill)
         .height(Length::Fill)
-        .style(host_panel(Color::BLACK))
+        .style(host_panel(Color::from_rgb8(0, 0, (app.revision % 2) as u8)))
         .into()
 }
 
