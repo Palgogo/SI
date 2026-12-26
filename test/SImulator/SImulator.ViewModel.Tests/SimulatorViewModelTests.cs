@@ -23,7 +23,8 @@ public sealed class SimulatorViewModelTests
         PlatformManager.Instance = _platformManager;
         _appSettings = new AppSettings
         {
-            UseSIGameEngine = false // Explicitly test with UseSIGameEngine = false
+            UseSIGameEngine = false, // Explicitly test with UseSIGameEngine = false
+            SelectionTime = 0 // Tests control the countdown explicitly.
         };
     }
 
@@ -107,16 +108,30 @@ public sealed class SimulatorViewModelTests
         Assert.That(game.ActiveRoundCommand, Is.Null, "The round timer should not run");
     }
 
-    private async Task<GameViewModel> OpenTableAsync()
+    private async Task<GameViewModel> OpenRoundThemesAsync()
     {
         var main = new MainViewModel(_appSettings, _platformManager) { PackageSource = new TestPackageSource() };
         await main.Start.ExecuteAsync(null);
         var game = main.Game!;
 
-        for (var i = 0; i < 30 && !game.IsRandomSelection; i++)
+        for (var i = 0; i < 30 && game.LocalInfo.TStage != SIUI.ViewModel.TableStage.RoundTable; i++)
         {
             game.Next.Execute(null);
             await Task.Delay(200);
+        }
+
+        Assert.That(game.LocalInfo.TStage, Is.EqualTo(SIUI.ViewModel.TableStage.RoundTable));
+        Assert.That(game.PresentationController.SelectionCallback, Is.Null);
+        return game;
+    }
+
+    private async Task<GameViewModel> OpenTableAsync()
+    {
+        var game = await OpenRoundThemesAsync();
+        _platformManager.PresentationListener.OnRoundThemesFinished();
+        for (var i = 0; i < 20 && !game.IsRandomSelection; i++)
+        {
+            await Task.Delay(50);
         }
 
         Assert.That(game.IsRandomSelection, Is.True, "The table should wait for a selection");
@@ -132,19 +147,52 @@ public sealed class SimulatorViewModelTests
         var game = await OpenTableAsync();
         var count = CountQuestions(game);
 
-        for (var i = 0; i < 8; i++)
-        {
-            game.Next.Execute(null);
-            await Task.Delay(300);
-        }
-
-        Assert.That(CountQuestions(game), Is.EqualTo(count), "Quick presses should not open a question");
-
-        await Task.Delay(1000);
         game.Next.Execute(null);
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 1), "The very first press must open a question");
+        game.Next.Execute(null);
+        game.Next.Execute(null);
+        await Task.Delay(400);
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 1), "Repeated clicks must not open another question");
+        Assert.That(game.IsRandomSelection, Is.False);
+    }
+
+    [Test]
+    public void SelectionTime_DefaultsToThreeSeconds() => Assert.That(new AppSettings().SelectionTime, Is.EqualTo(3));
+
+    [Test]
+    public async Task Next_DuringRoundThemes_ShouldOpenOneRandomQuestion()
+    {
+        var game = await OpenRoundThemesAsync();
+        var count = CountQuestions(game);
+
+        game.Next.Execute(null);
+        // A delayed animation completion must not advance the game a second time.
+        _platformManager.PresentationListener.OnRoundThemesFinished();
         await Task.Delay(1000);
         Assert.That(CountQuestions(game), Is.EqualTo(count - 1));
         Assert.That(game.IsRandomSelection, Is.False);
+    }
+
+    [Test]
+    public async Task Next_AfterAnswer_ShouldOpenNextQuestionWithoutAnotherClick()
+    {
+        var game = await OpenTableAsync();
+        var count = CountQuestions(game);
+        var question = game.LocalInfo.RoundInfo[0].Questions[0]; // Simple question with no comments
+        game.LocalInfo.SelectQuestion.Execute(question);
+        var presentation = (TestWebPresentationController)game.PresentationController;
+
+        for (var i = 0; i < 20 && !presentation.Commands.Any(c => c.StartsWith("OnSimpleRightAnswer:")); i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(250);
+        }
+
+        Assert.That(presentation.Commands.Any(c => c.StartsWith("OnSimpleRightAnswer:")), Is.True);
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 1), "The revealed answer remains on the board until Next");
+        game.Next.Execute(null);
+        await Task.Delay(1000);
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 2), "Only one Next should be needed to select the next question");
     }
 
     [Test]
@@ -172,7 +220,7 @@ public sealed class SimulatorViewModelTests
 
         for (var i = 0; i < 60 && !game.IsThemeRemoval; i++)
         {
-            if (game.IsRandomSelection && game.NextRound.CanExecute(null))
+            if (game.LocalInfo.TStage == SIUI.ViewModel.TableStage.RoundTable && game.NextRound.CanExecute(null))
             {
                 game.NextRound.Execute(null);
             }
