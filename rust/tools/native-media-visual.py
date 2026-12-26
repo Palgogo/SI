@@ -19,10 +19,10 @@ import time
 
 import cv2
 
-assert len(sys.argv) in (4, 5), "expected host binary, fixture directory, evidence directory, optional --captions"
+assert len(sys.argv) in (4, 5), "expected host binary, fixture directory, evidence directory, optional --captions or --sequence"
 binary, fixtures, output = (Path(arg).resolve() for arg in sys.argv[1:4])
-captions_only = len(sys.argv) == 5
-assert not captions_only or sys.argv[4] == "--captions"
+mode = sys.argv[4] if len(sys.argv) == 5 else ""
+assert mode in ("", "--captions", "--sequence")
 output.mkdir(parents=True, exist_ok=True)
 helper = Path(os.environ["SI_MEDIA_PLAYER"]).resolve()
 assert helper.is_file(), helper
@@ -328,7 +328,139 @@ def caption_visual():
                     process.wait()
     print("Native caption + PNG/MP4 and MP4/JPEG + caption visual regressions passed.")
 
-if captions_only:
+def sequence_visual():
+    """Exercise each actual question/reveal batch; EOS never substitutes for NEXT."""
+    global process, host, board
+
+    def next_batch():
+        cmd("xdotool", "windowfocus", host)
+        cmd("xdotool", "key", "n")
+
+    def both(name, shown, position, answer, reveal=False, judge=False, image=None,
+             hidden_image=None, other=()):
+        host_only = "correct answer" if reveal else "expected answer"
+        host_forbidden = tuple(other) + (() if judge else ("correct p1",))
+        if not reveal:
+            host_forbidden += ("answer revealed",)
+        rows = wait_frame(host, name+"-host",
+            tuple(shown) + (position, host_only, answer) + (("correct p1",) if judge else ()),
+            forbidden=host_forbidden, image=image, hidden_image=hidden_image)
+        wait_frame(board, name+"-board", tuple(shown),
+            forbidden=tuple(other) + ("next", "expected answer", answer),
+            image=image, hidden_image=hidden_image)
+        return rows
+
+    def audio_eos(name, position):
+        # The real X11 test sink counts raw decoded buffers; the host status
+        # can report that positive count only after the actual backend EOS.
+        wait_frame(host, name, (position, "end of clip", "raw audio buffers"))
+        seen = json.loads((output / (name+".json")).read_text())["ocr"]
+        assert re.search(r"raw audio buffers [1-9][0-9]*", seen), seen
+
+    with (output/"host.log").open("w") as log:
+        process = subprocess.Popen([str(binary), str(fixtures/"sequence-matrix.siq"), "Alice", "Bob"],
+            env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            host = wait_window("^SIGame Native Host$")
+            board = ""
+            park(host, 0, 0, 1100, 720)
+            rows = wait_frame(host, "00-host-table", ("choose question", "formats", "next"))
+            click(host, rows, "OPEN")
+            board = wait_window("^SIGame Player Board$")
+            park(board, 1200, 0, 1280, 720)
+            wait_frame(board, "00-board-table", ("formats", "100", "200", "300"))
+            rows = wait_frame(host, "01-table", ("choose question", "100"))
+            click(host, rows, "100")
+            answer = "synthetic answer 1"
+            both("01-text", ("first clue alpha",), "content 1 of 5", answer,
+                 other=("last prompt omega", "answer introduction"))
+            next_batch()
+            old_video = video_frame("02-question-video", "question clip.mp4", "answer.webm")
+            both("02-video", ("video question",), "content 2 of 5", answer,
+                 other=("answer introduction", "first clue alpha"))
+            wait_frame(host, "02-eos", ("end of clip", "content 2 of 5"), forbidden=("answer revealed",))
+            wait_frame(board, "02-eos-board", ("video",), forbidden=(answer, "question image clue"))
+            next_batch()
+            require_no_stale_video("03-retired-question-video", old_video)
+            both("03-image", ("question image clue",), "content 3 of 5", answer,
+                 image="question.jpg", hidden_image="answer.png", other=("answer introduction",))
+            next_batch()
+            both("04-audio", ("audio question",), "content 4 of 5", answer,
+                 other=("question image clue",), hidden_image="question.jpg")
+            audio_eos("04-audio-eos", "content 4 of 5")
+            wait_frame(board, "04-eos-board", ("audio",), forbidden=(answer, "last prompt omega"))
+            next_batch()
+            both("05-last", ("last prompt omega",), "content 5 of 5", answer, judge=True,
+                 other=("answer introduction",), hidden_image="question.jpg")
+            next_batch()
+            both("06-answer-text", ("answer introduction",), "content 1 of 4", answer, reveal=True,
+                 other=("last prompt omega", "answer picture caption"))
+            next_batch()
+            both("07-answer-audio", ("audio answer",), "content 2 of 4", answer, reveal=True,
+                 other=("answer introduction",))
+            audio_eos("07-answer-audio-eos", "content 2 of 4")
+            next_batch()
+            both("08-answer-image", ("answer picture caption",), "content 3 of 4", answer, reveal=True,
+                 image="answer.png", hidden_image="question.jpg", other=("answer introduction",))
+            next_batch()
+            answer_video = video_frame("09-answer-video", "answer.webm", "question clip.mp4")
+            both("09-answer-video-view", ("video answer",), "content 4 of 4", answer, reveal=True,
+                 hidden_image="answer.png", other=("answer picture caption",))
+            rows = wait_frame(host, "09-answer-eos", ("end of clip", "content 4 of 4", "table"))
+            click(host, rows, "TABLE")
+            require_no_stale_video("09-retired-answer-video", answer_video)
+            rows = wait_frame(host, "10-table", ("choose question", "200"))
+            click(host, rows, "200")
+            answer = "synthetic answer 2"
+            both("10-audio-caption", ("question tone caption",), "content 1 of 2", answer,
+                 other=("second final clue", "answer movie caption"))
+            next_batch()
+            both("11-text", ("second final clue",), "content 2 of 2", answer,
+                 judge=True, other=("question tone caption",))
+            next_batch()
+            early_video = video_frame("12-answer-caption-video", "answer.mp4")
+            # Early explicit NEXT must retire the previous helper; no waiting
+            # for automatic playback completion or hidden engine steps.
+            next_batch()
+            require_no_stale_video("13-retired-early-answer-video", early_video)
+            rows = both("13-answer-summary", ("answer summary",), "content 2 of 2", answer,
+                        reveal=True, other=("answer movie caption",))
+            click(host, rows, "TABLE")
+            rows = wait_frame(host, "14-table", ("choose question", "300"))
+            click(host, rows, "300")
+            answer = "synthetic answer 3"
+            both("14-tail-question", ("tail question clue",), "content 1 of 2", answer,
+                 other=("trailing no wait question",))
+            next_batch()
+            both("15-tail-question", ("trailing no wait question",), "content 2 of 2", answer, judge=True,
+                 other=("tail question clue",))
+            next_batch()
+            both("16-tail-answer", ("waiting answer explanation",), "content 1 of 2", answer,
+                 reveal=True, other=("trailing no wait answer",))
+            next_batch()
+            rows = wait_frame(host, "17-finished", ("game finished", "all questions completed"),
+                forbidden=("waiting answer explanation", "trailing no wait answer"))
+            wait_frame(board, "17-board-finished", ("game finished",),
+                forbidden=(answer, "trailing no wait answer"))
+            require_no_stale_video("17-no-stale-video")
+            click(host, rows, "EXIT")
+            assert process.wait(timeout=10) == 0
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+    print("Native sequential question/answer and real EOS gating passed.")
+
+
+if mode == "--sequence":
+    sequence_visual()
+    raise SystemExit(0)
+
+if mode == "--captions":
     caption_visual()
     raise SystemExit(0)
 

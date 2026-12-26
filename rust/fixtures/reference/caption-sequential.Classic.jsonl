@@ -1,0 +1,23 @@
+{"e":"driver.start","pack":"caption-sequential.siq","rules":"Classic"}
+{"e":"OnPackage","name":"Synthetic media matrix","rounds":1}
+{"e":"OnGameThemes","themes":["Formats 1"]}
+{"e":"OnRound","name":"Media","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["Formats 1"]}
+{"e":"AskForQuestionSelection","options":[[0,0]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Synthetic answer 1"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Caption with PNG","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"image","value":"question.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Caption with PNG","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"question.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Caption with MP4 answer","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"video","value":"answer.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Caption with MP4 answer","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"video","value":"answer.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":14,"stage":"None"}

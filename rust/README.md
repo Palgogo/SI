@@ -379,11 +379,25 @@ event. Both native projections retain the caption and asset; playback
 remains phase-gated and video still plays in its separate native window.
 
 Two default-`true` items are **sequential** in C#, not a simultaneous caption.
-They, three or more items, two assets, explicit duration, and unsupported
-placements fail clearly; they need a separate sequence/timing implementation.
+The engine now groups each question and explicit answer by its wait flags,
+emits each supported batch once, and advances one batch per host NEXT. The
+host shows the current batch position, and pins the expected answer even on
+early question batches. Scoring and answer timer begin at the final visible
+question batch (intentionally avoiding an extra click). A media EOS leaves
+the game on the current batch with replay available; NEXT may interrupt the
+clip, retires the old playback, and never skips to the next unanswered question.
+A trailing all-no-wait batch coalesces with the following C# engine stage:
+AskAnswer for question content, and immediate close for answer content.
+The original C# and Rust Classic trace files are compared event-for-event and
+step-for-step in CI. The host cannot return to the table until the final visible
+answer batch.
 
-The fixture generator now also creates `caption-matrix.siq` and three
-unsupported examples with the same original synthetic patterns and tones.
+Each batch still supports only one item or one caption plus one embedded asset.
+Simultaneous multiple assets, three or more simultaneous items, explicit
+duration, remote/HTML assets and unsupported placements fail clearly.
+
+The fixture generator now also creates `caption-matrix.siq` and two
+unsupported examples, plus `sequence-matrix.siq` and `caption-sequential.siq` with the same original synthetic patterns and tones.
 The existing generated-corpus `media_matrix` test suite validates these
 alongside the original 15 single-item combinations.
 
@@ -393,3 +407,7 @@ to caption/MP4 answer, and MP4/caption question to JPEG/caption answer.
 Host and audience screenshots are checked by OCR and image matching; actual
 decoded video windows are matched and observed retiring. The test verifies
 the hidden answer before reveal and prior caption/image cleanup on NEXT.
+The sequential visual case also captures actual X11 frames of question and
+answer batches, checks positive raw decoded audio buffer counts at EOS, and
+asserts playback retirement and no automatic advancement. It does not prove
+physical-speaker output or projector placement.

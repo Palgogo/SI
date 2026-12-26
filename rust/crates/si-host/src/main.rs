@@ -70,6 +70,9 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         }
         Message::MediaAction(..) => return Task::none(),
         Message::BuzzerAction(revision, action) if revision == app.revision => {
+            if matches!(action, buzzer_ui::Action::Open(..)) && !app.host.answering() {
+                return Task::none();
+            }
             if let Some(buttons) = &mut app.player_buttons {
                 return buttons.action(app.host.screen(), action);
             }
@@ -149,7 +152,7 @@ fn timer_context(host: &Host) -> TimerContext {
             .or_else(|| host.available().first().copied())
             .map(|id| id.round)
     };
-    let answering = if screen == Screen::Question {
+    let answering = if host.answering() {
         host.current_id()
     } else {
         None
@@ -280,7 +283,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     scores = scores.push(text("Players").size(20));
     for (index, name) in host.players().iter().enumerate() {
         let label = format!("{name}: {}", host.score(index).unwrap_or_default());
-        if host.players().len() > 4 && host.screen() == Screen::Question {
+        if host.players().len() > 4 && host.answering() {
             scores = scores.push(
                 row![
                     container(text(label).size(18))
@@ -318,7 +321,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                     .width(Length::Fill)
                     .style(host_panel(gray)),
             );
-            if host.screen() == Screen::Question {
+            if host.answering() {
                 scores = scores.push(
                     row![
                         button(text(format!("Correct P{}", index + 1)).size(16))
@@ -403,6 +406,10 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             let mut question =
                 column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]
                     .spacing(12);
+            let sequence = host.batch_position().filter(|(_, total)| *total > 1);
+            if let Some((number, total)) = sequence {
+                question = question.push(text(format!("Content {number} of {total}")).size(18));
+            }
             let caption = host.caption();
             if let Some((text_value, true)) = caption {
                 question = question.push(text(text_value).size(28));
@@ -412,7 +419,12 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 // Reserve additional space for either order of the caption,
                 // so the pinned grading card does not push the caption below
                 // the ordinary host viewport.
-                let preview_fraction = if caption.is_some() { 0.30 } else { 0.38 };
+                let preview_fraction = match (caption.is_some(), sequence.is_some()) {
+                    (true, true) => 0.26,
+                    (true, false) => 0.30,
+                    (false, true) => 0.34,
+                    (false, false) => 0.38,
+                };
                 question = question.push(
                     image(handle.clone())
                         .width(Length::Fill)
@@ -446,8 +458,10 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             if let Some((text_value, false)) = caption {
                 question = question.push(text(text_value).size(28));
             }
-            if host.screen() == Screen::Question {
+            if host.answering() {
                 question = question.push(text("Judge a player or press NEXT to reveal.").size(18));
+            } else if host.screen() == Screen::Question || !host.can_return_to_table() {
+                question = question.push(text("Press NEXT for the next content batch.").size(18));
             }
             scrollable(question).height(Length::Fill).into()
         }
@@ -542,7 +556,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         controls = controls.push(timer_ui::controls(app));
     }
     controls = controls.push(horizontal_space());
-    if host.screen() == Screen::Reveal {
+    if host.can_return_to_table() {
         controls = controls.push(button_color("TABLE", Command::Table));
     }
     if host.screen() != Screen::Finished {

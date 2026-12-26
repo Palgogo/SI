@@ -271,11 +271,27 @@ impl Host {
     pub fn screen(&self) -> Screen {
         match self.engine.stage() {
             Stage::AwaitChoice => Screen::Table,
+            Stage::ShowQuestion if self.engine.current_question_batch().is_some() => {
+                Screen::Question
+            }
             Stage::AwaitAnswer => Screen::Question,
             Stage::CloseQuestion => Screen::Reveal,
             Stage::Finished => Screen::Finished,
             _ => unreachable!("presenter left an internal engine transition visible"),
         }
+    }
+    /// The final displayed question batch is ready for scoring, timers and
+    /// the opt-in player buttons. Earlier batches are preview-only.
+    pub fn answering(&self) -> bool {
+        self.engine.stage() == Stage::AwaitAnswer
+    }
+
+    pub fn batch_position(&self) -> Option<(usize, usize)> {
+        self.engine.batch_position()
+    }
+
+    pub fn can_return_to_table(&self) -> bool {
+        self.screen() == Screen::Reveal && !self.engine.has_more_answer_batches()
     }
     pub fn current_id(&self) -> Option<QuestionId> {
         self.engine.current_id()
@@ -294,15 +310,16 @@ impl Host {
     }
 
     fn question_items(&self) -> Option<&[siq::ContentItem]> {
-        self.engine.current_question()?.content("question")
+        self.engine.current_question_batch()
     }
 
-    /// The explicit SIQ answer parameter is private until reveal.
+    /// The explicit SIQ answer parameter is private until reveal; only its
+    /// current batch, not a future answer slide or clip, is visible.
     fn answer_items(&self) -> Option<&[siq::ContentItem]> {
         if self.screen() != Screen::Reveal {
             return None;
         }
-        self.engine.current_question()?.content("answer")
+        self.engine.current_answer_batch()
     }
 
     /// Preserve the prior question preview for implicit text-answer workflows.
@@ -389,12 +406,16 @@ impl Host {
             (Screen::Table, Command::Next) => self.random_choice(),
             (Screen::Question, Command::Next) => {
                 self.engine.advance()?;
-                Ok(())
+                self.settle()
             }
             (Screen::Question, Command::Judge(player, verdict)) => {
+                // ScoreBoard rejects judging a non-final batch.
                 self.scores.judge(&self.engine, player, verdict)?;
                 self.engine.advance()?;
-                Ok(())
+                self.settle()
+            }
+            (Screen::Reveal, Command::Table) if !self.can_return_to_table() => {
+                Err("advance through the answer content before returning to the table".into())
             }
             (Screen::Reveal, Command::Table | Command::Next) => {
                 self.engine.advance()?;
@@ -423,24 +444,22 @@ impl Host {
     fn settle(&mut self) -> Result<(), String> {
         // Only a bounded sequence of internal transitions can occur between screens.
         for _ in 0..16 {
-            match self.engine.stage() {
-                Stage::AwaitChoice
-                | Stage::AwaitAnswer
-                | Stage::CloseQuestion
-                | Stage::Finished => {
-                    if let Some(id) = self
-                        .engine
-                        .current_id()
-                        .or_else(|| self.engine.available().first().copied())
-                    {
-                        self.round = id.round;
-                    }
-                    return Ok(());
+            let stage = self.engine.stage();
+            if matches!(
+                stage,
+                Stage::AwaitChoice | Stage::AwaitAnswer | Stage::CloseQuestion | Stage::Finished
+            ) || (stage == Stage::ShowQuestion && self.engine.current_question_batch().is_some())
+            {
+                if let Some(id) = self
+                    .engine
+                    .current_id()
+                    .or_else(|| self.engine.available().first().copied())
+                {
+                    self.round = id.round;
                 }
-                _ => {
-                    self.engine.advance()?;
-                }
+                return Ok(());
             }
+            self.engine.advance()?;
         }
         Err("internal transition limit exceeded".into())
     }

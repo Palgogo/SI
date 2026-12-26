@@ -1,7 +1,10 @@
 //! Pure state machine for the minimal Classic text and internal-image gameplay slice.
 use serde_json::{Value, json};
 use siq::{Package, Question};
-use std::collections::{BTreeSet, HashSet};
+use std::{
+    collections::{BTreeSet, HashSet},
+    ops::Range,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
@@ -42,6 +45,8 @@ pub struct Engine {
     round: usize,
     remaining: BTreeSet<QuestionId>,
     selected: Option<QuestionId>,
+    question_batch: Option<Range<usize>>,
+    answer_batch: Option<Range<usize>>,
 }
 
 impl Engine {
@@ -69,6 +74,8 @@ impl Engine {
             round: 0,
             remaining: BTreeSet::new(),
             selected: None,
+            question_batch: None,
+            answer_batch: None,
         })
     }
 
@@ -88,6 +95,81 @@ impl Engine {
     pub fn current_question(&self) -> Option<&Question> {
         let id = self.selected?;
         Some(&self.package.rounds[id.round].themes[id.theme].questions[id.question])
+    }
+
+    /// The batch actually emitted by the engine (never upcoming content).
+    /// The final question batch stays available for the host's implicit answer
+    /// preview; answer media is separately phase-gated.
+    pub fn current_question_batch(&self) -> Option<&[siq::ContentItem]> {
+        self.current_question()?
+            .content("question")?
+            .get(self.question_batch.clone()?)
+    }
+
+    pub fn current_answer_batch(&self) -> Option<&[siq::ContentItem]> {
+        if self.stage != Stage::CloseQuestion {
+            return None;
+        }
+        self.current_question()?
+            .content("answer")?
+            .get(self.answer_batch.clone()?)
+    }
+
+    pub fn has_more_answer_batches(&self) -> bool {
+        self.stage == Stage::CloseQuestion
+            && self.answer_batch.as_ref().is_some_and(|range| {
+                self.current_question()
+                    .and_then(|q| q.content("answer"))
+                    .is_some_and(|items| range.end < items.len())
+            })
+    }
+
+    /// One-based visible batch number and total for the current phase,
+    /// counting actual WaitForFinish boundaries, including a trailing run.
+    pub fn batch_position(&self) -> Option<(usize, usize)> {
+        let q = self.current_question()?;
+        let (items, range) = match self.stage {
+            Stage::ShowQuestion | Stage::AskAnswer | Stage::AwaitAnswer => {
+                (q.content("question")?, self.question_batch.as_ref()?)
+            }
+            Stage::CloseQuestion => (q.content("answer")?, self.answer_batch.as_ref()?),
+            _ => return None,
+        };
+        let count = |slice: &[siq::ContentItem]| {
+            slice.iter().filter(|item| item.wait_for_finish).count()
+                + usize::from(slice.last().is_some_and(|item| !item.wait_for_finish))
+        };
+        Some((count(&items[..range.end]), count(items)))
+    }
+
+    // The C# QuestionEngine emits OnAnswerStart, OnRightAnswer(false) and
+    // OnContentStart exactly once, then one OnQuestionContent per batch.
+    fn show_explicit_answer(&mut self, first: bool) -> Result<(Stage, Vec<Value>), String> {
+        let q = self.current_question().ok_or("no selected question")?;
+        let content = q.content("answer").ok_or("no explicit answer content")?;
+        let range = batch_range(content, self.answer_batch.as_ref().map_or(0, |r| r.end));
+        let last = range.end == content.len();
+        let waits = content[range.end - 1].wait_for_finish;
+        let mut events = Vec::new();
+        if first {
+            events.extend([
+                json!({"e":"OnAnswerStart"}),
+                json!({"e":"OnRightAnswer","ret":false}),
+                json!({"e":"OnContentStart","content":content}),
+            ]);
+        }
+        events
+            .push(json!({"e":"OnQuestionContent","content":&content[range.clone()],"isLast":last}));
+        self.answer_batch = Some(range);
+        if last && !waits {
+            // A trailing no-wait batch does not suspend PlayNext in C#.
+            // Close the question in this same reference step, not one later.
+            self.stage = Stage::CloseQuestion;
+            events.extend(self.advance()?);
+            Ok((self.stage, events))
+        } else {
+            Ok((Stage::CloseQuestion, events))
+        }
     }
 
     /// Moves a single reference-engine step. A selection cannot be skipped by
@@ -163,16 +245,32 @@ impl Engine {
                 vec![json!({"e":"OnQuestionType","typeName":"simple","isDefault":true})],
             ),
             Stage::ShowQuestion => {
+                let first = self.question_batch.is_none();
                 let q = self.current_question().ok_or("no selected question")?;
                 let content = q.content("question").ok_or("no question content")?;
-                (
-                    Stage::AskAnswer,
-                    vec![
+                let range = batch_range(content, self.question_batch.as_ref().map_or(0, |r| r.end));
+                let last = range.end == content.len();
+                let waits = content[range.end - 1].wait_for_finish;
+                let mut events = Vec::new();
+                if first {
+                    events.extend([
                         json!({"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":q.right}),
                         json!({"e":"OnContentStart","content":content}),
-                        json!({"e":"OnQuestionContent","content":content,"isLast":true}),
-                    ],
-                )
+                    ]);
+                }
+                events.push(json!({"e":"OnQuestionContent","content":&content[range.clone()],"isLast":last}));
+                self.question_batch = Some(range);
+                if !last {
+                    (Stage::ShowQuestion, events)
+                } else if waits {
+                    (Stage::AskAnswer, events)
+                } else {
+                    // C# continues into AskAnswer in the same PlayNext for a
+                    // trailing no-wait batch.
+                    self.stage = Stage::AskAnswer;
+                    events.extend(self.advance()?);
+                    (self.stage, events)
+                }
             }
             Stage::AskAnswer => (
                 Stage::AwaitAnswer,
@@ -180,34 +278,37 @@ impl Engine {
             ),
             Stage::AwaitAnswer => {
                 let q = self.current_question().ok_or("no selected question")?;
-                let (answer_start, answer) = if let Some(content) = q.content("answer") {
-                    (json!({"e":"OnRightAnswer","ret":false}), json!(content))
+                if q.content("answer").is_some() {
+                    self.show_explicit_answer(true)?
                 } else {
+                    let answer = json!([{"type":"text","value":q.right[0],"isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]);
                     (
-                        json!({"e":"OnSimpleRightAnswerStart"}),
-                        json!([{"type":"text","value":q.right[0],"isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]),
+                        Stage::CloseQuestion,
+                        vec![
+                            json!({"e":"OnAnswerStart"}),
+                            json!({"e":"OnSimpleRightAnswerStart"}),
+                            json!({"e":"OnContentStart","content":answer}),
+                            json!({"e":"OnQuestionContent","content":answer,"isLast":true}),
+                        ],
                     )
-                };
-                (
-                    Stage::CloseQuestion,
-                    vec![
-                        json!({"e":"OnAnswerStart"}),
-                        answer_start,
-                        json!({"e":"OnContentStart","content":answer}),
-                        json!({"e":"OnQuestionContent","content":answer,"isLast":true}),
-                    ],
-                )
+                }
             }
             Stage::CloseQuestion => {
-                let q = self.current_question().ok_or("no selected question")?;
-                let event = json!({"e":"OnQuestionEnd","comments":q.info.comments,"ret":false});
-                self.selected = None;
-                let next = if self.remaining.is_empty() {
-                    Stage::RoundEnd
+                if self.has_more_answer_batches() {
+                    self.show_explicit_answer(false)?
                 } else {
-                    Stage::Table
-                };
-                (next, vec![event])
+                    let q = self.current_question().ok_or("no selected question")?;
+                    let event = json!({"e":"OnQuestionEnd","comments":q.info.comments,"ret":false});
+                    self.selected = None;
+                    self.question_batch = None;
+                    self.answer_batch = None;
+                    let next = if self.remaining.is_empty() {
+                        Stage::RoundEnd
+                    } else {
+                        Stage::Table
+                    };
+                    (next, vec![event])
+                }
             }
             Stage::RoundEnd => {
                 self.round += 1;
@@ -234,9 +335,22 @@ impl Engine {
             return Err("question not available".into());
         }
         self.selected = Some(id);
+        self.question_batch = None;
+        self.answer_batch = None;
         self.stage = Stage::QuestionType;
         Ok(json!({"e":"OnQuestionSelected","themeIndex":id.theme,"questionIndex":id.question}))
     }
+}
+
+/// C# QuestionEngine accumulates sequential items until the first item
+/// with WaitForFinish=true, or the end of the parameter. Never treat a
+/// default-true item as part of the following simultaneous batch.
+fn batch_range(items: &[siq::ContentItem], start: usize) -> Range<usize> {
+    let end = items[start..]
+        .iter()
+        .position(|item| item.wait_for_finish)
+        .map_or(items.len(), |index| start + index + 1);
+    start..end
 }
 
 fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String> {
@@ -261,42 +375,44 @@ fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String
         if parameter.kind != "content" || parameter.is_ref {
             return Err(format!("unsupported {} parameter", parameter.name));
         }
-        // The C# engine emits a batch up to and including the first item
-        // with WaitForFinish=true. We support a single item or one batch
-        // of a single caption and a single embedded asset, not a sequence.
-        match content {
-            [item] if item.wait_for_finish => validate_item(item, media)?,
-            [first, last] => {
-                if first.wait_for_finish || !last.wait_for_finish {
+        if content.is_empty() {
+            return Err(format!(
+                "{} requires at least one content item",
+                parameter.name
+            ));
+        }
+        let mut start = 0;
+        while start < content.len() {
+            let range = batch_range(content, start);
+            start = range.end;
+            match &content[range] {
+                [item] => validate_item(item, media)?,
+                [first, last] => {
+                    let (caption, asset) = match (first.kind.as_str(), last.kind.as_str()) {
+                        ("text", "image" | "audio" | "video") => (first, last),
+                        ("image" | "audio" | "video", "text") => (last, first),
+                        _ => {
+                            return Err(format!(
+                                "{} supports only one text caption and one embedded media item per batch",
+                                parameter.name
+                            ));
+                        }
+                    };
+                    if caption.value.trim().is_empty()
+                        || caption.placement != "screen"
+                        || (asset.kind == "audio" && asset.placement != "background")
+                    {
+                        return Err("unsupported caption/media placement or empty caption".into());
+                    }
+                    validate_item(first, media)?;
+                    validate_item(last, media)?;
+                }
+                _ => {
                     return Err(format!(
-                        "sequential or unfinished {} content is unsupported: a caption/media batch requires waitForFinish=false on the first item and true on the last",
+                        "{} supports one item or one simultaneous caption/media batch",
                         parameter.name
                     ));
                 }
-                let (caption, asset) = match (first.kind.as_str(), last.kind.as_str()) {
-                    ("text", "image" | "audio" | "video") => (first, last),
-                    ("image" | "audio" | "video", "text") => (last, first),
-                    _ => {
-                        return Err(format!(
-                            "{} supports only one text caption and one embedded media item per batch",
-                            parameter.name
-                        ));
-                    }
-                };
-                if caption.value.trim().is_empty()
-                    || caption.placement != "screen"
-                    || (asset.kind == "audio" && asset.placement != "background")
-                {
-                    return Err("unsupported caption/media placement or empty caption".into());
-                }
-                validate_item(first, media)?;
-                validate_item(last, media)?;
-            }
-            _ => {
-                return Err(format!(
-                    "{} supports one item or one simultaneous caption/media batch",
-                    parameter.name
-                ));
             }
         }
     }

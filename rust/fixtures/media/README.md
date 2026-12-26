@@ -68,3 +68,21 @@ Visual Xvfb E2E may explicitly set `SI_MEDIA_TEST_XIMAGE=1` (with the headless
 flag unset), which selects a real native X11 `ximagesink` and a synchronized
 audio-only test sink; install `gstreamer1.0-x`. Neither test flag changes the
 production default.
+
+## Sequential content
+
+`sequence-matrix.siq` has three questions with alternating text, actual MP4
+and WebM frames, JPEG/PNG, WAV/OGG, mixed captions and explicit answer content.
+Its third question also exercises a final all-no-wait batch in each phase.
+`caption-sequential.siq` verifies two default-true items are consecutive batches,
+rather than simultaneous text + image. The checked-in
+`../reference/{sequence-matrix,caption-sequential}.Classic.jsonl` files are
+actual C# engine outputs collected with the ExternalPacks test; CI regenerates
+them and compares both fresh C# and actual Rust Classic traces.
+
+Sequential batches can be replayed or interrupted by NEXT without changing
+phase at EOS. Native visual tests count actual decoded raw audio buffers in
+the X11 test sink, compare decoded video window pixels, verify host-only
+expected answers and audience non-leakage, and observe retirement of old
+playback windows. Simultaneous multiple assets and >2-item batches are still
+explicitly rejected, not silently truncated.

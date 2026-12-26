@@ -77,7 +77,7 @@ impl PlayerButtons {
             || (screen == Screen::Question && (old_screen != screen || old_id != id))
         {
             self.buttons.reset();
-        } else if screen == Screen::Reveal || matches!(command, Command::Judge(..)) {
+        } else if !host.answering() || matches!(command, Command::Judge(..)) {
             self.buttons.disarm();
         }
         self.poll();
@@ -142,7 +142,7 @@ impl PlayerButtons {
                 .on_press(action(Action::ToggleInvites))
         ]
         .spacing(6);
-        if app.host.screen() == Screen::Question {
+        if app.host.answering() {
             let (label, color, command) = if self.visible.armed {
                 ("CLOSE BUTTONS", red, Action::Close(self.visible.epoch))
             } else if self.visible.winner.is_some() {

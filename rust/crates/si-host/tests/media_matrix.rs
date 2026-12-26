@@ -253,13 +253,9 @@ fn simultaneous_caption_and_media_are_both_preserved_in_all_real_batches() {
 
 #[test]
 #[ignore = "requires generated real-media fixture corpus"]
-fn sequential_or_multi_asset_caption_packs_fail_explicitly() {
+fn simultaneous_multi_asset_caption_packs_fail_explicitly() {
     let root = fixture_dir();
     for (filename, expected) in [
-        (
-            "caption-sequential-unsupported.siq",
-            "sequential or unfinished",
-        ),
         (
             "caption-two-media-unsupported.siq",
             "one text caption and one embedded media item",
@@ -273,5 +269,214 @@ fn sequential_or_multi_asset_caption_packs_fail_explicitly() {
             panic!("{filename} must be rejected")
         };
         assert!(error.contains(expected), "{filename}: {error}");
+    }
+}
+
+fn assert_active_batch(
+    host: &Host,
+    batch: &[siq::ContentItem],
+    theme: &str,
+    price: i32,
+    revealed: bool,
+) {
+    let caption = batch.iter().find(|item| item.kind == "text");
+    let asset = batch.iter().find(|item| item.is_ref);
+    assert_eq!(host.prompt(), caption.map(|item| item.value.as_str()));
+    assert_eq!(
+        host.image_ref(),
+        asset
+            .filter(|item| item.kind == "image")
+            .map(|item| item.value.as_str())
+    );
+    assert_eq!(
+        host.current_image().is_some(),
+        asset.is_some_and(|item| item.kind == "image")
+    );
+    assert_eq!(
+        host.media_ref(),
+        asset
+            .filter(|item| matches!(item.kind.as_str(), "audio" | "video"))
+            .map(|item| (item.kind.as_str(), item.value.as_str()))
+    );
+    let expected = match (caption, asset) {
+        (Some(caption), Some(asset)) => {
+            let caption_first = batch[0].kind == "text";
+            assert_eq!(
+                host.caption(),
+                Some((caption.value.as_str(), caption_first))
+            );
+            if asset.kind == "image" {
+                AudienceContent::CaptionImage {
+                    theme,
+                    price,
+                    caption: &caption.value,
+                    reference: &asset.value,
+                    caption_first,
+                    revealed,
+                }
+            } else {
+                AudienceContent::CaptionMedia {
+                    theme,
+                    price,
+                    caption: &caption.value,
+                    kind: &asset.kind,
+                    caption_first,
+                    revealed,
+                }
+            }
+        }
+        (Some(caption), None) => {
+            assert_eq!(host.caption(), None);
+            if revealed {
+                AudienceContent::Answer {
+                    theme,
+                    price,
+                    text: &caption.value,
+                }
+            } else {
+                AudienceContent::Question {
+                    theme,
+                    price,
+                    text: &caption.value,
+                }
+            }
+        }
+        (None, Some(asset)) => {
+            assert_eq!(host.caption(), None);
+            match (revealed, asset.kind.as_str()) {
+                (false, "image") => AudienceContent::ImageQuestion {
+                    theme,
+                    price,
+                    reference: &asset.value,
+                },
+                (true, "image") => AudienceContent::ImageAnswer {
+                    theme,
+                    price,
+                    reference: &asset.value,
+                },
+                (false, _) => AudienceContent::MediaQuestion {
+                    theme,
+                    price,
+                    kind: &asset.kind,
+                },
+                (true, _) => AudienceContent::MediaAnswer {
+                    theme,
+                    price,
+                    kind: &asset.kind,
+                },
+            }
+        }
+        _ => panic!("fixture batch should have at least one renderable item"),
+    };
+    assert_eq!(host.audience(), expected);
+}
+
+#[test]
+#[ignore = "requires generated real-media fixture corpus"]
+fn sequential_question_and_answer_batches_keep_current_content_and_gate_scoring() {
+    for (filename, expected_questions) in
+        [("sequence-matrix.siq", 3), ("caption-sequential.siq", 1)]
+    {
+        let (mut host, package) = load(&fixture_dir().join(filename)).unwrap();
+        let mut count = 0;
+        for (r, round) in package.rounds.iter().enumerate() {
+            for (t, theme) in round.themes.iter().enumerate() {
+                for (q, question) in theme.questions.iter().enumerate() {
+                    count += 1;
+                    let id = QuestionId {
+                        round: r,
+                        theme: t,
+                        question: q,
+                    };
+                    let prior_score = host.score(0).unwrap();
+                    assert_eq!(host.screen(), Screen::Table);
+                    assert_eq!(host.batch_position(), None);
+                    assert_eq!(host.expected_answer(), None);
+                    host.apply(Command::Choose(id)).unwrap();
+                    let q_batches: Vec<_> = question
+                        .content("question")
+                        .unwrap()
+                        .split_inclusive(|item| item.wait_for_finish)
+                        .collect();
+                    let a_batches: Vec<_> = question
+                        .content("answer")
+                        .unwrap()
+                        .split_inclusive(|item| item.wait_for_finish)
+                        .collect();
+                    for (n, batch) in q_batches.iter().enumerate() {
+                        assert_eq!(
+                            host.screen(),
+                            Screen::Question,
+                            "{filename} question {}",
+                            n + 1
+                        );
+                        assert_eq!(host.current_id(), Some(id));
+                        assert_eq!(host.batch_position(), Some((n + 1, q_batches.len())));
+                        assert_eq!(
+                            host.expected_answer(),
+                            question.right.first().map(String::as_str)
+                        );
+                        assert_eq!(host.answer(), None);
+                        assert_eq!(host.answering(), n + 1 == q_batches.len());
+                        assert_eq!(host.score(0), Some(prior_score));
+                        assert!(!host.can_return_to_table());
+                        assert_active_batch(&host, batch, &theme.name, question.price, false);
+                        if n + 1 < q_batches.len() {
+                            assert!(
+                                host.apply(Command::Judge(0, si_engine::Verdict::Correct))
+                                    .is_err()
+                            );
+                            assert!(host.apply(Command::Table).is_err());
+                            assert_eq!(host.batch_position(), Some((n + 1, q_batches.len())));
+                            host.apply(Command::Next).unwrap();
+                        }
+                    }
+                    // Grade once when the last question batch is shown, then
+                    // advance through explicit answer content without double scoring.
+                    host.apply(Command::Judge(0, si_engine::Verdict::Correct))
+                        .unwrap();
+                    let expected_score = prior_score + i64::from(question.price);
+                    assert_eq!(host.score(0), Some(expected_score));
+                    for (n, batch) in a_batches.iter().enumerate() {
+                        let last = n + 1 == a_batches.len();
+                        if last && !batch.last().unwrap().wait_for_finish {
+                            // C# throws no suspension at the trailing batch;
+                            // its content and OnQuestionEnd share one step. The
+                            // native UI must not retain this stale content.
+                            assert_ne!(host.current_id(), Some(id));
+                            assert_eq!(host.screen(), Screen::Finished);
+                            assert_eq!(host.batch_position(), None);
+                            assert_eq!(host.media_ref(), None);
+                            break;
+                        }
+                        assert_eq!(host.screen(), Screen::Reveal);
+                        assert_eq!(host.current_id(), Some(id));
+                        assert_eq!(host.batch_position(), Some((n + 1, a_batches.len())));
+                        assert!(!host.answering());
+                        assert_eq!(host.can_return_to_table(), last);
+                        assert_active_batch(&host, batch, &theme.name, question.price, true);
+                        assert!(
+                            host.apply(Command::Judge(0, si_engine::Verdict::Correct))
+                                .is_err()
+                        );
+                        assert_eq!(host.score(0), Some(expected_score));
+                        if last {
+                            host.apply(Command::Table).unwrap();
+                        } else {
+                            assert!(host.apply(Command::Table).is_err());
+                            assert_eq!(host.batch_position(), Some((n + 1, a_batches.len())));
+                            host.apply(Command::Next).unwrap();
+                        }
+                    }
+                    assert_ne!(host.current_id(), Some(id));
+                    assert_eq!(host.expected_answer(), None);
+                    assert_eq!(host.media_ref(), None);
+                    assert_eq!(host.batch_position(), None);
+                    assert_eq!(host.current_image(), None);
+                }
+            }
+        }
+        assert_eq!(count, expected_questions);
+        assert_eq!(host.screen(), Screen::Finished);
     }
 }

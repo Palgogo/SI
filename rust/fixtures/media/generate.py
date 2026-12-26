@@ -32,15 +32,23 @@ def pack(path, questions, entries, *, simultaneous=True):
                 continue
             items = item if isinstance(item, list) else [item]
             param = child(params, "param", {"name": role, "type": "content"})
-            for index, (kind, value) in enumerate(items):
+            for index, item in enumerate(items):
+                kind, value = item[:2]
+                # Explicit boolean permits sequences of simultaneous batches
+                # and the C# trailing-no-wait case; legacy fixtures retain
+                # their existing implicit grouping.
+                wait = item[2] if len(item) == 3 else not (simultaneous and index < len(items) - 1)
                 attrib = {} if kind == "text" else {"type": kind, "isRef": "True"}
-                if simultaneous and index < len(items) - 1:
+                if not wait:
                     attrib["waitForFinish"] = "False"
                 child(param, "item", attrib, value)
         child(child(q, "right"), "answer", text=f"Synthetic answer {number}")
     xml = ET.tostring(package, encoding="utf-8", xml_declaration=True)
     with zipfile.ZipFile(path, "w") as archive:
-        for name, data in [("content.xml", xml), *sorted(entries.items())]:
+        # The C# reference reader accepts ordinary content-type metadata.
+        # This is generated, not a copied package or protected media.
+        types = b'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="si/xml" /><Default Extension="png" ContentType="image/png" /><Default Extension="jpg" ContentType="image/jpeg" /><Default Extension="mp4" ContentType="video/mp4" /><Default Extension="webm" ContentType="video/webm" /><Default Extension="wav" ContentType="audio/wav" /><Default Extension="ogg" ContentType="audio/ogg" /></Types>'
+        for name, data in [("content.xml", xml), ("[Content_Types].xml", types), *sorted(entries.items())]:
             info = zipfile.ZipInfo(name, (2020, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
@@ -102,7 +110,31 @@ def generate(root):
         (( "text", "Text-only prompt"), [("text", "Caption with WAV answer"), ("audio", "answer.wav")]),
     ]
     pack(root / "caption-matrix.siq", captions, entries)
-    pack(root / "caption-sequential-unsupported.siq", captions[:1], entries, simultaneous=False)
+    pack(root / "caption-sequential.siq", captions[:1], entries, simultaneous=False)
+    sequences = [
+        (
+            [("text", "First clue Alpha", True),
+             ("video", "question clip.mp4", True),
+             ("text", "Question image clue", False), ("image", "question.jpg", True),
+             ("audio", "question.wav", True),
+             ("text", "Last prompt Omega", True)],
+            [("text", "Answer introduction", True),
+             ("audio", "answer.ogg", True),
+             ("image", "answer.png", False), ("text", "Answer picture caption", True),
+             ("video", "answer.webm", True)],
+        ),
+        (
+            [("audio", "question.ogg", False), ("text", "Question tone caption", True),
+             ("text", "Second final clue", True)],
+            [("text", "Answer movie caption", False), ("video", "answer.mp4", True),
+             ("text", "Answer summary", True)],
+        ),
+        (
+            [("text", "Tail question clue", True), ("text", "Trailing no wait question", False)],
+            [("text", "Waiting answer explanation", True), ("text", "Trailing no wait answer", False)],
+        ),
+    ]
+    pack(root / "sequence-matrix.siq", sequences, entries)
     pack(root / "caption-two-media-unsupported.siq",
          [([("image", "question.png"), ("video", "question clip.mp4")], None)], entries)
     pack(root / "caption-three-items-unsupported.siq",
@@ -122,7 +154,7 @@ def generate(root):
     pack(root / "duplicate-decoded.siq", [(("video", "question clip.mp4"), None)],
         {"Video/question%20clip.mp4": (assets / "question clip.mp4").read_bytes(),
          "Video/question clip.mp4": (assets / "question clip.mp4").read_bytes()})
-    manifest = {"questions": q, "caption_questions": captions, "archive_entries": {name: {"size": len(data),
+    manifest = {"questions": q, "caption_questions": captions, "sequence_questions": sequences, "archive_entries": {name: {"size": len(data),
         "sha256": hashlib.sha256(data).hexdigest()} for name, data in entries.items()},
         "packs": sorted(p.name for p in root.glob("*.siq"))}
     (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

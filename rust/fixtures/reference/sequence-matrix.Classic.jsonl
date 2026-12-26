@@ -1,0 +1,58 @@
+{"e":"driver.start","pack":"sequence-matrix.siq","rules":"Classic"}
+{"e":"OnPackage","name":"Synthetic media matrix","rounds":1}
+{"e":"OnGameThemes","themes":["Formats 1"]}
+{"e":"OnRound","name":"Media","strategy":"SelectByPlayer"}
+{"e":"OnRoundThemes","themes":["Formats 1"]}
+{"e":"AskForQuestionSelection","options":[[0,0],[0,1],[0,2]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":0}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Synthetic answer 1"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"First clue Alpha","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"video","value":"question clip.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Question image clue","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"question.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true},{"type":"audio","value":"question.wav","isRef":true,"placement":"background","duration":0,"waitForFinish":true},{"type":"text","value":"Last prompt Omega","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"First clue Alpha","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"video","value":"question clip.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Question image clue","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"image","value":"question.jpg","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"audio","value":"question.wav","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Last prompt Omega","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Answer introduction","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"audio","value":"answer.ogg","isRef":true,"placement":"background","duration":0,"waitForFinish":true},{"type":"image","value":"answer.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Answer picture caption","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"video","value":"answer.webm","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Answer introduction","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"audio","value":"answer.ogg","isRef":true,"placement":"background","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"image","value":"answer.png","isRef":true,"placement":"screen","duration":0,"waitForFinish":false},{"type":"text","value":"Answer picture caption","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"video","value":"answer.webm","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,1],[0,2]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":1}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Synthetic answer 2"]}
+{"e":"OnContentStart","content":[{"type":"audio","value":"question.ogg","isRef":true,"placement":"background","duration":0,"waitForFinish":false},{"type":"text","value":"Question tone caption","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Second final clue","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"audio","value":"question.ogg","isRef":true,"placement":"background","duration":0,"waitForFinish":false},{"type":"text","value":"Question tone caption","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Second final clue","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Answer movie caption","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"video","value":"answer.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Answer summary","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Answer movie caption","isRef":false,"placement":"screen","duration":0,"waitForFinish":false},{"type":"video","value":"answer.mp4","isRef":true,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Answer summary","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"AskForQuestionSelection","options":[[0,2]]}
+{"e":"driver.select","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionSelected","themeIndex":0,"questionIndex":2}
+{"e":"OnQuestionType","typeName":"simple","isDefault":true}
+{"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":["Synthetic answer 3"]}
+{"e":"OnContentStart","content":[{"type":"text","value":"Tail question clue","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Trailing no wait question","isRef":false,"placement":"screen","duration":0,"waitForFinish":false}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Tail question clue","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Trailing no wait question","isRef":false,"placement":"screen","duration":0,"waitForFinish":false}],"isLast":true}
+{"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null}
+{"e":"OnAnswerStart"}
+{"e":"OnRightAnswer","ret":false}
+{"e":"OnContentStart","content":[{"type":"text","value":"Waiting answer explanation","isRef":false,"placement":"screen","duration":0,"waitForFinish":true},{"type":"text","value":"Trailing no wait answer","isRef":false,"placement":"screen","duration":0,"waitForFinish":false}]}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Waiting answer explanation","isRef":false,"placement":"screen","duration":0,"waitForFinish":true}],"isLast":false}
+{"e":"OnQuestionContent","content":[{"type":"text","value":"Trailing no wait answer","isRef":false,"placement":"screen","duration":0,"waitForFinish":false}],"isLast":true}
+{"e":"OnQuestionEnd","comments":"","ret":false}
+{"e":"OnRoundEnd","reason":"Completed"}
+{"e":"OnPackageEnd"}
+{"e":"driver.end","steps":33,"stage":"None"}

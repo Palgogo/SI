@@ -119,7 +119,12 @@ fn run() -> Result<(), String> {
                     return Err(message);
                 }
                 PlaybackEvent::EndOfStream => {
-                    println!("SI_MEDIA_STATUS End of clip; press Play to replay");
+                    let audio_buffers = audio_counter.raw_buffers.load(Ordering::Relaxed);
+                    if ximage && audio_buffers > 0 {
+                        println!("SI_MEDIA_STATUS End of clip; raw audio buffers: {audio_buffers}");
+                    } else {
+                        println!("SI_MEDIA_STATUS End of clip; press Play to replay");
+                    }
                     println!("End of clip; stopped. Use play to replay or quit.");
                     playback.stop()?;
                 }
