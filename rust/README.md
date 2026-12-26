@@ -6,7 +6,7 @@ This workspace lives separately from the existing C# application and is not incl
 The existing [engine trace format](../test/Common/SIEngine.Trace.Tests/FORMAT.md) is already a cross-language contract.
 Do not invent a second incompatible format or copy the existing test corpus. The Rust `si-trace` tool validates the
 JSONL envelope, then compares lines exactly, detecting the first differing, missing or additional event. Tests also
-read every current reference trace directly from the C# test directory. The first step validates trace format; the next slice adds the limited SIQ reader below. Neither is evidence that the complete game is compatible.
+read every current reference trace directly from the C# test directory. The first step validates trace format; the next slice adds the limited SIQ reader below. The first gameplay slice is described below. None of these narrow slices demonstrates full compatibility.
 
 ## Run locally
 
@@ -68,9 +68,7 @@ features outside this deliberately narrow slice; their compatibility comes later
 
 The original minimal pack includes one round, theme and text question. Its model
 and 21-event Classic gameplay reference in `fixtures/reference/` were generated
-by the unchanged C# `ExternalPacks` test against the actual SIQ ZIP. The Rust
-reader's JSONL must match the model byte-for-byte; the Classic trace is **not**
-a Rust gameplay result yet and will gate the next engine slice.
+by the unchanged C# `ExternalPacks` test against the actual SIQ ZIP. The Rust reader must match the model byte-for-byte, and the engine generates its own Classic trace for comparison. The reference itself is not a Rust gameplay result.
 
 To regenerate intentionally (run from repository root with .NET 10 installed):
 
@@ -86,3 +84,33 @@ diff -u rust/fixtures/reference/minimal-text.Classic.jsonl "$work/traces/minimal
 
 Review differences rather than silently updating an oracle to make a test pass.
 CI uploads the generated original SIQ and model outputs for inspection.
+
+
+## Stage 2: smallest playable Classic game
+
+`si-engine` is a pure Rust state machine for normal Classic rounds with simple
+single text questions and regular prices. It uses the parsed SIQ package instead
+of replaying a golden file. The driver advances the state, selects the lowest
+available cell, reveals the answer and ends the game. It produces the same
+21-event gameplay trace as C# for the independently generated minimal fixture.
+
+```sh
+cargo build --locked --workspace --release
+python3 fixtures/build-minimal.py /tmp/minimal-text.siq
+./target/release/si-engine /tmp/minimal-text.siq > /tmp/actual.Classic.jsonl
+./target/release/si-trace compare fixtures/reference/minimal-text.Classic.jsonl /tmp/actual.Classic.jsonl
+```
+
+The presenter API accepts explicit advances and choices and cannot select a
+question that's already been consumed. Tests exercise manual selection of a
+second question, invalid or repeated input, multiple rounds, changed text/answer
+values, and deterministic trace generation. Host-side `ScoreBoard` supports
+correct (+price) / incorrect (-price) with one verdict per cell; it does not
+claim parity with the C# host's full scoring and buzzer rules.
+
+Only this text subset has gameplay parity evidence. Media playback, timer and
+random-choice policy, special questions, final rounds, arbitrary question
+scripts, multiple buzz attempts, and exact cultural sorting of multiple theme
+names are later slices. Unsupported games fail rather than emit a fake successful
+trace. The engine is not the final GUI: those reference-engine steps are internal,
+and the presenter can group transitions into responsive user actions afterwards.
