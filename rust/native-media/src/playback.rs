@@ -1,6 +1,6 @@
 use crate::MediaAsset;
-use gstreamer as gst;
 use gst::prelude::*;
+use gstreamer as gst;
 use std::time::Duration;
 
 /// GStreamer's confirmed top-level pipeline state, not the requested state.
@@ -64,7 +64,9 @@ impl Playback {
         if let Some(sink) = video_sink {
             pipeline.set_property("video-sink", &sink);
         }
-        let bus = pipeline.bus().ok_or("playbin does not provide a message bus")?;
+        let bus = pipeline
+            .bus()
+            .ok_or("playbin does not provide a message bus")?;
         Ok(Self {
             pipeline,
             bus,
@@ -95,7 +97,10 @@ impl Playback {
         if position > (u64::MAX - 1) / 1_000_000 {
             return Err("seek timestamp out of range".into());
         }
-        if self.duration_ms().is_some_and(|duration| position > duration) {
+        if self
+            .duration_ms()
+            .is_some_and(|duration| position > duration)
+        {
             return Err("seek exceeds clip duration".into());
         }
         self.pipeline
@@ -140,9 +145,9 @@ impl Playback {
             };
             let event = match message.view() {
                 gst::MessageView::StateChanged(state)
-                    if message
-                        .src()
-                        .is_some_and(|source| source == self.pipeline.upcast_ref::<gst::Object>()) =>
+                    if message.src().is_some_and(|source| {
+                        source == self.pipeline.upcast_ref::<gst::Object>()
+                    }) =>
                 {
                     Some(PlaybackEvent::StateChanged(match state.current() {
                         gst::State::Null => PlaybackState::Stopped,
@@ -155,7 +160,9 @@ impl Playback {
                 gst::MessageView::DurationChanged(_) => {
                     Some(PlaybackEvent::DurationChanged(self.duration_ms()))
                 }
-                gst::MessageView::Buffering(buffer) => Some(PlaybackEvent::Buffering(buffer.percent())),
+                gst::MessageView::Buffering(buffer) => {
+                    Some(PlaybackEvent::Buffering(buffer.percent()))
+                }
                 gst::MessageView::AsyncDone(_) => Some(PlaybackEvent::AsyncDone),
                 gst::MessageView::Eos(_) => Some(PlaybackEvent::EndOfStream),
                 gst::MessageView::Error(error) => {
@@ -176,7 +183,9 @@ impl Playback {
     /// Wait for a requested transition only in a worker or CLI, not an Iced update.
     /// Returns true if the pipeline has reached its requested state; false on timeout.
     pub fn await_state_change(&self, timeout: Duration) -> Result<bool, String> {
-        let milliseconds = timeout.as_millis().min(((u64::MAX - 1) / 1_000_000) as u128) as u64;
+        let milliseconds = timeout
+            .as_millis()
+            .min(((u64::MAX - 1) / 1_000_000) as u128) as u64;
         let (result, _, pending) = self
             .pipeline
             .state(gst::ClockTime::from_mseconds(milliseconds));
