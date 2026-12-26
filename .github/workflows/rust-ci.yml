@@ -1,0 +1,44 @@
+name: Rust experiment
+
+on:
+  push:
+    branches: ["rust-experiment/**"]
+    paths:
+      - "rust/**"
+      - "test/Common/SIEngine.Trace.Tests/Golden/**"
+      - ".github/workflows/rust-ci.yml"
+  pull_request:
+    branches: ["linux"]
+    paths:
+      - "rust/**"
+      - "test/Common/SIEngine.Trace.Tests/Golden/**"
+      - ".github/workflows/rust-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain
+        run: rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Test shared trace contract
+        run: cargo test --locked --workspace --all-targets -- --nocapture
+      - name: Release build
+        run: cargo build --locked --workspace --release
+      - name: Smoke-test release CLI
+        run: |
+          trace=../test/Common/SIEngine.Trace.Tests/Golden/synthetic-features.Classic.jsonl
+          ./target/release/si-trace validate "$trace"
+          ./target/release/si-trace compare "$trace" "$trace"
