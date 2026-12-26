@@ -5,16 +5,17 @@ mod timer_ui;
 mod timers;
 
 use iced::widget::{
-    Column, Row, button, column, container, horizontal_space, image, responsive, row, scrollable, text,
+    Column, Row, button, column, container, horizontal_space, image, responsive, row, scrollable,
+    text,
 };
 use iced::{
     Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
 };
+use media::{MediaCommand, MediaController};
 use si_engine::Verdict;
 use si_host::{Command, Host, Screen};
 use std::fs::File;
 use std::time::{Duration, Instant};
-use media::{MediaCommand, MediaController};
 use timers::{GameTimers, TimerCommand, TimerContext};
 
 struct App {
@@ -51,7 +52,9 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::KeyNext(_) => return Task::none(), // audience has no game controls
         Message::TimerTick => {
             app.timers.tick(Instant::now());
-            if let Some(buttons) = &mut app.player_buttons { buttons.poll(); }
+            if let Some(buttons) = &mut app.player_buttons {
+                buttons.poll();
+            }
             return Task::none();
         }
         Message::TimerAction(revision, command) if revision == app.revision => {
@@ -59,7 +62,9 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             return Task::none();
         }
         Message::TimerAction(..) => return Task::none(),
-        Message::MediaAction(revision, command) if revision == app.revision && app.host.screen() == Screen::Question => {
+        Message::MediaAction(revision, command)
+            if revision == app.revision && app.host.media_ref().is_some() =>
+        {
             app.media.command(command);
             return Task::none();
         }
@@ -121,11 +126,12 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             if let Some(buttons) = &mut app.player_buttons {
                 buttons.after_command(old_screen, old_id, &app.host, command);
             }
-            if app.host.screen() == Screen::Finished { drop(app.player_buttons.take()); }
+            if app.host.screen() == Screen::Finished {
+                drop(app.player_buttons.take());
+            }
             app.timers.sync(timer_context(&app.host), Instant::now());
             app.revision = app.revision.wrapping_add(1);
-            let media = if app.host.screen() == Screen::Question { app.host.media_ref() } else { None };
-            app.media.sync(app.revision, media);
+            app.media.sync(app.revision, app.host.media_ref());
             app.error = None;
         }
         Err(error) => app.error = Some(error),
@@ -170,7 +176,13 @@ fn timer_stream() -> impl iced::futures::Stream<Item = Message> {
 }
 
 fn subscription(app: &App) -> Subscription<Message> {
-    let ticker = if app.timers.is_ticking() || app.media.active() || app.player_buttons.as_ref().is_some_and(buzzer_ui::PlayerButtons::active) {
+    let ticker = if app.timers.is_ticking()
+        || app.media.active()
+        || app
+            .player_buttons
+            .as_ref()
+            .is_some_and(buzzer_ui::PlayerButtons::active)
+    {
         Subscription::run(timer_stream)
     } else {
         Subscription::none()
@@ -204,10 +216,8 @@ fn title(app: &App, id: window::Id) -> String {
 
 fn view(app: &App, id: window::Id) -> Element<'_, Message> {
     if Some(id) == app.board_window {
-        responsive(move |size| {
-            board::view(&app.host, size, app.revision, app.timers.snapshot())
-        })
-        .into()
+        responsive(move |size| board::view(&app.host, size, app.revision, app.timers.snapshot()))
+            .into()
     } else {
         responsive(move |size| view_host(app, size)).into()
     }
@@ -403,16 +413,24 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                         .content_fit(iced::ContentFit::Contain),
                 );
             } else if let Some((kind, _)) = host.media_ref() {
-                question = question.push(text(format!("{kind} question")).size(32));
-                if host.screen() == Screen::Question {
+                let phase = if host.screen() == Screen::Reveal {
+                    "answer"
+                } else {
+                    "question"
+                };
+                question = question.push(text(format!("{kind} {phase}")).size(32));
+                {
                     let media_action = |command| Message::MediaAction(app.revision, command);
-                    question = question.push(row![
-                        button(text("−10s")).on_press(media_action(MediaCommand::Back)),
-                        button(text("Play")).on_press(media_action(MediaCommand::Play)),
-                        button(text("Pause")).on_press(media_action(MediaCommand::Pause)),
-                        button(text("Stop")).on_press(media_action(MediaCommand::Stop)),
-                        button(text("+10s")).on_press(media_action(MediaCommand::Forward)),
-                    ].spacing(6));
+                    question = question.push(
+                        row![
+                            button(text("−10s")).on_press(media_action(MediaCommand::Back)),
+                            button(text("Play")).on_press(media_action(MediaCommand::Play)),
+                            button(text("Pause")).on_press(media_action(MediaCommand::Pause)),
+                            button(text("Stop")).on_press(media_action(MediaCommand::Stop)),
+                            button(text("+10s")).on_press(media_action(MediaCommand::Forward)),
+                        ]
+                        .spacing(6),
+                    );
                     question = question.push(text(app.media.status()).size(16));
                 }
             } else {
@@ -470,14 +488,22 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     .spacing(12)
     .align_y(iced::Alignment::Center);
     let mut center = column![
-        text(if host.screen() == Screen::Finished { "" } else { &host.round().name }).size(20),
+        text(if host.screen() == Screen::Finished {
+            ""
+        } else {
+            &host.round().name
+        })
+        .size(20),
         text(status).size(28),
-    ].spacing(12);
+    ]
+    .spacing(12);
     if let Some(buttons) = &app.player_buttons {
         center = center.push(text(buttons.label()).size(20));
     }
-    let center = center.push(container(content).width(Length::Fill).height(Length::Fill))
-        .width(Length::FillPortion(7)).height(Length::Fill);
+    let center = center
+        .push(container(content).width(Length::Fill).height(Length::Fill))
+        .width(Length::FillPortion(7))
+        .height(Length::Fill);
     let main = row![
         center,
         scrollable(scores)
@@ -525,7 +551,9 @@ fn run() -> Result<(), String> {
         players
     };
     let host = Host::with_image_assets(package, players, assets)?;
-    let player_buttons = buzzer_address.map(|addr| buzzer_ui::PlayerButtons::start(&host, addr)).transpose()?;
+    let player_buttons = buzzer_address
+        .map(|addr| buzzer_ui::PlayerButtons::start(&host, addr))
+        .transpose()?;
     iced::daemon(title, update, view)
         .theme(|_, _| Theme::Dark)
         .default_font(Font::with_name("DejaVu Sans"))
@@ -602,7 +630,10 @@ mod tests {
             board_fullscreen: false,
         };
         // A table-screen open is ignored; the source fixture never opens a socket.
-        let _ = update(&mut app, Message::BuzzerAction(0, buzzer_ui::Action::Open(0)));
+        let _ = update(
+            &mut app,
+            Message::BuzzerAction(0, buzzer_ui::Action::Open(0)),
+        );
         assert!(!app.player_buttons.as_ref().unwrap().snapshot().armed);
         let _ = update(&mut app, Message::Action(0, Command::Next));
         let current = app.host.current_id();
@@ -614,14 +645,32 @@ mod tests {
         assert_eq!(app.host.answer(), None);
         let revision = app.revision;
         let epoch = app.player_buttons.as_ref().unwrap().snapshot().epoch;
-        let _ = update(&mut app, Message::BuzzerAction(revision, buzzer_ui::Action::Open(epoch)));
+        let _ = update(
+            &mut app,
+            Message::BuzzerAction(revision, buzzer_ui::Action::Open(epoch)),
+        );
         let opened = app.player_buttons.as_ref().unwrap().snapshot().epoch;
         assert!(app.player_buttons.as_ref().unwrap().snapshot().armed);
-        assert_eq!(app.player_buttons.as_ref().unwrap().press(&token, opened), si_host::buzzer::Press::Accepted);
+        assert_eq!(
+            app.player_buttons.as_ref().unwrap().press(&token, opened),
+            si_host::buzzer::Press::Accepted
+        );
         // A delayed duplicate opening action cannot reopen the won epoch.
-        let _ = update(&mut app, Message::BuzzerAction(revision, buzzer_ui::Action::Open(epoch)));
+        let _ = update(
+            &mut app,
+            Message::BuzzerAction(revision, buzzer_ui::Action::Open(epoch)),
+        );
         let _ = update(&mut app, Message::TimerTick);
-        assert_eq!(app.player_buttons.as_ref().unwrap().snapshot().winner.unwrap().slot, 0);
+        assert_eq!(
+            app.player_buttons
+                .as_ref()
+                .unwrap()
+                .snapshot()
+                .winner
+                .unwrap()
+                .slot,
+            0
+        );
         assert_eq!(app.host.current_id(), current);
         assert_eq!(app.host.screen(), Screen::Question);
         // Add/pause controls and even an elapsed answer timer never apply engine commands.
@@ -657,7 +706,58 @@ mod tests {
         assert!(!state.armed);
         assert_eq!(state.winner.unwrap().slot, 0);
         let revision = app.revision;
-        let _ = update(&mut app, Message::BuzzerAction(revision, buzzer_ui::Action::Open(state.epoch)));
+        let _ = update(
+            &mut app,
+            Message::BuzzerAction(revision, buzzer_ui::Action::Open(state.epoch)),
+        );
         assert!(!app.player_buttons.as_ref().unwrap().snapshot().armed);
+    }
+
+    #[test]
+    fn native_update_starts_answer_clip_only_on_reveal_and_clears_on_exit() {
+        let xml = include_str!("../../../fixtures/minimal-text/content.xml")
+            .replace("</params>", r#"<param name="answer" type="content"><item type="video" isRef="true">answer.mp4</item></param></params>"#);
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        zip.start_file("content.xml", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(xml.as_bytes()).unwrap();
+        zip.start_file("Video/answer.mp4", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(b"reference-only fixture; helper test uses real video")
+            .unwrap();
+        let mut file = zip.finish().unwrap();
+        file.set_position(0);
+        let host = Host::new(siq::load(file).unwrap()).unwrap();
+        let timers = GameTimers::new(timer_context(&host), Instant::now());
+        let mut app = App {
+            host,
+            timers,
+            media: MediaController::default(),
+            player_buttons: None,
+            error: None,
+            revision: 0,
+            host_window: window::Id::unique(),
+            board_window: None,
+            board_fullscreen: false,
+        };
+        let _ = update(&mut app, Message::Action(0, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert!(!app.media.active());
+        let _ = update(&mut app, Message::Action(0, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert!(!app.media.active());
+        let revision = app.revision;
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Reveal);
+        assert!(app.media.active());
+        assert_eq!(app.host.media_ref(), Some(("video", "answer.mp4")));
+        // Stale double click cannot skip the answer playback or change phase.
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        assert!(app.media.active());
+        assert_eq!(app.host.screen(), Screen::Reveal);
+        let revision = app.revision;
+        let _ = update(&mut app, Message::Action(revision, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Finished);
+        assert!(!app.media.active());
     }
 }
