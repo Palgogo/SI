@@ -1,0 +1,35 @@
+name: Original C# multi-asset visual reference
+on:
+  push:
+    branches: [reference/multi-asset-visual]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install original native visual dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng python3-opencv fonts-dejavu-core dbus-x11 at-spi2-core python3-gi gir1.2-atspi-2.0 libwebkit2gtk-4.1-0 libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev x11-utils gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav
+      - name: Build unmodified C# SImulator
+        run: dotnet build src/SImulator/SImulator.Avalonia/SImulator.Avalonia.csproj -c Release -o "$RUNNER_TEMP/app"
+      - name: Generate the exact original Rust fixture
+        run: python3 rust/fixtures/media/generate_multi_asset.py "$RUNNER_TEMP/multi"
+      - name: Observe actual C# game board pairs and caption order
+        run: dbus-run-session -- xvfb-run -a -s '-screen 0 3840x1200x24' /usr/bin/python3 tools/linux/vscreen/multi_asset_reference.py "$RUNNER_TEMP/app/SImulator" "$RUNNER_TEMP/multi" "$RUNNER_TEMP/original-multi-visual"
+      - name: Original screenshots and geometry
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: original-multi-visual
+          path: |
+            ${{ runner.temp }}/original-multi-visual
+            ${{ runner.temp }}/multi/multi-asset-matrix.siq
+          if-no-files-found: warn
