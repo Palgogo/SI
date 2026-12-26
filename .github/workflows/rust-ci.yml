@@ -61,6 +61,7 @@ jobs:
           ./target/release/si-trace compare fixtures/reference/minimal-text.Classic.jsonl "$RUNNER_TEMP/minimal-text.rust.Classic.jsonl"
           if [ -f fixtures/media/generate.py ]; then
             python3 fixtures/media/generate.py "$RUNNER_TEMP/siq-media"
+            SI_MEDIA_FIXTURES="$RUNNER_TEMP/siq-media" cargo test --locked -p si-host --test media_matrix -- --ignored --nocapture
             ./target/release/si-engine "$RUNNER_TEMP/siq-media/media-matrix.siq" > "$RUNNER_TEMP/media.rust.Classic.jsonl"
             python3 - "$RUNNER_TEMP/media.rust.Classic.jsonl" <<'PYTRACE'
           import json, sys
@@ -141,5 +142,6 @@ jobs:
             ${{ runner.temp }}/minimal-text.model.jsonl
             ${{ runner.temp }}/actual.model.jsonl
             ${{ runner.temp }}/minimal-text.rust.Classic.jsonl
+            ${{ runner.temp }}/media.rust.Classic.jsonl
             rust/fixtures/reference/minimal-text.Classic.jsonl
           if-no-files-found: ignore
