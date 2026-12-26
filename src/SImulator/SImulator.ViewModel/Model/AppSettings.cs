@@ -59,12 +59,14 @@ public sealed class AppSettings : INotifyPropertyChanged
         }
     }
 
-    private int _selectionTime = 0;
+    private const int SelectionTimeDefaultValue = 3;
+
+    private int _selectionTime = SelectionTimeDefaultValue;
 
     /// <summary>
     /// Time for selecting a question, after which a random one is opened. Zero means no limit.
     /// </summary>
-    [DefaultValue(0)]
+    [DefaultValue(SelectionTimeDefaultValue)]
     public int SelectionTime
     {
         get => _selectionTime;

@@ -30,8 +30,10 @@ Chromium and `jq` are required. This way has not been tested.
    Keep **Browser** as the board screen: in the other modes videos do not start and there may be no sound.
 3. Click a price to open a question. **NEXT** moves on; after a question it may have to be pressed twice to show the answer.
    With 0 players the game is just questions: no points, secrets or stakes, and **NEXT** shows the answer at once.
-   At the table **NEXT** opens a random question. *Random question if none is chosen* in the time settings does it after
-   the given number of seconds; the button shows the countdown, **Pause game** stops it, 0 turns it off.
+   At the table **NEXT** immediately selects a random remaining question. Pressing **NEXT** during the round-theme
+   introduction or to finish the previous question also selects the next question without another click.
+   *Random question if none is chosen* in the time settings defaults to 3 seconds; the button shows the countdown,
+   **Pause game** stops it, 0 turns it off. Existing saved settings are kept.
 4. Press **+** or **−** next to a player to give or take the points.
 5. In the final, click themes to remove them until one is left. **NEXT** or the same countdown removes a random one.
 

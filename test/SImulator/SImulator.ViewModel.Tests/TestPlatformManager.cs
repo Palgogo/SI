@@ -11,13 +11,17 @@ namespace SImulator.ViewModel.Tests;
 internal sealed class TestPlatformManager : PlatformManager, IPlatformService
 {
     public ButtonManagerFactory ButtonManagerFactory { get; } = new TestButtonManagerFactory();
+    public IPresentationListener PresentationListener { get; private set; } = null!;
 
     public override IPresentationController CreatePresentationController(
         IDisplayDescriptor displayDescriptor,
         IPresentationListener presentationListener,
         SoundsSettings soundsSettings,
         bool sendCommonMessages)
-        => new TestWebPresentationController();
+    {
+        PresentationListener = presentationListener;
+        return new TestWebPresentationController();
+    }
 
     public string AskSelectColor()
     {
