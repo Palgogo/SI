@@ -28,8 +28,14 @@ impl MediaKind {
 
     fn accepts(self, extension: &str) -> bool {
         match self {
-            Self::Audio => matches!(extension, "mp3" | "wav" | "ogg" | "oga" | "opus" | "flac" | "m4a" | "aac" | "wma"),
-            Self::Video => matches!(extension, "mp4" | "m4v" | "mkv" | "webm" | "avi" | "mov" | "ogv" | "wmv" | "mpeg" | "mpg"),
+            Self::Audio => matches!(
+                extension,
+                "mp3" | "wav" | "ogg" | "oga" | "opus" | "flac" | "m4a" | "aac" | "wma"
+            ),
+            Self::Video => matches!(
+                extension,
+                "mp4" | "m4v" | "mkv" | "webm" | "avi" | "mov" | "ogv" | "wmv" | "mpeg" | "mpg"
+            ),
         }
     }
 }
@@ -81,7 +87,9 @@ impl MediaAsset {
         let mut names = HashSet::new();
         let mut selected = None;
         for index in 0..archive.len() {
-            let file = archive.by_index(index).map_err(|e| format!("ZIP entry: {e}"))?;
+            let file = archive
+                .by_index(index)
+                .map_err(|e| format!("ZIP entry: {e}"))?;
             let name = percent_decode_str(file.name())
                 .decode_utf8()
                 .map_err(|e| format!("invalid encoded ZIP name: {e}"))?;
@@ -104,7 +112,9 @@ impl MediaAsset {
             }
         }
         let index = selected.ok_or_else(|| format!("missing media: {target}"))?;
-        let file = archive.by_index(index).map_err(|e| format!("read ZIP media: {e}"))?;
+        let file = archive
+            .by_index(index)
+            .map_err(|e| format!("read ZIP media: {e}"))?;
         let declared_size = file.size();
         if declared_size == 0 || declared_size > MAX_MEDIA_BYTES {
             return Err("SIQ media must be non-empty and at most 512 MiB".into());
@@ -162,7 +172,9 @@ fn extension(path: &Path, kind: MediaKind) -> Result<String, String> {
         .map(str::to_ascii_lowercase)
         .ok_or("media requires a recognized file extension")?;
     if !kind.accepts(&extension) {
-        return Err(format!("extension .{extension} is unsupported for {kind:?}"));
+        return Err(format!(
+            "extension .{extension} is unsupported for {kind:?}"
+        ));
     }
     Ok(extension)
 }
@@ -186,7 +198,9 @@ mod tests {
     fn package(entries: &[(&str, &[u8])]) -> Cursor<Vec<u8>> {
         let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
         for (name, bytes) in entries {
-            writer.start_file(*name, SimpleFileOptions::default()).unwrap();
+            writer
+                .start_file(*name, SimpleFileOptions::default())
+                .unwrap();
             writer.write_all(bytes).unwrap();
         }
         let mut cursor = writer.finish().unwrap();
@@ -197,7 +211,10 @@ mod tests {
     #[test]
     fn resolves_encoded_name_and_removes_only_private_clip_on_drop() {
         let asset = MediaAsset::from_siq(
-            package(&[("Audio/example%20sound.wav", b"fixture"), ("Video/other.mp4", b"other")]),
+            package(&[
+                ("Audio/example%20sound.wav", b"fixture"),
+                ("Video/other.mp4", b"other"),
+            ]),
             MediaKind::Audio,
             "example sound.wav",
         )
@@ -212,39 +229,52 @@ mod tests {
 
     #[test]
     fn rejects_encoded_traversal_and_duplicate_decoded_names() {
-        assert!(MediaAsset::from_siq(
-            package(&[("Audio/clip.wav", b"one"), ("Audio/%2e%2e/evil.wav", b"two")]),
-            MediaKind::Audio,
-            "clip.wav",
-        )
-        .is_err());
-        assert!(MediaAsset::from_siq(
-            package(&[("Audio/a%20b.wav", b"one"), ("Audio/a b.wav", b"two")]),
-            MediaKind::Audio,
-            "a b.wav",
-        )
-        .is_err());
+        assert!(
+            MediaAsset::from_siq(
+                package(&[
+                    ("Audio/clip.wav", b"one"),
+                    ("Audio/%2e%2e/evil.wav", b"two")
+                ]),
+                MediaKind::Audio,
+                "clip.wav",
+            )
+            .is_err()
+        );
+        assert!(
+            MediaAsset::from_siq(
+                package(&[("Audio/a%20b.wav", b"one"), ("Audio/a b.wav", b"two")]),
+                MediaKind::Audio,
+                "a b.wav",
+            )
+            .is_err()
+        );
     }
 
     #[test]
     fn rejects_wrong_collection_empty_or_playlist_assets() {
-        assert!(MediaAsset::from_siq(
-            package(&[("Video/clip.mp4", b"one")]),
-            MediaKind::Audio,
-            "clip.mp4",
-        )
-        .is_err());
-        assert!(MediaAsset::from_siq(
-            package(&[("Audio/clip.wav", b"")]),
-            MediaKind::Audio,
-            "clip.wav",
-        )
-        .is_err());
-        assert!(MediaAsset::from_siq(
-            package(&[("Video/stream.m3u8", b"playlist")]),
-            MediaKind::Video,
-            "stream.m3u8",
-        )
-        .is_err());
+        assert!(
+            MediaAsset::from_siq(
+                package(&[("Video/clip.mp4", b"one")]),
+                MediaKind::Audio,
+                "clip.mp4",
+            )
+            .is_err()
+        );
+        assert!(
+            MediaAsset::from_siq(
+                package(&[("Audio/clip.wav", b"")]),
+                MediaKind::Audio,
+                "clip.wav",
+            )
+            .is_err()
+        );
+        assert!(
+            MediaAsset::from_siq(
+                package(&[("Video/stream.m3u8", b"playlist")]),
+                MediaKind::Video,
+                "stream.m3u8",
+            )
+            .is_err()
+        );
     }
 }
