@@ -1,0 +1,279 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package name="Демонстрационное табло" version="5" id="a6f00000-0000-4000-8000-000000000003" language="ru-RU" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+  <rounds>
+    <round name="Раунд 1">
+      <themes>
+        <theme name="Космос">
+          <questions>
+            <question price="100">
+              <params>
+                <param name="question" type="content">
+                  <item>Ближайшая звезда к Земле?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Солнце</answer>
+              </right>
+            </question>
+            <question price="200">
+              <params>
+                <param name="question" type="content">
+                  <item>Спутник Земли?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Луна</answer>
+              </right>
+            </question>
+            <question price="300">
+              <params>
+                <param name="question" type="content">
+                  <item>Красная планета?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Марс</answer>
+              </right>
+            </question>
+            <question price="400">
+              <params>
+                <param name="question" type="content">
+                  <item>Самая большая планета?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Юпитер</answer>
+              </right>
+            </question>
+            <question price="500">
+              <params>
+                <param name="question" type="content">
+                  <item>Галактика, в которой находится Земля?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Млечный Путь</answer>
+              </right>
+            </question>
+          </questions>
+        </theme>
+        <theme name="География">
+          <questions>
+            <question price="100">
+              <params>
+                <param name="question" type="content">
+                  <item>Столица Польши?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Варшава</answer>
+              </right>
+            </question>
+            <question price="200">
+              <params>
+                <param name="question" type="content">
+                  <item>Столица Франции?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Париж</answer>
+              </right>
+            </question>
+            <question price="300">
+              <params>
+                <param name="question" type="content">
+                  <item>Самый большой океан?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Тихий</answer>
+              </right>
+            </question>
+            <question price="400">
+              <params>
+                <param name="question" type="content">
+                  <item>Где находится Эверест?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Гималаи</answer>
+              </right>
+            </question>
+            <question price="500">
+              <params>
+                <param name="question" type="content">
+                  <item>Столица Исландии?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Рейкьявик</answer>
+              </right>
+            </question>
+          </questions>
+        </theme>
+        <theme name="Наука">
+          <questions>
+            <question price="100">
+              <params>
+                <param name="question" type="content">
+                  <item>Сколько будет два плюс два?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Четыре</answer>
+              </right>
+            </question>
+            <question price="200">
+              <params>
+                <param name="question" type="content">
+                  <item>Формула воды?</item>
+                </param>
+              </params>
+              <right>
+                <answer>H2O</answer>
+              </right>
+            </question>
+            <question price="300">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется переход воды в пар?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Испарение</answer>
+              </right>
+            </question>
+            <question price="400">
+              <params>
+                <param name="question" type="content">
+                  <item>Единица силы?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Ньютон</answer>
+              </right>
+            </question>
+            <question price="500">
+              <params>
+                <param name="question" type="content">
+                  <item>Сколько граней у куба?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Шесть</answer>
+              </right>
+            </question>
+          </questions>
+        </theme>
+        <theme name="Видео">
+          <questions>
+            <question price="100">
+              <params>
+                <param name="question" type="content">
+                  <item>Сколько секунд в одной минуте?</item>
+                </param>
+              </params>
+              <right>
+                <answer>60</answer>
+              </right>
+            </question>
+            <question price="200">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется отдельное изображение фильма?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Кадр</answer>
+              </right>
+            </question>
+            <question price="300">
+              <params>
+                <param name="question" type="content">
+                  <item>Что означает FPS?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Кадры в секунду</answer>
+              </right>
+            </question>
+            <question price="400">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется ускоренная съёмка времени?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Таймлапс</answer>
+              </right>
+            </question>
+            <question price="500">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется отношение ширины к высоте?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Соотношение сторон</answer>
+              </right>
+            </question>
+          </questions>
+        </theme>
+        <theme name="Музыка">
+          <questions>
+            <question price="100">
+              <params>
+                <param name="question" type="content">
+                  <item>Сколько струн у классической гитары?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Шесть</answer>
+              </right>
+            </question>
+            <question price="200">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется скорость музыкального исполнения?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Темп</answer>
+              </right>
+            </question>
+            <question price="300">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется знак повышения ноты на полутон?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Диез</answer>
+              </right>
+            </question>
+            <question price="400">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется пауза в музыке?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Пауза</answer>
+              </right>
+            </question>
+            <question price="500">
+              <params>
+                <param name="question" type="content">
+                  <item>Как называется группа из четырёх исполнителей?</item>
+                </param>
+              </params>
+              <right>
+                <answer>Квартет</answer>
+              </right>
+            </question>
+          </questions>
+        </theme>
+      </themes>
+    </round>
+  </rounds>
+</package>

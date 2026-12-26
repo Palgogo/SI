@@ -151,3 +151,43 @@ xvfb-run -a -s '-screen 0 1280x900x24' python3 tools/native-host-smoke.py \
 
 No media playback, final rounds, real buzzer/timers or production packaging
 are claimed by this slice.
+
+## Stage 4: separate native audience board
+
+The host now runs as an Iced multi-window daemon. Click **OPEN BOARD** to open
+the read-only player display. Move it to the projector/second monitor and press
+F11 there to toggle fullscreen. CLOSE BOARD and reopen preserve the current game;
+EXIT on the host exits both windows. N only advances when the host is focused.
+There is one engine and one score state, not replicated/game-network state.
+One to ten names can be provided after the SIQ path (default two players):
+
+```sh
+./target/release/si-host /tmp/minimal-text.siq "Аня" "Борис" "Вера"
+```
+
+Audience view borrows the host's public projection (table, question, revealed
+answer, finished), with no answer before reveal and no host controls. The layout
+uses the existing Geologica Bold font asset and colors/geometry sampled from the
+checked-in C# reference board: navy backdrop, 10 equal-width score cards, 40/60
+theme/price grid, large white text, blank consumed cells. The host uses the
+original's black/gray grid, right score sidebar and blue NEXT; unimplemented
+timers/media/extra controls are intentionally not drawn as if working.
+
+The Linux visual E2E now verifies both real windows across a whole game,
+including the read-only board, close/reopen without reset, score card values,
+blank consumed cells, round changes and resizing. A separate generated 5×5
+SIQ with ten named players captures a 1920×1080 board and 1366×850 host, checks
+all visible prices/themes/names, compares 30 background regions to the original
+C# reference screenshot, and repeats price checks at 720p. Actual screenshots,
+OCR and palette evidence are uploaded. Original and Rust are compared visually,
+not claimed to be pixel-identical (CSS effects and content differ).
+
+```sh
+xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-host-smoke.py \
+  ./target/release/si-host /tmp/native-host-visual
+xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-board-layout.py \
+  ./target/release/si-host /tmp/native-board-visual
+```
+
+Still text-only; physical projector and automatic placement, media, final/special
+rounds, timers, buzzer and setup UX are not validated or implemented here.

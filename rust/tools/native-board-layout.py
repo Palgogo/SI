@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Compare the actual Full HD Rust board to the checked-in C# reference layout."""
+from collections import Counter
+import csv
+import io
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+binary = Path(sys.argv[1]).resolve()
+output = Path(sys.argv[2]).resolve()
+output.mkdir(parents=True, exist_ok=True)
+root = Path(__file__).resolve().parents[2]
+source = root / "rust/fixtures/board-text"
+pack = output / "board-text.siq"
+for name in ("board-table", "host-table"):
+    shutil.copyfile(root / f"docs/linux/screenshots/{name}.png", output / f"original-{name}.png")
+
+with ZipFile(pack, "w", compression=ZIP_DEFLATED) as archive:
+    for name in ("content.xml", "[Content_Types].xml"):
+        info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = ZIP_DEFLATED
+        archive.writestr(info, (source / name).read_bytes())
+
+
+def cmd(*args):
+    return subprocess.check_output(args, text=True, timeout=15, stderr=subprocess.PIPE)
+
+
+def words(path, langs="eng+rus"):
+    mask = subprocess.check_output(
+        ["convert", str(path), "-colorspace", "Gray", "-threshold", "55%", "-negate", "png:-"], timeout=15,
+    )
+    data = subprocess.run(
+        ["tesseract", "stdin", "stdout", "-l", langs, "--psm", "11", "tsv"],
+        input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=15,
+    ).stdout.decode()
+    return [r for r in csv.DictReader(io.StringIO(data), delimiter="\t") if r.get("text", "").strip()]
+
+
+def capture(window, path, predicate, langs="eng+rus"):
+    deadline = time.monotonic() + 25
+    result = []
+    while time.monotonic() < deadline:
+        cmd("import", "-window", window, str(path))
+        result = words(path, langs)
+        if predicate(result):
+            return result
+        time.sleep(0.25)
+    raise AssertionError(f"{path.name}: OCR {[r['text'] for r in result]}")
+
+
+def window(name):
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        try:
+            ids = cmd("xdotool", "search", "--onlyvisible", "--name", f"^{name}$").split()
+            if len(ids) == 1:
+                return ids[0]
+        except subprocess.CalledProcessError:
+            pass
+        time.sleep(0.2)
+    raise RuntimeError(f"No {name} window")
+
+
+def click(window, result, label, index=0):
+    matches = [r for r in result if r["text"].casefold() == label.casefold()]
+    r = matches[index]
+    cmd("xdotool", "windowfocus", window)
+    cmd("xdotool", "mousemove", "--window", window, str(int(r["left"])+int(r["width"])//2),
+        str(int(r["top"])+int(r["height"])//2), "click", "1")
+    cmd("xdotool", "mousemove", "--window", window, "2", "2")
+
+
+def color(path, x, y):
+    raw = cmd("convert", str(path), "-crop", f"16x16+{x}+{y}", "+repage", "-scale", "1x1!",
+              "-format", "%[fx:r],%[fx:g],%[fx:b]", "info:")
+    return [round(float(c)*255) for c in raw.split(",")]
+
+
+players = ["Аня","Борис","Вера","Глеб","Даша","Егор","Женя","Зоя","Игорь","Катя"]
+theme_names = ["Космос","География","Наука","Видео","Музыка"]
+prices = [str(x) for x in range(100, 501, 100)]
+with (output / "full-hd.log").open("w") as log:
+    process = subprocess.Popen([str(binary), str(pack), *players], env=dict(os.environ, WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=subprocess.STDOUT)
+    try:
+        host = window("SIGame Native Host")
+        cmd("xdotool", "windowmove", host, "0", "0")
+        cmd("xdotool", "windowsize", host, "1366", "850")
+        host_words = capture(host, output/"rust-host-table.png", lambda r: any(w["text"]=="OPEN" for w in r), "eng+rus")
+        click(host, host_words, "OPEN")
+        board = window("SIGame Player Board")
+        cmd("xdotool", "windowmove", board, "1450", "0")
+        cmd("xdotool", "windowsize", board, "1920", "1080")
+        rust = output/"rust-board-table.png"
+        def all_prices(result):
+            counts = Counter(w["text"] for w in result)
+            return all(counts[price]==5 for price in prices)
+        result = capture(board, rust, all_prices)
+        assert cmd("identify","-format","%wx%h",str(rust)) == "1920x1080"
+        seen = {w["text"] for w in result}
+        assert set(theme_names).issubset(seen), seen
+        # The original contains the same 10 player names, themes and 25 prices.
+        # Check all name cards separately to avoid OCR merging adjacent columns.
+        for index, name in enumerate(players):
+            crop = output/"card-sample.png"
+            cmd("convert", str(rust), "-crop", f"192x132+{index*192}+0", "+repage", str(crop))
+            card = " ".join(w["text"] for w in words(crop,"rus+eng"))
+            assert name.casefold() in card.casefold(), (name, card)
+        crop.unlink()
+        (output/"full-hd-ocr.txt").write_text(" ".join(w["text"] for w in result)+"\n", encoding="utf-8")
+        # Sample non-text background regions across each row. This is a tolerant
+        # palette/layout comparison against the real checked-in C# screenshot,
+        # not a misleading full-frame pixel equality check.
+        reference = output/"original-board-table.png"
+        evidence = []
+        for y in (195, 375, 555, 735, 915):
+            for x in (20, 800, 1030, 1260, 1490, 1720):
+                expected, actual = color(reference,x,y), color(rust,x,y)
+                delta = max(abs(a-b) for a,b in zip(expected,actual))
+                evidence.append(f"{x},{y}: C#={expected} Rust={actual} max_delta={delta}")
+                assert delta <= 16,(x,y,expected,actual)
+        (output/"palette-comparison.txt").write_text("\n".join(evidence)+"\n")
+        # Also capture the reference-sized host after the actual board opens.
+        capture(host, output/"rust-host-board-open.png", lambda r: any(w["text"]=="CLOSE" for w in r), "eng+rus")
+        # Same actual board, reduced window: retain all 25 cell prices.
+        cmd("xdotool", "windowsize", board, "1280", "720")
+        capture(board, output/"rust-board-720p.png", all_prices)
+        print("Full HD: 10 name cards, 5 themes, 25 prices, 30 palette regions; 720p: 25 prices", flush=True)
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()

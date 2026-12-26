@@ -75,7 +75,18 @@ jobs:
           fi
       - name: Real native host visual E2E
         run: |
-          xvfb-run -a -s '-screen 0 1280x900x24' python3 tools/native-host-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-host"
+          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-host-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-host"
+      - name: Original-style Full HD audience board
+        if: always()
+        run: |
+          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-board-layout.py ./target/release/si-host "$RUNNER_TEMP/native-board"
+      - name: Original and Rust board comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-board-visual
+          path: ${{ runner.temp }}/native-board
+          if-no-files-found: ignore
       - name: Native host screenshots and OCR evidence
         if: always()
         uses: actions/upload-artifact@v4
