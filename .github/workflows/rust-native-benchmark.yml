@@ -1,0 +1,44 @@
+name: Native benchmark (headless)
+on:
+  push:
+    branches: [rust-experiment/native-benchmark, rust-experiment/night-integration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native visual test dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus python3-opencv fonts-dejavu-core dbus-x11 at-spi2-core python3-gi gir1.2-atspi-2.0 libwebkit2gtk-4.1-0 libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev x11-utils
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build original SImulator
+        run: dotnet build src/SImulator/SImulator.Avalonia/SImulator.Avalonia.csproj -c Release -o "$RUNNER_TEMP/original"
+      - name: Build Rust host
+        working-directory: rust
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo build --locked --release -p si-host
+      - name: Independent sampler/report tests
+        run: python3 -m unittest discover -s rust/tools -p test_benchmark.py -v
+      - name: Same-runner photo benchmark
+        run: bash rust/tools/run-native-benchmark.sh "$RUNNER_TEMP/original/SImulator" rust/target/release/si-host "$RUNNER_TEMP/benchmark"
+      - name: Record measured comparison
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/benchmark/summary.md" ]; then
+            cat "$RUNNER_TEMP/benchmark/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload raw benchmark, logs, screenshots and summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-photo-benchmark
+          path: ${{ runner.temp }}/benchmark
+          if-no-files-found: warn

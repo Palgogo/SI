@@ -19,15 +19,15 @@ import time
 
 import cv2
 
-assert len(sys.argv) in (4, 5), "expected host binary, fixture directory, evidence directory, optional --captions or --sequence"
+assert len(sys.argv) in (4, 5), "expected host binary, fixture directory, evidence directory, optional --captions, --sequence or --multi"
 binary, fixtures, output = (Path(arg).resolve() for arg in sys.argv[1:4])
 mode = sys.argv[4] if len(sys.argv) == 5 else ""
-assert mode in ("", "--captions", "--sequence")
+assert mode in ("", "--captions", "--sequence", "--multi")
 output.mkdir(parents=True, exist_ok=True)
 helper = Path(os.environ["SI_MEDIA_PLAYER"]).resolve()
 assert helper.is_file(), helper
 manifest = json.loads((fixtures / "manifest.json").read_text())
-assert len(manifest["questions"]) == 15
+assert len(manifest["multi_asset_questions" if mode == "--multi" else "questions"]) == (4 if mode == "--multi" else 15)
 env = dict(os.environ, WINIT_UNIX_BACKEND="x11")
 env.pop("SI_MEDIA_TEST_SINKS", None)  # real visible sink, never fakesink
 env["SI_MEDIA_TEST_XIMAGE"] = "1"  # real ximagesink video; headless synchronized audio sink
@@ -258,7 +258,7 @@ def caption_visual():
         [["image", "answer.jpg"], ["text", "Caption after JPEG answer"]],
     ]
     with (output/"host.log").open("w") as log:
-        process = subprocess.Popen([str(binary), str(fixtures/"caption-matrix.siq"), "Alice", "Bob"],
+        process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(fixtures/"caption-matrix.siq"), "Alice", "Bob"],
             env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
             host = wait_window("^SIGame Native Host$")
@@ -456,6 +456,207 @@ def sequence_visual():
     print("Native sequential question/answer and real EOS gating passed.")
 
 
+def asset_box(path, asset):
+    """Match actual captured pixels and their geometry, not only one image."""
+    original = cv2.imread(str(path))
+    frame = cv2.resize(original, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+    h, w = frame.shape[:2]
+    template = templates(asset)[0]
+    th, tw = template.shape[:2]
+    scale = min(w/tw, h/th)
+    best = (-1., None)
+    while scale * max(th, tw) >= 38:
+        width, height = round(tw*scale), round(th*scale)
+        if min(width, height) >= 18 and width <= w and height <= h:
+            resized = cv2.resize(template, (width, height), interpolation=cv2.INTER_AREA)
+            _, score, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(frame, resized, cv2.TM_CCOEFF_NORMED))
+            crop = frame[y:y+height, x:x+width]
+            color_error = float(cv2.absdiff(crop, resized).mean())
+            if score > best[0] and color_error < 25:
+                best = (float(score), [x*2, y*2, width*2, height*2])
+                if score > .98:
+                    break
+        scale *= .94
+    return {"score": best[0], "box": best[1]}
+
+
+def multi_asset_visual():
+    """Observe two separate real images and exact background helper lifecycle."""
+    global process, host, board
+
+    def next_batch():
+        cmd("xdotool", "windowfocus", host)
+        cmd("xdotool", "key", "n")
+
+    def audio_helper(asset=None, old=None):
+        # Linux process children belong only to the actual test-host process.
+        # Read all its thread child lists: playback spawns on a worker.
+        deadline = time.monotonic() + 8
+        seen = {}
+        while time.monotonic() < deadline:
+            seen = {}
+            children = set()
+            for task in Path(f"/proc/{process.pid}/task").glob("*/children"):
+                try:
+                    children.update(task.read_text().split())
+                except FileNotFoundError:
+                    pass
+            for pid in children:
+                try:
+                    args = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+                except FileNotFoundError:
+                    continue
+                args = [os.fsdecode(arg) for arg in args if arg]
+                if len(args) >= 5 and Path(args[0]).name == helper.name:
+                    seen[pid] = args[1:5]
+            retired = old is None or old not in seen
+            if asset is None and not seen and retired:
+                return None
+            if asset is not None and len(seen) == 1 and retired:
+                (pid, args), = seen.items()
+                if args[0:2] == ["siq", "audio"] and args[-1] == asset:
+                    return pid
+            time.sleep(.07)
+        raise AssertionError((asset, old, seen))
+
+    def capture_group(window, name, images, *, caption=None, order=None, hidden=(),
+                      require=(), forbidden=(), audio=False):
+        rows = wait_frame(window, name, tuple(require) + ((caption,) if caption else ())
+            + (("audio",) if audio else ()), forbidden=tuple(forbidden), image=images[0])
+        path = output / f"{name}.png"
+        detected = {asset: asset_box(path, asset) for asset in images}
+        absent = {asset: asset_box(path, asset) for asset in hidden}
+        assert all(item["score"] >= .84 and item["box"] is not None for item in detected.values()), (name, detected)
+        assert all(item["score"] < .80 for item in absent.values()), (name, absent)
+        boxes = [detected[asset]["box"] for asset in images]
+        centers = [(x+w/2, y+h/2) for x,y,w,h in boxes]
+        if len(boxes) == 2:
+            x,y,w,h = boxes[0]; a,b,c,d = boxes[1]
+            overlap = max(0, min(x+w,a+c)-max(x,a)) * max(0,min(y+h,b+d)-max(y,b))
+            assert overlap < .06 * min(w*h, c*d), (name, boxes)
+            if order in ("horizontal", "before"):
+                assert centers[0][0] < centers[1][0] and abs(centers[0][1]-centers[1][1]) < 160, (name, boxes)
+            elif order == "vertical":
+                assert centers[0][1] < centers[1][1], (name, boxes)
+        if caption:
+            # Find a distinctive word from the actual rendered caption. Its
+            # y-coordinate is sufficient to check authored visual order.
+            words_found = [r for r in rows if norm(r["text"]) == "caption"]
+            assert words_found, (name, caption, rows)
+            # "Caption" label may also appear nowhere else in this corpus.
+            caption_y = min(int(r["top"])+int(r["height"])/2 for r in words_found)
+            if order == "before":
+                assert caption_y < min(c[1] for c in centers), (name, caption_y, centers)
+            elif order == "after":
+                assert caption_y > max(c[1] for c in centers), (name, caption_y, centers)
+            elif order == "between":
+                assert centers[0][1] < caption_y < centers[1][1], (name, caption_y, centers)
+        evidence = json.loads((output/f"{name}.json").read_text())
+        evidence.update({"detected_images": detected, "hidden_assets": absent, "authored_order": order})
+        (output/f"{name}.json").write_text(json.dumps(evidence, indent=2))
+        print("GEOMETRY", name, detected, absent, flush=True)
+        return rows
+
+    q_images = ("left question.png", "right question.jpg")
+    a_images = ("left answer.jpg", "right answer.png")
+
+    def both(name, images, answer, reveal=False, **kwargs):
+        hidden = a_images if not reveal else q_images
+        capture_group(host, name+"-host", images, hidden=hidden,
+            require=("correct answer" if reveal else "expected answer", answer),
+            forbidden=() if reveal else ("answer revealed",), **kwargs)
+        return capture_group(board, name+"-board", images, hidden=hidden,
+            require=(), forbidden=(answer, "expected answer", "next"), **kwargs)
+
+    def eos(name):
+        wait_frame(host, name, ("end of clip", "raw audio buffers"))
+        ocr_text = json.loads((output/f"{name}.json").read_text())["ocr"]
+        assert re.search(r"raw audio buffers [1-9][0-9]*", ocr_text), ocr_text
+
+    with (output/"host.log").open("w") as log:
+        process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(fixtures/"multi-asset-matrix.siq"), "Alice", "Bob"],
+            env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            host = wait_window("^SIGame Native Host$")
+            board = ""
+            park(host, 0, 0, 1100, 720)
+            rows = wait_frame(host, "00-host", ("choose question", "100", "200", "300", "400"))
+            click(host, rows, "OPEN")
+            board = wait_window("^SIGame Player Board$")
+            park(board, 1200, 0, 1280, 720)
+            rows = wait_frame(host, "00-table", ("choose question", "100"))
+            click(host, rows, "100")
+            both("01-question-two", q_images, "synthetic answer 1", order="horizontal")
+            # Verify same active pair on a tall actual window, responsive stack.
+            park(board, 1200, 0, 600, 960)
+            capture_group(board, "01-question-tall", q_images, hidden=a_images, order="vertical",
+                          forbidden=("synthetic answer 1", "next"))
+            park(board, 1200, 0, 1280, 720)
+            next_batch()
+            both("02-answer-two", a_images, "synthetic answer 1", reveal=True, order="horizontal")
+            rows = wait_frame(host, "02-return", ("answer revealed", "table"))
+            click(host, rows, "TABLE")
+            assert audio_helper() is None
+
+            rows = wait_frame(host, "03-table", ("choose question", "200"))
+            click(host, rows, "200")
+            question_pid = audio_helper("question tone.wav")
+            both("03-image-tone", q_images[:1], "synthetic answer 2", audio=True)
+            eos("03-question-eos")
+            both("03-image-after-eos", q_images[:1], "synthetic answer 2", audio=True)
+            next_batch()
+            answer_pid = audio_helper("answer tone.ogg", old=question_pid)
+            both("04-tone-image", a_images[1:], "synthetic answer 2", reveal=True, audio=True)
+            eos("04-answer-eos")
+            rows = wait_frame(host, "04-return", ("answer revealed", "table"))
+            click(host, rows, "TABLE")
+            assert audio_helper(old=answer_pid) is None
+
+            rows = wait_frame(host, "05-table", ("choose question", "300"))
+            click(host, rows, "300")
+            question_pid = audio_helper("question tone.wav")
+            both("05-caption-tone-image", q_images[1:], "synthetic answer 3", caption="Caption with question image and tone",
+                 order="before", audio=True)
+            next_batch()
+            answer_pid = audio_helper("answer tone.ogg", old=question_pid)
+            both("06-image-tone-caption", a_images[:1], "synthetic answer 3", reveal=True,
+                 caption="Caption after answer image and tone", order="after", audio=True)
+            rows = wait_frame(host, "06-return", ("answer revealed", "table"))
+            click(host, rows, "TABLE")
+            assert audio_helper(old=answer_pid) is None
+
+            rows = wait_frame(host, "07-table", ("choose question", "400"))
+            click(host, rows, "400")
+            question_pid = audio_helper("question tone.wav")
+            both("07-caption-between", q_images, "synthetic answer 4",
+                 caption="Caption between two pictures", order="between", audio=True)
+            next_batch()
+            answer_pid = audio_helper("answer tone.ogg", old=question_pid)
+            both("08-caption-before-pair", a_images, "synthetic answer 4", reveal=True,
+                 caption="Caption before two answer pictures", order="before", audio=True)
+            next_batch()
+            assert audio_helper(old=answer_pid) is None
+            require_no_stale_video("09-no-stale-video")
+            rows = wait_frame(host, "09-finished", ("game finished", "all questions completed"))
+            wait_frame(board, "09-board-finished", ("game finished",),
+                forbidden=("synthetic answer 4", "caption", "audio"))
+            click(host, rows, "EXIT")
+            assert process.wait(timeout=10) == 0
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+    print("Native simultaneous-image geometry, background audio and phase lifecycle passed.")
+
+
+if mode == "--multi":
+    multi_asset_visual()
+    raise SystemExit(0)
+
 if mode == "--sequence":
     sequence_visual()
     raise SystemExit(0)
@@ -465,7 +666,7 @@ if mode == "--captions":
     raise SystemExit(0)
 
 with (output/"host.log").open("w") as log:
-    process = subprocess.Popen([str(binary), str(fixtures/"media-matrix.siq"), "Alice", "Bob"],
+    process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(fixtures/"media-matrix.siq"), "Alice", "Bob"],
         env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         host = wait_window("^SIGame Native Host$")

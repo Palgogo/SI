@@ -240,6 +240,8 @@ fn secret_host(players: Vec<String>) -> Result<Host, String> {
     let xml = r#"<package name="Secrets" version="5" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd"><rounds><round name="Round"><themes><theme name="Rules"><questions>
     <question price="100" type="secret"><params><param name="question" type="content"><item>Secret prompt</item></param><param name="selectionMode">exceptCurrent</param><param name="price" type="numberSet"><numberSet minimum="125" maximum="225" step="25"/></param><param name="theme">Hidden theme</param></params><right><answer>Secret answer</answer></right></question>
     <question price="500" type="secretPublicPrice"><params><param name="question" type="content"><item>Public price prompt</item></param><param name="selectionMode">any</param><param name="price" type="numberSet"><numberSet/></param></params><right><answer>Public answer</answer></right></question>
+    <question price="700"><params><param name="question" type="content"><item>Third question</item></param></params><right><answer>Third answer</answer></right></question>
+    <question price="400"><params><param name="question" type="content"><item>Fourth question</item></param></params><right><answer>Fourth answer</answer></right></question>
     </questions></theme></themes></round></rounds></package>"#;
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
     zip.start_file("content.xml", SimpleFileOptions::default())
@@ -294,15 +296,15 @@ fn public_round_price_announced_before_recipient_and_only_min_max_are_available(
     let mut h = secret_host(vec!["Alice".into(), "Bob".into()]).unwrap();
     choose(&mut h, 1);
     assert!(
-        matches!(h.audience(),AudienceContent::SpecialSetup{text,..} if text.contains("100 to 500 points") && text.contains("Choose recipient"))
+        matches!(h.audience(),AudienceContent::SpecialSetup{text,..} if text.contains("100 to 700 points") && text.contains("Choose recipient"))
     );
     h.apply(Command::SpecialChoose(0)).unwrap();
     h.apply(Command::SpecialMaximum).unwrap();
     h.apply(Command::SpecialConfirm).unwrap();
     h.apply(Command::Next).unwrap();
-    assert_eq!(h.price(), Some(500));
+    assert_eq!(h.price(), Some(700));
     h.apply(Command::Judge(0, Verdict::Correct)).unwrap();
-    assert_eq!(h.score(0), Some(500));
+    assert_eq!(h.score(0), Some(700));
     h.apply(Command::Table).unwrap();
     choose(&mut h, 0);
     assert!(
@@ -367,4 +369,45 @@ fn special_sequential_batches_gate_each_verdict_and_reveal() {
     ));
     host.apply(Command::Table).unwrap();
     assert_eq!(host.screen(), Screen::Finished);
+}
+
+#[test]
+fn round_price_sentinel_ignores_played_cells_and_has_last_cell_fallback() {
+    let mut h = secret_host(vec!["Alice".into(), "Bob".into()]).unwrap();
+    choose(&mut h, 2);
+    h.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+    h.apply(Command::Table).unwrap();
+    choose(&mut h, 0);
+    h.apply(Command::SpecialConfirm).unwrap();
+    h.apply(Command::Next).unwrap();
+    h.apply(Command::Judge(1, Verdict::Correct)).unwrap();
+    h.apply(Command::Table).unwrap();
+    choose(&mut h, 3);
+    h.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+    h.apply(Command::Table).unwrap();
+    choose(&mut h, 1);
+    assert!(
+        matches!(h.audience(),AudienceContent::SpecialSetup{text,..} if text.contains("500 points") && text.contains("Choose recipient"))
+    );
+    h.apply(Command::SpecialChoose(0)).unwrap();
+    assert!(h.special_session().unwrap().stake_input().is_none());
+    h.apply(Command::Next).unwrap();
+    assert_eq!(h.price(), Some(500));
+}
+
+#[test]
+fn round_price_sentinel_uses_remaining_positive_min_after_first_cell_was_removed() {
+    let mut h = secret_host(vec!["Alice".into(), "Bob".into()]).unwrap();
+    choose(&mut h, 0);
+    h.apply(Command::SpecialConfirm).unwrap();
+    h.apply(Command::Next).unwrap();
+    h.apply(Command::Judge(1, Verdict::Correct)).unwrap();
+    h.apply(Command::Table).unwrap();
+    choose(&mut h, 1);
+    assert!(
+        matches!(h.audience(),AudienceContent::SpecialSetup{text,..} if text.contains("400 to 700 points"))
+    );
+    h.apply(Command::SpecialChoose(0)).unwrap();
+    let input = h.special_session().unwrap().stake_input().unwrap();
+    assert_eq!((input.minimum, input.maximum, input.step), (400, 700, 300));
 }

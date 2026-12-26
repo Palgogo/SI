@@ -129,8 +129,11 @@ def click(words, label, occ=0):
     cmd("xdotool", "windowraise", host)
     cmd("xdotool", "windowfocus", host)
     cmd("xdotool", "mousemove", "--window", host, str(int(r["left"])+int(r["width"])//2), str(int(r["top"])+int(r["height"])//2), "click", "1")
-    cmd("xdotool", "mousemove", "--window", host, "3", "3")
-    time.sleep(.15)
+    # EXIT destroys the host immediately. Do not send mouse input to a
+    # window that is meant to disappear; process.wait below verifies exit.
+    if normalize(label) != "exit":
+        cmd("xdotool", "mousemove", "--window", host, "3", "3")
+        time.sleep(.15)
 
 
 def next_button(words):
@@ -150,7 +153,7 @@ def board_frame(name, required=(), forbidden=(), scores=None):
 
 
 with (output / "host.log").open("w") as log:
-    process = subprocess.Popen([str(binary), str(pack), "Alice", "Bob", "Carol", "Dave"], env=dict(os.environ,WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=subprocess.STDOUT)
+    process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(pack), "Alice", "Bob", "Carol", "Dave"], env=dict(os.environ,WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=subprocess.STDOUT)
     try:
         host = find_window("SIGame Native Host",process)
         park(host,0,0,1100,800)

@@ -90,7 +90,7 @@ def click(words,label):
     raise AssertionError(f"no visible host control {label}: {words}")
 
 with (output/"host.log").open("w") as log:
-    process=sp.Popen([str(binary),str(pack),"Alice","Bob"],env=dict(os.environ,WINIT_UNIX_BACKEND="x11"),stdout=log,stderr=sp.STDOUT)
+    process=sp.Popen([str(binary),"--selection-seconds","0",str(pack),"Alice","Bob"],env=dict(os.environ,WINIT_UNIX_BACKEND="x11"),stdout=log,stderr=sp.STDOUT)
     try:
         host=find("^SIGame Native Host$")
         park(host,0,0,1100,720)

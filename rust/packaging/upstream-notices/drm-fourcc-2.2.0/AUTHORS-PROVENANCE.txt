@@ -1,0 +1,15 @@
+drm-fourcc 2.2.0 declares MIT in Cargo.toml.orig. Its original crate archive
+contains no separate license file. The README credits Daniel Franklin and
+Victor Brekenfeld as contributors. The manifest identifies Daniel Franklin as
+author.
+
+The Android Open Source Project mirror of the exact 2.2.0 source includes this
+MIT license text without a copyright line. Preserve it together with the
+original crate's author and contributor credits above. The mirror revision
+9c0ffb607e49d7bf0862cd02a8cf0ad533957bf8 records the original Cargo VCS revision
+7b9f80060ffd4b35cd236437e65a17fb517d163c, and its Cargo.toml.orig Git blob
+19673bcf72542828104d46d585929ae428798768 exactly matches the Cargo archive.
+
+License source:
+https://android.googlesource.com/platform/external/rust/crates/drm-fourcc/+/9c0ffb607e49d7bf0862cd02a8cf0ad533957bf8/LICENSE
+Git blob 31aa79387f27e730e33d871925e152e35e428031

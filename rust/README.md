@@ -1,7 +1,64 @@
-# Native Rust host experiment
+# Native Rust SIGame-compatible offline host
 
-First small step for [the roadmap](https://github.com/Palgogo/SI/issues/6).
-This workspace lives separately from the existing C# application and is not included in its Linux packaging.
+Experimental native Linux port, developed in small draft pull requests under
+[roadmap #6](https://github.com/Palgogo/SI/issues/6). The working C# Linux host
+is unchanged; this is not a replacement release or a claim of full SIQ compatibility.
+
+## Current integration candidate
+
+- Native Iced moderator and read-only fullscreen audience windows; responsive
+  score cards and wide host themes; accepted answer visible only to the moderator
+  before reveal.
+- Classic SIQ v5: safe bounded ZIP/ZIP64 inspection, explicit reference validation,
+  text, static PNG/JPEG, internal audio/video, sequential question/answer batches,
+  up to two simultaneous images, one caption and one background audio as defined
+  below. Unsupported scripts, external URLs, HTML, multiple videos, unsupported
+  content or layouts fail explicitly.
+- Regular questions, no-risk, for-all, visible auction, individual hidden stakes,
+  secret and secret-public-price decisions, and the Classic removable-theme final.
+  Moderator enters wagers/verdicts manually; the final settles all eligible wagers
+  atomically. Exact engine traces are compared to unchanged C# reference runs;
+  this does not prove equivalence of every optional C# host setting.
+- Default 3-second random table selection, configurable with
+  `--selection-seconds N` (0 disables automatic selection); manual NEXT chooses
+  a random available question immediately. A small input guard rejects stale
+  repeat presses. Round, answer and selection clocks remain independent.
+- Optional private LAN first-buzz links and a separate native GStreamer helper.
+  EOS never reveals or advances a question. Video is a separate playback window,
+  not embedded on the audience board.
+- Preview Ubuntu and Arch packages, install/uninstall and relocatable archive
+  tests. See [packaging and installation](packaging/README.md).
+  The project does not publish an experimental release automatically.
+
+Evidence is deliberately separated into pure Rust tests, generated archives,
+exact C# engine traces, actual X11 native windows/decoded media, and install
+tests. See [verification matrix](docs/verification.md), [archive limits](docs/siq-archive-safety.md)
+and [combined game fixture](fixtures/integrated-night/README.md). Check the
+exact commit's CI before treating any candidate as verified. Synthetic media
+and attributed public-domain NASA photos are used rather than redistributing
+commercial question packages. Physical laptop/projector, real phone Wi-Fi and
+audible speaker output, Wayland placement, arbitrary user packs, advanced
+question scripts/alternate finals and optional WASM remain separate work.
+
+## Quick start (source)
+
+```sh
+cd rust
+cargo build --locked --workspace --release
+cargo build --locked --manifest-path native-media/Cargo.toml --features native --bin si-media-play
+./target/release/siq-model --validate /path/to/pack.siq
+SI_MEDIA_PLAYER="$PWD/native-media/target/debug/si-media-play" \
+  ./target/release/si-host --selection-seconds 3 /path/to/pack.siq "Alice" "Bob"
+```
+
+Open the audience board from the host, move it to the second screen and press
+F11 there. Set `--selection-seconds 0` for fully manual question choice; use
+the LAN flags only on a trusted private network.
+
+## Development notes and historical slices
+
+The sections below record the implementation and test foundations sequentially;
+earlier slice exclusions are historical rather than current compatibility claims.
 
 The existing [engine trace format](../test/Common/SIEngine.Trace.Tests/FORMAT.md) is already a cross-language contract.
 Do not invent a second incompatible format or copy the existing test corpus. The Rust `si-trace` tool validates the
@@ -27,7 +84,7 @@ A comparison against a Rust-produced trace should replace the second path as gam
 A differing trace returns a nonzero exit code and its first mismatch line number. Binary archives from unknown
 sources are not needed for this step; tests use the reference project's existing traces.
 
-## Next vertical slices
+## Initial implementation sequence
 
 1. A small SIQ loader reads a synthetic package with one round, theme and text question. Validate its model trace.
 2. A deterministic engine plays that question, emits a trace and is compared to the C# reference.
@@ -218,7 +275,7 @@ the full surface on each game-state revision to prevent tiny-skia ghosting. The 
 30 color regions against the original. Real physical monitor/Wayland and
 projector viewing-distance tests are still needed.
 
-## Stage 5: embedded image questions (draft)
+## Stage 5: embedded image questions
 
 The native host now also accepts a single embedded PNG/JPEG question item and
 a text answer. Host and audience board render the same predecoded image;
@@ -234,9 +291,7 @@ duplicate, unsupported or corrupt assets fail explicitly. Image limits are
 Images are decoded as still pictures; HTML, external references,
 multiple content items and special questions remain unsupported.
 
-Source tests cover a synthetic original PNG and an existing SIQ archive
-image reference. This draft intentionally has **not** been built or tested
-locally; image layout, decoding and gameplay still need verification.
+Source tests and actual native CI cover original PNG/JPEG question and answer fixtures, decode bounds, layout, gameplay and synchronized reveal.
 
 
 ## Stage 5: native round and answer clocks (experimental)
@@ -261,11 +316,7 @@ Clock logic is independent of the GUI and uses monotonic elapsed `Instant`
 values. The bounded background ticker is active only while a clock can count
 down; a delayed/coalesced GUI tick does not cause accumulated drift. Source
 tests cover expiry, pause/resume, extensions, stale ticks and round/question
-transitions without sleeping. This draft was deliberately not built or tested
-during parallel implementation; run those tests and repeat the native visual
-suite before merging. Buzzer-specific thinking time, per-question configurable
-defaults, media/timer coupling and automatic timeout game rules remain
-future work.
+transitions without sleeping. Independent selection countdown and native visual tests were subsequently added; answer/round expiry only show time-up. Buzzer-specific thinking time and full configurable C# timer modes remain future work.
 
 
 ## Stage 6: integrated local audio/video (draft)
@@ -300,9 +351,7 @@ GStreamer window**, not inside the audience board or automatically on a projecto
 The board displays the question type and its countdown; EOS and clock expiration
 do not advance gameplay. Embedded video frames, automatic output placement,
 media/timer synchronization, multiple content items and special questions remain
-future work. The previous separate native-media crate lockfile was not generated;
-the main workspace retains the image PR's lockfile. No builds, tests, screenshot
-runs or real playback have been performed on this integration draft.
+future work. The isolated helper and main workspace now each have a pinned lockfile. Native CI tests real decoded frames and audio buffers, pause/seek, EOS, cancellation and clean shutdown. Physical speaker and projector tests remain manual.
 
 
 ## Stage 7: opt-in native LAN player buttons (draft)
@@ -338,9 +387,7 @@ does not stop the listener. The board remains read-only and receives no tokens.
 This is local plain HTTP, not an internet service: the server rejects
 wildcard/public binds, requires a deliberate specific private interface, and
 has a bounded listener and per-player secret capability. Do not expose it
-through forwarding, tunnels, or untrusted Wi-Fi. An actual physical phone
-rehearsal, build/tests, browser and visual checks are deferred. The source
-tests cover first-winner concurrency, stale/duplicate capability presses,
+through forwarding, tunnels, or untrusted Wi-Fi. An actual physical phone rehearsal remains manual; native X11 and HTTP client integration checks are in CI. The source tests cover first-winner concurrency, stale/duplicate capability presses,
 request validation, CLI options and the host's non-advancing buzzer behavior.
 Detailed API and security notes: [buzzer README](crates/si-host/src/buzzer/README.md).
 
@@ -394,9 +441,14 @@ The original C# and Rust Classic trace files are compared event-for-event and
 step-for-step in CI. The host cannot return to the table until the final visible
 answer batch.
 
-Each batch still supports only one item or one caption plus one embedded asset.
-Simultaneous multiple assets, three or more simultaneous items, explicit
-duration, remote/HTML assets and unsupported placements fail clearly.
+Each batch supports one item, a caption with one embedded video/audio, or an
+ordered simultaneous image group (up to two embedded PNG/JPEG images, one
+screen caption, one background audio). Adjacent images share a responsive
+row at landscape and stack on tall boards; a caption between authored images
+remains between them. The background clip plays independently and retires on
+NEXT; it is never counted as a screen slot. Multiple videos, video+image,
+multiple audio clips, >2 images, explicit duration, remote/HTML assets and
+unsupported placements fail clearly.
 
 The fixture generator now also creates `caption-matrix.siq` and two
 unsupported examples, plus `sequence-matrix.siq` and `caption-sequential.siq` with the same original synthetic patterns and tones.
@@ -413,3 +465,16 @@ The sequential visual case also captures actual X11 frames of question and
 answer batches, checks positive raw decoded audio buffer counts at EOS, and
 asserts playback retirement and no automatic advancement. It does not prove
 physical-speaker output or projector placement.
+
+### Simultaneous screen images and background audio
+
+`fixtures/media/generate_multi_asset.py` generates original pattern pairs,
+standalone tones, and negative packs. See the C# reference layout and exact
+60-line Classic trace in `fixtures/media/MULTI_ASSET_CONTRACT.md`.
+Native multi-asset CI asserts two images occupy independent regions, a tall
+viewport stacks adjacent images, caption order is retained, no explicit
+answer assets leak during question, and one real background audio helper
+has decoded buffers at EOS and is retired/replaced on NEXT or Table.
+A separate generated-corpus regression also combines the image/audio group
+with sequential special forAll and final wager/score settlement. No physical
+speaker/projector test is claimed.

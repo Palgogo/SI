@@ -5,6 +5,7 @@
 <question price="200" type="noRisk"><params><param name="question" type="content"><item>What is the capital of Italy?</item></param></params><right><answer>Rome</answer></right></question>
 <question price="300" type="forAll"><params><param name="question" type="content"><item>What is the highest mountain?</item></param></params><right><answer>Everest</answer></right></question>
 <question price="700"><params><param name="question" type="content"><item>What is two plus two?</item></param></params><right><answer>Four</answer></right></question>
+</questions></theme><theme name="More rules"><questions>
 <question price="250" type="stake"><params><param name="question" type="content"><item>Which river flows through Paris?</item></param></params><right><answer>Seine</answer></right></question>
 <question price="500" type="stakeAll"><params><param name="question" type="content"><item>Which planet has rings?</item></param></params><right><answer>Saturn</answer></right></question>
 <question price="350" type="secret"><params><param name="question" type="content"><item>Which ocean is largest?</item></param><param name="selectionMode">exceptCurrent</param><param name="theme">Geography</param><param name="price" type="numberSet"><numberSet minimum="125" maximum="225" step="25"/></param></params><right><answer>Pacific</answer></right></question>

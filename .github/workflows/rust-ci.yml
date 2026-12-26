@@ -103,6 +103,17 @@ jobs:
       - name: Real native host visual E2E
         run: |
           xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-host-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-host"
+      - name: Native selection countdown, manual choice and immediate NEXT E2E
+        if: always()
+        run: |
+          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-selection-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-selection"
+      - name: Native selection countdown visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-selection-visual
+          path: ${{ runner.temp }}/native-selection
+          if-no-files-found: warn
       - name: Native timer and real LAN button loopback E2E
         if: always()
         run: |
@@ -140,6 +151,17 @@ jobs:
         if: always()
         run: |
           xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-special-visual.py ./target/release/si-host "$RUNNER_TEMP/native-special"
+      - name: Real wide host table at three window sizes
+        if: always()
+        run: |
+          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-wide-host-table.py ./target/release/si-host "$RUNNER_TEMP/native-wide-table"
+      - name: Wide host table visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-wide-table
+          path: ${{ runner.temp }}/native-wide-table
+          if-no-files-found: warn
       - name: Special question screenshots and evidence
         if: always()
         uses: actions/upload-artifact@v4

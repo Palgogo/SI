@@ -8,9 +8,9 @@ mod images;
 pub mod special;
 use si_engine::special::Rule;
 use special::SpecialSession;
+pub mod selection;
 
 use iced::widget::image::Handle;
-use rand::seq::IndexedRandom;
 use si_engine::{Engine, QuestionId, ScoreBoard, Stage, Verdict};
 use siq::Package;
 use std::collections::HashMap;
@@ -60,6 +60,14 @@ pub struct BoardRound {
     pub themes: Vec<ThemeRow>,
 }
 
+/// Authored screen ordering for bounded simultaneous image groups. Background
+/// audio is selected independently, so it never consumes an image grid slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScreenVisual<'a> {
+    Text(&'a str),
+    Image(&'a str),
+}
+
 /// Deliberately read-only player projection; never carries unrevealed answers.
 #[derive(Debug, PartialEq, Eq)]
 pub enum AudienceContent<'a> {
@@ -107,6 +115,13 @@ pub enum AudienceContent<'a> {
         caption: &'a str,
         kind: &'a str,
         caption_first: bool,
+        revealed: bool,
+    },
+    ImageGroup {
+        theme: &'a str,
+        price: i32,
+        items: Vec<ScreenVisual<'a>>,
+        background_audio: bool,
         revealed: bool,
     },
     ImageAnswer {
@@ -262,6 +277,15 @@ impl Host {
                 } else {
                     self.question_items()
                 } {
+                    if let Some(visuals) = Self::image_group(items) {
+                        return AudienceContent::ImageGroup {
+                            theme,
+                            price,
+                            items: visuals,
+                            background_audio: items.iter().any(|item| item.kind == "audio"),
+                            revealed,
+                        };
+                    }
                     if let Some((caption, caption_first)) = Self::batch_caption(items) {
                         let asset = Self::asset_item(items).expect("validated caption asset");
                         if asset.kind == "image" {
@@ -390,6 +414,14 @@ impl Host {
     pub fn available(&self) -> Vec<QuestionId> {
         self.engine.available()
     }
+    /// Only the ordinary table's real engine choice phase may auto-select.
+    /// A final-theme or special-decision screen is never a random question table.
+    pub fn accepts_random_question(&self) -> bool {
+        self.engine.stage() == Stage::AwaitChoice
+            && self.screen() == Screen::Table
+            && self.engine.current_id().is_none()
+            && !self.engine.available().is_empty()
+    }
     pub fn round(&self) -> &BoardRound {
         &self.rounds[self.round]
     }
@@ -427,6 +459,36 @@ impl Host {
             .find(|item| item.is_ref && matches!(item.kind.as_str(), "image" | "audio" | "video"))
     }
 
+    fn image_group(items: &[siq::ContentItem]) -> Option<Vec<ScreenVisual<'_>>> {
+        let images = items.iter().filter(|item| item.kind == "image").count();
+        let audio = items.iter().any(|item| item.kind == "audio");
+        // Preserve the established single image and caption+image projections.
+        if images < 2 && !(images == 1 && audio) {
+            return None;
+        }
+        Some(
+            items
+                .iter()
+                .filter_map(|item| match item.kind.as_str() {
+                    "text" => Some(ScreenVisual::Text(item.value.as_str())),
+                    "image" => Some(ScreenVisual::Image(item.value.as_str())),
+                    _ => None,
+                })
+                .collect(),
+        )
+    }
+
+    /// The moderator's current visible image group, independently of audio.
+    /// On implicit answer reveal the question image preview may remain only
+    /// on the host; media_ref() still never carries its old question audio.
+    pub fn current_image_group(&self) -> Option<Vec<ScreenVisual<'_>>> {
+        Self::image_group(self.current_items()?)
+    }
+
+    pub fn image_handle(&self, reference: &str) -> Option<&Handle> {
+        self.images.get(reference)
+    }
+
     fn batch_caption(items: &[siq::ContentItem]) -> Option<(&str, bool)> {
         if items.len() != 2 {
             return None;
@@ -445,8 +507,10 @@ impl Host {
     }
 
     pub fn image_ref(&self) -> Option<&str> {
-        let item = Self::asset_item(self.current_items()?)?;
-        (item.kind == "image").then_some(item.value.as_str())
+        self.current_items()?
+            .iter()
+            .find(|item| item.kind == "image" && item.is_ref)
+            .map(|item| item.value.as_str())
     }
 
     /// Active clip only. A question clip must stop on reveal, including when
@@ -457,9 +521,10 @@ impl Host {
             Screen::Reveal => self.answer_items()?,
             _ => return None,
         };
-        let item = Self::asset_item(items)?;
-        matches!(item.kind.as_str(), "audio" | "video")
-            .then_some((item.kind.as_str(), item.value.as_str()))
+        let item = items
+            .iter()
+            .find(|item| item.is_ref && matches!(item.kind.as_str(), "audio" | "video"))?;
+        Some((item.kind.as_str(), item.value.as_str()))
     }
 
     /// Both native windows use one predecoded handle for the current image;
@@ -565,9 +630,7 @@ impl Host {
                 self.delete_final_theme(theme)
             }
             (Screen::FinalThemes, Command::Next) => {
-                let theme = self
-                    .available()
-                    .choose(&mut rand::rng())
+                let theme = selection::choose_available(&self.available(), &mut rand::rng())
                     .ok_or("no final themes")?
                     .theme;
                 self.delete_final_theme(theme)
@@ -657,11 +720,19 @@ impl Host {
                 .map(|player| self.scores.score(player).unwrap_or_default())
                 .collect(),
             {
-                let mut prices = self.rounds[id.round]
-                    .themes
-                    .iter()
-                    .flat_map(|t| &t.cells)
-                    .map(|c| c.price)
+                // C# removes the selected cell before choosing round min/max.
+                // Exclude invalid/played cells and use the face value as a
+                // deterministic fallback if no other valid cells remain.
+                let mut prices = self
+                    .engine
+                    .available()
+                    .into_iter()
+                    .filter(|remaining| *remaining != id && remaining.round == id.round)
+                    .map(|remaining| {
+                        self.rounds[remaining.round].themes[remaining.theme].cells
+                            [remaining.question]
+                            .price
+                    })
                     .filter(|&p| p > 0);
                 let first = prices.next().unwrap_or(q.price);
                 prices.fold((first, first), |(min, max), p| (min.min(p), max.max(p)))
@@ -674,11 +745,7 @@ impl Host {
         }
     }
     fn random_choice(&mut self) -> Result<(), String> {
-        let id = self
-            .engine
-            .available()
-            .choose(&mut rand::rng())
-            .copied()
+        let id = selection::choose_available(&self.engine.available(), &mut rand::rng())
             .ok_or("no available question")?;
         self.choose(id)
     }

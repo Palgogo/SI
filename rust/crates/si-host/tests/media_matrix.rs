@@ -258,11 +258,11 @@ fn simultaneous_multi_asset_caption_packs_fail_explicitly() {
     for (filename, expected) in [
         (
             "caption-two-media-unsupported.siq",
-            "one text caption and one embedded media item",
+            "at most two images, one caption, and one background audio",
         ),
         (
             "caption-three-items-unsupported.siq",
-            "one simultaneous caption/media batch",
+            "at most two images, one caption, and one background audio",
         ),
     ] {
         let Err(error) = load(&root.join(filename)) else {

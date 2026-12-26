@@ -4,7 +4,10 @@ use iced::widget::{Column, button, column, container, text};
 use iced::{Color, Element, Length, Task};
 use si_engine::QuestionId;
 use si_host::buzzer::{Buzzer, BuzzerServer, Snapshot};
-use si_host::{Command, Host, Screen};
+use si_host::{
+    Command, Host, Screen,
+    selection::{DEFAULT_SELECTION_SECONDS, MAX_SELECTION_SECONDS},
+};
 use std::net::SocketAddr;
 
 #[derive(Clone, Copy, Debug)]
@@ -231,10 +234,10 @@ impl PlayerButtons {
 /// bind address, DNS lookup, or listener creation happens here.
 pub fn parse_args(
     mut args: impl Iterator<Item = std::ffi::OsString>,
-) -> Result<(Option<SocketAddr>, std::path::PathBuf, Vec<String>), String> {
-    const USAGE: &str =
-        "Usage: si-host [--buzzer | --buzzer-bind PRIVATE_IP:PORT] <pack.siq> [player-name ...]";
+) -> Result<(Option<SocketAddr>, std::path::PathBuf, Vec<String>, u64), String> {
+    const USAGE: &str = "Usage: si-host [--selection-seconds N] [--buzzer | --buzzer-bind PRIVATE_IP:PORT] <pack.siq> [player-name ...] (selection: default 3; 0 manual)";
     let mut address = None;
+    let mut selection_seconds = None;
     let mut path = args.next().ok_or(USAGE)?;
     loop {
         if path == "--buzzer" {
@@ -254,6 +257,17 @@ pub fn parse_args(
                     .parse::<SocketAddr>()
                     .map_err(|_| "Use an explicit IP:port (IPv6 requires brackets)")?,
             );
+        } else if path == "--selection-seconds" {
+            if selection_seconds.is_some() {
+                return Err("Provide --selection-seconds only once".into());
+            }
+            let value = args.next().ok_or(USAGE)?;
+            let seconds = value
+                .to_str()
+                .and_then(|v| v.parse::<u64>().ok())
+                .filter(|seconds| *seconds <= MAX_SELECTION_SECONDS)
+                .ok_or("Selection seconds must be an integer from 0 to 3600 (0 manual)")?;
+            selection_seconds = Some(seconds);
         } else if path == "--" {
             path = args.next().ok_or(USAGE)?;
             break;
@@ -270,7 +284,12 @@ pub fn parse_args(
                 .map_err(|_| "player names must be valid UTF-8".to_owned())
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok((address, path.into(), players))
+    Ok((
+        address,
+        path.into(),
+        players,
+        selection_seconds.unwrap_or(DEFAULT_SELECTION_SECONDS),
+    ))
 }
 
 #[cfg(test)]
@@ -286,10 +305,12 @@ mod tests {
 
     #[test]
     fn cli_is_opt_in_and_preserves_old_positional_args() {
-        let (addr, path, names) = parse_args(args(&["pack.siq", "Alice", "Bob"])).unwrap();
+        let (addr, path, names, selection) =
+            parse_args(args(&["pack.siq", "Alice", "Bob"])).unwrap();
         assert_eq!(addr, None);
         assert_eq!(path, std::path::PathBuf::from("pack.siq"));
         assert_eq!(names, vec!["Alice", "Bob"]);
+        assert_eq!(selection, DEFAULT_SELECTION_SECONDS);
         assert_eq!(
             parse_args(args(&["--buzzer", "pack.siq"])).unwrap().0,
             Some(SocketAddr::from(([127, 0, 0, 1], 0)))
@@ -303,5 +324,40 @@ mod tests {
             ]))
             .is_err()
         );
+    }
+    #[test]
+    fn selection_seconds_accepts_manual_custom_and_buzzer_flags_in_either_order() {
+        assert_eq!(
+            parse_args(args(&["--selection-seconds", "0", "pack.siq"]))
+                .unwrap()
+                .3,
+            0
+        );
+        let (addr, path, names, selection) = parse_args(args(&[
+            "--buzzer",
+            "--selection-seconds",
+            "25",
+            "pack.siq",
+            "Alice",
+        ]))
+        .unwrap();
+        assert!(addr.is_some());
+        assert_eq!(path, std::path::PathBuf::from("pack.siq"));
+        assert_eq!(names, ["Alice"]);
+        assert_eq!(selection, 25);
+        for value in ["-1", "3.5", "bad", "3601"] {
+            assert!(parse_args(args(&["--selection-seconds", value, "pack.siq"])).is_err());
+        }
+        assert!(
+            parse_args(args(&[
+                "--selection-seconds",
+                "0",
+                "--selection-seconds",
+                "3",
+                "pack.siq"
+            ]))
+            .is_err()
+        );
+        assert!(parse_args(args(&["--selection-seconds"])).is_err());
     }
 }

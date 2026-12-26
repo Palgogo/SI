@@ -80,7 +80,7 @@ def ocr(path, languages="eng+pol"):
 
 env = dict(os.environ, WINIT_UNIX_BACKEND="x11")
 with (output / "host.log").open("w") as log:
-    process = subprocess.Popen([str(binary), str(pack)], env=env, stdout=log, stderr=subprocess.STDOUT)
+    process = subprocess.Popen([str(binary), "--selection-seconds", "0", str(pack)], env=env, stdout=log, stderr=subprocess.STDOUT)
     try:
         deadline = time.monotonic() + 25
         window = None

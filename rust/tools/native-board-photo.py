@@ -215,7 +215,7 @@ def verify_theme(w, h):
 
 sizes = [(1920,1080), (1280,720), (820,640)]
 with (output / "host.log").open("w") as log:
-    process = sp.Popen([str(binary), str(pack), "Player 1", "Player 2"],
+    process = sp.Popen([str(binary), "--selection-seconds", "0", str(pack), "Player 1", "Player 2"],
         env=dict(os.environ, WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=sp.STDOUT)
     try:
         host = window("^SIGame Native Host$")
