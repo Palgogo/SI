@@ -111,9 +111,10 @@ class Metrics:
         self.mark(phase+"_end")
         self.phase = "transition"
 
-    def probe(self, start, end, score):
-        self.probes.append({"capture_started":start,"capture_ended":end,"match_score":score})
-        if score >= .8 and "photo_observed" not in self.events:
+    def probe(self, start, end, score, fully_checked):
+        self.probes.append({"capture_started":start,"capture_ended":end,"match_score":score,
+                            "full_verification":fully_checked})
+        if fully_checked and score >= .8 and "photo_observed" not in self.events:
             self.mark("photo_observed", end)
 
     def finish(self, success):

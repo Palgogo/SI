@@ -77,17 +77,18 @@ def read_board_text(path):
     p=sp.run(["tesseract","stdin","stdout","-l","rus","--psm","6"],input=mask,
         stdout=sp.PIPE,stderr=sp.PIPE,timeout=15,check=True)
     return raw + " " + p.stdout.decode()
-def match(path,name):
+def match(path,name,fast=False):
     screen=cv2.imread(str(path))
     image=cv2.imread(str(assets/name))
     assert screen is not None and image is not None
-    screen=cv2.resize(screen,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
+    ratio=min(.5,640/max(screen.shape[:2])) if fast else .5
+    screen=cv2.resize(screen,None,fx=ratio,fy=ratio,interpolation=cv2.INTER_AREA)
     h,w=screen.shape[:2]; ih,iw=image.shape[:2]
     scale=min(w/iw,h/ih); best=0.
     # A game photograph must cover a meaningful region, not match a
     # tiny table-cell fragment. Also compare absolute RGB values, since
     # a mostly black photograph can otherwise correlate with dark UI.
-    while scale*max(ih,iw)>=110:
+    while scale*max(ih,iw)>=(max(40,220*ratio) if fast else 110):
         size=(max(1,round(iw*scale)),max(1,round(ih*scale)))
         if min(size)>=18 and size[0]<=w and size[1]<=h:
             template=cv2.resize(image,size,interpolation=cv2.INTER_AREA)
@@ -104,20 +105,11 @@ def observe(name, image=None, text=None, hide=None, require=True, attempts=8, ex
     boardpath=out/(name+"-board.png"); hostpath=out/(name+"-host.png")
     last={}
     for _ in range(attempts):
-        if benchmark and name == "01-photo-question":
-            capture_start=benchmark.now()
-            capture(board,boardpath)
-            capture_end=benchmark.now()
-            score=match(boardpath,image)
-            benchmark.probe(capture_start,capture_end,score)
-        else:
-            capture(board,boardpath)
-        capture(host,hostpath)
+        capture(board,boardpath); capture(host,hostpath)
         raw,_=words(boardpath)
         if text is not None and norm(text) not in norm(raw):
             raw=read_board_text(boardpath)
-        if not (benchmark and name == "01-photo-question"):
-            score=match(boardpath,image) if image else None
+        score=match(boardpath,image) if image else None
         hidden=match(boardpath,hide) if hide else None
         host_raw=""
         expected_ok=True
@@ -144,6 +136,29 @@ def observe(name, image=None, text=None, hide=None, require=True, attempts=8, ex
     (out/(name+".json")).write_text(json.dumps(last,ensure_ascii=False,indent=2))
     if require: raise AssertionError((name,last,text))
     return False
+def benchmark_photo_latency():
+    """Capture rapid probes without repeating OCR between missed frames.
+
+    A rough match only decides whether to perform the full independent
+    matcher on the SAME captured pixels. Only a fully verified capture
+    establishes visibility; coarse negatives do not establish a lower bound.
+    The existing complete visual assertion runs afterwards unchanged.
+    """
+    probe_path=out/"photo-latency-probe.png"
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
+        started=benchmark.now()
+        capture(board,probe_path)
+        ended=benchmark.now()
+        rough=match(probe_path,"moon.jpg",fast=True)
+        fully_checked=rough>=.65
+        score=match(probe_path,"moon.jpg") if fully_checked else rough
+        benchmark.probe(started,ended,score,fully_checked)
+        if fully_checked and score>=.8:
+            return
+        time.sleep(.05)
+    raise AssertionError("no fully verified benchmark photo frame")
+
 def rust_click(label):
     path=out/"current-control.png"
     for _ in range(12):
@@ -208,7 +223,12 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
     env=dict(os.environ,WINIT_UNIX_BACKEND="x11")
     if mode=="original":
         data=Path(tmp)/"data"; settings=data/"Khil-soft/SImulator/Settings"; settings.mkdir(parents=True)
-        (settings/"user.config").write_text('{"ScreenNumber":1,"PlayerCount":2}')
+        config={"ScreenNumber":1,"PlayerCount":2}
+        if benchmark:
+            # Keep the manually selected photo on screen for the idle
+            # sample; baseline C# defaults are 5/15 seconds, Rust is 30.
+            config.update(SelectionTime=0,ThinkingTime=30,ThinkingTime2=30)
+        (settings/"user.config").write_text(json.dumps(config))
         env.update(XDG_DATA_HOME=str(data),XDG_CACHE_HOME=str(Path(tmp)/"cache"),TMPDIR=tmp,SIMULATOR_BOARD_PORT="8094")
     args=[str(binary),str(pack)]+(["Player 1","Player 2"] if mode=="rust" else [])
     if benchmark: benchmark.mark("launch")
@@ -235,11 +255,17 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
             benchmark.mark("table_verified")
             benchmark.settle("table_idle")
         (original_click if mode=="original" else rust_click)("100")
-        if not benchmark: time.sleep(2)
+        if benchmark:
+            benchmark_photo_latency()
+        else:
+            time.sleep(2)
         observe("01-photo-question",image="moon.jpg",attempts=20,expected="Базз Олдрин")
         if benchmark:
             benchmark.mark("photo_verified")
             benchmark.settle("question_idle")
+            after=out/"02-photo-after-sampling.png"
+            capture(board,after)
+            assert match(after,"moon.jpg")>=.8, "photo disappeared during the idle measurement"
             # This benchmark measures startup, a verified table and first
             # photo resolution. The full ordinary visual test separately
             # verifies reveal, later photos, hidden answers and exit.

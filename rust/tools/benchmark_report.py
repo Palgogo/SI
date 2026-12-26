@@ -64,8 +64,11 @@ def run_metrics(path):
         raise ValueError(f"markers out of order: {events}")
     start=events["photo_action_start"]
     probes=data["photo_capture_probes"]
-    observed=next(p for p in probes if p["match_score"]>=.8)
-    failed=[p["capture_started"] for p in probes if p["capture_started"]<observed["capture_started"]]
+    observed=next(p for p in probes if p.get("full_verification",True) and p["match_score"]>=.8)
+    # A coarse rejection may miss a real photo. It never tightens the
+    # lower bound; only a fully tested negative capture can do that.
+    failed=[p["capture_started"] for p in probes if p.get("full_verification",True)
+            and p["capture_started"]<observed["capture_started"]]
     return {
         "mode":data["mode"],
         "launch_to_host_window_ms": seconds_ms(events["host_window_visible"]-events["launch"]),

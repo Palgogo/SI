@@ -28,6 +28,36 @@ For the combined draft, rerun `rust-ci.yml`, `rust-native-media-ci.yml`, and
 combined branch. Add new final/special/installation workflows as required.
 Only report a gate as passed when every required actual assertion completes.
 
+## Baseline independently checked
+
+The exact #25 head had three successful push workflows:
+[Rust experiment](https://github.com/Palgogo/SI/actions/runs/52012268700),
+[native media](https://github.com/Palgogo/SI/actions/runs/52012268606),
+[real photo quiz](https://github.com/Palgogo/SI/actions/runs/52012268712).
+The original and Rust photo-quiz artifacts contain identical SIQ bytes
+(SHA-256 `8d306cd4ad136a76a97126f3e28e1557452d068ca39175b170240c94b7d29050`).
+Rust CLI evidence contains 15 selections, 15 question ends and one package
+end. The native photo question match was 0.980 and host-only expected-answer
+text was visible; the explicit photo-answer match was 0.989. The 1920×1080,
+1280×720 and 820×640 responsive photo checks reported 1.000, 0.978, 1.000
+respectively (rounded to three decimals), with absent hidden photos.
+Mixed native video showed decoded frame match 0.961 (forbidden asset match
+0.084) and retirement of the helper window on reveal. These are bounded
+regression checks, not all-package support.
+
+Three explicit pending baseline features must not be reported as complete:
+- Native Rust currently selects a random question immediately when NEXT is
+  pressed on the table; it has **no automatic, configurable 3-second
+  selection timeout**. C# PR #1 is not a Rust implementation. Preserve
+  manual selection, immediate NEXT, pause/stale/duplicate protection and
+  support explicit timeout disable for fixture-driven UI tests.
+- Loader has bounded archive checks and a fixed negative fixture suite, but
+  no dedicated fuzz/property-test gate yet; dependencies/license checks in
+  the roadmap are likewise not complete.
+- Historic sections of the Rust README describe previous slices and contain
+  stale statements about unverified builds/tests. A current compatibility
+  and evidence summary should accompany the combined release candidate.
+
 ## Headless benchmark
 
 This experiment uses the same original NASA photo quiz on both native
@@ -48,7 +78,10 @@ The GitHub workflow builds both clients in **one** job, runs three pairs at
 1920×1080 (alternating order), one pair at 3840×2160, and uploads raw
 process samples, the fixture, screenshots, environment/build info, driver/app
 logs, and JSON/Markdown summary. Every launch uses a new Xvfb session and a
-fresh C# settings/cache directory; kernel/disk caches are not flushed. Report
+fresh C# settings/cache directory; its selection timeout is disabled and
+thinking time is set to 30 seconds in the benchmark (to hold the same
+photo during sampling). The post-sample screenshot must still show that
+photo. Kernel/disk caches are not flushed. Report
 first and subsequent launch results as such, not as controlled cold/warm runs.
 
 Timing uses monotonic elapsed milliseconds:
@@ -56,8 +89,11 @@ Timing uses monotonic elapsed milliseconds:
 - Launch to visible board and visually verified table (includes distinct
   startup UX, driver actions, round intro and OCR; not pure app latency).
 - First actual question input to photo observed in real captured desktop
-  pixels (OpenCV match ≥0.8), bounded by capture times. Failed probes
-  provide the lower bound. Original uses AT-SPI and Rust uses xdotool,
+  pixels (full OpenCV match ≥0.8), bounded by capture times. Rapid
+  downsampled probes avoid repeated OCR during this measurement; a
+  downsampled positive must pass the full matcher on the same captured
+  pixels. Only fully checked negatives may tighten the conservative
+  lower bound. Original uses AT-SPI and Rust uses xdotool,
   so the driver durations are retained separately; the value is a
   UI-observation bound, not an internal render timestamp. Sampling adds
   overhead and coarse resolution; do not subtract driver time to claim exact
@@ -80,6 +116,9 @@ measurements for a simple photo checkpoint; it does not measure video
 throughput, frame drops, physical latency or full-game performance.
 A first photo test failure, incomplete process-tree samples or missing
 paired run makes benchmark CI fail and retains the partial results.
+An exact known `XNotSupported(XOpenDisplayFailed)` before any table/window
+assertion gets one fresh Xvfb retry; retain the failed-launch log and never
+retry an actual gameplay or visual assertion.
 
 ## Manual verification / decision log
 

@@ -7,6 +7,10 @@ rust=$(realpath "$2")
 out=$(realpath -m "$3")
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$out"
+if compgen -G "$out/run-*" >/dev/null; then
+  echo "Output already contains benchmark runs; choose a fresh directory" >&2
+  exit 2
+fi
 cd "$repo"
 python3 rust/fixtures/photo-quiz/build.py "$out/photo-quiz.siq"
 {
@@ -16,7 +20,8 @@ python3 rust/fixtures/photo-quiz/build.py "$out/photo-quiz.siq"
   free -h
   sha256sum "$out/photo-quiz.siq"
   dotnet --info
-  rustc --version
+  rustc +1.101.0 --version
+  cargo +1.101.0 --version
 } >"$out/environment.txt"
 python3 - "$original" "$rust" "$out" <<'PY'
 import json,sys
@@ -40,15 +45,28 @@ status=0
 run() {
   local ordinal=$1 mode=$2 res=$3 binary=$4 screen=$5
   local target="$out/run-$ordinal-$mode-$res"
-  mkdir -p "$target"
-  echo "Benchmark $ordinal $mode $res"
-  if ! SI_BENCHMARK=1 SI_BENCH_BOARD_SIZE="$res" timeout --kill-after=10s 150s \
-      dbus-run-session -- xvfb-run -a -s "-screen 0 $screen" \
-      /usr/bin/python3 rust/tools/photo-quiz-comparison.py "$mode" "$binary" "$out/photo-quiz.siq" "$target" \
-      >"$target/driver.log" 2>&1; then
+  local attempt
+  for attempt in 1 2; do
+    mkdir -p "$target"
+    echo "Benchmark $ordinal $mode $res attempt $attempt"
+    if SI_BENCHMARK=1 SI_BENCH_BOARD_SIZE="$res" timeout --kill-after=10s 150s \
+        dbus-run-session -- xvfb-run -a -e "$target/xvfb.log" -s "-screen 0 $screen" \
+        /usr/bin/python3 rust/tools/photo-quiz-comparison.py "$mode" "$binary" "$out/photo-quiz.siq" "$target" \
+        >"$target/driver.log" 2>&1; then
+      return 0
+    fi
     tail -100 "$target/driver.log"
+    # Retry only the known pre-window X11 initialization failure, preserving
+    # its actual output. Never retry a failed gameplay/visual assertion.
+    if [[ "$attempt" == 1 && -f "$target/app.log" && ! -f "$target/00-table-board.png" ]] &&
+        grep -q 'XNotSupported(XOpenDisplayFailed)' "$target/app.log"; then
+      mv "$target" "$out/failed-launch-$ordinal-$mode-$res"
+      echo "Retrying verified pre-window XOpenDisplayFailed with a fresh Xvfb session"
+      continue
+    fi
     status=1
-  fi
+    return 0
+  done
 }
 run 01 original 1920x1080 "$original" 3280x1200x24
 run 02 rust     1920x1080 "$rust"     3280x1200x24
