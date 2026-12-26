@@ -421,7 +421,7 @@ fn parse_theme(node: Node<'_, '_>) -> Result<Theme, String> {
 fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     only_children(node, &["info", "params", "right", "wrong"])?;
     let type_name = attr(node, "type", "");
-    if !type_name.is_empty() && type_name != "simple" {
+    if !matches!(type_name.as_str(), "" | "simple" | "noRisk" | "forAll") {
         return Err(format!("question type {type_name} is not supported yet"));
     }
     let parameters = children(node, "params", "param")?
@@ -434,7 +434,7 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
         .count()
         != 1
     {
-        return Err("simple question requires exactly one content parameter named question".into());
+        return Err("question requires exactly one content parameter named question".into());
     }
     Ok(Question {
         price: required_attr(node, "price")?

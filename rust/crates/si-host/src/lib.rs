@@ -2,6 +2,9 @@
 //! Every command ends at one visible state, not an intermediate engine callback.
 pub mod buzzer;
 mod images;
+pub mod special;
+use si_engine::special::Rule;
+use special::SpecialSession;
 
 use iced::widget::image::Handle;
 use rand::seq::IndexedRandom;
@@ -12,6 +15,7 @@ use std::collections::HashMap;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
     Table,
+    SpecialSetup,
     Question,
     Reveal,
     Finished,
@@ -23,6 +27,7 @@ pub enum Command {
     Choose(QuestionId),
     Table,
     Judge(usize, Verdict),
+    SetChooser(usize),
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -47,6 +52,10 @@ pub enum AudienceContent<'a> {
     Table {
         round: &'a BoardRound,
         available: Vec<QuestionId>,
+    },
+    SpecialSetup {
+        title: &'static str,
+        text: String,
     },
     Question {
         theme: &'a str,
@@ -105,6 +114,8 @@ pub struct Host {
     images: HashMap<String, Handle>,
     players: Vec<String>,
     round: usize,
+    chooser: usize,
+    special: Option<SpecialSession>,
 }
 
 impl Host {
@@ -176,6 +187,8 @@ impl Host {
             scores: ScoreBoard::new(players.len()),
             players,
             round: 0,
+            chooser: 0,
+            special: None,
         };
         host.settle()?;
         Ok(host)
@@ -190,6 +203,16 @@ impl Host {
                 round: self.round(),
                 available: self.available(),
             },
+            Screen::SpecialSetup => {
+                let special = self
+                    .special
+                    .as_ref()
+                    .expect("special setup requires a session");
+                AudienceContent::SpecialSetup {
+                    title: special.title(),
+                    text: special.setup_text(&self.players),
+                }
+            }
             Screen::Question | Screen::Reveal => {
                 let id = self
                     .current_id()
@@ -269,6 +292,13 @@ impl Host {
     }
 
     pub fn screen(&self) -> Screen {
+        if self
+            .special
+            .as_ref()
+            .is_some_and(|special| !special.started())
+        {
+            return Screen::SpecialSetup;
+        }
         match self.engine.stage() {
             Stage::AwaitChoice => Screen::Table,
             Stage::AwaitAnswer => Screen::Question,
@@ -307,6 +337,9 @@ impl Host {
 
     /// Preserve the prior question preview for implicit text-answer workflows.
     fn current_items(&self) -> Option<&[siq::ContentItem]> {
+        if !matches!(self.screen(), Screen::Question | Screen::Reveal) {
+            return None;
+        }
         self.answer_items().or_else(|| self.question_items())
     }
 
@@ -358,7 +391,31 @@ impl Host {
     }
 
     pub fn price(&self) -> Option<i32> {
-        self.engine.current_question().map(|q| q.price)
+        self.special
+            .as_ref()
+            .map(SpecialSession::display_price)
+            .or_else(|| self.engine.current_question().map(|q| q.price))
+    }
+
+    pub fn chooser(&self) -> usize {
+        self.chooser
+    }
+
+    pub fn special_session(&self) -> Option<&SpecialSession> {
+        self.special.as_ref()
+    }
+
+    pub fn can_judge(&self, player: usize) -> bool {
+        self.engine.stage() == Stage::AwaitAnswer
+            && player < self.players.len()
+            && self
+                .special
+                .as_ref()
+                .is_none_or(|special| special.can_judge(player))
+    }
+
+    pub fn question_uses_buzzer(&self) -> bool {
+        self.engine.stage() == Stage::AwaitAnswer && self.special.is_none()
     }
     /// The moderator's canonical grading answer. This is separate from the
     /// audience projection and from the explicit answer content/clip, which
@@ -387,17 +444,47 @@ impl Host {
         match (self.screen(), command) {
             (Screen::Table, Command::Choose(id)) => self.choose(id),
             (Screen::Table, Command::Next) => self.random_choice(),
+            (Screen::Table, Command::SetChooser(player)) if player < self.players.len() => {
+                self.chooser = player;
+                Ok(())
+            }
+            (Screen::SpecialSetup, Command::Next) => {
+                self.special.as_mut().expect("special setup").start()?;
+                self.settle()
+            }
             (Screen::Question, Command::Next) => {
                 self.engine.advance()?;
                 Ok(())
             }
             (Screen::Question, Command::Judge(player, verdict)) => {
-                self.scores.judge(&self.engine, player, verdict)?;
-                self.engine.advance()?;
+                if !self.can_judge(player) {
+                    return Err("cannot judge this player now".into());
+                }
+                if let Some(special) = &mut self.special {
+                    let (positive, negative) = special.scoring(player)?;
+                    self.scores
+                        .judge_special(&self.engine, player, verdict, positive, negative)?;
+                    if verdict == Verdict::Correct {
+                        self.chooser = player;
+                    }
+                    if special.record(player, verdict) {
+                        self.engine.advance()?;
+                    }
+                } else {
+                    self.scores.judge(&self.engine, player, verdict)?;
+                    if verdict == Verdict::Correct {
+                        self.chooser = player;
+                    }
+                    self.engine.advance()?;
+                }
                 Ok(())
             }
             (Screen::Reveal, Command::Table | Command::Next) => {
+                let id = self.engine.current_id();
                 self.engine.advance()?;
+                if self.engine.current_id() != id {
+                    self.special = None;
+                }
                 self.settle()?;
                 if command == Command::Next && self.screen() == Screen::Table {
                     self.random_choice()?;
@@ -409,7 +496,18 @@ impl Host {
     }
     fn choose(&mut self, id: QuestionId) -> Result<(), String> {
         self.engine.select(id)?;
-        self.settle()
+        let q = self.engine.current_question().expect("selected question");
+        self.special = SpecialSession::new(
+            Rule::from_question(q)?,
+            q.price,
+            self.chooser,
+            self.players.len(),
+        );
+        if self.special.is_some() {
+            Ok(())
+        } else {
+            self.settle()
+        }
     }
     fn random_choice(&mut self) -> Result<(), String> {
         let id = self

@@ -1,6 +1,7 @@
 mod board;
 mod buzzer_ui;
 mod media;
+mod special_ui;
 mod timer_ui;
 mod timers;
 
@@ -71,7 +72,14 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::MediaAction(..) => return Task::none(),
         Message::BuzzerAction(revision, action) if revision == app.revision => {
             if let Some(buttons) = &mut app.player_buttons {
-                return buttons.action(app.host.screen(), action);
+                return buttons.action(
+                    if app.host.question_uses_buzzer() {
+                        app.host.screen()
+                    } else {
+                        Screen::Table
+                    },
+                    action,
+                );
             }
             return Task::none();
         }
@@ -261,6 +269,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     let action = |command| Message::Action(app.revision, command);
     let status = match host.screen() {
         Screen::Table => "CHOOSE QUESTION",
+        Screen::SpecialSetup => "SPECIAL QUESTION",
         Screen::Question => "QUESTION",
         Screen::Reveal => "ANSWER REVEALED",
         Screen::Finished => "GAME FINISHED",
@@ -278,9 +287,12 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         scores = scores.push(buttons.controls(app));
     }
     scores = scores.push(text("Players").size(20));
+    if host.screen() == Screen::Table {
+        scores = scores.push(text(format!("Chooser: {}", host.players()[host.chooser()])).size(16));
+    }
     for (index, name) in host.players().iter().enumerate() {
         let label = format!("{name}: {}", host.score(index).unwrap_or_default());
-        if host.players().len() > 4 && host.screen() == Screen::Question {
+        if host.players().len() > 4 && host.can_judge(index) {
             scores = scores.push(
                 row![
                     container(text(label).size(18))
@@ -318,7 +330,15 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                     .width(Length::Fill)
                     .style(host_panel(gray)),
             );
-            if host.screen() == Screen::Question {
+            if host.screen() == Screen::Table && host.chooser() != index {
+                scores = scores.push(
+                    button(text(format!("Set P{}", index + 1)).size(16))
+                        .padding(6)
+                        .style(host_button(gray))
+                        .on_press(action(Command::SetChooser(index))),
+                );
+            }
+            if host.can_judge(index) {
                 scores = scores.push(
                     row![
                         button(text(format!("Correct P{}", index + 1)).size(16))
@@ -399,6 +419,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             .spacing(12)
             .into()
         }
+        Screen::SpecialSetup => special_ui::setup(app),
         Screen::Question | Screen::Reveal => {
             let mut question =
                 column![text(format!("Value: {}", host.price().unwrap_or_default())).size(20)]

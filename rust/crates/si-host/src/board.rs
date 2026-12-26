@@ -311,6 +311,15 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             }
             (String::new(), rows.into())
         }
+        AudienceContent::SpecialSetup { title, text } => (
+            title.to_owned(),
+            stage_frame(
+                centered(text, metrics.large).into(),
+                stage_size,
+                repaint_back,
+                false,
+            ),
+        ),
         AudienceContent::Question { theme, price, text } => (
             format!("{theme}, {price}"),
             content(text, stage_size, metrics.large, repaint_back, false),

@@ -2,6 +2,8 @@
 use serde_json::{Value, json};
 use siq::{Package, Question};
 use std::collections::{BTreeSet, HashSet};
+pub mod special;
+use special::Rule;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
@@ -158,25 +160,36 @@ impl Engine {
                 )
             }
             Stage::AwaitChoice => return Err("choose an available question first".into()),
-            Stage::QuestionType => (
-                Stage::ShowQuestion,
-                vec![json!({"e":"OnQuestionType","typeName":"simple","isDefault":true})],
-            ),
-            Stage::ShowQuestion => {
-                let q = self.current_question().ok_or("no selected question")?;
-                let content = q.content("question").ok_or("no question content")?;
+            Stage::QuestionType => {
+                let rule =
+                    Rule::from_question(self.current_question().ok_or("no selected question")?)?;
                 (
-                    Stage::AskAnswer,
+                    Stage::ShowQuestion,
                     vec![
-                        json!({"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":q.right}),
-                        json!({"e":"OnContentStart","content":content}),
-                        json!({"e":"OnQuestionContent","content":content,"isLast":true}),
+                        json!({"e":"OnQuestionType","typeName":rule.type_name(),"isDefault":rule.buttons_required()}),
                     ],
                 )
             }
+            Stage::ShowQuestion => {
+                let q = self.current_question().ok_or("no selected question")?;
+                let content = q.content("question").ok_or("no question content")?;
+                let rule = Rule::from_question(q)?;
+                let mut events = vec![
+                    json!({"e":"OnQuestionStart","buttonsRequired":rule.buttons_required(),"rightAnswers":q.right}),
+                ];
+                events.extend(rule.prelude());
+                events.extend([
+                    json!({"e":"OnContentStart","content":content}),
+                    json!({"e":"OnQuestionContent","content":content,"isLast":true}),
+                ]);
+                (Stage::AskAnswer, events)
+            }
             Stage::AskAnswer => (
                 Stage::AwaitAnswer,
-                vec![json!({"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null})],
+                vec![
+                    Rule::from_question(self.current_question().ok_or("no selected question")?)?
+                        .ask_answer(),
+                ],
             ),
             Stage::AwaitAnswer => {
                 let q = self.current_question().ok_or("no selected question")?;
@@ -240,20 +253,29 @@ impl Engine {
 }
 
 fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String> {
-    if q.price <= 0 || !matches!(q.type_name.as_str(), "" | "simple") {
-        return Err("only positive-price simple questions are supported".into());
+    if q.price <= 0 {
+        return Err("only positive-price questions are supported".into());
     }
+    let rule = Rule::from_question(q)?;
     if q.right.is_empty() {
         return Err("missing right answer".into());
     }
     let questions = q.parameters.iter().filter(|p| p.name == "question").count();
     let answers = q.parameters.iter().filter(|p| p.name == "answer").count();
-    if questions != 1 || answers > 1 || q.parameters.len() != questions + answers {
-        return Err(
-            "only a question and optional unique answer content parameter are supported".into(),
-        );
+    if questions != 1 || answers > 1 {
+        return Err("requires question and optional unique answer content parameter".into());
     }
     for parameter in &q.parameters {
+        if rule.accepts_parameter(&parameter.name) {
+            continue;
+        }
+        if !matches!(parameter.name.as_str(), "question" | "answer") {
+            return Err(format!(
+                "unsupported {} parameter for {}",
+                parameter.name,
+                rule.type_name()
+            ));
+        }
         let content = parameter
             .content
             .as_deref()
@@ -327,6 +349,7 @@ fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(),
 pub struct ScoreBoard {
     scores: Vec<i64>,
     judged: HashSet<QuestionId>,
+    judged_special: HashSet<(QuestionId, usize)>,
 }
 
 impl ScoreBoard {
@@ -334,6 +357,7 @@ impl ScoreBoard {
         Self {
             scores: vec![0; players],
             judged: HashSet::new(),
+            judged_special: HashSet::new(),
         }
     }
 
@@ -355,18 +379,50 @@ impl ScoreBoard {
             return Err("question already scored".into());
         }
         let score = self.scores.get_mut(player).ok_or("invalid player")?;
-        let price = i64::from(
-            engine
-                .current_question()
-                .ok_or("no selected question")?
-                .price,
-        );
+        let q = engine.current_question().ok_or("no selected question")?;
+        if Rule::from_question(q)? != Rule::Simple {
+            return Err("use special scoring for this question".into());
+        }
+        let price = i64::from(q.price);
         let delta = match verdict {
             Verdict::Correct => price,
             Verdict::Incorrect => -price,
         };
         *score = score.checked_add(delta).ok_or("score overflow")?;
         self.judged.insert(id);
+        Ok(*score)
+    }
+
+    /// Award exactly one verdict per participant in a special question. The
+    /// host resolves the recipient(s) and positive/negative stakes beforehand.
+    pub fn judge_special(
+        &mut self,
+        engine: &Engine,
+        player: usize,
+        verdict: Verdict,
+        positive: i64,
+        negative: i64,
+    ) -> Result<i64, String> {
+        if engine.stage() != Stage::AwaitAnswer || positive < 0 || negative < 0 {
+            return Err("not waiting for an answer or invalid scoring amount".into());
+        }
+        let id = engine.current_id().ok_or("no selected question")?;
+        if Rule::from_question(engine.current_question().ok_or("no selected question")?)?
+            == Rule::Simple
+        {
+            return Err("not a special question".into());
+        }
+        if self.judged_special.contains(&(id, player)) || self.judged.contains(&id) {
+            return Err("participant already judged".into());
+        }
+        let score = self.scores.get_mut(player).ok_or("invalid player")?;
+        let delta = if verdict == Verdict::Correct {
+            positive
+        } else {
+            -negative
+        };
+        *score = score.checked_add(delta).ok_or("score overflow")?;
+        self.judged_special.insert((id, player));
         Ok(*score)
     }
 }
