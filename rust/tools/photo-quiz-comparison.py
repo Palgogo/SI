@@ -19,6 +19,12 @@ assert mode in ("original", "rust")
 binary, pack, out = map(lambda p: Path(p).resolve(), (binary, pack, out))
 out.mkdir(parents=True, exist_ok=True)
 repo = Path(__file__).resolve().parents[2]
+benchmark = None
+if os.getenv("SI_BENCHMARK") == "1":
+    from bench_metrics import Metrics
+    benchmark = Metrics(out, mode)
+board_size = tuple(map(int, os.getenv("SI_BENCH_BOARD_SIZE", "1280x720").split("x")))
+assert len(board_size) == 2 and min(board_size) > 0
 assets = repo/"rust/fixtures/photo-quiz"
 ui = repo/"tools/linux/vscreen/ui.py"
 cv2.setNumThreads(1)
@@ -43,11 +49,12 @@ def capture(win,path):
     g=geom(win)
     cmd("import","-window","root","-crop",f"{g['WIDTH']}x{g['HEIGHT']}+{g['X']}+{g['Y']}","+repage",str(path))
 def wait_window(name):
-    for _ in range(150):
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
         found=windows(name)
         if found: return found[0]
         if process.poll() is not None: raise RuntimeError(f"early process exit {process.returncode}")
-        time.sleep(.2)
+        time.sleep(.05 if benchmark else .2)
     raise RuntimeError(f"missing window {name}")
 def words(path):
     mask=sp.check_output(["convert",str(path),"-colorspace","Gray","-threshold","55%","-negate","png:-"],timeout=15)
@@ -97,11 +104,20 @@ def observe(name, image=None, text=None, hide=None, require=True, attempts=8, ex
     boardpath=out/(name+"-board.png"); hostpath=out/(name+"-host.png")
     last={}
     for _ in range(attempts):
-        capture(board,boardpath); capture(host,hostpath)
+        if benchmark and name == "01-photo-question":
+            capture_start=benchmark.now()
+            capture(board,boardpath)
+            capture_end=benchmark.now()
+            score=match(boardpath,image)
+            benchmark.probe(capture_start,capture_end,score)
+        else:
+            capture(board,boardpath)
+        capture(host,hostpath)
         raw,_=words(boardpath)
         if text is not None and norm(text) not in norm(raw):
             raw=read_board_text(boardpath)
-        score=match(boardpath,image) if image else None
+        if not (benchmark and name == "01-photo-question"):
+            score=match(boardpath,image) if image else None
         hidden=match(boardpath,hide) if hide else None
         host_raw=""
         expected_ok=True
@@ -137,7 +153,9 @@ def rust_click(label):
             r=min(matches,key=lambda r:(int(r["top"]),int(r["left"])))
             x=int(r["left"])+int(r["width"])//2; y=int(r["top"])+int(r["height"])//2
             cmd("xdotool","windowfocus",host)
+            if benchmark and label=="100": benchmark.mark("photo_action_start")
             cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
+            if benchmark and label=="100": benchmark.mark("photo_action_end")
             if label != "EXIT":
                 cmd("xdotool","mousemove","--window",host,"3","3")
             return
@@ -145,8 +163,13 @@ def rust_click(label):
     raise AssertionError(f"no visible Rust control {label}")
 def original_click(label):
     for _ in range(30):
+        action_start=benchmark.now() if benchmark and label=="100" else None
         p=sp.run([str(ui),str(process.pid),label],text=True,stdout=sp.PIPE,stderr=sp.PIPE,timeout=15)
-        if p.returncode==0 and p.stdout.strip()=="ok": return
+        if p.returncode==0 and p.stdout.strip()=="ok":
+            if action_start is not None:
+                benchmark.mark("photo_action_start",action_start)
+                benchmark.mark("photo_action_end")
+            return
         time.sleep(.4)
     raise AssertionError(f"original control {label}: {p.stdout} {p.stderr}")
 def controls():
@@ -188,23 +211,41 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
         (settings/"user.config").write_text('{"ScreenNumber":1,"PlayerCount":2}')
         env.update(XDG_DATA_HOME=str(data),XDG_CACHE_HOME=str(Path(tmp)/"cache"),TMPDIR=tmp,SIMULATOR_BOARD_PORT="8094")
     args=[str(binary),str(pack)]+(["Player 1","Player 2"] if mode=="rust" else [])
+    if benchmark: benchmark.mark("launch")
     process=sp.Popen(args,env=env,stdout=log,stderr=sp.STDOUT)
+    success=False
+    if benchmark: benchmark.start(process.pid)
     try:
         if mode=="original":
             host=wait_window(r"^SImulator 0\.")
+            if benchmark: benchmark.mark("host_window_visible")
             original_click("START GAME")
             board=wait_window("^Game table$")
         else:
             host=wait_window("^SIGame Native Host$")
+            if benchmark: benchmark.mark("host_window_visible")
             park(host,0,0,1100,720)
             rust_click("OPEN")
             board=wait_window("^SIGame Player Board$")
-        park(host,0,0,1100,720); park(board,1200,0,1280,720)
+        if benchmark: benchmark.mark("board_window_visible")
+        park(host,0,0,1100,720); park(board,1200,0,*board_size)
         if mode=="original": original_table("100")
         observe("00-table",text="Космос",attempts=20)
+        if benchmark:
+            benchmark.mark("table_verified")
+            benchmark.settle("table_idle")
         (original_click if mode=="original" else rust_click)("100")
-        time.sleep(2)
+        if not benchmark: time.sleep(2)
         observe("01-photo-question",image="moon.jpg",attempts=20,expected="Базз Олдрин")
+        if benchmark:
+            benchmark.mark("photo_verified")
+            benchmark.settle("question_idle")
+            # This benchmark measures startup, a verified table and first
+            # photo resolution. The full ordinary visual test separately
+            # verifies reveal, later photos, hidden answers and exit.
+            success=True
+            print("PASS benchmark photo checkpoint",mode,flush=True)
+            sys.exit(0)
         if mode=="original":
             original_reveal("02-photo-reveal",text="Олдрин")
             original_table("200")
@@ -231,8 +272,10 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
             rust_next(); observe("08-caption-photo-reveal",text="Сатурн")
             rust_click("EXIT")
             assert process.wait(timeout=10)==0
+        success=True
         print("PASS real-window photo quiz",mode,flush=True)
     finally:
+        if benchmark: benchmark.finish(success)
         if process.poll() is None:
             process.terminate()
             try: process.wait(timeout=8)
