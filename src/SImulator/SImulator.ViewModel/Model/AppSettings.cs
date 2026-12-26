@@ -62,17 +62,23 @@ public sealed class AppSettings : INotifyPropertyChanged
     private const int SelectionTimeDefaultValue = 3;
 
     private int _selectionTime = SelectionTimeDefaultValue;
+    private bool _selectionTimeSpecified;
 
     /// <summary>
     /// Time for selecting a question, after which a random one is opened. Zero means no limit.
     /// </summary>
-    [DefaultValue(SelectionTimeDefaultValue)]
     public int SelectionTime
     {
         get => _selectionTime;
         set
         {
-            if (_selectionTime != value && value >= 0)
+            if (value < 0)
+            {
+                return;
+            }
+
+            _selectionTimeSpecified = true;
+            if (_selectionTime != value)
             {
                 _selectionTime = value;
                 OnPropertyChanged();
@@ -832,7 +838,19 @@ public sealed class AppSettings : INotifyPropertyChanged
     {
         serializer ??= new XmlSerializer(typeof(AppSettings));
 
-        var settings = (AppSettings?)serializer.Deserialize(stream) ?? new AppSettings();
+        var settings = (AppSettings?)serializer.Deserialize(stream);
+        if (settings == null)
+        {
+            return new AppSettings();
+        }
+
+        // Older XML profiles omitted SelectionTime when it was zero (disabled).
+        // New profiles serialize the value explicitly, including zero and the new default.
+        if (!settings._selectionTimeSpecified)
+        {
+            settings.SelectionTime = 0;
+        }
+
         settings._playerKeys2 = new KeyCollection2(settings._playerKeysPublic.Cast<GameKey>());
 
         return settings;
