@@ -45,6 +45,14 @@ def park(window, x, y, width=None, height=None):
     raise AssertionError(f"window did not move/resize: {geometry}")
 
 
+def capture_root(window, path):
+    # Crop the actual virtual desktop, not XGetImage on an obscured client
+    # drawable (which can return stale pixels after opening another window).
+    g = dict(line.split("=", 1) for line in cmd("xdotool", "getwindowgeometry", "--shell", window).splitlines() if "=" in line)
+    geom = f"{g['WIDTH']}x{g['HEIGHT']}+{g['X']}+{g['Y']}"
+    cmd("import", "-window", "root", "-crop", geom, "+repage", str(path))
+
+
 def words(path, langs="eng+rus"):
     mask = subprocess.check_output(
         ["convert", str(path), "-colorspace", "Gray", "-threshold", "55%", "-negate", "png:-"], timeout=15,
@@ -62,7 +70,7 @@ def capture(window, path, predicate, langs="eng+rus"):
     while time.monotonic() < deadline:
         cmd("xdotool", "windowraise", window)
         cmd("xdotool", "windowfocus", window)
-        cmd("import", "-window", window, str(path))
+        capture_root(window, path)
         result = words(path, langs)
         if predicate(result):
             return result

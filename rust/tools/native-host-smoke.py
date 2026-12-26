@@ -47,6 +47,14 @@ def park(window, x, y, width=None, height=None):
     raise AssertionError(f"window did not move/resize: {geometry}")
 
 
+def capture_root(window, path):
+    # Crop the actual virtual desktop, not XGetImage on an obscured client
+    # drawable (which can return stale pixels after opening another window).
+    g = dict(line.split("=", 1) for line in cmd("xdotool", "getwindowgeometry", "--shell", window).splitlines() if "=" in line)
+    geom = f"{g['WIDTH']}x{g['HEIGHT']}+{g['X']}+{g['Y']}"
+    cmd("import", "-window", "root", "-crop", geom, "+repage", str(path))
+
+
 def normalized(value):
     value = unicodedata.normalize("NFKD", value.casefold()).replace("−", "-")
     value = re.sub(r"-\s*(?=\d)", " minus ", value)
@@ -98,7 +106,7 @@ with (output / "host.log").open("w") as log:
                     raise RuntimeError(f"host exited during {name}")
                 cmd("xdotool", "windowraise", target)
                 cmd("xdotool", "windowfocus", target)
-                cmd("import", "-window", target, str(path))
+                capture_root(target, path)
                 rendered, words = ocr(path)
                 if (all(normalized(s) in rendered for s in required)
                         and not any(normalized(s) in rendered for s in forbidden)

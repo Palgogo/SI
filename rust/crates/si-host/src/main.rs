@@ -46,6 +46,11 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             app.board_size = Size::new(1280.0, 720.0);
             let (id, task) = window::open(window::Settings {
                 size: app.board_size,
+                // On wide desktops start away from the host, without forcing a
+                // physical second-monitor assignment (Wayland may ignore positioning).
+                position: window::Position::SpecificWith(|size, monitor| {
+                    iced::Point::new((monitor.width - size.width - 30.0).max(0.0), 30.0)
+                }),
                 min_size: Some(Size::new(480.0, 300.0)),
                 exit_on_close_request: false,
                 ..window::Settings::default()
