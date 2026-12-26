@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 binary, output = (Path(arg).resolve() for arg in sys.argv[1:3])
 output.mkdir(parents=True, exist_ok=True)
 pack = output / "wide-table.siq"
-wide_prices = [111,222,333,444,555,666,777,888,999]
+wide_prices = [1111,222,333,444,555,666,777,888,999]
 normal_prices = [125,375,625]
 def question(price, prompt):
     return f'<question price="{price}"><params><param name="question" type="content"><item>{prompt}</item></param></params><right><answer>Approved answer</answer></right></question>'
