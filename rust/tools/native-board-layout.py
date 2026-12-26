@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -114,7 +115,7 @@ def exact_cell_number(path, geometry):
     mask = subprocess.check_output(
         ["convert", str(path), "-crop", geometry, "+repage", "-colorspace", "Gray",
          "-threshold", "55%", "-trim", "+repage", "-negate", "-bordercolor", "white",
-         "-border", "15", "-resize", "180%", "png:-"], timeout=15)
+         "-border", "15", "-resize", "300%", "png:-"], timeout=15)
     return subprocess.run(
         ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7",
          "-c", "tessedit_char_whitelist=-0123456789"],
@@ -124,20 +125,52 @@ def exact_cell_number(path, geometry):
 
 def verify_grid(path):
     w,h = map(int, cmd("identify", "-format", "%w %h", str(path)).split())
-    row_height = h*.835/5
+    header = .165 if w >= 1100 else .267
+    row_height = h*(1-header)/5
     cell_width = w*.12
     inset = max(6, int(w/192))
     evidence = []
     for row in range(5):
         for col in range(5):
             x = int(w*.4 + col*cell_width + inset)
-            y = int(h*.165 + row*row_height + inset)
+            y = int(h*header + row*row_height + inset)
             geometry = f"{int(cell_width-2*inset)}x{int(row_height-2*inset)}+{x}+{y}"
             actual = exact_cell_number(path, geometry)
             expected = str((col+1)*100)
             assert actual == expected, (path.name,row,col,expected,actual)
             evidence.append(f"row={row+1} col={col+1} value={actual}")
     (path.with_suffix(".cells.txt")).write_text("\n".join(evidence)+"\n")
+
+
+
+def verify_at_resolution(board, path, width, height, names):
+    park(board, 1450, 0, width, height)
+    deadline = time.monotonic() + 35
+    failure = None
+    while time.monotonic() < deadline:
+        capture_root(board,path)
+        try:
+            assert cmd("identify","-format","%wx%h",str(path)) == f"{width}x{height}"
+            verify_grid(path)
+            # Verify each presented player name, using the same actual pixels.
+            rows = 2 if width < 1100 else 1
+            cols = (len(names)+rows-1)//rows
+            cards_h = height*(.224 if rows==2 else .122)
+            with tempfile.TemporaryDirectory() as temp:
+                for i,name in enumerate(names):
+                    c,r = i%cols,i//cols
+                    crop = Path(temp)/"name.png"
+                    cell_width = width/cols
+                    cell_h = cards_h/rows
+                    cmd("convert",str(path),"-crop",f"{int(cell_width)}x{int(cell_h*.53)}+{int(c*cell_width)}+{int(r*cell_h)}",
+                        "+repage","-resize","250%",str(crop))
+                    actual = "".join(w["text"] for w in words(crop,"rus+eng"))
+                    assert name.casefold() in actual.casefold(), (path.name,name,actual)
+            return
+        except AssertionError as error:
+            failure = error
+            time.sleep(.25)
+    raise AssertionError(f"{path.name}: {failure}")
 
 
 players = ["Аня","Борис","Вера","Глеб","Даша","Егор","Женя","Зоя","Игорь","Катя"]
@@ -188,11 +221,13 @@ with (output / "full-hd.log").open("w") as log:
         park(host, 0, 0, 1366, 850)
         capture(host, output/"rust-host-board-open.png", lambda r: any(w["text"]=="CLOSE" for w in r) and any(w["text"]=="EXIT" and int(w["left"])>1200 for w in r), "eng+rus")
         # Same actual board, reduced window: retain all 25 cell prices.
-        park(board, 1450, 0, 1280, 720)
-        small = output/"rust-board-720p.png"
-        capture(board, small, lambda r: render_at(r, 600))
-        verify_grid(small)
-        print("Full HD: 10 name cards, 5 themes, 25 prices, 30 palette regions; 720p: 25 prices", flush=True)
+        verify_at_resolution(board, output/"rust-board-720p.png", 1280, 720, players)
+        verify_at_resolution(board, output/"rust-board-16x10.png", 1280, 800, players)
+        verify_at_resolution(board, output/"rust-board-compact.png", 820, 640, players)
+        # Real compact host layout as well, all five themes accessible with visible NEXT and scores.
+        park(host, 0, 0, 820, 640)
+        capture(host, output/"rust-host-compact.png", lambda r: any(w["text"]=="NEXT" for w in r) and any(w["text"]=="Музыка" for w in r), "eng+rus")
+        print("Full HD: 10 cards, 5 themes, 25 prices, 30 palette regions; 720p, 16:10 and compact: 25 prices and 10 names each.", flush=True)
     finally:
         if process.poll() is None:
             process.terminate()

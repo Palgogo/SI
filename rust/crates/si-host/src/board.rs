@@ -23,6 +23,8 @@ const TYPE: Font = Font {
 #[derive(Debug)]
 struct Metrics {
     cards: f32,
+    card_rows: usize,
+    players_per_row: usize,
     banner: f32,
     gap: f32,
     name: f32,
@@ -37,15 +39,28 @@ impl Metrics {
         let w = size.width.max(480.0);
         let h = size.height.max(300.0);
         let scale = (w / 1920.0).min(h / 1080.0);
-        let player_width = w / players.max(1) as f32;
-        let row_height = h * 0.83 / themes.max(1) as f32;
+        let card_rows = if w < 1100.0 && players > 5 { 2 } else { 1 };
+        let players_per_row = players.max(1).div_ceil(card_rows);
+        let player_width = w / players_per_row as f32;
+        let cards = h * if card_rows == 1 { 0.122 } else { 0.224 };
+        let banner = h * 0.043;
+        let row_height = (h - cards - banner) / themes.max(1) as f32;
+        let card_height = cards / card_rows as f32;
         let cell_width = w * 0.60 / columns.max(1) as f32;
         Self {
-            cards: h * 0.122,
-            banner: h * 0.043,
+            cards,
+            card_rows,
+            players_per_row,
+            banner,
             gap: (4.0 * scale).clamp(2.0, 6.0),
-            name: (44.0 * scale).min(player_width * 0.29).max(12.0),
-            score: (44.0 * scale).min(player_width * 0.28).max(12.0),
+            name: (44.0 * scale)
+                .min(player_width * 0.29)
+                .min(card_height * 0.40)
+                .max(12.0),
+            score: (44.0 * scale)
+                .min(player_width * 0.28)
+                .min(card_height * 0.38)
+                .max(12.0),
             topic: (58.0 * scale).min(row_height * 0.42).max(12.0),
             value: (100.0 * scale)
                 .min(row_height * 0.58)
@@ -61,6 +76,19 @@ fn fit_label(label: &str, max_size: f32, width: f32) -> f32 {
     max_size
         .min(width / (label.chars().count().max(1) as f32 * 0.70))
         .max(10.0)
+}
+
+fn short_label(label: &str, width: f32) -> String {
+    let count = (width / 8.0).floor().max(2.0) as usize;
+    if label.chars().count() > count {
+        label
+            .chars()
+            .take(count.saturating_sub(1))
+            .chain(std::iter::once('…'))
+            .collect()
+    } else {
+        label.to_owned()
+    }
 }
 
 fn panel(
@@ -99,37 +127,57 @@ pub fn view(host: &Host, size: Size) -> Element<'_, Message> {
         .unwrap_or(1)
         .max(1);
     let metrics = Metrics::new(size, host.players().len(), themes.len(), columns);
-    let mut scores = Row::new()
-        .spacing(metrics.gap)
+    let mut scores = Column::new()
+        .spacing(if metrics.card_rows > 1 {
+            metrics.gap
+        } else {
+            0.0
+        })
         .padding(metrics.gap)
         .height(metrics.cards);
-    let player_width = size.width / host.players().len() as f32;
-    for (index, name) in host.players().iter().enumerate() {
-        let score = host.score(index).unwrap_or_default().to_string();
-        let card = column![
-            container(centered(
-                name,
-                fit_label(name, metrics.name, player_width - 12.0)
-            ))
-            .center_x(Length::Fill)
-            .center_y(Length::FillPortion(5)),
-            container(centered(
-                &score,
-                fit_label(&score, metrics.score, player_width - 12.0)
-            ))
-            .center_x(Length::Fill)
-            .center_y(Length::FillPortion(4))
-            .style(panel(SCORE, CARD, 4.0, 1.0))
-        ]
-        .height(Length::Fill)
-        .spacing(2);
-        scores = scores.push(
-            container(card)
-                .width(Length::FillPortion(1))
-                .height(Length::Fill)
-                .padding(metrics.gap)
-                .style(panel(CARD, OUTLINE, 7.0, 1.0)),
-        );
+    let player_width = size.width / metrics.players_per_row as f32;
+    for (row_index, names) in host.players().chunks(metrics.players_per_row).enumerate() {
+        let mut line = Row::new()
+            .spacing(metrics.gap)
+            .height(Length::FillPortion(1));
+        for (index, name) in names.iter().enumerate() {
+            let index = row_index * metrics.players_per_row + index;
+            let score = host.score(index).unwrap_or_default().to_string();
+            let shown = short_label(name, player_width - 12.0);
+            let card = column![
+                container(centered(
+                    &shown,
+                    fit_label(&shown, metrics.name, player_width - 12.0)
+                ))
+                .center_x(Length::Fill)
+                .center_y(Length::FillPortion(5)),
+                container(centered(
+                    &score,
+                    fit_label(&score, metrics.score, player_width - 12.0)
+                ))
+                .center_x(Length::Fill)
+                .center_y(Length::FillPortion(4))
+                .style(panel(SCORE, CARD, 4.0, 1.0))
+            ]
+            .height(Length::Fill)
+            .spacing(2);
+            line = line.push(
+                container(card)
+                    .width(Length::FillPortion(1))
+                    .height(Length::Fill)
+                    .padding(metrics.gap)
+                    .style(panel(CARD, OUTLINE, 7.0, 1.0)),
+            );
+        }
+        // Keep equal column widths with odd player counts in the wrapping layout.
+        for _ in names.len()..metrics.players_per_row {
+            line = line.push(
+                container(text(""))
+                    .width(Length::FillPortion(1))
+                    .height(Length::Fill),
+            );
+        }
+        scores = scores.push(line);
     }
 
     let (heading, body): (String, Element<'_, Message>) = match host.audience() {
@@ -213,7 +261,7 @@ pub fn view(host: &Host, size: Size) -> Element<'_, Message> {
 
 fn content(value: &str, size: Size, preferred: f32) -> Element<'_, Message> {
     let usable_w = size.width * 0.90;
-    let usable_h = size.height * 0.75;
+    let usable_h = size.height * if size.width < 1100.0 { 0.65 } else { 0.75 };
     let chars = value.chars().count().max(1) as f32;
     let fit = (usable_w * usable_h / (chars * 0.9))
         .sqrt()
@@ -248,7 +296,42 @@ mod tests {
         let big = Metrics::new(Size::new(1920.0, 1080.0), 10, 5, 5);
         let small = Metrics::new(Size::new(820.0, 640.0), 10, 5, 5);
         assert!(small.value < big.value);
-        assert!(small.cards < big.cards);
+        assert_eq!(big.card_rows, 1);
+        assert_eq!(small.card_rows, 2);
+        assert_eq!(small.players_per_row, 5);
         assert!(fit_label("A very long player name", small.name, 70.0) < small.name);
+        assert!(short_label("A very long player name", 70.0).ends_with('…'));
+        assert_eq!(short_label("Борис", 70.0), "Борис");
+    }
+    #[test]
+    fn standard_widescreen_and_compact_board_values_fit_with_margin() {
+        for size in [
+            Size::new(1920.0, 1080.0),
+            Size::new(1280.0, 720.0),
+            Size::new(820.0, 640.0),
+            Size::new(480.0, 300.0),
+        ] {
+            let m = Metrics::new(size, 10, 5, 5);
+            let width = size.width * 0.60 / 5.0 - 10.0;
+            let glyphs = fit_label("500", m.value, width);
+            assert!(glyphs * 3.0 * 0.7 <= width + 0.01);
+            assert!(m.cards + m.banner < size.height * 0.35);
+        }
+    }
+    #[test]
+    fn audience_text_has_strong_contrast_on_original_palette() {
+        fn luminance(c: Color) -> f32 {
+            let transfer = |x: f32| {
+                if x <= 0.04045 {
+                    x / 12.92
+                } else {
+                    ((x + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * transfer(c.r) + 0.7152 * transfer(c.g) + 0.0722 * transfer(c.b)
+        }
+        for background in [BACK, BANNER, CARD, SCORE, TOPIC, VALUE] {
+            assert!(1.05 / (luminance(background) + 0.05) > 7.0);
+        }
     }
 }

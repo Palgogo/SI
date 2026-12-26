@@ -191,3 +191,25 @@ xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-board-layout.py \
 
 Still text-only; physical projector and automatic placement, media, final/special
 rounds, timers, buzzer and setup UX are not validated or implemented here.
+
+### Responsive native layout and UX checks
+
+Both views use Iced's actual widget layout constraints rather than cached window
+dimensions. This matters when shrinking a Full HD board: a stale size could
+clip digits or names. Full HD and 720p keep the original ten-card row; below
+1100 logical pixels, six to ten player cards wrap into two rows. Price/theme
+type sizes adjust to available space. Overlong names get a visible ellipsis
+on the audience view while remaining in the host state. The host adapts row
+height and keeps NEXT prominent; large games show one compact judgment row per
+player, with 44-pixel controls, and a scrollable score panel. No answer or host
+controls appear on the board before reveal. The board text palettes are checked
+for a contrast ratio above 7:1 (not a formal accessibility certification).
+
+Visual CI checks the rendered 5×5 board at 1920×1080, 1280×720, 1280×800 and
+820×640: all 25 cell values and ten names must remain visible. It also captures
+the compact host. The screenshots are actual virtual-desktop crops after
+verified window geometry. Whole-window OCR and isolated glyph crops confirm
+content and numeric values; do not treat OCR-only failures as rendering defects
+without inspecting the saved PNGs. The Full HD sample comparison still checks
+30 color regions against the original. Real physical monitor/Wayland and
+projector viewing-distance tests are still needed.

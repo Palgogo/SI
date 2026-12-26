@@ -108,6 +108,18 @@ with (output / "host.log").open("w") as log:
                 cmd("xdotool", "windowfocus", target)
                 capture_root(target, path)
                 rendered, words = ocr(path)
+                if target != window:
+                    # Crop the central audience content, which sparse whole-window
+                    # OCR can miss even when the visible question is perfectly clear.
+                    w,h = map(int,cmd("identify","-format","%w %h",str(path)).split())
+                    geom = f"{int(w*.90)}x{int(h*.70)}+{int(w*.05)}+{int(h*.23)}"
+                    mask = subprocess.check_output(
+                        ["convert",str(path),"-crop",geom,"+repage","-colorspace","Gray","-threshold","55%",
+                         "-trim","+repage","-negate","-bordercolor","white","-border","15","png:-"],timeout=15)
+                    body_text = subprocess.run(["tesseract","stdin","stdout","-l","eng+pol","--psm","6"],
+                        input=mask,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=15).stdout.decode()
+                    rendered += " " + normalized(body_text)
+
                 if (all(normalized(s) in rendered for s in required)
                         and not any(normalized(s) in rendered for s in forbidden)
                         and (not alternatives or any(normalized(s) in rendered for s in alternatives))):

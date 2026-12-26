@@ -1,7 +1,7 @@
 mod board;
 
 use iced::widget::{
-    Column, Row, button, column, container, horizontal_space, row, scrollable, text,
+    Column, Row, button, column, container, horizontal_space, responsive, row, scrollable, text,
 };
 use iced::{
     Border, Color, Element, Event, Font, Length, Size, Subscription, Task, Theme, keyboard, window,
@@ -15,9 +15,7 @@ struct App {
     error: Option<String>,
     revision: u64,
     host_window: window::Id,
-    host_size: Size,
     board_window: Option<window::Id>,
-    board_size: Size,
     board_fullscreen: bool,
 }
 
@@ -27,9 +25,8 @@ enum Message {
     KeyNext(window::Id),
     ToggleBoard,
     Fullscreen(window::Id),
-    Resized(window::Id, Size),
     CloseRequested(window::Id),
-    Opened(window::Id),
+    Opened,
 }
 
 fn update(app: &mut App, message: Message) -> Task<Message> {
@@ -43,9 +40,8 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
                 app.board_fullscreen = false;
                 return window::close(id);
             }
-            app.board_size = Size::new(1280.0, 720.0);
             let (id, task) = window::open(window::Settings {
-                size: app.board_size,
+                size: Size::new(1280.0, 720.0),
                 // On wide desktops start away from the host, without forcing a
                 // physical second-monitor assignment (Wayland may ignore positioning).
                 position: window::Position::SpecificWith(|size, monitor| {
@@ -56,7 +52,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
                 ..window::Settings::default()
             });
             app.board_window = Some(id);
-            return task.map(Message::Opened);
+            return task.map(|_| Message::Opened);
         }
         Message::Fullscreen(id) if Some(id) == app.board_window => {
             app.board_fullscreen = !app.board_fullscreen;
@@ -70,15 +66,6 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             );
         }
         Message::Fullscreen(_) => return Task::none(),
-        Message::Resized(id, size) => {
-            if id == app.host_window {
-                app.host_size = size;
-            }
-            if Some(id) == app.board_window {
-                app.board_size = size;
-            }
-            return Task::none();
-        }
         Message::CloseRequested(id) if id == app.host_window => return iced::exit(),
         Message::CloseRequested(id) if Some(id) == app.board_window => {
             app.board_window = None;
@@ -86,13 +73,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             return window::close(id);
         }
         Message::CloseRequested(_) => return Task::none(),
-        Message::Opened(id) => {
-            // The id is registered before issuing the open task; stale events are ignored.
-            if Some(id) == app.board_window {
-                return window::get_size(id).map(move |size| Message::Resized(id, size));
-            }
-            return Task::none();
-        }
+        Message::Opened => return Task::none(),
     };
     match app.host.apply(command) {
         Ok(()) => {
@@ -106,7 +87,6 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
 
 fn subscription(_: &App) -> Subscription<Message> {
     Subscription::batch([
-        window::resize_events().map(|(id, size)| Message::Resized(id, size)),
         window::close_requests().map(Message::CloseRequested),
         iced::event::listen_with(|event, _, id| {
             if let Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) = event
@@ -134,9 +114,9 @@ fn title(app: &App, id: window::Id) -> String {
 
 fn view(app: &App, id: window::Id) -> Element<'_, Message> {
     if Some(id) == app.board_window {
-        board::view(&app.host, app.board_size)
+        responsive(move |size| board::view(&app.host, size)).into()
     } else {
-        view_host(app)
+        responsive(move |size| view_host(app, size)).into()
     }
 }
 
@@ -151,7 +131,9 @@ fn host_panel(color: Color) -> impl Fn(&Theme) -> container::Style {
 fn host_button(color: Color) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |_, status| button::Style {
         background: Some(
-            if status == button::Status::Hovered {
+            if status == button::Status::Pressed {
+                Color::from_rgb(color.r * 0.8, color.g * 0.8, color.b * 0.8)
+            } else if status == button::Status::Hovered {
                 Color::from_rgb(
                     (color.r + 0.12).min(1.0),
                     (color.g + 0.12).min(1.0),
@@ -171,7 +153,7 @@ fn host_button(color: Color) -> impl Fn(&Theme, button::Status) -> button::Style
     }
 }
 
-fn view_host(app: &App) -> Element<'_, Message> {
+fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     let host = &app.host;
     let action = |command| Message::Action(app.revision, command);
     let status = match host.screen() {
@@ -190,26 +172,62 @@ fn view_host(app: &App) -> Element<'_, Message> {
     };
     let mut scores = Column::new().spacing(6).push(text("Players").size(20));
     for (index, name) in host.players().iter().enumerate() {
-        scores = scores.push(
-            container(text(format!("{name}: {}", host.score(index).unwrap_or_default())).size(20))
-                .padding(6)
-                .width(Length::Fill)
-                .style(host_panel(gray)),
-        );
-        if host.screen() == Screen::Question {
+        let label = format!("{name}: {}", host.score(index).unwrap_or_default());
+        if host.players().len() > 4 && host.screen() == Screen::Question {
             scores = scores.push(
                 row![
-                    button(text(format!("Correct P{}", index + 1)).size(16))
-                        .padding(8)
-                        .style(host_button(Color::from_rgb8(26, 104, 50)))
-                        .on_press(action(Command::Judge(index, Verdict::Correct))),
-                    button(text(format!("Incorrect P{}", index + 1)).size(16))
-                        .padding(8)
-                        .style(host_button(Color::from_rgb8(132, 29, 30)))
-                        .on_press(action(Command::Judge(index, Verdict::Incorrect))),
+                    container(text(label).size(18))
+                        .padding(6)
+                        .width(Length::Fill)
+                        .height(44)
+                        .center_y(44)
+                        .style(host_panel(gray)),
+                    button(
+                        container(text("−").size(23))
+                            .center_x(Length::Fill)
+                            .center_y(Length::Fill)
+                    )
+                    .width(44)
+                    .height(44)
+                    .style(host_button(Color::from_rgb8(132, 29, 30)))
+                    .on_press(action(Command::Judge(index, Verdict::Incorrect))),
+                    button(
+                        container(text("+").size(23))
+                            .center_x(Length::Fill)
+                            .center_y(Length::Fill)
+                    )
+                    .width(44)
+                    .height(44)
+                    .style(host_button(Color::from_rgb8(26, 104, 50)))
+                    .on_press(action(Command::Judge(index, Verdict::Correct))),
                 ]
-                .spacing(6),
+                .spacing(5)
+                .align_y(iced::Alignment::Center),
             );
+        } else {
+            scores = scores.push(
+                container(text(label).size(20))
+                    .padding(6)
+                    .width(Length::Fill)
+                    .style(host_panel(gray)),
+            );
+            if host.screen() == Screen::Question {
+                scores = scores.push(
+                    row![
+                        button(text(format!("Correct P{}", index + 1)).size(16))
+                            .padding(8)
+                            .height(44)
+                            .style(host_button(Color::from_rgb8(26, 104, 50)))
+                            .on_press(action(Command::Judge(index, Verdict::Correct))),
+                        button(text(format!("Incorrect P{}", index + 1)).size(16))
+                            .padding(8)
+                            .height(44)
+                            .style(host_button(Color::from_rgb8(132, 29, 30)))
+                            .on_press(action(Command::Judge(index, Verdict::Incorrect))),
+                    ]
+                    .spacing(6),
+                );
+            }
         }
     }
 
@@ -224,7 +242,7 @@ fn view_host(app: &App) -> Element<'_, Message> {
                 .max()
                 .unwrap_or(1)
                 .max(1);
-            let height = ((app.host_size.height - 300.0) / host.round().themes.len().max(1) as f32)
+            let height = ((size.height - 300.0) / host.round().themes.len().max(1) as f32)
                 .clamp(48.0, 132.0);
             let mut rows = Column::new().spacing(4);
             for theme in &host.round().themes {
@@ -314,7 +332,16 @@ fn view_host(app: &App) -> Element<'_, Message> {
         .on_press(Message::ToggleBoard),
         text("SIGame / Native host").size(20),
         horizontal_space(),
-        text(&host.name).size(22),
+        text(if size.width < 1000.0 && host.name.chars().count() > 22 {
+            host.name
+                .chars()
+                .take(21)
+                .chain(std::iter::once('…'))
+                .collect::<String>()
+        } else {
+            host.name.clone()
+        })
+        .size(20),
         button(text("EXIT").size(18))
             .padding(10)
             .style(host_button(Color::from_rgb8(132, 29, 30)))
@@ -406,12 +433,10 @@ fn run() -> Result<(), String> {
                     error: None,
                     revision: 0,
                     host_window,
-                    host_size,
                     board_window: None,
-                    board_size: Size::new(1280.0, 720.0),
                     board_fullscreen: false,
                 },
-                task.map(Message::Opened),
+                task.map(|_| Message::Opened),
             )
         })
         .map_err(|error| error.to_string())
@@ -447,9 +472,7 @@ mod tests {
             error: None,
             revision: 0,
             host_window: window::Id::unique(),
-            host_size: Size::new(1000.0, 720.0),
             board_window: Some(window::Id::unique()),
-            board_size: Size::new(1280.0, 720.0),
             board_fullscreen: false,
         };
         let _ = update(&mut app, Message::Action(0, Command::Next));
