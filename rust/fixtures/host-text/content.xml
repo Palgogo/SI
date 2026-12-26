@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package name="Host demo / Тест" version="5" id="a6f00000-0000-4000-8000-000000000002" language="en-US" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+  <rounds>
+    <round name="Round 1"><themes>
+      <theme name="Math"><questions>
+        <question price="100"><params><param name="question" type="content"><item>What is 2 plus 2?</item></param></params><right><answer>4</answer></right></question>
+        <question price="200"><params><param name="question" type="content"><item>What is 7 times 8?</item></param></params><right><answer>56</answer></right></question>
+      </questions></theme>
+      <theme name="Science"><questions>
+        <question price="100"><params><param name="question" type="content"><item>Which planet is closest to the Sun?</item></param></params><right><answer>Mercury</answer></right></question>
+      </questions></theme>
+    </themes></round>
+    <round name="Round 2"><themes><theme name="Languages"><questions>
+      <question price="300"><params><param name="question" type="content"><item>Как по-польски «спасибо»?</item></param></params><right><answer>Dziękuję</answer></right></question>
+    </questions></theme></themes></round>
+  </rounds>
+</package>

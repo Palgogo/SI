@@ -114,3 +114,40 @@ scripts, multiple buzz attempts, and exact cultural sorting of multiple theme
 names are later slices. Unsupported games fail rather than emit a fake successful
 trace. The engine is not the final GUI: those reference-engine steps are internal,
 and the presenter can group transitions into responsive user actions afterwards.
+
+## Stage 3: native Linux host (text-only)
+
+`si-host` is a real native Iced 0.13.1 desktop window using the tiny-skia
+software renderer, not WebKit or a browser. It opens a SIQ file directly.
+The host groups internal engine transitions into one visible action:
+choose a price (or NEXT for a random available cell), judge or reveal,
+then NEXT for the next unplayed question, including across rounds. TABLE
+returns to manual selection. Player 1 and Player 2 are the two fixed
+local score slots in this first experiment. Repeated verdicts and stale
+mouse actions are rejected.
+
+```sh
+cargo build --locked --workspace --release
+python3 fixtures/build-minimal.py /tmp/minimal-text.siq
+./target/release/si-host /tmp/minimal-text.siq
+```
+
+The presenter tests verify valid/invalid choices, hidden answers, random
+non-repetition, scoring, round transitions and completion. CI also opens
+the release executable in Xvfb on a separate original two-round SIQ, clicks
+actual rendered native controls, checks the visible text/pixel screenshots
+using OCR, resizes the window, and checks the keyboard shortcut (release N).
+The `native-host-visual` artifact contains the actual SIQ, PNGs, OCR evidence
+and process log, even on failure. These are semantic visual assertions, not
+pixel-identical golden screenshot tests; actual projector/Wayland/HiDPI and
+separate player board window remain later stages.
+
+To run just the native visual scenario on Linux with the CI dependencies:
+
+```sh
+xvfb-run -a -s '-screen 0 1280x900x24' python3 tools/native-host-smoke.py \
+  ./target/release/si-host /tmp/native-host-visual
+```
+
+No media playback, final rounds, real buzzer/timers or production packaging
+are claimed by this slice.
