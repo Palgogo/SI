@@ -120,32 +120,43 @@ with (output / "host.log").open("w") as log:
                 time.sleep(0.2)
             raise AssertionError(f"unexpected player board windows: {ids}")
 
+        def crop_ocr(path, geometry, numeric=False):
+            # Trim dark background before OCR: Geologica's stylized zero/three
+            # otherwise get confused with letters in a large empty region.
+            mask = subprocess.check_output(
+                ["convert", str(path), "-crop", geometry, "+repage", "-colorspace", "Gray",
+                 "-threshold", "55%", "-trim", "+repage", "-negate", "-bordercolor", "white",
+                 "-border", "15", "-resize", "180%", "png:-"], timeout=15)
+            args = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7"]
+            if numeric:
+                args += ["-c", "tessedit_char_whitelist=-0123456789"]
+            return subprocess.run(args, input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                  check=True, timeout=15).stdout.decode().strip()
+
         def score_cards(name, expected):
             path = output / f"{name}.png"
             width, height = map(int, cmd("identify", "-format", "%w %h", str(path)).split())
-            import tempfile
+            card_h = int(height*.122)
+            name_h = int(card_h*.53)
             for player, score in enumerate(expected):
-                with tempfile.TemporaryDirectory() as temp:
-                    # A separate one-line numeric OCR avoids reading a stylized zero as O.
-                    card_h = int(height*.122)
-                    name_h = int(card_h*.53)
-                    for part, offset, part_height, expectation in (
-                        ("name", 0, name_h, f"player {player+1}"),
-                        ("score", name_h, card_h-name_h, str(score)),
-                    ):
-                        crop = Path(temp) / f"{part}.png"
-                        cmd("convert", str(path), "-crop", f"{width//2}x{part_height}+{player*(width//2)}+{offset}", "+repage", str(crop))
-                        mask = subprocess.check_output(["convert", str(crop), "-colorspace", "Gray", "-threshold", "55%", "-negate", "png:-"], timeout=15)
-                        args = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7"]
-                        if part == "score":
-                            args += ["-c", "tessedit_char_whitelist=-0123456789"]
-                        actual = subprocess.run(args, input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=15).stdout.decode().strip()
-                        assert normalized(expectation) == normalized(actual), (name, player, part, actual)
+                for part, offset, part_height, expectation in (
+                    ("name", 0, name_h, f"player {player+1}"),
+                    ("score", name_h, card_h-name_h, str(score)),
+                ):
+                    actual = crop_ocr(path, f"{width//2}x{part_height}+{player*(width//2)}+{offset}", part=="score")
+                    assert normalized(expectation).replace(" ","") == normalized(actual).replace(" ",""), (name, player, part, actual)
             print(f"{name}: score cards {expected} verified", flush=True)
 
         def board_frame(name, required, scores, forbidden=(), alternatives=()):
-            frame(name, required, forbidden=tuple(forbidden)+("next", "correct p1", "incorrect p1", "open board"), alternatives=alternatives, target=board_window)
+            numbers = [s for s in required if s.isdecimal() and "answer" in required]
+            frame(name, [s for s in required if s not in numbers],
+                  forbidden=tuple(forbidden)+("next", "correct p1", "incorrect p1", "open board"), alternatives=alternatives, target=board_window)
             score_cards(name, scores)
+            if numbers:
+                path = output/f"{name}.png"
+                w,h = map(int,cmd("identify","-format","%w %h",str(path)).split())
+                actual = crop_ocr(path, f"{int(w*.9)}x{int(h*.70)}+{int(w*.05)}+{int(h*.23)}", True)
+                assert actual == numbers[0], (name, numbers[0], actual)
 
         _, words = frame("01-table", ["choose question", "math", "science", "200", "next"], forbidden=["answer revealed"])
         click(words, "OPEN")

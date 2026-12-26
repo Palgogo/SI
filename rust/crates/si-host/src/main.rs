@@ -219,7 +219,7 @@ fn view_host(app: &App) -> Element<'_, Message> {
                 .max()
                 .unwrap_or(1)
                 .max(1);
-            let height = ((app.host_size.height - 230.0) / host.round().themes.len().max(1) as f32)
+            let height = ((app.host_size.height - 300.0) / host.round().themes.len().max(1) as f32)
                 .clamp(48.0, 132.0);
             let mut rows = Column::new().spacing(4);
             for theme in &host.round().themes {
@@ -343,8 +343,8 @@ fn view_host(app: &App) -> Element<'_, Message> {
     }
     if host.screen() != Screen::Finished {
         controls = controls.push(
-            button(text("NEXT").size(26))
-                .width(220)
+            button(container(text("NEXT").size(26)).center_x(Length::Fill))
+                .width(245)
                 .padding(14)
                 .style(host_button(blue))
                 .on_press(action(Command::Next)),

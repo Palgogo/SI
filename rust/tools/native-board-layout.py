@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Compare the actual Full HD Rust board to the checked-in C# reference layout."""
-from collections import Counter
 import csv
 import io
 import os
@@ -82,6 +81,39 @@ def color(path, x, y):
     return [round(float(c)*255) for c in raw.split(",")]
 
 
+
+def exact_cell_number(path, geometry):
+    # Sparse whole-board OCR reads Geologica's 300 as 500. Use pixel crops,
+    # trim background and run single-row numeric OCR, not accepted aliases.
+    mask = subprocess.check_output(
+        ["convert", str(path), "-crop", geometry, "+repage", "-colorspace", "Gray",
+         "-threshold", "55%", "-trim", "+repage", "-negate", "-bordercolor", "white",
+         "-border", "15", "-resize", "180%", "png:-"], timeout=15)
+    return subprocess.run(
+        ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7",
+         "-c", "tessedit_char_whitelist=-0123456789"],
+        input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=15,
+    ).stdout.decode().strip()
+
+
+def verify_grid(path):
+    w,h = map(int, cmd("identify", "-format", "%w %h", str(path)).split())
+    row_height = h*.835/5
+    cell_width = w*.12
+    inset = max(6, int(w/192))
+    evidence = []
+    for row in range(5):
+        for col in range(5):
+            x = int(w*.4 + col*cell_width + inset)
+            y = int(h*.165 + row*row_height + inset)
+            geometry = f"{int(cell_width-2*inset)}x{int(row_height-2*inset)}+{x}+{y}"
+            actual = exact_cell_number(path, geometry)
+            expected = str((col+1)*100)
+            assert actual == expected, (path.name,row,col,expected,actual)
+            evidence.append(f"row={row+1} col={col+1} value={actual}")
+    (path.with_suffix(".cells.txt")).write_text("\n".join(evidence)+"\n")
+
+
 players = ["Аня","Борис","Вера","Глеб","Даша","Егор","Женя","Зоя","Игорь","Катя"]
 theme_names = ["Космос","География","Наука","Видео","Музыка"]
 prices = [str(x) for x in range(100, 501, 100)]
@@ -91,19 +123,22 @@ with (output / "full-hd.log").open("w") as log:
         host = window("SIGame Native Host")
         cmd("xdotool", "windowmove", host, "0", "0")
         cmd("xdotool", "windowsize", host, "1366", "850")
-        host_words = capture(host, output/"rust-host-table.png", lambda r: any(w["text"]=="OPEN" for w in r), "eng+rus")
+        # Wait until resized host has actually laid out the fifth row.
+        host_words = capture(host, output/"rust-host-table.png",
+            lambda r: any(w["text"]=="OPEN" for w in r) and any(w["text"]=="Музыка" and int(w["left"])<300 and int(w["top"])>500 for w in r), "eng+rus")
         click(host, host_words, "OPEN")
         board = window("SIGame Player Board")
         cmd("xdotool", "windowmove", board, "1450", "0")
         cmd("xdotool", "windowsize", board, "1920", "1080")
         rust = output/"rust-board-table.png"
-        def all_prices(result):
-            counts = Counter(w["text"] for w in result)
-            return all(counts[price]==5 for price in prices)
-        result = capture(board, rust, all_prices)
+        def render_at(result, min_last_row_y):
+            return set(theme_names).issubset({w["text"] for w in result}) and any(
+                word["text"]=="Музыка" and int(word["top"])>min_last_row_y for word in result)
+        result = capture(board, rust, lambda r: render_at(r, 900))
+        verify_grid(rust)
         assert cmd("identify","-format","%wx%h",str(rust)) == "1920x1080"
         seen = {w["text"] for w in result}
-        assert set(theme_names).issubset(seen), seen
+        assert set(theme_names+players).issubset(seen), seen
         # The original contains the same 10 player names, themes and 25 prices.
         # Check all name cards separately to avoid OCR merging adjacent columns.
         for index, name in enumerate(players):
@@ -129,7 +164,9 @@ with (output / "full-hd.log").open("w") as log:
         capture(host, output/"rust-host-board-open.png", lambda r: any(w["text"]=="CLOSE" for w in r), "eng+rus")
         # Same actual board, reduced window: retain all 25 cell prices.
         cmd("xdotool", "windowsize", board, "1280", "720")
-        capture(board, output/"rust-board-720p.png", all_prices)
+        small = output/"rust-board-720p.png"
+        capture(board, small, lambda r: render_at(r, 600))
+        verify_grid(small)
         print("Full HD: 10 name cards, 5 themes, 25 prices, 30 palette regions; 720p: 25 prices", flush=True)
     finally:
         if process.poll() is None:
