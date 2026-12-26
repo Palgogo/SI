@@ -119,12 +119,7 @@ fn centered<'a>(label: impl Into<String>, size: f32) -> iced::widget::Text<'a> {
         .align_x(alignment::Horizontal::Center)
 }
 
-pub fn view(
-    host: &Host,
-    size: Size,
-    revision: u64,
-    clocks: TimerSnapshot,
-) -> Element<'_, Message> {
+pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> Element<'_, Message> {
     // Tiny-skia's incremental damage can leave pixels from a long question
     // when the next value is shorter. Changing the opaque full-size background
     // by one blue-channel unit invalidates the entire board on a game action.
@@ -245,8 +240,13 @@ pub fn view(
             format!("{theme}, {price}"),
             content(text, size, metrics.large, repaint_back),
         ),
-        AudienceContent::ImageQuestion { theme, price, .. } => (
-            format!("{theme}, {price}"),
+        AudienceContent::ImageQuestion { theme, price, .. }
+        | AudienceContent::ImageAnswer { theme, price, .. } => (
+            if host.screen() == si_host::Screen::Reveal {
+                format!("{theme}, {price} • Answer")
+            } else {
+                format!("{theme}, {price}")
+            },
             container(
                 image(host.current_image().expect("validated image").clone())
                     .width(Length::Fill)
@@ -266,7 +266,29 @@ pub fn view(
         ),
         AudienceContent::MediaQuestion { theme, price, kind } => (
             format!("{theme}, {price}"),
-            content(if kind == "audio" { "Audio question" } else { "Video question • separate playback window" }, size, metrics.large, repaint_back),
+            content(
+                if kind == "audio" {
+                    "Audio question"
+                } else {
+                    "Video question • separate playback window"
+                },
+                size,
+                metrics.large,
+                repaint_back,
+            ),
+        ),
+        AudienceContent::MediaAnswer { theme, price, kind } => (
+            format!("{theme}, {price} • Answer"),
+            content(
+                if kind == "audio" {
+                    "Audio answer"
+                } else {
+                    "Video answer • separate playback window"
+                },
+                size,
+                metrics.large,
+                repaint_back,
+            ),
         ),
         AudienceContent::Answer { theme, price, text } => (
             format!("{theme}, {price} • Answer"),
@@ -308,14 +330,11 @@ pub fn view(
             ))
             .center_x(Length::Fill)
             .center_y(Length::Fill),
-            container(
-                centered(&label, fit_label(&label, caption_size, side - 6.0))
-                    .color(accent),
-            )
-            .width(side)
-            .center_x(side)
-            .center_y(Length::Fill)
-            .style(panel(chip, chip, 0.0, 0.0)),
+            container(centered(&label, fit_label(&label, caption_size, side - 6.0)).color(accent),)
+                .width(side)
+                .center_x(side)
+                .center_y(Length::Fill)
+                .style(panel(chip, chip, 0.0, 0.0)),
         ]
         .height(metrics.banner)
         .width(Length::Fill)

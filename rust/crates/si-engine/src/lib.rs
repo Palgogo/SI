@@ -164,10 +164,7 @@ impl Engine {
             ),
             Stage::ShowQuestion => {
                 let q = self.current_question().ok_or("no selected question")?;
-                let content = q.parameters[0]
-                    .content
-                    .as_ref()
-                    .ok_or("no question content")?;
+                let content = q.content("question").ok_or("no question content")?;
                 (
                     Stage::AskAnswer,
                     vec![
@@ -183,14 +180,19 @@ impl Engine {
             ),
             Stage::AwaitAnswer => {
                 let q = self.current_question().ok_or("no selected question")?;
-                let answer = vec![
-                    json!({"type":"text","value":q.right[0],"isRef":false,"placement":"screen","duration":0,"waitForFinish":true}),
-                ];
+                let (answer_start, answer) = if let Some(content) = q.content("answer") {
+                    (json!({"e":"OnRightAnswer","ret":false}), json!(content))
+                } else {
+                    (
+                        json!({"e":"OnSimpleRightAnswerStart"}),
+                        json!([{"type":"text","value":q.right[0],"isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]),
+                    )
+                };
                 (
                     Stage::CloseQuestion,
                     vec![
                         json!({"e":"OnAnswerStart"}),
-                        json!({"e":"OnSimpleRightAnswerStart"}),
+                        answer_start,
                         json!({"e":"OnContentStart","content":answer}),
                         json!({"e":"OnQuestionContent","content":answer,"isLast":true}),
                     ],
@@ -241,22 +243,37 @@ fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String
     if q.price <= 0 || !matches!(q.type_name.as_str(), "" | "simple") {
         return Err("only positive-price simple questions are supported".into());
     }
-    let [parameter] = q.parameters.as_slice() else {
-        return Err("only a single question content parameter is supported".into());
-    };
-    let Some(content) = &parameter.content else {
-        return Err("question content is missing".into());
-    };
-    let [item] = content.as_slice() else {
-        return Err("only one text or embedded media item per question is supported".into());
-    };
-    if parameter.name != "question"
-        || !(item.placement == "screen" || (item.kind == "audio" && item.placement == "background"))
+    if q.right.is_empty() {
+        return Err("missing right answer".into());
+    }
+    let questions = q.parameters.iter().filter(|p| p.name == "question").count();
+    let answers = q.parameters.iter().filter(|p| p.name == "answer").count();
+    if questions != 1 || answers > 1 || q.parameters.len() != questions + answers {
+        return Err(
+            "only a question and optional unique answer content parameter are supported".into(),
+        );
+    }
+    for parameter in &q.parameters {
+        let Some([item]) = parameter.content.as_deref() else {
+            return Err(format!(
+                "only one text or embedded media item per {} is supported",
+                parameter.name
+            ));
+        };
+        if parameter.kind != "content" || parameter.is_ref {
+            return Err(format!("unsupported {} parameter", parameter.name));
+        }
+        validate_item(item, media)?;
+    }
+    Ok(())
+}
+
+fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(), String> {
+    if !(item.placement == "screen" || (item.kind == "audio" && item.placement == "background"))
         || item.duration != 0
         || !item.wait_for_finish
-        || q.right.is_empty()
     {
-        return Err("unsupported question placement, timing or missing answer".into());
+        return Err("unsupported content placement or timing".into());
     }
     match (item.kind.as_str(), item.is_ref) {
         ("text", false) => {}
