@@ -30,6 +30,21 @@ def cmd(*args):
     return subprocess.check_output(args, text=True, timeout=15, stderr=subprocess.PIPE)
 
 
+def park(window, x, y, width=None, height=None):
+    if width and height:
+        cmd("xdotool", "windowsize", window, str(width), str(height))
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        cmd("xdotool", "windowmove", window, str(x), str(y))
+        geometry = dict(line.split("=", 1) for line in cmd("xdotool", "getwindowgeometry", "--shell", window).splitlines() if "=" in line)
+        if abs(int(geometry["X"])-x) <= 2 and abs(int(geometry["Y"])-y) <= 2 and (
+                width is None or (int(geometry["WIDTH"]) == width and int(geometry["HEIGHT"]) == height)):
+            print("window geometry", window, geometry, flush=True)
+            return
+        time.sleep(0.25)
+    raise AssertionError(f"window did not move/resize: {geometry}")
+
+
 def words(path, langs="eng+rus"):
     mask = subprocess.check_output(
         ["convert", str(path), "-colorspace", "Gray", "-threshold", "55%", "-negate", "png:-"], timeout=15,
@@ -45,6 +60,8 @@ def capture(window, path, predicate, langs="eng+rus"):
     deadline = time.monotonic() + 25
     result = []
     while time.monotonic() < deadline:
+        cmd("xdotool", "windowraise", window)
+        cmd("xdotool", "windowfocus", window)
         cmd("import", "-window", window, str(path))
         result = words(path, langs)
         if predicate(result):
@@ -69,6 +86,7 @@ def window(name):
 def click(window, result, label, index=0):
     matches = [r for r in result if r["text"].casefold() == label.casefold()]
     r = matches[index]
+    cmd("xdotool", "windowraise", window)
     cmd("xdotool", "windowfocus", window)
     cmd("xdotool", "mousemove", "--window", window, str(int(r["left"])+int(r["width"])//2),
         str(int(r["top"])+int(r["height"])//2), "click", "1")
@@ -121,15 +139,13 @@ with (output / "full-hd.log").open("w") as log:
     process = subprocess.Popen([str(binary), str(pack), *players], env=dict(os.environ, WINIT_UNIX_BACKEND="x11"), stdout=log, stderr=subprocess.STDOUT)
     try:
         host = window("SIGame Native Host")
-        cmd("xdotool", "windowmove", host, "0", "0")
-        cmd("xdotool", "windowsize", host, "1366", "850")
+        park(host, 0, 0, 1366, 850)
         # Wait until resized host has actually laid out the fifth row.
         host_words = capture(host, output/"rust-host-table.png",
-            lambda r: any(w["text"]=="OPEN" for w in r) and any(w["text"]=="Музыка" and int(w["left"])<300 and int(w["top"])>500 for w in r), "eng+rus")
+            lambda r: any(w["text"]=="OPEN" for w in r) and any(w["text"]=="EXIT" and int(w["left"])>1200 for w in r) and any(w["text"]=="Музыка" and int(w["left"])<300 and int(w["top"])>500 for w in r), "eng+rus")
         click(host, host_words, "OPEN")
         board = window("SIGame Player Board")
-        cmd("xdotool", "windowmove", board, "1450", "0")
-        cmd("xdotool", "windowsize", board, "1920", "1080")
+        park(board, 1450, 0, 1920, 1080)
         rust = output/"rust-board-table.png"
         def render_at(result, min_last_row_y):
             return set(theme_names).issubset({w["text"] for w in result}) and any(
@@ -161,9 +177,10 @@ with (output / "full-hd.log").open("w") as log:
                 assert delta <= 16,(x,y,expected,actual)
         (output/"palette-comparison.txt").write_text("\n".join(evidence)+"\n")
         # Also capture the reference-sized host after the actual board opens.
-        capture(host, output/"rust-host-board-open.png", lambda r: any(w["text"]=="CLOSE" for w in r), "eng+rus")
+        park(host, 0, 0, 1366, 850)
+        capture(host, output/"rust-host-board-open.png", lambda r: any(w["text"]=="CLOSE" for w in r) and any(w["text"]=="EXIT" and int(w["left"])>1200 for w in r), "eng+rus")
         # Same actual board, reduced window: retain all 25 cell prices.
-        cmd("xdotool", "windowsize", board, "1280", "720")
+        park(board, 1450, 0, 1280, 720)
         small = output/"rust-board-720p.png"
         capture(board, small, lambda r: render_at(r, 600))
         verify_grid(small)

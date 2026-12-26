@@ -31,6 +31,22 @@ def cmd(*args):
     return subprocess.check_output(args, text=True, timeout=15, stderr=subprocess.PIPE)
 
 
+
+def park(window, x, y, width=None, height=None):
+    if width and height:
+        cmd("xdotool", "windowsize", window, str(width), str(height))
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        cmd("xdotool", "windowmove", window, str(x), str(y))
+        geometry = dict(line.split("=", 1) for line in cmd("xdotool", "getwindowgeometry", "--shell", window).splitlines() if "=" in line)
+        if abs(int(geometry["X"])-x) <= 2 and abs(int(geometry["Y"])-y) <= 2 and (
+                width is None or (int(geometry["WIDTH"]) == width and int(geometry["HEIGHT"]) == height)):
+            print("window geometry", window, geometry, flush=True)
+            return
+        time.sleep(0.25)
+    raise AssertionError(f"window did not move/resize: {geometry}")
+
+
 def normalized(value):
     value = unicodedata.normalize("NFKD", value.casefold()).replace("−", "-")
     value = re.sub(r"-\s*(?=\d)", " minus ", value)
@@ -71,8 +87,7 @@ with (output / "host.log").open("w") as log:
         if window is None:
             raise RuntimeError("Native host window not found")
         cmd("xdotool", "windowfocus", window)
-        cmd("xdotool", "windowmove", window, "0", "0")
-        cmd("xdotool", "windowsize", window, "1000", "720")
+        park(window, 0, 0, 1000, 720)
 
         def frame(name, required, *, forbidden=(), alternatives=(), target=window):
             path = output / f"{name}.png"
@@ -81,6 +96,8 @@ with (output / "host.log").open("w") as log:
             while time.monotonic() < deadline:
                 if process.poll() is not None:
                     raise RuntimeError(f"host exited during {name}")
+                cmd("xdotool", "windowraise", target)
+                cmd("xdotool", "windowfocus", target)
                 cmd("import", "-window", target, str(path))
                 rendered, words = ocr(path)
                 if (all(normalized(s) in rendered for s in required)
@@ -100,6 +117,7 @@ with (output / "host.log").open("w") as log:
             rect = matches[occurrence]
             x = int(rect["left"]) + int(rect["width"]) // 2
             y = int(rect["top"]) + int(rect["height"]) // 2
+            cmd("xdotool", "windowraise", window)
             cmd("xdotool", "windowfocus", window)
             cmd("xdotool", "mousemove", "--window", window, str(x), str(y), "click", "1")
             # Move the cursor off the control so hover doesn't affect screenshots.
@@ -113,7 +131,7 @@ with (output / "host.log").open("w") as log:
                 except subprocess.CalledProcessError:
                     ids = []
                 if present and len(ids) == 1:
-                    cmd("xdotool", "windowmove", ids[0], "1080", "0")
+                    park(ids[0], 1080, 0, 1280, 720)
                     return ids[0]
                 if not present and not ids:
                     return None
@@ -126,12 +144,18 @@ with (output / "host.log").open("w") as log:
             mask = subprocess.check_output(
                 ["convert", str(path), "-crop", geometry, "+repage", "-colorspace", "Gray",
                  "-threshold", "55%", "-trim", "+repage", "-negate", "-bordercolor", "white",
-                 "-border", "15", "-resize", "180%", "png:-"], timeout=15)
+                 "-border", "15", "-resize", "300%" if numeric else "180%", "png:-"], timeout=15)
             args = ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7"]
             if numeric:
                 args += ["-c", "tessedit_char_whitelist=-0123456789"]
-            return subprocess.run(args, input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                  check=True, timeout=15).stdout.decode().strip()
+            def read(ocr_args):
+                return subprocess.run(ocr_args, input=mask, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                      check=True, timeout=15).stdout.decode().strip()
+            result = read(args)
+            if numeric and not result:
+                args[args.index("--psm")+1] = "6"
+                result = read(args)
+            return result
 
         def score_cards(name, expected):
             path = output / f"{name}.png"
@@ -161,7 +185,7 @@ with (output / "host.log").open("w") as log:
         _, words = frame("01-table", ["choose question", "math", "science", "200", "next"], forbidden=["answer revealed"])
         click(words, "OPEN")
         board_window = find_board()
-        cmd("xdotool", "windowsize", board_window, "1280", "720")
+        park(board_window, 1080, 0, 1280, 720)
         board_frame("board-01-table", ["math", "science", "200", "100"], [0,0])
         _, words = frame("01b-host-open", ["choose question", "close board", "200"])
         click(words, "200")
@@ -214,9 +238,9 @@ with (output / "host.log").open("w") as log:
         _, words = frame("09-next-round", ["round 2", "value 300", "next"], forbidden=["answer revealed"])
         board_frame("board-09-next-round", ["languages 300"], [200,-100], forbidden=["answer"])
         # Verify the same actual native view after a real window resize.
-        cmd("xdotool", "windowsize", window, "820", "640")
+        park(window, 0, 0, 820, 640)
         _, words = frame("10-resized-question", ["round 2", "value 300", "next"], forbidden=["answer revealed"])
-        cmd("xdotool", "windowsize", board_window, "1024", "576")
+        park(board_window, 1080, 0, 1024, 576)
         board_frame("board-10-resized", ["languages 300"], [200,-100], forbidden=["answer"])
         # Key-up shortcut is deliberately tested apart from the mouse path.
         cmd("xdotool", "windowfocus", window)
