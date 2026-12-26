@@ -152,6 +152,31 @@ def verify_grid(path):
     (path.with_suffix(".cells.txt")).write_text("\n".join(evidence)+"\n")
 
 
+def verify_names(path, width, height, names):
+    # Compare ten name glyphs to the original board, not only OCR
+    # (the latter confuses some short Cyrillic labels at small sizes).
+    rows = 2 if width < 1100 else 1
+    cols = (len(names)+rows-1)//rows
+    cards_h = height*(.224 if rows==2 else .122)
+    ref = output/"original-board-table.png"
+    templates = [glyph_mask(ref,f"192x70+{i*192}+0") for i in range(len(names))]
+    name_evidence = []
+    for i,name in enumerate(names):
+        c,r = i%cols,i//cols
+        cell_width = width/cols
+        cell_h = cards_h/rows
+        geometry = f"{int(cell_width)}x{int(cell_h*.53)}+{int(c*cell_width)}+{int(r*cell_h)}"
+        actual,aspect = glyph_mask(path,geometry)
+        distances = [sum(abs(a-b) for a,b in zip(actual,mask))/(255*len(actual))
+                     for mask,_ in templates]
+        closest = min(range(len(names)), key=distances.__getitem__)
+        aspect_delta=abs(aspect/templates[i][1]-1)
+        assert closest==i and distances[i]<=.20 and aspect_delta<=.22, (
+            path.name,name,names[closest],distances,aspect_delta)
+        name_evidence.append(f"{name}: glyph_distance={distances[i]:.3f}, aspect_delta={aspect_delta:.3f}")
+    path.with_suffix(".names.txt").write_text("\n".join(name_evidence)+"\n", encoding="utf-8")
+
+
 def verify_at_resolution(board, path, width, height, names):
     park(board, 1450, 0, width, height)
     deadline = time.monotonic() + 35
@@ -161,28 +186,7 @@ def verify_at_resolution(board, path, width, height, names):
         try:
             assert cmd("identify","-format","%wx%h",str(path)) == f"{width}x{height}"
             verify_grid(path)
-            # Compare ten name glyphs to the original board, not only OCR
-            # (the latter confuses some short Cyrillic labels at small sizes).
-            rows = 2 if width < 1100 else 1
-            cols = (len(names)+rows-1)//rows
-            cards_h = height*(.224 if rows==2 else .122)
-            ref = output/"original-board-table.png"
-            templates = [glyph_mask(ref,f"192x70+{i*192}+0") for i in range(len(names))]
-            name_evidence = []
-            for i,name in enumerate(names):
-                c,r = i%cols,i//cols
-                cell_width = width/cols
-                cell_h = cards_h/rows
-                geometry = f"{int(cell_width)}x{int(cell_h*.53)}+{int(c*cell_width)}+{int(r*cell_h)}"
-                actual,aspect = glyph_mask(path,geometry)
-                distances = [sum(abs(a-b) for a,b in zip(actual,mask))/(255*len(actual))
-                             for mask,_ in templates]
-                closest = min(range(len(names)), key=distances.__getitem__)
-                aspect_delta=abs(aspect/templates[i][1]-1)
-                assert closest==i and distances[i]<=.20 and aspect_delta<=.22, (
-                    path.name,name,names[closest],distances,aspect_delta)
-                name_evidence.append(f"{name}: glyph_distance={distances[i]:.3f}, aspect_delta={aspect_delta:.3f}")
-            path.with_suffix(".names.txt").write_text("\n".join(name_evidence)+"\n", encoding="utf-8")
+            verify_names(path, width, height, names)
             return
         except AssertionError as error:
             failure = error
@@ -212,13 +216,17 @@ with (output / "full-hd.log").open("w") as log:
         verify_grid(rust)
         assert cmd("identify","-format","%wx%h",str(rust)) == "1920x1080"
         seen = {w["text"] for w in result}
-        assert set(theme_names+players).issubset(seen), seen
+        assert set(theme_names).issubset(seen), seen
+        # A mixed-language whole-screen OCR pass can transcribe a perfectly
+        # visible Cyrillic name as Latin (e.g. Женя). Verify all ten actual
+        # name glyphs against the independent C# templates at Full HD too.
+        verify_names(rust, 1920, 1080, players)
         # The original contains the same 10 player names, themes and 25 prices.
         # Check all name cards separately to avoid OCR merging adjacent columns.
         for index, name in enumerate(players):
             crop = output/"card-sample.png"
             cmd("convert", str(rust), "-crop", f"192x132+{index*192}+0", "+repage", str(crop))
-            card = " ".join(w["text"] for w in words(crop,"rus+eng"))
+            card = " ".join(w["text"] for w in words(crop,"rus"))
             assert name.casefold() in card.casefold(), (name, card)
         crop.unlink()
         (output/"full-hd-ocr.txt").write_text(" ".join(w["text"] for w in result)+"\n", encoding="utf-8")
