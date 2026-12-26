@@ -145,17 +145,28 @@ def host_frame(name,*args,**kwargs):return frame(host,name+"-host",*args,**kwarg
 def board_frame(name,*args,**kwargs):return frame(board,name+"-board",*args,**kwargs)
 
 def click(rows,label):
-    wanted=label.split()
+    # Tesseract may split a real button label into separate words ("ALL",
+    # "IN", "P1") or fuse it ("ALLINP1"). Accept the exact normalized
+    # contiguous label on the same OCR line, never a partial label or
+    # a different player's control.
+    target=norm(label)
     for i,r in enumerate(rows):
-        if norm(r["text"])!=norm(wanted[0]):continue
-        if not all(i+j<len(rows) and norm(rows[i+j]["text"])==norm(v)
-                   and rows[i+j]["line_num"]==r["line_num"] and rows[i+j]["block_num"]==r["block_num"]
-                   for j,v in enumerate(wanted)):continue
-        x=int(r["left"])+int(r["width"])//2; y=int(r["top"])+int(r["height"])//2
-        cmd("xdotool","windowfocus",host)
-        cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
-        if label!="EXIT":cmd("xdotool","mousemove","--window",host,"3","3")
-        return
+        matched=[]
+        actual=""
+        for token in rows[i:]:
+            if token["line_num"]!=r["line_num"] or token["block_num"]!=r["block_num"]:
+                break
+            matched.append(token)
+            actual+=norm(token["text"])
+            if not target.startswith(actual):
+                break
+            if actual==target:
+                x=(int(matched[0]["left"])+int(matched[-1]["left"])+int(matched[-1]["width"]))//2
+                y=int(r["top"])+int(r["height"])//2
+                cmd("xdotool","windowfocus",host)
+                cmd("xdotool","mousemove","--window",host,str(x),str(y),"click","1")
+                if label!="EXIT":cmd("xdotool","mousemove","--window",host,"3","3")
+                return
     raise AssertionError(f"control {label!r} absent: {[r['text'] for r in rows]}")
 
 def next_key():
