@@ -311,15 +311,66 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             }
             (String::new(), rows.into())
         }
+        AudienceContent::SpecialSetup { title, text } => (
+            title.to_owned(),
+            stage_frame(
+                centered(text, metrics.large).into(),
+                stage_size,
+                repaint_back,
+                false,
+            ),
+        ),
+        AudienceContent::FinalThemes { round, remaining } => {
+            let mut rows = Column::new()
+                .spacing(metrics.gap)
+                .height(Length::Fill)
+                .padding(metrics.gap);
+            for (index, theme) in round.themes.iter().enumerate() {
+                let active = remaining.iter().any(|id| id.theme == index);
+                let label = if active { theme.name.as_str() } else { "" };
+                rows = rows.push(
+                    container(centered(
+                        label,
+                        wrapped_font(
+                            label,
+                            size.width * 0.94,
+                            stage_size.height / round.themes.len().max(1) as f32 - 12.0,
+                            metrics.large,
+                        )
+                        .0,
+                    ))
+                    .center_x(Length::Fill)
+                    .center_y(Length::FillPortion(1))
+                    .padding(metrics.gap + 3.0)
+                    .style(panel(
+                        if active { VALUE } else { BACK },
+                        if active { OUTLINE } else { BACK },
+                        4.0,
+                        1.5,
+                    )),
+                );
+            }
+            ("Final themes".into(), rows.into())
+        }
+        AudienceContent::FinalWagers { theme } => (
+            format!("Final • {theme}"),
+            content(
+                "Place your wagers",
+                stage_size,
+                metrics.large,
+                repaint_back,
+                false,
+            ),
+        ),
         AudienceContent::Question { theme, price, text } => (
-            format!("{theme}, {price}"),
+            public_stage_heading(host, theme, price, false),
             content(text, stage_size, metrics.large, repaint_back, false),
         ),
         AudienceContent::ImageQuestion { theme, price, .. }
         | AudienceContent::ImageAnswer { theme, price, .. } => {
             let revealed = host.screen() == Screen::Reveal;
             (
-                stage_heading(theme, price, revealed),
+                public_stage_heading(host, theme, price, revealed),
                 stage_frame(picture(host), stage_size, repaint_back, revealed),
             )
         }
@@ -339,7 +390,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 column![picture, caption]
             };
             (
-                stage_heading(theme, price, revealed),
+                public_stage_heading(host, theme, price, revealed),
                 stage_frame(
                     body.height(Length::Fill).width(Length::Fill).into(),
                     stage_size,
@@ -371,7 +422,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 column![status, caption]
             };
             (
-                stage_heading(theme, price, revealed),
+                public_stage_heading(host, theme, price, revealed),
                 stage_frame(
                     body.height(Length::Fill).width(Length::Fill).into(),
                     stage_size,
@@ -381,7 +432,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             )
         }
         AudienceContent::MediaQuestion { theme, price, kind } => (
-            stage_heading(theme, price, false),
+            public_stage_heading(host, theme, price, false),
             content(
                 if kind == "audio" {
                     "Audio question"
@@ -395,7 +446,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
         AudienceContent::MediaAnswer { theme, price, kind } => (
-            stage_heading(theme, price, true),
+            public_stage_heading(host, theme, price, true),
             content(
                 if kind == "audio" {
                     "Audio answer"
@@ -409,7 +460,7 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
         AudienceContent::Answer { theme, price, text } => (
-            stage_heading(theme, price, true),
+            public_stage_heading(host, theme, price, true),
             content(text, stage_size, metrics.large, repaint_back, true),
         ),
         AudienceContent::Finished => (
@@ -423,6 +474,17 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             ),
         ),
     };
+    let heading =
+        if host.is_final_round() && matches!(host.screen(), Screen::Question | Screen::Reveal) {
+            let theme = &host.round().themes[host.current_id().expect("final selected").theme].name;
+            if host.screen() == Screen::Reveal {
+                format!("Right answer • {theme}")
+            } else {
+                format!("Final • {theme}")
+            }
+        } else {
+            heading
+        };
     let caption_size = (banner_height * 0.61).max(12.0);
     // Keep the content/title centered. The answer countdown is a read-only
     // chip in the existing banner and never consumes space from the question.
@@ -489,6 +551,27 @@ fn repaint_background(revision: u64) -> Color {
         BACK
     } else {
         Color::from_rgb8(10, 14, 49)
+    }
+}
+
+fn public_stage_heading(host: &Host, theme: &str, price: i32, revealed: bool) -> String {
+    if host.is_final_round() {
+        if revealed {
+            format!("Final • {theme} • Right answer")
+        } else {
+            format!("Final • {theme}")
+        }
+    } else if host
+        .special_session()
+        .is_some_and(|session| session.hidden_stakes())
+    {
+        if revealed {
+            format!("{theme} • Right answer")
+        } else {
+            format!("{theme} • Hidden stakes")
+        }
+    } else {
+        stage_heading(theme, price, revealed)
     }
 }
 

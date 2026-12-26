@@ -1,7 +1,13 @@
 //! Presenter for a Classic text and embedded-image native host.
 //! Every command ends at one visible state, not an intermediate engine callback.
 pub mod buzzer;
+mod final_round;
+pub use final_round::FinalPlayer;
+use final_round::FinalSession;
 mod images;
+pub mod special;
+use si_engine::special::Rule;
+use special::SpecialSession;
 
 use iced::widget::image::Handle;
 use rand::seq::IndexedRandom;
@@ -12,6 +18,9 @@ use std::collections::HashMap;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
     Table,
+    SpecialSetup,
+    FinalThemes,
+    FinalWagers,
     Question,
     Reveal,
     Finished,
@@ -21,8 +30,18 @@ pub enum Screen {
 pub enum Command {
     Next,
     Choose(QuestionId),
+    DeleteFinalTheme(usize),
+    FinalWager(usize, i64),
+    FinalJudge(usize, Verdict),
     Table,
     Judge(usize, Verdict),
+    SetChooser(usize),
+    SpecialAdjust(i32),
+    SpecialMaximum,
+    SpecialMinimum,
+    SpecialConfirm,
+    SpecialChoose(usize),
+    SpecialPass,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -47,6 +66,17 @@ pub enum AudienceContent<'a> {
     Table {
         round: &'a BoardRound,
         available: Vec<QuestionId>,
+    },
+    SpecialSetup {
+        title: &'static str,
+        text: String,
+    },
+    FinalThemes {
+        round: &'a BoardRound,
+        remaining: Vec<QuestionId>,
+    },
+    FinalWagers {
+        theme: &'a str,
     },
     Question {
         theme: &'a str,
@@ -105,6 +135,9 @@ pub struct Host {
     images: HashMap<String, Handle>,
     players: Vec<String>,
     round: usize,
+    chooser: usize,
+    special: Option<SpecialSession>,
+    final_session: Option<FinalSession>,
 }
 
 impl Host {
@@ -130,6 +163,9 @@ impl Host {
                 .any(|name| name.trim().is_empty() || name.chars().count() > 40)
         {
             return Err("provide 1–10 non-empty player names (up to 40 characters)".into());
+        }
+        if players.len() == 1 && package.rounds.iter().flat_map(|r| &r.themes).flat_map(|t| &t.questions).any(|q| matches!(Rule::from_question(q), Ok(Rule::Secret { selection, .. }) if selection != Some(si_engine::special::SelectionMode::Any))) {
+            return Err("secret questions excluding the chooser require at least two players".into());
         }
         let name = package.name.clone();
         let rounds = package
@@ -176,6 +212,9 @@ impl Host {
             scores: ScoreBoard::new(players.len()),
             players,
             round: 0,
+            chooser: 0,
+            special: None,
+            final_session: None,
         };
         host.settle()?;
         Ok(host)
@@ -190,11 +229,32 @@ impl Host {
                 round: self.round(),
                 available: self.available(),
             },
+            Screen::SpecialSetup => {
+                let special = self
+                    .special
+                    .as_ref()
+                    .expect("special setup requires a session");
+                AudienceContent::SpecialSetup {
+                    title: special.title(),
+                    text: special.setup_text(&self.players),
+                }
+            }
+            Screen::FinalThemes => AudienceContent::FinalThemes {
+                round: self.round(),
+                remaining: self.available(),
+            },
+            Screen::FinalWagers => AudienceContent::FinalWagers {
+                theme: &self.round().themes[self.current_id().expect("final selected").theme].name,
+            },
             Screen::Question | Screen::Reveal => {
                 let id = self
                     .current_id()
                     .expect("visible question has a selected cell");
-                let theme = self.rounds[id.round].themes[id.theme].name.as_str();
+                let theme = self
+                    .special
+                    .as_ref()
+                    .and_then(SpecialSession::active_theme)
+                    .unwrap_or(self.rounds[id.round].themes[id.theme].name.as_str());
                 let price = self.price().expect("visible question has a price");
                 let revealed = self.screen() == Screen::Reveal;
                 if let Some(items) = if revealed {
@@ -269,8 +329,25 @@ impl Host {
     }
 
     pub fn screen(&self) -> Screen {
+        if self
+            .special
+            .as_ref()
+            .is_some_and(|special| !special.started())
+        {
+            return Screen::SpecialSetup;
+        }
         match self.engine.stage() {
             Stage::AwaitChoice => Screen::Table,
+            Stage::AwaitThemeDelete => Screen::FinalThemes,
+            Stage::ShowQuestion
+                if self.is_final_round()
+                    && self
+                        .final_session
+                        .as_ref()
+                        .is_some_and(|session| !session.locked()) =>
+            {
+                Screen::FinalWagers
+            }
             Stage::ShowQuestion if self.engine.current_question_batch().is_some() => {
                 Screen::Question
             }
@@ -292,6 +369,20 @@ impl Host {
 
     pub fn can_return_to_table(&self) -> bool {
         self.screen() == Screen::Reveal && !self.engine.has_more_answer_batches()
+    }
+
+    pub fn is_final_round(&self) -> bool {
+        self.engine.is_final_round()
+    }
+    pub fn uses_buttons(&self) -> bool {
+        self.question_uses_buzzer()
+    }
+    /// Host-only information; not included in the audience projection.
+    pub fn final_player(&self, player: usize) -> Option<FinalPlayer> {
+        self.final_session.as_ref()?.player(player)
+    }
+    pub fn final_ready(&self) -> bool {
+        self.final_session.as_ref().is_some_and(FinalSession::ready)
     }
     pub fn current_id(&self) -> Option<QuestionId> {
         self.engine.current_id()
@@ -324,6 +415,9 @@ impl Host {
 
     /// Preserve the prior question preview for implicit text-answer workflows.
     fn current_items(&self) -> Option<&[siq::ContentItem]> {
+        if !matches!(self.screen(), Screen::Question | Screen::Reveal) {
+            return None;
+        }
         self.answer_items().or_else(|| self.question_items())
     }
 
@@ -375,7 +469,37 @@ impl Host {
     }
 
     pub fn price(&self) -> Option<i32> {
-        self.engine.current_question().map(|q| q.price)
+        if self.is_final_round() {
+            return self.engine.current_question().map(|_| 0);
+        }
+        self.special
+            .as_ref()
+            .map(SpecialSession::display_price)
+            .or_else(|| self.engine.current_question().map(|q| q.price))
+    }
+
+    pub fn chooser(&self) -> usize {
+        self.chooser
+    }
+
+    pub fn special_session(&self) -> Option<&SpecialSession> {
+        self.special.as_ref()
+    }
+
+    pub fn can_judge(&self, player: usize) -> bool {
+        self.engine.stage() == Stage::AwaitAnswer
+            && !self.is_final_round()
+            && player < self.players.len()
+            && self
+                .special
+                .as_ref()
+                .is_none_or(|special| special.can_judge(player))
+    }
+
+    pub fn question_uses_buzzer(&self) -> bool {
+        self.engine.stage() == Stage::AwaitAnswer
+            && !self.is_final_round()
+            && self.special.is_none()
     }
     /// The moderator's canonical grading answer. This is separate from the
     /// audience projection and from the explicit answer content/clip, which
@@ -404,21 +528,111 @@ impl Host {
         match (self.screen(), command) {
             (Screen::Table, Command::Choose(id)) => self.choose(id),
             (Screen::Table, Command::Next) => self.random_choice(),
+            (Screen::Table, Command::SetChooser(player)) if player < self.players.len() => {
+                self.chooser = player;
+                Ok(())
+            }
+            (Screen::SpecialSetup, Command::Next) => {
+                let special = self.special.as_mut().expect("special setup");
+                special.start()?;
+                if let Some(winner) = special.auction_winner() {
+                    self.chooser = winner;
+                }
+                self.settle()
+            }
+            (Screen::SpecialSetup, Command::SpecialAdjust(delta)) => self
+                .special
+                .as_mut()
+                .expect("special setup")
+                .adjust_stake(delta),
+            (Screen::SpecialSetup, Command::SpecialMaximum | Command::SpecialMinimum) => self
+                .special
+                .as_mut()
+                .expect("special setup")
+                .set_stake_extreme(command == Command::SpecialMaximum),
+            (Screen::SpecialSetup, Command::SpecialChoose(player)) => self
+                .special
+                .as_mut()
+                .expect("special setup")
+                .choose_recipient(player),
+            (Screen::SpecialSetup, Command::SpecialConfirm) => {
+                self.special.as_mut().expect("special setup").commit_stake()
+            }
+            (Screen::SpecialSetup, Command::SpecialPass) => {
+                self.special.as_mut().expect("special setup").pass_stake()
+            }
+            (Screen::FinalThemes, Command::DeleteFinalTheme(theme)) => {
+                self.delete_final_theme(theme)
+            }
+            (Screen::FinalThemes, Command::Next) => {
+                let theme = self
+                    .available()
+                    .choose(&mut rand::rng())
+                    .ok_or("no final themes")?
+                    .theme;
+                self.delete_final_theme(theme)
+            }
+            (Screen::FinalWagers, Command::FinalWager(player, wager)) => self
+                .final_session
+                .as_mut()
+                .expect("final session")
+                .set_wager(player, wager),
+            (Screen::FinalWagers, Command::Next) => {
+                self.final_session.as_mut().expect("final session").lock();
+                self.settle()
+            }
+            (Screen::Question, Command::FinalJudge(player, verdict))
+                if self.is_final_round() && self.answering() =>
+            {
+                self.final_session
+                    .as_mut()
+                    .expect("final session")
+                    .judge(player, verdict)
+            }
+            (Screen::Question, Command::Next) if self.is_final_round() && self.answering() => {
+                self.final_session
+                    .as_ref()
+                    .expect("final session")
+                    .settle(&mut self.scores, &self.engine)?;
+                self.engine.advance()?;
+                self.settle()
+            }
             (Screen::Question, Command::Next) => {
                 self.engine.advance()?;
                 self.settle()
             }
             (Screen::Question, Command::Judge(player, verdict)) => {
-                // ScoreBoard rejects judging a non-final batch.
-                self.scores.judge(&self.engine, player, verdict)?;
-                self.engine.advance()?;
+                if !self.can_judge(player) {
+                    return Err("cannot judge this player now".into());
+                }
+                if let Some(special) = &mut self.special {
+                    let (positive, negative) = special.scoring(player)?;
+                    self.scores
+                        .judge_special(&self.engine, player, verdict, positive, negative)?;
+                    if verdict == Verdict::Correct && !special.hidden_stakes() {
+                        self.chooser = player;
+                    }
+                    if special.record(player, verdict) {
+                        self.engine.advance()?;
+                    }
+                } else {
+                    self.scores.judge(&self.engine, player, verdict)?;
+                    if verdict == Verdict::Correct {
+                        self.chooser = player;
+                    }
+                    self.engine.advance()?;
+                }
                 self.settle()
             }
             (Screen::Reveal, Command::Table) if !self.can_return_to_table() => {
                 Err("advance through the answer content before returning to the table".into())
             }
             (Screen::Reveal, Command::Table | Command::Next) => {
+                let id = self.engine.current_id();
                 self.engine.advance()?;
+                if self.engine.current_id() != id {
+                    self.special = None;
+                }
                 self.settle()?;
                 if command == Command::Next && self.screen() == Screen::Table {
                     self.random_choice()?;
@@ -428,9 +642,36 @@ impl Host {
             _ => Err("command is not available in the current screen".into()),
         }
     }
+    fn delete_final_theme(&mut self, theme: usize) -> Result<(), String> {
+        self.engine.delete_theme(theme)?;
+        self.settle()
+    }
     fn choose(&mut self, id: QuestionId) -> Result<(), String> {
         self.engine.select(id)?;
-        self.settle()
+        let q = self.engine.current_question().expect("selected question");
+        self.special = SpecialSession::new(
+            Rule::from_question(q)?,
+            q,
+            self.chooser,
+            (0..self.players.len())
+                .map(|player| self.scores.score(player).unwrap_or_default())
+                .collect(),
+            {
+                let mut prices = self.rounds[id.round]
+                    .themes
+                    .iter()
+                    .flat_map(|t| &t.cells)
+                    .map(|c| c.price)
+                    .filter(|&p| p > 0);
+                let first = prices.next().unwrap_or(q.price);
+                prices.fold((first, first), |(min, max), p| (min.min(p), max.max(p)))
+            },
+        );
+        if self.special.is_some() {
+            Ok(())
+        } else {
+            self.settle()
+        }
     }
     fn random_choice(&mut self) -> Result<(), String> {
         let id = self
@@ -444,22 +685,44 @@ impl Host {
     fn settle(&mut self) -> Result<(), String> {
         // Only a bounded sequence of internal transitions can occur between screens.
         for _ in 0..16 {
-            let stage = self.engine.stage();
-            if matches!(
-                stage,
-                Stage::AwaitChoice | Stage::AwaitAnswer | Stage::CloseQuestion | Stage::Finished
-            ) || (stage == Stage::ShowQuestion && self.engine.current_question_batch().is_some())
-            {
-                if let Some(id) = self
-                    .engine
-                    .current_id()
-                    .or_else(|| self.engine.available().first().copied())
+            match self.engine.stage() {
+                Stage::ShowQuestion
+                    if self.is_final_round()
+                        && self
+                            .final_session
+                            .as_ref()
+                            .is_none_or(|session| !session.locked()) =>
                 {
-                    self.round = id.round;
+                    if self.final_session.is_none() {
+                        self.final_session =
+                            Some(FinalSession::new(&self.scores, self.players.len()));
+                    }
+                    self.round = self.engine.round_index();
+                    return Ok(());
                 }
-                return Ok(());
+                stage
+                    if matches!(
+                        stage,
+                        Stage::AwaitChoice
+                            | Stage::AwaitThemeDelete
+                            | Stage::AwaitAnswer
+                            | Stage::CloseQuestion
+                            | Stage::Finished
+                    ) || (stage == Stage::ShowQuestion
+                        && self.engine.current_question_batch().is_some()) =>
+                {
+                    if stage != Stage::Finished {
+                        self.round = self.engine.round_index();
+                    }
+                    if !self.is_final_round() {
+                        self.final_session = None;
+                    }
+                    return Ok(());
+                }
+                _ => {
+                    self.engine.advance()?;
+                }
             }
-            self.engine.advance()?;
         }
         Err("internal transition limit exceeded".into())
     }

@@ -53,9 +53,7 @@ pub fn controls(app: &App) -> Element<'_, Message> {
     .height(44)
     .style(host_button(Color::from_rgb8(82, 71, 34)))
     .on_press_maybe(
-        clocks
-            .round
-            .is_some()
+        (clocks.round.is_some() || clocks.answer.is_some())
             .then(|| action(TimerCommand::TogglePause)),
     );
 

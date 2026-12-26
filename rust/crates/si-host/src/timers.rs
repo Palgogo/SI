@@ -89,7 +89,7 @@ impl GameTimers {
             self.answer = context.answering.map(|_| ANSWER_DURATION);
         }
         self.context = context;
-        if context.round.is_none() {
+        if context.round.is_none() && context.answering.is_none() {
             self.paused = false;
         }
     }
@@ -98,7 +98,7 @@ impl GameTimers {
         self.advance(now);
         self.paint_epoch = self.paint_epoch.wrapping_add(1);
         match command {
-            TimerCommand::TogglePause if self.round.is_some() => {
+            TimerCommand::TogglePause if self.round.is_some() || self.answer.is_some() => {
                 self.paused = !self.paused;
             }
             TimerCommand::AddRoundTime => extend(&mut self.round, ROUND_EXTENSION),
@@ -195,6 +195,24 @@ mod tests {
             clocks.snapshot().round,
             Some(ROUND_DURATION - Duration::from_secs(7))
         );
+    }
+
+    #[test]
+    fn final_answer_only_clock_can_pause_and_resume() {
+        let start = Instant::now();
+        let context = TimerContext {
+            round: None,
+            answering: context(1, Some(0)).answering,
+        };
+        let mut clocks = GameTimers::new(context, start);
+        clocks.apply(TimerCommand::TogglePause, start + Duration::from_secs(5));
+        assert!(clocks.snapshot().paused);
+        assert_eq!(clocks.snapshot().round, None);
+        clocks.tick(start + Duration::from_secs(20));
+        assert_eq!(clocks.snapshot().answer, Some(Duration::from_secs(25)));
+        clocks.apply(TimerCommand::TogglePause, start + Duration::from_secs(20));
+        clocks.sync(context, start + Duration::from_secs(22));
+        assert_eq!(clocks.snapshot().answer, Some(Duration::from_secs(23)));
     }
 
     #[test]

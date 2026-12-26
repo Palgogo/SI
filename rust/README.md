@@ -62,6 +62,8 @@ explicitly. It does not decode media payloads, play the game, load non-empty
 global author/source registries, support final/special questions, question scripts,
 explicit durations, or nested parameter groups yet. Existing C# packs can contain
 features outside this deliberately narrow slice; their compatibility comes later.
+For the bounded ZIP/ZIP64 envelope, strict `--validate` mode, rejection cases and
+resource limits, see [SIQ archive and reference validation](docs/siq-archive-safety.md).
 
 
 ### Independently generated text fixture oracle

@@ -1,16 +1,17 @@
 //! Limited SIQ v5 reader for the first Rust walking-skeleton slice.
-use percent_encoding::percent_decode_str;
-use roxmltree::{Document, Node};
+#[path = "../../../shared/siq_archive.rs"]
+mod siq_archive;
+use roxmltree::{Document, Node, ParsingOptions};
 use serde::Serialize;
 use serde_json::{Value, json};
+use siq_archive::safe_file_path;
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
     io::{Read, Seek, SeekFrom},
 };
-use zip::ZipArchive;
 
 const MAX_XML_BYTES: u64 = 2 * 1024 * 1024;
-const MAX_ENTRIES: usize = 4096;
+const MAX_XML_NODES: u32 = 200_000;
 const MAX_IMAGE_BYTES: u64 = 12 * 1024 * 1024;
 const MAX_IMAGE_TOTAL_BYTES: u64 = 64 * 1024 * 1024;
 const NS: &str = "https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd";
@@ -94,7 +95,14 @@ pub struct Parameter {
     pub simple: String,
     pub content: Option<Vec<ContentItem>>,
     pub group: Option<()>,
-    pub numbers: Option<()>,
+    pub numbers: Option<NumberSet>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Eq, PartialEq)]
+pub struct NumberSet {
+    pub min: i32,
+    pub max: i32,
+    pub step: i32,
 }
 
 #[derive(Debug, Serialize)]
@@ -112,28 +120,25 @@ pub struct ContentItem {
 /// Read metadata from a real SIQ ZIP without extracting or decoding media.
 /// Only modern v5 simple questions are accepted in this first slice.
 pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
-    let mut archive = ZipArchive::new(reader).map_err(|e| format!("invalid SIQ ZIP: {e}"))?;
-    if archive.len() > MAX_ENTRIES {
-        return Err("too many entries in SIQ archive".into());
-    }
-    let mut names = HashSet::new();
+    let (mut archive, entries) = siq_archive::open(reader)?;
     let mut media = MediaFiles::default();
     let mut content = None;
-    for index in 0..archive.len() {
-        let file = archive
-            .by_index(index)
-            .map_err(|e| format!("ZIP entry: {e}"))?;
-        let name = canonical_entry(&file)?;
-        // Reject both raw and percent-decoded name collisions.
-        if !names.insert(name.clone()) {
-            return Err(format!("duplicate ZIP path: {name}"));
-        }
-        if file.is_dir() {
+    for (index, entry) in entries.into_iter().enumerate() {
+        if entry.is_dir {
             continue;
         }
+        let name = entry.name;
         match name.as_str() {
-            "content.xml" => content = Some(read_bounded_xml(file)?),
+            "content.xml" => {
+                let file = archive
+                    .by_index(index)
+                    .map_err(|e| format!("ZIP entry {name}: {e}"))?;
+                content = Some(read_bounded_xml(file)?);
+            }
             "Texts/authors.xml" | "Texts/sources.xml" => {
+                let file = archive
+                    .by_index(index)
+                    .map_err(|e| format!("ZIP entry {name}: {e}"))?;
                 let xml = read_bounded_xml(file)?;
                 let doc = parse_xml(&xml)?;
                 if doc.root_element().children().any(|n| n.is_element()) {
@@ -201,19 +206,6 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
     })
 }
 
-/// Internal image names use the very same canonicalization as the metadata
-/// reader: percent-decode ZIP entry names once, never percent-decode XML refs.
-fn canonical_entry(file: &zip::read::ZipFile<'_, impl Read>) -> Result<String, String> {
-    let name = percent_decode_str(file.name())
-        .decode_utf8()
-        .map_err(|e| format!("invalid ZIP filename: {e}"))?
-        .into_owned();
-    if file.enclosed_name().is_none() || !safe_path(&name) {
-        return Err(format!("unsafe ZIP path: {name}"));
-    }
-    Ok(name)
-}
-
 /// Read only referenced image entries from the already parsed package's ZIP.
 /// A caller may use the metadata-only reader independently; this operation
 /// refuses missing images rather than filling gaps or touching the filesystem.
@@ -223,43 +215,42 @@ pub fn read_image_assets(
     package: &Package,
 ) -> Result<HashMap<String, Vec<u8>>, String> {
     let wanted = package.image_refs();
-    if wanted.iter().any(|name| !safe_path(name)) {
+    if wanted.iter().any(|name| !safe_file_path(name)) {
         return Err("unsafe image reference".into());
     }
     reader
         .seek(SeekFrom::Start(0))
         .map_err(|e| format!("seek SIQ: {e}"))?;
-    let mut archive = ZipArchive::new(reader).map_err(|e| format!("invalid SIQ ZIP: {e}"))?;
-    if archive.len() > MAX_ENTRIES {
-        return Err("too many entries in SIQ archive".into());
-    }
-    let mut names = HashSet::new();
+    let (mut archive, entries) = siq_archive::open(reader)?;
     let mut images = HashMap::new();
     let mut remaining = MAX_IMAGE_TOTAL_BYTES;
-    for index in 0..archive.len() {
-        let file = archive
-            .by_index(index)
-            .map_err(|e| format!("ZIP entry: {e}"))?;
-        let name = canonical_entry(&file)?;
-        if !names.insert(name.clone()) {
-            return Err(format!("duplicate ZIP path: {name}"));
-        }
-        let Some(reference) = name.strip_prefix("Images/") else {
+    for (index, entry) in entries.into_iter().enumerate() {
+        let Some(reference) = entry.name.strip_prefix("Images/") else {
             continue;
         };
-        if file.is_dir() || !wanted.contains(reference) {
+        if entry.is_dir || !wanted.contains(reference) {
             continue;
         }
+        let file = archive
+            .by_index(index)
+            .map_err(|e| format!("ZIP image {reference}: {e}"))?;
         let limit = MAX_IMAGE_BYTES.min(remaining);
-        if file.size() > limit {
+        let declared = file.size();
+        if declared == 0 {
+            return Err(format!("empty internal image Images/{reference}"));
+        }
+        if declared > limit {
             return Err(format!("image {reference} exceeds SIQ image byte budget"));
         }
         let mut bytes = Vec::new();
-        file.take(limit + 1)
+        file.take(declared + 1)
             .read_to_end(&mut bytes)
             .map_err(|e| format!("read image {reference}: {e}"))?;
         if bytes.len() as u64 > limit {
             return Err(format!("image {reference} exceeds SIQ image byte budget"));
+        }
+        if bytes.len() as u64 != declared {
+            return Err(format!("ZIP image {reference} size mismatch"));
         }
         remaining -= bytes.len() as u64;
         images.insert(reference.to_owned(), bytes);
@@ -272,32 +263,33 @@ pub fn read_image_assets(
     Ok(images)
 }
 
-fn safe_path(name: &str) -> bool {
-    !name.is_empty()
-        && !name.starts_with('/')
-        && !name.contains(['\\', '\0', ':'])
-        && name
-            .trim_end_matches('/')
-            .split('/')
-            .all(|part| !part.is_empty() && part != "." && part != "..")
-}
-
 fn read_bounded_xml(file: zip::read::ZipFile<'_, impl Read>) -> Result<String, String> {
-    if file.size() > MAX_XML_BYTES {
+    let declared = file.size();
+    if declared > MAX_XML_BYTES {
         return Err("SIQ XML exceeds 2 MiB limit".into());
     }
     let mut data = String::new();
-    file.take(MAX_XML_BYTES + 1)
+    file.take(declared + 1)
         .read_to_string(&mut data)
         .map_err(|e| format!("read SIQ XML: {e}"))?;
     if data.len() as u64 > MAX_XML_BYTES {
         return Err("SIQ XML exceeds 2 MiB limit".into());
     }
+    if data.len() as u64 != declared {
+        return Err("SIQ XML ZIP size mismatch".into());
+    }
     Ok(data)
 }
 
 fn parse_xml(xml: &str) -> Result<Document<'_>, String> {
-    Document::parse(xml.trim_start_matches('\u{feff}')).map_err(|e| format!("invalid SIQ XML: {e}"))
+    Document::parse_with_options(
+        xml.trim_start_matches('\u{feff}'),
+        ParsingOptions {
+            allow_dtd: false,
+            nodes_limit: MAX_XML_NODES,
+        },
+    )
+    .map_err(|e| format!("invalid SIQ XML: {e}"))
 }
 
 fn attr(node: Node<'_, '_>, name: &str, default: &str) -> String {
@@ -392,7 +384,7 @@ fn parse_info(node: Node<'_, '_>) -> Result<Info, String> {
 fn parse_round(node: Node<'_, '_>) -> Result<Round, String> {
     only_children(node, &["info", "themes"])?;
     let kind = attr(node, "type", "standart");
-    if kind != "standart" && kind != "table" {
+    if !matches!(kind.as_str(), "standart" | "table" | "final") {
         return Err(format!("round type {kind} is not supported yet"));
     }
     Ok(Round {
@@ -421,7 +413,10 @@ fn parse_theme(node: Node<'_, '_>) -> Result<Theme, String> {
 fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     only_children(node, &["info", "params", "right", "wrong"])?;
     let type_name = attr(node, "type", "");
-    if !type_name.is_empty() && type_name != "simple" {
+    if !matches!(
+        type_name.as_str(),
+        "" | "simple" | "noRisk" | "forAll" | "stake" | "stakeAll" | "secret" | "secretPublicPrice"
+    ) {
         return Err(format!("question type {type_name} is not supported yet"));
     }
     let parameters = children(node, "params", "param")?
@@ -434,7 +429,16 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
         .count()
         != 1
     {
-        return Err("simple question requires exactly one content parameter named question".into());
+        return Err("question requires exactly one content parameter named question".into());
+    }
+    if matches!(type_name.as_str(), "secret" | "secretPublicPrice")
+        && parameters
+            .iter()
+            .filter(|p| p.name == "price" && p.numbers.is_some())
+            .count()
+            != 1
+    {
+        return Err("secret requires exactly one numberSet price".into());
     }
     Ok(Question {
         price: required_attr(node, "price")?
@@ -452,7 +456,7 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
     let name = required_attr(node, "name")?;
     let kind = attr(node, "type", "simple");
     let is_ref = bool_attr(node, "isRef", false)?;
-    let (simple, content) = match kind.as_str() {
+    let (simple, content, numbers) = match kind.as_str() {
         "content" if !is_ref => {
             only_children(node, &["item"])?;
             let items = node
@@ -460,9 +464,32 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
                 .filter(Node::is_element)
                 .map(parse_item)
                 .collect::<Result<_, _>>()?;
-            (String::new(), Some(items))
+            (String::new(), Some(items), None)
         }
-        "simple" => (text(node)?, None),
+        "simple" => (text(node)?, None, None),
+        "numberSet" if !is_ref => {
+            only_children(node, &["numberSet"])?;
+            let mut children = node.children().filter(Node::is_element);
+            let ns = children.next().ok_or("missing numberSet")?;
+            if children.next().is_some() {
+                return Err("duplicate numberSet".into());
+            }
+            only_children(ns, &[])?;
+            let number = |name| -> Result<i32, String> {
+                attr(ns, name, "0")
+                    .parse()
+                    .map_err(|_| format!("invalid numberSet {name}"))
+            };
+            (
+                String::new(),
+                None,
+                Some(NumberSet {
+                    min: number("minimum")?,
+                    max: number("maximum")?,
+                    step: number("step")?,
+                }),
+            )
+        }
         _ => return Err(format!("parameter type {kind} is not supported yet")),
     };
     Ok(Parameter {
@@ -472,7 +499,7 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
         simple,
         content,
         group: None,
-        numbers: None,
+        numbers,
     })
 }
 
@@ -486,7 +513,7 @@ fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
     }
     let is_ref = bool_attr(node, "isRef", false)?;
     let value = text(node)?;
-    if is_ref && !safe_path(&value) {
+    if is_ref && !safe_file_path(&value) {
         return Err("unsafe media reference".into());
     }
     Ok(ContentItem {
@@ -557,7 +584,14 @@ impl Package {
 
     /// Missing internal references are reported separately; loading metadata is still useful.
     pub fn missing_media(&self) -> Vec<String> {
-        let mut missing = Vec::new();
+        let [images, audio, video, html] = [
+            &self.media.images,
+            &self.media.audio,
+            &self.media.video,
+            &self.media.html,
+        ]
+        .map(|files| files.iter().map(String::as_str).collect::<HashSet<_>>());
+        let mut missing = BTreeSet::new();
         for item in self
             .rounds
             .iter()
@@ -569,18 +603,16 @@ impl Package {
             .filter(|i| i.is_ref)
         {
             let (folder, files) = match item.kind.as_str() {
-                "image" => ("Images", &self.media.images),
-                "audio" => ("Audio", &self.media.audio),
-                "video" => ("Video", &self.media.video),
-                "html" => ("Html", &self.media.html),
+                "image" => ("Images", &images),
+                "audio" => ("Audio", &audio),
+                "video" => ("Video", &video),
+                "html" => ("Html", &html),
                 _ => continue,
             };
-            if !files.contains(&item.value) {
-                missing.push(format!("{folder}/{}", item.value));
+            if !files.contains(item.value.as_str()) {
+                missing.insert(format!("{folder}/{}", item.value));
             }
         }
-        missing.sort();
-        missing.dedup();
-        missing
+        missing.into_iter().collect()
     }
 }

@@ -12,6 +12,7 @@ on:
       - "rust/crates/si-host/**"
       - "rust/crates/si-engine/**"
       - "rust/crates/siq/**"
+      - "rust/shared/**"
       - ".github/workflows/rust-native-media-ci.yml"
   pull_request:
     branches: ["rust-experiment/**", "linux"]
@@ -24,6 +25,7 @@ on:
       - "rust/crates/si-host/**"
       - "rust/crates/si-engine/**"
       - "rust/crates/siq/**"
+      - "rust/shared/**"
       - ".github/workflows/rust-native-media-ci.yml"
   workflow_dispatch:
 

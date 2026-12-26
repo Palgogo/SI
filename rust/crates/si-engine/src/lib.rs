@@ -5,6 +5,8 @@ use std::{
     collections::{BTreeSet, HashSet},
     ops::Range,
 };
+pub mod special;
+use special::Rule;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
@@ -14,6 +16,9 @@ pub enum Stage {
     RoundThemes,
     Table,
     AwaitChoice,
+    AskThemeDelete,
+    AwaitThemeDelete,
+    FinalThemeSelected,
     QuestionType,
     ShowQuestion,
     AskAnswer,
@@ -52,10 +57,10 @@ pub struct Engine {
 impl Engine {
     pub fn new(package: Package) -> Result<Self, String> {
         if package.rounds.is_empty() {
-            return Err("engine needs at least one standard round".into());
+            return Err("engine needs at least one round".into());
         }
-        for round in &package.rounds {
-            if round.kind != "standart" {
+        for (round_index, round) in package.rounds.iter().enumerate() {
+            if !matches!(round.kind.as_str(), "standart" | "final") {
                 return Err(format!(
                     "round type {} not supported by this Classic slice",
                     round.kind
@@ -64,8 +69,26 @@ impl Engine {
             if round.themes.iter().all(|theme| theme.questions.is_empty()) {
                 return Err("empty round is not supported yet".into());
             }
-            for question in round.themes.iter().flat_map(|theme| &theme.questions) {
-                validate_question(question, &package.media)?;
+            let final_round = round.kind == "final";
+            if final_round && round_index + 1 != package.rounds.len() {
+                return Err("a Classic final must be the last round".into());
+            }
+            if final_round
+                && round
+                    .themes
+                    .iter()
+                    .any(|theme| theme.name.is_empty() || theme.questions.is_empty())
+            {
+                return Err("final themes require a name and a question".into());
+            }
+            // Only the first question of the surviving final theme can play.
+            for question in round.themes.iter().flat_map(|theme| {
+                theme
+                    .questions
+                    .iter()
+                    .take(if final_round { 1 } else { usize::MAX })
+            }) {
+                validate_question(question, &package.media, final_round)?;
             }
         }
         Ok(Self {
@@ -85,6 +108,17 @@ impl Engine {
 
     pub fn current_id(&self) -> Option<QuestionId> {
         self.selected
+    }
+
+    pub fn round_index(&self) -> usize {
+        self.round
+    }
+
+    pub fn is_final_round(&self) -> bool {
+        self.package
+            .rounds
+            .get(self.round)
+            .is_some_and(|round| round.kind == "final")
     }
 
     /// The presenter can read the remaining table without changing it.
@@ -199,23 +233,28 @@ impl Engine {
             Stage::Round => {
                 let round_index = self.round;
                 let round = &self.package.rounds[round_index];
+                let final_round = round.kind == "final";
                 self.remaining = round
                     .themes
                     .iter()
                     .enumerate()
                     .flat_map(|(theme, t)| {
-                        (0..t.questions.len()).map(move |question| QuestionId {
-                            round: round_index,
-                            theme,
-                            question,
+                        (0..if final_round { 1 } else { t.questions.len() }).map(move |question| {
+                            QuestionId {
+                                round: round_index,
+                                theme,
+                                question,
+                            }
                         })
                     })
                     .collect();
                 self.selected = None;
-                (
-                    Stage::RoundThemes,
-                    vec![json!({"e":"OnRound","name":round.name,"strategy":"SelectByPlayer"})],
-                )
+                let mut events = Vec::new();
+                if final_round {
+                    events.push(json!({"e":"ShouldPlayRoundWithRemovableThemes","ret":true}));
+                }
+                events.push(json!({"e":"OnRound","name":round.name,"strategy":if final_round {"RemoveOtherThemes"} else {"SelectByPlayer"}}));
+                (Stage::RoundThemes, events)
             }
             Stage::RoundThemes => {
                 let themes: Vec<_> = self.package.rounds[self.round]
@@ -223,10 +262,23 @@ impl Engine {
                     .iter()
                     .map(|t| &t.name)
                     .collect();
-                (
-                    Stage::Table,
-                    vec![json!({"e":"OnRoundThemes","themes":themes})],
-                )
+                if self.is_final_round() {
+                    (
+                        if self.remaining.len() == 1 {
+                            Stage::FinalThemeSelected
+                        } else {
+                            Stage::AskThemeDelete
+                        },
+                        vec![
+                            json!({"e":"OnThemeList","themes":themes,"willPlayAllThemes":false,"isFirstPlay":true}),
+                        ],
+                    )
+                } else {
+                    (
+                        Stage::Table,
+                        vec![json!({"e":"OnRoundThemes","themes":themes})],
+                    )
+                }
             }
             Stage::Table => {
                 let options: Vec<_> = self
@@ -240,10 +292,34 @@ impl Engine {
                 )
             }
             Stage::AwaitChoice => return Err("choose an available question first".into()),
-            Stage::QuestionType => (
-                Stage::ShowQuestion,
-                vec![json!({"e":"OnQuestionType","typeName":"simple","isDefault":true})],
+            Stage::AskThemeDelete => (
+                Stage::AwaitThemeDelete,
+                vec![json!({"e":"AskForThemeDelete"})],
             ),
+            Stage::AwaitThemeDelete => return Err("remove an available final theme first".into()),
+            Stage::FinalThemeSelected => {
+                let id = self
+                    .remaining
+                    .first()
+                    .copied()
+                    .ok_or("no remaining final theme")?;
+                self.remaining.clear();
+                self.selected = Some(id);
+                (
+                    Stage::QuestionType,
+                    vec![json!({"e":"OnThemeSelected","themeIndex":id.theme,"questionIndex":0})],
+                )
+            }
+            Stage::QuestionType => {
+                let rule =
+                    Rule::from_question(self.current_question().ok_or("no selected question")?)?;
+                (
+                    Stage::ShowQuestion,
+                    vec![
+                        json!({"e":"OnQuestionType","typeName":if self.is_final_round() {"stakeAll"} else {rule.type_name()},"isDefault":self.is_final_round() || rule.buttons_required()}),
+                    ],
+                )
+            }
             Stage::ShowQuestion => {
                 let first = self.question_batch.is_none();
                 let q = self.current_question().ok_or("no selected question")?;
@@ -251,12 +327,17 @@ impl Engine {
                 let range = batch_range(content, self.question_batch.as_ref().map_or(0, |r| r.end));
                 let last = range.end == content.len();
                 let waits = content[range.end - 1].wait_for_finish;
+                let rule = Rule::from_question(q)?;
+                let final_round = self.is_final_round();
                 let mut events = Vec::new();
                 if first {
-                    events.extend([
-                        json!({"e":"OnQuestionStart","buttonsRequired":true,"rightAnswers":q.right}),
-                        json!({"e":"OnContentStart","content":content}),
-                    ]);
+                    events.push(json!({"e":"OnQuestionStart","buttonsRequired":!final_round && rule.buttons_required(),"rightAnswers":q.right}));
+                    if final_round {
+                        events.push(json!({"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}));
+                    } else {
+                        events.extend(rule.prelude(q));
+                    }
+                    events.push(json!({"e":"OnContentStart","content":content}));
                 }
                 events.push(json!({"e":"OnQuestionContent","content":&content[range.clone()],"isLast":last}));
                 self.question_batch = Some(range);
@@ -274,7 +355,12 @@ impl Engine {
             }
             Stage::AskAnswer => (
                 Stage::AwaitAnswer,
-                vec![json!({"e":"OnAskAnswer","mode":"button","duration":0,"completionMode":null})],
+                vec![if self.is_final_round() {
+                    json!({"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null})
+                } else {
+                    Rule::from_question(self.current_question().ok_or("no selected question")?)?
+                        .ask_answer()
+                }],
             ),
             Stage::AwaitAnswer => {
                 let q = self.current_question().ok_or("no selected question")?;
@@ -326,6 +412,27 @@ impl Engine {
         Ok(events)
     }
 
+    /// Eliminate exactly one original final-theme index. The survivor is
+    /// selected only by the next reference engine step.
+    pub fn delete_theme(&mut self, theme: usize) -> Result<Value, String> {
+        if self.stage != Stage::AwaitThemeDelete || self.remaining.len() <= 1 {
+            return Err("not waiting to remove a final theme".into());
+        }
+        if !self.remaining.remove(&QuestionId {
+            round: self.round,
+            theme,
+            question: 0,
+        }) {
+            return Err("final theme is unavailable".into());
+        }
+        self.stage = if self.remaining.len() == 1 {
+            Stage::FinalThemeSelected
+        } else {
+            Stage::AskThemeDelete
+        };
+        Ok(json!({"e":"OnThemeDeleted","themeIndex":theme}))
+    }
+
     /// Accept only a live, unplayed cell; selection consumes it immediately.
     pub fn select(&mut self, id: QuestionId) -> Result<Value, String> {
         if self.stage != Stage::AwaitChoice {
@@ -353,21 +460,42 @@ fn batch_range(items: &[siq::ContentItem], start: usize) -> Range<usize> {
     start..end
 }
 
-fn validate_question(q: &Question, media: &siq::MediaFiles) -> Result<(), String> {
-    if q.price <= 0 || !matches!(q.type_name.as_str(), "" | "simple") {
-        return Err("only positive-price simple questions are supported".into());
+fn validate_question(
+    q: &Question,
+    media: &siq::MediaFiles,
+    final_round: bool,
+) -> Result<(), String> {
+    if final_round {
+        // Price is ignored in a Classic final; the individual wagers replace it.
+        if q.price < 0 || !matches!(q.type_name.as_str(), "" | "stakeAll") {
+            return Err(
+                "only nonnegative-price default stake-all questions are supported in the final"
+                    .into(),
+            );
+        }
+    } else if q.price <= 0 {
+        return Err("only positive-price questions are supported".into());
     }
+    let rule = Rule::from_question(q)?;
     if q.right.is_empty() {
         return Err("missing right answer".into());
     }
     let questions = q.parameters.iter().filter(|p| p.name == "question").count();
     let answers = q.parameters.iter().filter(|p| p.name == "answer").count();
-    if questions != 1 || answers > 1 || q.parameters.len() != questions + answers {
-        return Err(
-            "only a question and optional unique answer content parameter are supported".into(),
-        );
+    if questions != 1 || answers > 1 {
+        return Err("requires question and optional unique answer content parameter".into());
     }
     for parameter in &q.parameters {
+        if rule.accepts_parameter(&parameter.name) {
+            continue;
+        }
+        if !matches!(parameter.name.as_str(), "question" | "answer") {
+            return Err(format!(
+                "unsupported {} parameter for {}",
+                parameter.name,
+                rule.type_name()
+            ));
+        }
         let content = parameter
             .content
             .as_deref()
@@ -438,11 +566,12 @@ fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(),
     Ok(())
 }
 
-/// Minimal host-side scoring, deliberately separate from the C# engine callback
-/// contract. One verdict per selected question; multiple buzzes/stakes later.
+/// Host-side scoring, deliberately separate from the C# engine callback
+/// contract. Classic questions use one verdict; finals settle all wagers once.
 pub struct ScoreBoard {
     scores: Vec<i64>,
     judged: HashSet<QuestionId>,
+    judged_special: HashSet<(QuestionId, usize)>,
 }
 
 impl ScoreBoard {
@@ -450,6 +579,7 @@ impl ScoreBoard {
         Self {
             scores: vec![0; players],
             judged: HashSet::new(),
+            judged_special: HashSet::new(),
         }
     }
 
@@ -463,7 +593,7 @@ impl ScoreBoard {
         player: usize,
         verdict: Verdict,
     ) -> Result<i64, String> {
-        if engine.stage() != Stage::AwaitAnswer {
+        if engine.stage() != Stage::AwaitAnswer || engine.is_final_round() {
             return Err("not waiting for an answer".into());
         }
         let id = engine.current_id().ok_or("no selected question")?;
@@ -471,12 +601,11 @@ impl ScoreBoard {
             return Err("question already scored".into());
         }
         let score = self.scores.get_mut(player).ok_or("invalid player")?;
-        let price = i64::from(
-            engine
-                .current_question()
-                .ok_or("no selected question")?
-                .price,
-        );
+        let q = engine.current_question().ok_or("no selected question")?;
+        if Rule::from_question(q)? != Rule::Simple {
+            return Err("use special scoring for this question".into());
+        }
+        let price = i64::from(q.price);
         let delta = match verdict {
             Verdict::Correct => price,
             Verdict::Incorrect => -price,
@@ -484,6 +613,84 @@ impl ScoreBoard {
         *score = score.checked_add(delta).ok_or("score overflow")?;
         self.judged.insert(id);
         Ok(*score)
+    }
+
+    /// Award exactly one verdict per participant in a special question. The
+    /// host resolves the recipient(s) and positive/negative stakes beforehand.
+    pub fn judge_special(
+        &mut self,
+        engine: &Engine,
+        player: usize,
+        verdict: Verdict,
+        positive: i64,
+        negative: i64,
+    ) -> Result<i64, String> {
+        if engine.stage() != Stage::AwaitAnswer
+            || engine.is_final_round()
+            || positive < 0
+            || negative < 0
+        {
+            return Err("not waiting for an answer or invalid scoring amount".into());
+        }
+        let id = engine.current_id().ok_or("no selected question")?;
+        if Rule::from_question(engine.current_question().ok_or("no selected question")?)?
+            == Rule::Simple
+        {
+            return Err("not a special question".into());
+        }
+        if self.judged_special.contains(&(id, player)) || self.judged.contains(&id) {
+            return Err("participant already judged".into());
+        }
+        let score = self.scores.get_mut(player).ok_or("invalid player")?;
+        let delta = if verdict == Verdict::Correct {
+            positive
+        } else {
+            -negative
+        };
+        *score = score.checked_add(delta).ok_or("score overflow")?;
+        self.judged_special.insert((id, player));
+        Ok(*score)
+    }
+
+    /// All hidden wagers are settled together when the moderator reveals the
+    /// final answer. Validate every participant and sum before any mutation.
+    pub fn settle_final(
+        &mut self,
+        engine: &Engine,
+        wagers: &[(usize, i64, Verdict)],
+    ) -> Result<(), String> {
+        if engine.stage() != Stage::AwaitAnswer || !engine.is_final_round() {
+            return Err("not waiting for the final answers".into());
+        }
+        let id = engine.current_id().ok_or("no final question selected")?;
+        if self.judged.contains(&id) {
+            return Err("final already scored".into());
+        }
+        let mut next = self.scores.clone();
+        let mut seen = HashSet::new();
+        for &(player, wager, verdict) in wagers {
+            let score = next.get_mut(player).ok_or("invalid final player")?;
+            if !seen.insert(player) || *score <= 0 || !(0..=*score).contains(&wager) {
+                return Err("invalid or duplicate final wager".into());
+            }
+            let delta = if verdict == Verdict::Correct {
+                wager
+            } else {
+                -wager
+            };
+            *score = score.checked_add(delta).ok_or("score overflow")?;
+        }
+        if self
+            .scores
+            .iter()
+            .enumerate()
+            .any(|(index, score)| *score > 0 && !seen.contains(&index))
+        {
+            return Err("every eligible final player requires a verdict".into());
+        }
+        self.scores = next;
+        self.judged.insert(id);
+        Ok(())
     }
 }
 
@@ -505,6 +712,14 @@ pub fn classic_trace(package: Package, pack_name: &str) -> Result<String, String
                 json!({"e":"driver.select","themeIndex":id.theme,"questionIndex":id.question}),
             );
             events.push(game.select(id)?);
+        } else if game.stage() == Stage::AwaitThemeDelete {
+            let theme = game
+                .available()
+                .first()
+                .ok_or("empty final theme list")?
+                .theme;
+            events.push(json!({"e":"driver.deleteTheme","themeIndex":theme}));
+            events.push(game.delete_theme(theme)?);
         } else {
             if steps >= MAX_STEPS {
                 return Err("game progress limit exceeded".into());
