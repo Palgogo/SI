@@ -87,21 +87,26 @@ jobs:
             sha256sum ./*.pkg.tar.zst ./*.tar.gz ./PKGBUILD > SHA256SUMS
           fi
           sha256sum -c SHA256SUMS
+          # A single absolute artifact directory is translated consistently
+          # into the container by the runner. Do not mix host/container paths
+          # or upload makepkg intermediate trees.
+          mkdir -p "$RUNNER_TEMP/native-upload"
+          cp ./*.tar.gz SHA256SUMS build-os-packages.txt "$RUNNER_TEMP/native-upload/"
+          if [[ "${{ matrix.distro }}" == ubuntu ]]; then
+            cp ./*.deb "$RUNNER_TEMP/native-upload/"
+          else
+            cp ./*.pkg.tar.zst ./PKGBUILD "$RUNNER_TEMP/native-upload/"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: rust-linux-${{ matrix.distro }}-packages
-          path: |
-            ${{ runner.temp }}/native-dist/*.deb
-            ${{ runner.temp }}/native-dist/*.pkg.tar.zst
-            ${{ runner.temp }}/native-dist/*.tar.gz
-            ${{ runner.temp }}/native-dist/PKGBUILD
-            ${{ runner.temp }}/native-dist/SHA256SUMS
-            ${{ runner.temp }}/native-dist/build-os-packages.txt
+          path: ${{ runner.temp }}/native-upload/
           if-no-files-found: error
 
   install:
     name: Clean ${{ matrix.distro }} installation and native E2E
     needs: build
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-24.04
     container: ${{ matrix.image }}
     timeout-minutes: 35

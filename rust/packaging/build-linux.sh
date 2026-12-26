@@ -16,7 +16,14 @@ mkdir -p "$out"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$repo/rust"
-export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}"
+# CI container checkout is the runner's verified workspace but may be
+# owned by its different UID. Trust only that exact path for these read commands.
+source_commit=$(git -c safe.directory="$repo" rev-parse HEAD)
+if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+    SOURCE_DATE_EPOCH=$(git -c safe.directory="$repo" log -1 --format=%ct)
+fi
+[[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]] || { echo "Invalid SOURCE_DATE_EPOCH" >&2; exit 1; }
+export SOURCE_DATE_EPOCH
 version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')
 media_version=$(python3 -c 'import tomllib; print(tomllib.load(open("native-media/Cargo.toml","rb"))["package"]["version"])')
 test "$version" = "$media_version" || { echo "Host/helper package versions differ" >&2; exit 1; }
@@ -49,7 +56,7 @@ python3 "$here/collect-notices.py" "$repo" "$prefix/share/licenses/$name" "$(rus
   "$work/host-metadata.json" "$work/media-metadata.json"
 ln -s "../../licenses/$name/LICENSE" "$prefix/share/doc/$name/copyright"
 {
-  printf 'source_commit=%s\nversion=%s\n' "$(git rev-parse HEAD)" "$version"
+  printf 'source_commit=%s\nversion=%s\n' "$source_commit" "$version"
   cat /etc/os-release
   rustc --version --verbose
   pkg-config --modversion gstreamer-1.0

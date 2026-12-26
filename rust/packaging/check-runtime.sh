@@ -18,6 +18,7 @@ test -x "$prefix/bin/sigame-rust-host"
 test -x "$prefix/bin/sigame-rust-media"
 test -s "$prefix/share/licenses/$pkg/LICENSE"
 test -s "$prefix/share/licenses/$pkg/Geologica.OFL.txt"
+test -s "$prefix/share/licenses/$pkg/FiraSans.OFL.txt"
 test -s "$prefix/share/licenses/$pkg/dependency-licenses.json"
 test -s "$prefix/share/doc/$pkg/copyright"
 # Dynamic plugin availability matters even when ldd succeeds.
@@ -27,4 +28,4 @@ for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse 
     printf 'GStreamer: found %s\n' "$element"
 done
 # Actual physical output is a separate manual gate, not inferred from installed plugins.
-fc-match "DejaVu Sans"
+fc-match --format "%{family}\n" "DejaVu Sans" | grep -Fx "DejaVu Sans"

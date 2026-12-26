@@ -101,13 +101,13 @@ reusable through `workflow_call`, and also runs on experiment branches.
 
 ## Attribution and release gate
 
-The original MIT license, Geologica's embedded SIL Open Font License,
-Rust toolchain notices, and available resolved Cargo dependency license and
-notice files are installed under `share/licenses/sigame-rust-preview`.
+The original MIT license, Geologica and Fira Sans embedded SIL Open Font
+Licenses, verified Iced upstream MIT license, Rust toolchain notices, and
+available resolved Cargo dependency license and notice files are installed under `share/licenses/sigame-rust-preview`.
 `dependency-licenses.json` inventories resolved crates, including conservative
 build/dev dependencies. `NOTICE-REVIEW.txt` explicitly flags crates lacking
-a separate notice file. Review omissions, SPDX expressions, embedded fonts
-(including Iced's font assets), and any additional rights obligations before a
-public release. The OS supplies GStreamer plugins, system fonts and dynamic
+a separate notice file. Review omissions and SPDX expressions, and resolve the remaining Iced-Icons
+original Fontello glyph-source notices identified in Iced-Icons.PROVENANCE.txt
+before a public release. The OS supplies GStreamer plugins, system fonts and dynamic
 libraries; those aren't copied into the archive. This is packaging evidence,
 not a completed legal audit.
