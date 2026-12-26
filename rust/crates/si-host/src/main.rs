@@ -1,4 +1,6 @@
 mod board;
+mod timer_ui;
+mod timers;
 
 use iced::widget::{
     Column, Row, button, column, container, horizontal_space, responsive, row, scrollable, text,
@@ -9,9 +11,12 @@ use iced::{
 use si_engine::Verdict;
 use si_host::{Command, Host, Screen};
 use std::fs::File;
+use std::time::{Duration, Instant};
+use timers::{GameTimers, TimerCommand, TimerContext};
 
 struct App {
     host: Host,
+    timers: GameTimers,
     error: Option<String>,
     revision: u64,
     host_window: window::Id,
@@ -23,6 +28,8 @@ struct App {
 enum Message {
     Action(u64, Command),
     KeyNext(window::Id),
+    TimerTick,
+    TimerAction(u64, TimerCommand),
     ToggleBoard,
     Fullscreen(window::Id),
     CloseRequested(window::Id),
@@ -35,6 +42,15 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::Action(..) => return Task::none(),
         Message::KeyNext(id) if id == app.host_window => Command::Next,
         Message::KeyNext(_) => return Task::none(), // audience has no game controls
+        Message::TimerTick => {
+            app.timers.tick(Instant::now());
+            return Task::none();
+        }
+        Message::TimerAction(revision, command) if revision == app.revision => {
+            app.timers.apply(command, Instant::now());
+            return Task::none();
+        }
+        Message::TimerAction(..) => return Task::none(),
         Message::ToggleBoard => {
             if let Some(id) = app.board_window.take() {
                 app.board_fullscreen = false;
@@ -77,6 +93,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
     };
     match app.host.apply(command) {
         Ok(()) => {
+            app.timers.sync(timer_context(&app.host), Instant::now());
             app.revision = app.revision.wrapping_add(1);
             app.error = None;
         }
@@ -85,8 +102,50 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
     Task::none()
 }
 
-fn subscription(_: &App) -> Subscription<Message> {
+/// Translate only an actual visible transition; no timer action calls Host::apply.
+fn timer_context(host: &Host) -> TimerContext {
+    let screen = host.screen();
+    let round = if screen == Screen::Finished {
+        None
+    } else {
+        host.current_id()
+            .or_else(|| host.available().first().copied())
+            .map(|id| id.round)
+    };
+    let answering = if screen == Screen::Question {
+        host.current_id()
+    } else {
+        None
+    };
+    TimerContext { round, answering }
+}
+
+/// Bound the message queue and release the worker when the subscription drops.
+/// Sleeping never occupies Iced's event-loop or executor thread.
+fn timer_stream() -> impl iced::futures::Stream<Item = Message> {
+    let (mut sender, receiver) = iced::futures::channel::mpsc::channel(1);
+    let _ = std::thread::spawn(move || {
+        loop {
+            std::thread::sleep(Duration::from_millis(250));
+            if let Err(error) = sender.try_send(Message::TimerTick)
+                && error.is_disconnected()
+            {
+                break;
+            }
+            // A full queue is harmless: the next delivered tick uses Instant::now.
+        }
+    });
+    receiver
+}
+
+fn subscription(app: &App) -> Subscription<Message> {
+    let ticker = if app.timers.is_ticking() {
+        Subscription::run(timer_stream)
+    } else {
+        Subscription::none()
+    };
     Subscription::batch([
+        ticker,
         window::close_requests().map(Message::CloseRequested),
         iced::event::listen_with(|event, _, id| {
             if let Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) = event
@@ -114,7 +173,10 @@ fn title(app: &App, id: window::Id) -> String {
 
 fn view(app: &App, id: window::Id) -> Element<'_, Message> {
     if Some(id) == app.board_window {
-        responsive(move |size| board::view(&app.host, size, app.revision)).into()
+        responsive(move |size| {
+            board::view(&app.host, size, app.revision, app.timers.snapshot())
+        })
+        .into()
     } else {
         responsive(move |size| view_host(app, size)).into()
     }
@@ -242,7 +304,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 .max()
                 .unwrap_or(1)
                 .max(1);
-            let height = ((size.height - 300.0) / host.round().themes.len().max(1) as f32)
+            let height = ((size.height - 330.0) / host.round().themes.len().max(1) as f32)
                 .clamp(48.0, 132.0);
             let mut rows = Column::new().spacing(4);
             for theme in &host.round().themes {
@@ -369,7 +431,11 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     ]
     .spacing(12)
     .height(Length::Fill);
-    let mut controls = Row::new().spacing(10).push(horizontal_space());
+    let mut controls = Row::new().spacing(10).align_y(iced::Alignment::Center);
+    if host.screen() != Screen::Finished {
+        controls = controls.push(timer_ui::controls(app));
+    }
+    controls = controls.push(horizontal_space());
     if host.screen() == Screen::Reveal {
         controls = controls.push(button_color("TABLE", Command::Table));
     }
@@ -420,6 +486,7 @@ fn run() -> Result<(), String> {
         )
         .subscription(subscription)
         .run_with(move || {
+            let timers = GameTimers::new(timer_context(&host), Instant::now());
             let host_size = Size::new(1000.0, 720.0);
             let (host_window, task) = window::open(window::Settings {
                 size: host_size,
@@ -430,6 +497,7 @@ fn run() -> Result<(), String> {
             (
                 App {
                     host,
+                    timers,
                     error: None,
                     revision: 0,
                     host_window,
@@ -467,8 +535,11 @@ mod tests {
             .unwrap();
         let mut pack = zip.finish().unwrap();
         pack.set_position(0);
+        let host = Host::new(siq::load(pack).unwrap()).unwrap();
+        let timers = GameTimers::new(timer_context(&host), Instant::now());
         let mut app = App {
-            host: Host::new(siq::load(pack).unwrap()).unwrap(),
+            host,
+            timers,
             error: None,
             revision: 0,
             host_window: window::Id::unique(),
@@ -483,6 +554,26 @@ mod tests {
         assert_eq!(app.host.screen(), Screen::Question);
         assert_eq!(app.host.current_id(), current);
         assert_eq!(app.host.answer(), None);
+        // Add/pause controls and even an elapsed answer timer never apply engine commands.
+        let revision = app.revision;
+        let _ = update(
+            &mut app,
+            Message::TimerAction(revision, TimerCommand::TogglePause),
+        );
+        assert!(app.timers.snapshot().paused);
+        let _ = update(
+            &mut app,
+            Message::TimerAction(revision, TimerCommand::AddAnswerTime),
+        );
+        assert_eq!(app.host.current_id(), current);
+        assert_eq!(app.host.screen(), Screen::Question);
+        let _ = update(
+            &mut app,
+            Message::TimerAction(revision, TimerCommand::TogglePause),
+        );
+        app.timers.tick(Instant::now() + Duration::from_secs(60));
+        assert_eq!(app.timers.snapshot().answer, Some(Duration::ZERO));
+        assert_eq!(app.host.screen(), Screen::Question);
         let board_id = app.board_window.unwrap();
         let _ = update(&mut app, Message::KeyNext(board_id));
         assert_eq!(app.host.screen(), Screen::Question);
