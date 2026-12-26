@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SIGame Rust · Offline browser host</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="host.js"></script>
+</head>
+<body class="host-page">
+  <header class="top">
+    <div><p class="eyebrow">EXPERIMENTAL TEXT PREVIEW</p><h1>SIGame Rust <span>Browser host</span></h1></div>
+    <button id="open-board" type="button" class="secondary">Open player board ↗</button>
+  </header>
+  <section class="setup" aria-label="Load a local quiz">
+    <label class="field">Local SIQ pack <input id="pack" type="file" accept=".siq,application/zip" disabled></label>
+    <label class="field">Player names (comma separated) <input id="names" value="Alice, Bob" maxlength="410" type="text"></label>
+    <a class="sample" href="demo.siq" download="host-text.siq">Download sample pack ↓</a>
+    <p id="status" role="status" aria-live="polite">Starting local quiz engine…</p>
+  </section>
+  <main class="workspace">
+    <section class="moderator" aria-label="Moderator controls">
+      <div class="section-heading"><h2>Host</h2><span class="private-badge">Private view</span></div>
+      <div id="host-stage" class="host-stage"><h3>Choose a text SIQ pack</h3><p>Play directly from your computer. This preview supports single-text Classic questions and answers. It does not upload your pack.</p></div>
+      <div id="host-controls" class="controls"></div>
+    </section>
+    <section class="preview" aria-label="Public player board preview">
+      <div class="section-heading"><h2>Player board</h2><span class="public-badge">Public preview</span></div>
+      <div id="audience" class="audience"><p class="empty">Waiting for a local pack</p></div>
+    </section>
+  </main>
+  <footer>Offline local preview · Text-only Classic · No GStreamer, server game logic, account or cloud upload.</footer>
+</body>
+</html>

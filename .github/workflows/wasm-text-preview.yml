@@ -1,0 +1,58 @@
+name: Optional WASM text preview
+on:
+  push:
+    branches: ["wasm-preview/**"]
+    paths: ["web-preview/**", ".github/workflows/wasm-text-preview.yml"]
+  pull_request:
+    branches: ["rust-experiment/**", "wasm-preview/**"]
+    paths: ["web-preview/**", ".github/workflows/wasm-text-preview.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned Rust and isolated wasm-bindgen binding generator
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
+          mkdir -p "$RUNNER_TEMP/wasm-bindgen"
+          curl --fail --location --silent --show-error https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.131/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl.tar.gz -o "$RUNNER_TEMP/wasm-bindgen.tar.gz"
+          echo '98086fb6ceb07d67906c476c7d1ea86fa1a0c6b8ccf5d1023acdaf7088fec862  wasm-bindgen.tar.gz' | (cd "$RUNNER_TEMP" && sha256sum --check)
+          tar -xf "$RUNNER_TEMP/wasm-bindgen.tar.gz" -C "$RUNNER_TEMP/wasm-bindgen"
+          echo "$RUNNER_TEMP/wasm-bindgen/wasm-bindgen-0.2.131-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
+      - name: Optional workspace format and strict lint
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-features --all-targets -- -D warnings
+          cargo clippy --locked --target wasm32-unknown-unknown --lib -- -D warnings
+      - name: Build offline static demo (no raw trace API)
+        run: bash tools/build.sh
+      - name: Native and actual WASM reference traces
+        run: bash tools/test-trace.sh
+      - name: Install real Chromium via Playwright
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium --only-shell
+      - name: Play a real local browser game and capture screenshots
+        run: python tools/browser-e2e.py "$RUNNER_TEMP/wasm-visual"
+      - name: Private preview evidence (not published)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-preview-evidence
+          path: |
+            ${{ runner.temp }}/wasm-visual/
+            web-preview/dist/
+          if-no-files-found: warn

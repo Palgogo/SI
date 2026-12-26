@@ -1,0 +1,28 @@
+[package]
+name = "si-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Separate workspace: optional browser preview never builds native Iced/GStreamer
+# and does not change the pinned native workspace or its release artifacts.
+[workspace]
+resolver = "3"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+trace-test = []
+
+[dependencies]
+siq = { path = "../rust/crates/siq" }
+si-engine = { path = "../rust/crates/si-engine" }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.131"
+
+[dev-dependencies]
+zip = { version = "4.6", default-features = false, features = ["deflate"] }
