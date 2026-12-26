@@ -86,8 +86,8 @@ Arch gets a locally generated PKGBUILD with the matching archive SHA256.
 The CI build artifacts contain the native packages, archives, checksums and OS
 package inventory. Two **fresh** distro containers consume those artifacts:
 install with the actual package managers; before adding GUI harness tools,
-check dynamic ELF dependencies, GStreamer plugin availability, fonts, licenses
-and helper linkage. Then run the installed CLI and actual native two-window
+check all staged file SHA256 hashes, dynamic ELF dependencies, GStreamer plugin
+availability, fonts, licenses and helper linkage. Then run the installed CLI and actual native two-window
 text game, decoded WAV/OGG/MP4/WebM pause/seek/replay/error checks, image and
 media question/answer visual regressions, score/reveal/exit. Remove the native
 package, then exercise the archive in a path containing spaces, including
@@ -101,13 +101,15 @@ reusable through `workflow_call`, and also runs on experiment branches.
 
 ## Attribution and release gate
 
-The original MIT license, Geologica and Fira Sans embedded SIL Open Font
+The original MIT license, Geologica, Fira Sans and Font Awesome embedded SIL Open Font
 Licenses, verified Iced upstream MIT license, Rust toolchain notices, and
 available resolved Cargo dependency license and notice files are installed under `share/licenses/sigame-rust-preview`.
 `dependency-licenses.json` inventories resolved crates, including conservative
-build/dev dependencies. `NOTICE-REVIEW.txt` explicitly flags crates lacking
-a separate notice file. Review omissions and SPDX expressions, and resolve the remaining Iced-Icons
-original Fontello glyph-source notices identified in Iced-Icons.PROVENANCE.txt
-before a public release. The OS supplies GStreamer plugins, system fonts and dynamic
+build/dev dependencies, with a flag for membership in the active normal/build
+graph. `active-build-dependencies.txt` records that graph for both workspaces.
+`NOTICE-REVIEW.txt` explicitly flags crates lacking
+a separate notice file. Review omissions and SPDX expressions before a public release. The two Iced
+icon glyphs match the official Font Awesome 4.7.0 font contours; their license
+and provenance are preserved and the build checks the three reviewed font hashes. The OS supplies GStreamer plugins, system fonts and dynamic
 libraries; those aren't copied into the archive. This is packaging evidence,
 not a completed legal audit.

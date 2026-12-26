@@ -11,10 +11,10 @@ mode=${3:-package}
 mkdir -p "$out"
 cd "$repo/rust"
 unset SI_MEDIA_PLAYER
-python3 fixtures/build-minimal.py "$out/minimal.siq"
-"$prefix/bin/sigame-rust-model" "$out/minimal.siq" > "$out/model.jsonl"
+python3 fixtures/build-minimal.py "$out/minimal-text.siq"
+"$prefix/bin/sigame-rust-model" "$out/minimal-text.siq" > "$out/model.jsonl"
 "$prefix/bin/sigame-rust-trace" compare fixtures/reference/minimal-text.model.jsonl "$out/model.jsonl"
-"$prefix/bin/sigame-rust-engine" "$out/minimal.siq" > "$out/game.jsonl"
+"$prefix/bin/sigame-rust-engine" "$out/minimal-text.siq" > "$out/game.jsonl"
 "$prefix/bin/sigame-rust-trace" compare fixtures/reference/minimal-text.Classic.jsonl "$out/game.jsonl"
 # Reuse the actual native full text-game control sequence, including audience
 # window, score, next round and closing both windows.

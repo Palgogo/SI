@@ -4,9 +4,11 @@
 set -euo pipefail
 prefix=${1:?usage: check-runtime.sh PREFIX}
 pkg=sigame-rust-preview
+require_executable() { [[ -x "$1" ]] || { echo "Missing executable: $1" >&2; exit 1; }; }
+require_file() { [[ -s "$1" ]] || { echo "Missing or empty installed file: $1" >&2; exit 1; }; }
 for executable in "$prefix/lib/$pkg/si-host" "$prefix/lib/$pkg/si-media-play" \
     "$prefix/bin/sigame-rust-model" "$prefix/bin/sigame-rust-engine" "$prefix/bin/sigame-rust-trace"; do
-    test -x "$executable"
+    require_executable "$executable"
     echo "== $executable =="
     dependencies=$(ldd "$executable")
     printf '%s\n' "$dependencies"
@@ -14,13 +16,22 @@ for executable in "$prefix/lib/$pkg/si-host" "$prefix/lib/$pkg/si-media-play" \
         exit 1
     fi
 done
-test -x "$prefix/bin/sigame-rust-host"
-test -x "$prefix/bin/sigame-rust-media"
-test -s "$prefix/share/licenses/$pkg/LICENSE"
-test -s "$prefix/share/licenses/$pkg/Geologica.OFL.txt"
-test -s "$prefix/share/licenses/$pkg/FiraSans.OFL.txt"
-test -s "$prefix/share/licenses/$pkg/dependency-licenses.json"
-test -s "$prefix/share/doc/$pkg/copyright"
+require_executable "$prefix/bin/sigame-rust-host"
+require_executable "$prefix/bin/sigame-rust-media"
+require_file "$prefix/share/licenses/$pkg/LICENSE"
+require_file "$prefix/share/licenses/$pkg/Geologica.OFL.txt"
+require_file "$prefix/share/licenses/$pkg/FiraSans.OFL.txt"
+require_file "$prefix/share/licenses/$pkg/FontAwesome.OFL.txt"
+require_file "$prefix/share/licenses/$pkg/dependency-licenses.json"
+require_file "$prefix/share/doc/$pkg/copyright"
+test "$(readlink "$prefix/bin/sigame-rust-media")" = "../lib/$pkg/si-media-play"
+test "$(readlink "$prefix/share/doc/$pkg/copyright")" = "../../licenses/$pkg/LICENSE"
+(
+    cd "$prefix"
+    require_file "share/doc/$pkg/files.sha256"
+    sha256sum --quiet -c "share/doc/$pkg/files.sha256"
+    printf 'Verified %s staged file hashes\n' "$(wc -l < "share/doc/$pkg/files.sha256")"
+)
 # Dynamic plugin availability matters even when ldd succeeds.
 gst-inspect-1.0 --version
 for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse autoaudiosink; do

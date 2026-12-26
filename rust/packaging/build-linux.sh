@@ -33,6 +33,11 @@ cargo build --locked --release --manifest-path native-media/Cargo.toml --feature
 cargo metadata --locked --format-version 1 --filter-platform x86_64-unknown-linux-gnu > "$work/host-metadata.json"
 cargo metadata --locked --format-version 1 --filter-platform x86_64-unknown-linux-gnu \
   --manifest-path native-media/Cargo.toml --features native > "$work/media-metadata.json"
+python3 "$here/check-font-assets.py" "$repo" "$work/host-metadata.json"
+cargo tree --locked --workspace --target x86_64-unknown-linux-gnu --edges normal,build \
+  --prefix none --format '{p}' > "$work/host-build-tree.txt"
+cargo tree --locked --manifest-path native-media/Cargo.toml --features native \
+  --target x86_64-unknown-linux-gnu --edges normal,build --prefix none --format '{p}' > "$work/media-build-tree.txt"
 name=sigame-rust-preview
 release="$name-$version-$platform-x86_64"
 prefix="$work/$release"
@@ -53,7 +58,14 @@ strip --strip-unneeded "$prefix/lib/$name/"* "$prefix/bin/sigame-rust-trace" \
   "$prefix/bin/sigame-rust-engine" "$prefix/bin/sigame-rust-model"
 install -m644 "$here/README.md" "$prefix/share/doc/$name/README.md"
 python3 "$here/collect-notices.py" "$repo" "$prefix/share/licenses/$name" "$(rustc --print sysroot)" \
-  "$work/host-metadata.json" "$work/media-metadata.json"
+  "$work/host-metadata.json" "$work/media-metadata.json" \
+  --build-tree "$work/host-build-tree.txt" --build-tree "$work/media-build-tree.txt"
+{
+    echo "== Native host workspace =="
+    cat "$work/host-build-tree.txt"
+    echo "== Native media helper workspace =="
+    cat "$work/media-build-tree.txt"
+} > "$prefix/share/doc/$name/active-build-dependencies.txt"
 ln -s "../../licenses/$name/LICENSE" "$prefix/share/doc/$name/copyright"
 {
   printf 'source_commit=%s\nversion=%s\n' "$source_commit" "$version"
@@ -62,6 +74,13 @@ ln -s "../../licenses/$name/LICENSE" "$prefix/share/doc/$name/copyright"
   pkg-config --modversion gstreamer-1.0
   ldd --version | sed -n '1p'
 } > "$prefix/share/doc/$name/build-info.txt"
+# Manifest refers to the package's /usr tree or the relocated archive root.
+# Verify the actual installed files, including all dependency notices.
+(
+    cd "$prefix"
+    find . -type f ! -path "./share/doc/$name/files.sha256" -print0 \
+      | sort -z | xargs -0 sha256sum > "share/doc/$name/files.sha256"
+)
 # Never include a user's SIQ, Rust cache, or other application in the artifact.
 tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
   -C "$work" -cf - "$release" | gzip -n > "$out/$release.tar.gz"

@@ -65,6 +65,8 @@ jobs:
           toolchain=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml","rb"))["toolchain"]["channel"])')
           rustup toolchain install "$toolchain" --profile minimal --component rustfmt --component clippy
           rustc --version
+      - name: Packaging unit checks
+        run: python3 rust/packaging/test-packaging.py
       - name: Build actual native distribution files
         run: rust/packaging/build-linux.sh "$RUNNER_TEMP/native-dist"
       - name: Make Arch package as an unprivileged user
@@ -140,14 +142,21 @@ jobs:
           cd "$RUNNER_TEMP/native-dist"
           sha256sum -c SHA256SUMS
           pacman -Syu --noconfirm
-          pacman -U --noconfirm ./*.pkg.tar.zst
+          # Docker's minimal pacman configuration can deliberately omit
+          # documentation and license paths. Test the complete package, with
+          # a temporary full-extraction config; retain normal signature checks.
+          pacman-conf NoExtract || true
+          sed '/^[[:space:]]*NoExtract[[:space:]]*=/d' /etc/pacman.conf > /tmp/preview-full-extract.conf
+          pacman --config /tmp/preview-full-extract.conf -U --noconfirm ./*.pkg.tar.zst
           pacman -Qi sigame-rust-preview
+          pacman -Qk sigame-rust-preview
       - name: Check runtime before adding harness tools
         run: |
           mkdir -p "$RUNNER_TEMP/install-evidence"
           # At this point no compilation toolchain/test bundle was installed.
           # Run ldd and dynamic plugin checks directly before checkout.
           {
+            (cd /usr && sha256sum --quiet -c share/doc/sigame-rust-preview/files.sha256)
             for binary in /usr/lib/sigame-rust-preview/* /usr/bin/sigame-rust-model /usr/bin/sigame-rust-engine /usr/bin/sigame-rust-trace; do
               ldd "$binary" | tee /tmp/ldd.txt
               if grep -Fq 'not found' /tmp/ldd.txt; then exit 1; fi
