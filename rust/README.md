@@ -386,3 +386,10 @@ The fixture generator now also creates `caption-matrix.siq` and three
 unsupported examples with the same original synthetic patterns and tones.
 The existing generated-corpus `media_matrix` test suite validates these
 alongside the original 15 single-item combinations.
+
+The native-media Xvfb job additionally runs the two representative mixed
+caption cases using the real generated caption pack: caption/PNG question
+to caption/MP4 answer, and MP4/caption question to JPEG/caption answer.
+Host and audience screenshots are checked by OCR and image matching; actual
+decoded video windows are matched and observed retiring. The test verifies
+the hidden answer before reveal and prior caption/image cleanup on NEXT.

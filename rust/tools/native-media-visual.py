@@ -19,7 +19,10 @@ import time
 
 import cv2
 
-binary, fixtures, output = (Path(arg).resolve() for arg in sys.argv[1:])
+assert len(sys.argv) in (4, 5), "expected host binary, fixture directory, evidence directory, optional --captions"
+binary, fixtures, output = (Path(arg).resolve() for arg in sys.argv[1:4])
+captions_only = len(sys.argv) == 5
+assert not captions_only or sys.argv[4] == "--captions"
 output.mkdir(parents=True, exist_ok=True)
 helper = Path(os.environ["SI_MEDIA_PLAYER"]).resolve()
 assert helper.is_file(), helper
@@ -85,7 +88,8 @@ def click(window, rows, word):
     cmd("xdotool", "windowfocus", window)
     cmd("xdotool", "mousemove", "--window", window,
         str(int(r["left"])+int(r["width"])//2), str(int(r["top"])+int(r["height"])//2), "click", "1")
-    cmd("xdotool", "mousemove", "--window", window, "3", "3")
+    if word != "EXIT":
+        cmd("xdotool", "mousemove", "--window", window, "3", "3")
 
 references = {}
 def templates(asset):
@@ -196,7 +200,7 @@ def video_frame(name, asset, forbidden_asset=None):
                                 "decoded_frame_match": score, "forbidden_asset_match": other}
                     (output/f"{name}.json").write_text(json.dumps(evidence, indent=2))
                     print(name, evidence, flush=True)
-                    return
+                    return window
             except subprocess.CalledProcessError:
                 continue  # transient/closed native helper window
         time.sleep(.1)
@@ -212,6 +216,121 @@ def wait_window(title):
             raise RuntimeError(f"native host exited: {process.returncode}")
         time.sleep(.15)
     raise AssertionError(f"window not found: {title}")
+
+def live_helper_windows():
+    """Exclude the two owned UI windows and the virtual desktop root."""
+    result = []
+    for window in windows(".*"):
+        if window in (host, board):
+            continue
+        try:
+            g = geometry(window)
+            if 80 <= g["WIDTH"] < 1920 and 80 <= g["HEIGHT"] < 1100:
+                result.append(window)
+        except subprocess.CalledProcessError:
+            continue
+    return result
+
+def require_no_stale_video(name, old_window=None):
+    """Observe actual X11 lifecycle, not merely a presenter string."""
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        live = live_helper_windows()
+        if not live and (old_window is None or old_window not in windows(".*")):
+            evidence = {"retired_video_window": old_window, "visible_helper_windows": live}
+            (output/f"{name}.json").write_text(json.dumps(evidence, indent=2))
+            print(name, evidence, flush=True)
+            return
+        time.sleep(.15)
+    raise AssertionError(f"{name}: stale video window {old_window}; visible={live}")
+
+def caption_visual():
+    """Two representative mixed batches in the real generated caption pack."""
+    global process, host, board
+    cases = manifest["caption_questions"]
+    assert len(cases) == 6, cases
+    assert cases[0] == [
+        [["text", "Caption with PNG"], ["image", "question.png"]],
+        [["text", "Caption with MP4 answer"], ["video", "answer.mp4"]],
+    ]
+    assert cases[1] == [
+        [["video", "question clip.mp4"], ["text", "Caption after video"]],
+        [["image", "answer.jpg"], ["text", "Caption after JPEG answer"]],
+    ]
+    with (output/"host.log").open("w") as log:
+        process = subprocess.Popen([str(binary), str(fixtures/"caption-matrix.siq"), "Alice", "Bob"],
+            env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            host = wait_window("^SIGame Native Host$")
+            board = ""
+            park(host, 0, 0, 1000, 720)
+            rows = wait_frame(host, "00-host-table", ("choose question", "formats", "next"))
+            click(host, rows, "OPEN")
+            board = wait_window("^SIGame Player Board$")
+            park(board, 1080, 0, 1280, 720)
+            wait_frame(board, "00-board-table", ("formats", "100", "200"),
+                forbidden=("correct answer", "next", "caption with mp4 answer"))
+            rows = wait_frame(host, "01-table", ("choose question", "100"))
+            click(host, rows, "100")
+            wait_frame(host, "01-caption-png-question-host", ("question", "value 100", "caption with png"),
+                forbidden=("answer revealed", "caption with mp4 answer", "synthetic answer 1"),
+                image="question.png")
+            wait_frame(board, "01-caption-png-question-board", ("100", "caption with png"),
+                forbidden=("caption with mp4 answer", "synthetic answer 1", "next"), image="question.png")
+            require_no_stale_video("01-answer-video-not-open-before-reveal")
+            cmd("xdotool", "windowfocus", host)
+            cmd("xdotool", "key", "n")
+            first_video = video_frame("01-caption-mp4-answer-video", "answer.mp4")
+            wait_frame(host, "01-caption-mp4-answer-host", ("answer revealed", "caption with mp4 answer", "video"),
+                forbidden=("caption with png",), hidden_image="question.png")
+            wait_frame(board, "01-caption-mp4-answer-board", ("answer", "caption with mp4 answer", "video"),
+                forbidden=("caption with png", "next"), hidden_image="question.png")
+            rows = wait_frame(host, "01-return", ("answer revealed", "table"))
+            click(host, rows, "TABLE")
+            require_no_stale_video("01-answer-video-retired-on-table", first_video)
+            wait_frame(board, "01-returned-board", ("formats", "200"),
+                forbidden=("caption with mp4 answer", "caption with png", "next"), hidden_image="question.png")
+
+            rows = wait_frame(host, "02-table", ("choose question", "200"))
+            click(host, rows, "200")
+            second_video = video_frame("02-video-caption-question-video", "question clip.mp4", "answer.mp4")
+            wait_frame(host, "02-video-caption-question-host", ("question", "value 200", "caption after video", "video"),
+                forbidden=("answer revealed", "caption after jpeg answer", "synthetic answer 2"), hidden_image="answer.jpg")
+            wait_frame(board, "02-video-caption-question-board", ("200", "caption after video", "video"),
+                forbidden=("caption after jpeg answer", "synthetic answer 2", "next"), hidden_image="answer.jpg")
+            cmd("xdotool", "windowfocus", host)
+            cmd("xdotool", "key", "n")
+            require_no_stale_video("02-question-video-retired-on-reveal", second_video)
+            wait_frame(host, "02-jpeg-caption-answer-host", ("answer revealed", "caption after jpeg answer"),
+                forbidden=("caption after video",), image="answer.jpg")
+            wait_frame(board, "02-jpeg-caption-answer-board", ("answer", "caption after jpeg answer"),
+                forbidden=("caption after video", "next"), image="answer.jpg")
+            # NEXT advances to an unplayed question. None of the four remaining
+            # questions opens a video, so observe full old-window retirement
+            # and both projections removing the previous JPEG/caption.
+            cmd("xdotool", "windowfocus", host)
+            cmd("xdotool", "key", "n")
+            require_no_stale_video("03-no-video-window-after-next", second_video)
+            rows = wait_frame(host, "03-next-host", ("question", "exit"),
+                forbidden=("answer revealed", "caption after jpeg answer", "synthetic answer 2"),
+                hidden_image="answer.jpg")
+            wait_frame(board, "03-next-board", (),
+                forbidden=("caption after jpeg answer", "caption after video", "next"), hidden_image="answer.jpg")
+            click(host, rows, "EXIT")
+            assert process.wait(timeout=10) == 0
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+    print("Native caption + PNG/MP4 and MP4/JPEG + caption visual regressions passed.")
+
+if captions_only:
+    caption_visual()
+    raise SystemExit(0)
 
 with (output/"host.log").open("w") as log:
     process = subprocess.Popen([str(binary), str(fixtures/"media-matrix.siq"), "Alice", "Bob"],
@@ -277,4 +396,3 @@ with (output/"host.log").open("w") as log:
                 process.kill()
                 process.wait()
 print("Native media question/reveal screenshot and real video frame matrix passed.")
-

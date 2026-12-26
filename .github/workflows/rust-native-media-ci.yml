@@ -59,12 +59,18 @@ jobs:
         run: |
           export SI_MEDIA_PLAYER="$PWD/rust/native-media/target/debug/si-media-play"
           xvfb-run -a -s '-screen 0 3840x1200x24' /usr/bin/python3 rust/tools/native-media-visual.py rust/target/release/si-host "$RUNNER_TEMP/siq-media" "$RUNNER_TEMP/native-media-visual"
+      - name: Actual native mixed caption and media screenshots
+        run: |
+          export SI_MEDIA_PLAYER="$PWD/rust/native-media/target/debug/si-media-play"
+          xvfb-run -a -s '-screen 0 3840x1200x24' /usr/bin/python3 rust/tools/native-media-visual.py rust/target/release/si-host "$RUNNER_TEMP/siq-media" "$RUNNER_TEMP/native-caption-visual" --captions
       - name: Native host and audience media screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: native-media-visual
-          path: ${{ runner.temp }}/native-media-visual
+          path: |
+            ${{ runner.temp }}/native-media-visual
+            ${{ runner.temp }}/native-caption-visual
           if-no-files-found: warn
       - name: Original synthetic fixtures and decoded-buffer evidence
         if: always()

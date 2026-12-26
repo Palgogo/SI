@@ -43,10 +43,10 @@ def ocr(path):
     words = [r for r in csv.DictReader(io.StringIO(data), delimiter="\t") if r.get("text", "").strip()]
     return " ".join(r["text"] for r in words).casefold(), words
 
-def wait(window, require, *, forbidden=(), output=None):
+def wait(window, require, *, forbidden=(), output=None, timeout=25):
     # Invite screenshots may include capabilities. Keep them in a temporary
     # directory only, never in uploaded artifacts. Other frames are retained.
-    deadline = time.monotonic()+25
+    deadline = time.monotonic()+timeout
     with tempfile.TemporaryDirectory() as temp:
         path = output or Path(temp)/"frame.png"
         while time.monotonic()<deadline:
@@ -68,8 +68,13 @@ def click(window, words, label, occurrence=0):
     cmd("xdotool", "windowraise", window)
     cmd("xdotool", "windowfocus", window)
     cmd("xdotool", "mousemove", "--window", window, str(int(r["left"])+int(r["width"])//2),
-        str(int(r["top"])+int(r["height"])//2), "click", "1")
-    cmd("xdotool", "mousemove", "--window", window, "3", "3")
+        str(int(r["top"])+int(r["height"])//2))
+    # Wait for the native event loop to process pointer movement before click.
+    time.sleep(.15)
+    cmd("xdotool", "click", "1")
+    time.sleep(.15)
+    if label != "EXIT":
+        cmd("xdotool", "mousemove", "--window", window, "3", "3")
 
 def request(link, endpoint, epoch=None):
     parsed = urlsplit(link)
@@ -120,19 +125,44 @@ with (evidence/"host.log").open("w") as log:
             time.sleep(.2)
         else: raise AssertionError("host window not found")
         cmd("xdotool","windowsize",host,"1366","850")
-        cmd("xdotool","windowmove",host,"0","0")
+        deadline=time.monotonic()+8
+        while time.monotonic()<deadline:
+            cmd("xdotool","windowmove",host,"0","0")
+            geom=dict(line.split("=",1) for line in cmd("xdotool","getwindowgeometry","--shell",host,text=True).splitlines() if "=" in line)
+            if abs(int(geom["X"]))<=2 and abs(int(geom["Y"]))<=2 and (int(geom["WIDTH"]),int(geom["HEIGHT"]))==(1366,850):
+                break
+            time.sleep(.15)
+        else: raise AssertionError(f"unconfirmed native host geometry: {geom}")
         _, words=wait(host,("choose question","player links","next"),output=evidence/"01-table.png")
-        click(host,words,"LINKS")
+        # A click can be delivered before the initial resize/focus event settles.
+        # Retry once only after the actual closed panel is still visible; never
+        # toggle an already-open panel or substitute an injected invite.
+        for attempt in range(2):
+            click(host,words,"LINKS")
+            try:
+                _,words=wait(host,("hide player links","Alice","Bob"),output=evidence/"01b-invites-open.png",timeout=8)
+                break
+            except AssertionError:
+                if attempt: raise
+                _,words=wait(host,("player links","choose question"),forbidden=("hide player links",),timeout=5)
         links=[]
         for name in ("Alice","Bob"):
-            _, words=wait(host,("private links",name))
+            _, words=wait(host,("hide player links",name))
             click(host,words,name)
             _, words=wait(host,("copy link",))
             click(host,words,"COPY")
             # clipboard comes from actual Iced COPY LINK, not test-only state.
-            link=cmd("xclip","-selection","clipboard","-o",text=True).strip()
-            parsed=urlsplit(link)
-            assert parsed.hostname=="127.0.0.1" and re.fullmatch(r"[a-f0-9]{64}",parsed.fragment)
+            deadline=time.monotonic()+5
+            while time.monotonic()<deadline:
+                try:
+                    link=cmd("xclip","-selection","clipboard","-o",text=True).strip()
+                except subprocess.CalledProcessError:
+                    time.sleep(.1); continue
+                parsed=urlsplit(link)
+                if link not in links and parsed.hostname=="127.0.0.1" and re.fullmatch(r"[a-f0-9]{64}",parsed.fragment):
+                    break
+                time.sleep(.1)
+            else: raise AssertionError("private clipboard link was not copied")
             links.append(link)
         _, words=wait(host,("hide player links",))
         click(host,words,"HIDE")
@@ -186,4 +216,3 @@ with (evidence/"host.log").open("w") as log:
             try: process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill();process.wait()
-
