@@ -991,6 +991,9 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     private bool EndQuestion()
     {
+        // If Next ended the question, carry that intent through the return to the table.
+        _selectRandomWhenReady = _isHostMove;
+        _isHostMove = false;
         ClearState();
         PresentationController.OnQuestionEnd();
         _gameActions.MoveNext();
@@ -999,13 +1002,13 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     private void GameHost_RoundThemesFinished()
     {
-        if (_continuation == null)
+        // An animation completion may arrive after Next already dismissed it.
+        if (_continuation != AfterRoundThemes)
         {
             return;
         }
 
-        _continuation();
-        _continuation = null;
+        AfterRoundThemes();
     }
 
     private void GameHost_MediaEnd()
@@ -1165,8 +1168,16 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     /// </summary>
     private (int ThemeIndex, int QuestionIndex)? _pendingSelection;
 
+    // A single host Next can finish a transition and open the next available question.
+    private bool _selectRandomWhenReady;
+
     private void QuestionInfo_Selected(QuestionInfoViewModel question)
     {
+        if (_pendingSelection != null)
+        {
+            return;
+        }
+
         int questionIndex = -1;
         int themeIndex;
 
@@ -1204,7 +1215,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         SelectQuestion(themeIndex, questionIndex);
     }
 
-    private static readonly TimeSpan SelectionGuardTime = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan FinalThemeGuardTime = TimeSpan.FromSeconds(1);
 
     /// <summary>
     /// Questions that can be selected now. Null when the engine does not wait for a selection.
@@ -1212,7 +1223,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     private IReadOnlyCollection<(int ThemeIndex, int QuestionIndex)>? _selectionOptions;
 
     /// <summary>
-    /// When the table was shown or Next was pressed there for the last time.
+    /// When final theme removal started or Next was last pressed there.
     /// </summary>
     private DateTime _selectionStart;
     private int _selectionTime;
@@ -1272,7 +1283,6 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     internal void OnSelectionStart(IReadOnlyCollection<(int, int)> options)
     {
         _selectionOptions = options;
-        _selectionStart = DateTime.UtcNow;
         _selectionTime = 0;
         IsRandomSelection = _restoredQuestionCount == 0;
         UpdateSelectionTimeLeft();
@@ -1296,6 +1306,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     {
         _selectionTimer.Change(Timeout.Infinite, Timeout.Infinite);
         _selectionOptions = null;
+        _pendingSelection = null;
+        PresentationController.SelectionCallback = null;
         IsRandomSelection = false;
         IsThemeRemoval = false;
         UpdateSelectionTimeLeft();
@@ -1308,7 +1320,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         () =>
         {
             // A question returned with Back, a pause and the choice of the first player stop the countdown
-            if (!IsRandomSelection || IsPaused || DecisionMode != DecisionMode.None || Settings.Model.SelectionTime == 0)
+            if (!IsRandomSelection || _pendingSelection != null || IsPaused || DecisionMode != DecisionMode.None || Settings.Model.SelectionTime == 0)
             {
                 return;
             }
@@ -1352,25 +1364,51 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     {
         // The table stays visible for a while after the selection; a second click must not take another question
         var selectionCallback = PresentationController.SelectionCallback;
-        PresentationController.SelectionCallback = null;
-        selectionCallback?.Invoke(themeIndex, questionIndex);
-    }
-
-    /// <summary>
-    /// Opens the question selected during the round themes. Called when the engine starts waiting for a selection.
-    /// </summary>
-    internal async void ApplyPendingSelection()
-    {
-        if (_pendingSelection is not { } selection)
+        if (selectionCallback == null || (_selectionOptions != null && !_selectionOptions.Contains((themeIndex, questionIndex))))
         {
             return;
         }
 
-        _pendingSelection = null;
+        PresentationController.SelectionCallback = null;
+        selectionCallback(themeIndex, questionIndex);
+    }
 
-        // The engine must enter the waiting state first, and the board needs a moment to show the table
-        await Task.Delay(300);
-        UI.Execute(() => SelectQuestion(selection.ThemeIndex, selection.QuestionIndex), exc => OnError(exc.Message));
+    /// <summary>
+    /// Applies a host's manual choice or Next request once the engine waits for a selection.
+    /// </summary>
+    internal async void ApplyPendingSelection()
+    {
+        var selection = _pendingSelection;
+        var selectRandom = _selectRandomWhenReady;
+        _selectRandomWhenReady = false;
+
+        if (selection == null && !selectRandom)
+        {
+            return;
+        }
+
+        var callback = PresentationController.SelectionCallback;
+
+        // Let the engine enter its waiting state before invoking the callback.
+        await Task.Delay(100);
+        UI.Execute(() =>
+        {
+            // Manual selection, Back or a round change may have replaced this request.
+            if (callback == null || !ReferenceEquals(callback, PresentationController.SelectionCallback))
+            {
+                return;
+            }
+
+            if (selection is { } manualSelection)
+            {
+                _pendingSelection = null;
+                SelectQuestion(manualSelection.ThemeIndex, manualSelection.QuestionIndex);
+            }
+            else if (IsRandomSelection && !IsPaused && DecisionMode == DecisionMode.None)
+            {
+                SelectRandom();
+            }
+        }, exc => OnError(exc.Message));
     }
 
     #endregion
@@ -1759,8 +1797,14 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
             if (_continuation != null)
             {
-                _continuation();
+                var continuation = _continuation;
                 _continuation = null;
+                if (continuation == AfterRoundThemes)
+                {
+                    _selectRandomWhenReady = true;
+                }
+
+                continuation();
                 return;
             }
 
@@ -1772,11 +1816,13 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
             if (IsRandomSelection)
             {
-                // A quick second press on the way back to the table must not open a question
-                var isQuickPress = DateTime.UtcNow - _selectionStart < SelectionGuardTime;
+                if (_pendingSelection != null)
+                {
+                    return;
+                }
 
-                // Themes may be removed one after another without waiting
-                if (isQuickPress && !_isThemeRemovalStarted)
+                // Preserve the first final-theme guard, but never block Next at a regular question table.
+                if (IsThemeRemoval && !_isThemeRemovalStarted && DateTime.UtcNow - _selectionStart < FinalThemeGuardTime)
                 {
                     _selectionStart = DateTime.UtcNow;
                     return;
@@ -1894,6 +1940,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         StopSelection();
         _isThemeRemovalStarted = false;
         _restoredQuestionCount = 0;
+        _selectRandomWhenReady = false;
 
         PresentationController.SetRound(roundName, selectionStrategyType);
         LocalInfo.TStage = TableStage.Round;
@@ -2067,6 +2114,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         LocalInfo.TStage = TableStage.Sign;
         Continuation = null;
         _pendingSelection = null;
+        _selectRandomWhenReady = false;
     }
 
     private void ClearState()
@@ -2134,6 +2182,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     /// </summary>
     private void Back_Executed(object? arg = null)
     {
+        _selectRandomWhenReady = false;
+        _pendingSelection = null;
         _gameActions.MoveBack();
         ClearState();
 
@@ -2367,6 +2417,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         try
         {
             StopSelection();
+            _selectRandomWhenReady = false;
 
             if (!_isReopening)
             {
