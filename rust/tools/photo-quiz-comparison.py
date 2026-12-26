@@ -62,13 +62,20 @@ def match(path,name):
     screen=cv2.resize(screen,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)
     h,w=screen.shape[:2]; ih,iw=image.shape[:2]
     scale=min(w/iw,h/ih); best=0.
-    while scale*max(ih,iw)>=40:
+    # A game photograph must cover a meaningful region, not match a
+    # tiny table-cell fragment. Also compare absolute RGB values, since
+    # a mostly black photograph can otherwise correlate with dark UI.
+    while scale*max(ih,iw)>=110:
         size=(max(1,round(iw*scale)),max(1,round(ih*scale)))
         if min(size)>=18 and size[0]<=w and size[1]<=h:
             template=cv2.resize(image,size,interpolation=cv2.INTER_AREA)
-            score=cv2.minMaxLoc(cv2.matchTemplate(screen,template,cv2.TM_CCOEFF_NORMED))[1]
-            best=max(best,float(score))
-            if best>.96: break
+            _,score,_,location=cv2.minMaxLoc(cv2.matchTemplate(screen,template,cv2.TM_CCOEFF_NORMED))
+            x,y=location
+            crop=screen[y:y+size[1],x:x+size[0]]
+            error=float(cv2.absdiff(crop,template).mean())
+            if error<22:
+                best=max(best,float(score))
+                if best>.96: break
         scale*=.94
     return best
 def observe(name, image=None, text=None, hide=None, require=True, attempts=8):
@@ -104,7 +111,7 @@ def rust_click(label):
         time.sleep(.4)
     raise AssertionError(f"no visible Rust control {label}")
 def original_click(label):
-    for _ in range(10):
+    for _ in range(30):
         p=sp.run([str(ui),str(process.pid),label],text=True,stdout=sp.PIPE,stderr=sp.PIPE,timeout=15)
         if p.returncode==0 and p.stdout.strip()=="ok": return
         time.sleep(.4)
@@ -113,8 +120,15 @@ def controls():
     return cmd(str(ui),str(process.pid),"list")
 def original_table(price):
     for n in range(18):
-        if f"button | {price}" in controls().splitlines():
-            time.sleep(.7); return
+        # SImulator exposes the host grid before the audience finishes
+        # presenting round themes. Wait for the real audience table too.
+        path=out/"original-table-probe.png"
+        capture(board,path)
+        seen,_=words(path)
+        if (f"button | {price}" in controls().splitlines()
+            and all(norm(t) in norm(seen) for t in ("Космос","Города","Литература"))
+            and "400" in seen and "500" in seen):
+            return
         original_click("NEXT"); time.sleep(1.5)
     raise AssertionError(f"no original price {price}: {controls()}")
 def original_reveal(name, image=None, text=None):
@@ -130,7 +144,7 @@ with tempfile.TemporaryDirectory(prefix="photo-quiz-") as tmp,(out/"app.log").op
     env=dict(os.environ,WINIT_UNIX_BACKEND="x11")
     if mode=="original":
         data=Path(tmp)/"data"; settings=data/"Khil-soft/SImulator/Settings"; settings.mkdir(parents=True)
-        (settings/"user.config").write_text('{"ScreenNumber":1}')
+        (settings/"user.config").write_text('{"ScreenNumber":1,"PlayerCount":2}')
         env.update(XDG_DATA_HOME=str(data),XDG_CACHE_HOME=str(Path(tmp)/"cache"),TMPDIR=tmp,SIMULATOR_BOARD_PORT="8094")
     args=[str(binary),str(pack)]+(["Player 1","Player 2"] if mode=="rust" else [])
     process=sp.Popen(args,env=env,stdout=log,stderr=sp.STDOUT)
