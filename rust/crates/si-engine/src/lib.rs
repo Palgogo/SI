@@ -1,4 +1,4 @@
-//! Pure state machine for the minimal Classic text-question gameplay slice.
+//! Pure state machine for the minimal Classic text and internal-image gameplay slice.
 use serde_json::{Value, json};
 use siq::{Package, Question};
 use std::collections::{BTreeSet, HashSet};
@@ -60,7 +60,7 @@ impl Engine {
                 return Err("empty round is not supported yet".into());
             }
             for question in round.themes.iter().flat_map(|theme| &theme.questions) {
-                validate_question(question)?;
+                validate_question(question, &package.media.images)?;
             }
         }
         Ok(Self {
@@ -237,7 +237,7 @@ impl Engine {
     }
 }
 
-fn validate_question(q: &Question) -> Result<(), String> {
+fn validate_question(q: &Question, images: &[String]) -> Result<(), String> {
     if q.price <= 0 || !matches!(q.type_name.as_str(), "" | "simple") {
         return Err("only positive-price simple questions are supported".into());
     }
@@ -248,17 +248,21 @@ fn validate_question(q: &Question) -> Result<(), String> {
         return Err("question content is missing".into());
     };
     let [item] = content.as_slice() else {
-        return Err("only one text item per question is supported".into());
+        return Err("only one text or image item per question is supported".into());
     };
     if parameter.name != "question"
-        || item.kind != "text"
-        || item.is_ref
         || item.placement != "screen"
         || item.duration != 0
         || !item.wait_for_finish
         || q.right.is_empty()
     {
-        return Err("unsupported text question or missing answer".into());
+        return Err("unsupported question placement, timing or missing answer".into());
+    }
+    match (item.kind.as_str(), item.is_ref) {
+        ("text", false) => {}
+        ("image", true) if images.contains(&item.value) => {}
+        ("image", true) => return Err(format!("missing internal image Images/{}", item.value)),
+        _ => return Err("only text and embedded image questions are supported".into()),
     }
     Ok(())
 }
