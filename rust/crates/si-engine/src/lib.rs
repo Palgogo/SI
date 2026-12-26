@@ -343,8 +343,11 @@ fn validate_question(
 ) -> Result<(), String> {
     if final_round {
         // Price is ignored in a Classic final; the individual wagers replace it.
-        if !matches!(q.type_name.as_str(), "" | "stakeAll") {
-            return Err("only default stake-all questions are supported in the final".into());
+        if q.price < 0 || !matches!(q.type_name.as_str(), "" | "stakeAll") {
+            return Err(
+                "only nonnegative-price default stake-all questions are supported in the final"
+                    .into(),
+            );
         }
     } else if q.price <= 0 || !matches!(q.type_name.as_str(), "" | "simple") {
         return Err("only positive-price simple questions are supported".into());
@@ -428,8 +431,8 @@ fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(),
     Ok(())
 }
 
-/// Minimal host-side scoring, deliberately separate from the C# engine callback
-/// contract. One verdict per selected question; multiple buzzes/stakes later.
+/// Host-side scoring, deliberately separate from the C# engine callback
+/// contract. Classic questions use one verdict; finals settle all wagers once.
 pub struct ScoreBoard {
     scores: Vec<i64>,
     judged: HashSet<QuestionId>,

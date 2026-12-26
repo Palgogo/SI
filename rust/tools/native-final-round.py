@@ -82,12 +82,22 @@ def frame(window, name, required=(), forbidden=(), board=False, scores=None):
             rendered += " " + body
         card_texts = []
         if scores:
-            # Four separate cards: assert each player's real score, not a
-            # stray matching question price elsewhere in the screenshot.
+            # OCR the name and numeric score separately. A sparse whole-card
+            # OCR reads a single zero as 'oo'; restricting the score row to
+            # signed digits is both more accurate and a stricter assertion.
+            valid_scores = True
             for i, wanted in enumerate(scores):
-                card, _ = ocr(path, f"{int(w/4)-6}x{int(h*.12)}+{int(w*i/4)+3}+0", "6")
-                card_texts.append(card)
-            valid_scores = all(normalize(wanted) in card for wanted, card in zip(scores,card_texts))
+                wanted_name, wanted_score = wanted.split(" ",1)
+                x, width = int(w*i/4)+10, int(w/4)-20
+                name, _ = ocr(path, f"{width}x{int(h*.06)}+{x}+0", "7")
+                score_data = subprocess.check_output([
+                    "convert",str(path),"-crop",f"{width}x{int(h*.056)}+{x}+{int(h*.064)}","+repage",
+                    "-colorspace","Gray","-threshold","55%","-negate","-trim","+repage","-bordercolor","white","-border","8","-resize","300%","png:-"
+                ],timeout=15)
+                score = subprocess.run(["tesseract","stdin","stdout","-l","eng","--psm","7","-c","tessedit_char_whitelist=-0123456789"],input=score_data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=15).stdout.decode().strip()
+                expected = wanted_score.replace("minus ","-")
+                valid_scores &= (name == normalize(wanted_name) and score == expected)
+                card_texts.append(f"{name} {score}")
         else:
             valid_scores = True
         if (all(normalize(s) in rendered for s in required)
@@ -144,13 +154,17 @@ with (output / "host.log").open("w") as log:
             for r in words:
                 if normalize(r['text'])==normalize(player):
                     for v in words:
-                        if normalize(v['text'])==normalize(verdict) and abs(int(v['top'])-int(r['top']))<7:
+                        if (normalize(v['text'])==normalize(verdict)
+                                and abs(int(v['top'])-int(r['top']))<7
+                                and 0 <= int(r['left'])-(int(v['left'])+int(v['width'])) <= 20):
                             target=r; break
                     if target: break
             if target is None:
                 raise AssertionError(f"missing {verdict} {player}")
             click([target],player)
-            words=host_frame(f"04-{index}-reveal",("answer revealed",answer))
+            name = ["Alice", "Bob", "Carol"][index-1]
+            expected_score = f"{name} {'minus ' if verdict == 'Incorrect' else ''}{price}"
+            words=host_frame(f"04-{index}-reveal",("answer revealed",answer,expected_score))
             click(words,"TABLE")
         words=host_frame("05-final-themes-host",("final theme elimination","History","Nature","Astronomy"))
         for w,h in [(1920,1080),(820,640),(1280,720)]:
@@ -164,7 +178,9 @@ with (output / "host.log").open("w") as log:
         board_frame("07-wagers-board",("Astronomy","place your wagers"),("Saturn","planet","maximum","125"),scores=("Alice 100","Bob 200","Carol minus 300","Dave 0"))
         # Alice goes all-in; Bob's distinct wager is keyed through the actual
         # numeric text field (located from the rendered maximum label).
-        click(words,"ALL",0)
+        first_zero = next(r for r in words if normalize(r['text']) == "zero")
+        all_in = next(r for r in words if normalize(r['text']).startswith("all") and abs(int(r['top'])-int(first_zero['top']))<10 and int(r['left'])>int(first_zero['left']))
+        click([all_in],all_in['text'])
         words=host_frame("08-first-wager",("final wagers","Alice","Bob","maximum 100","maximum 200"))
         labels=[r for r in words if normalize(r['text'])=="maximum"]
         if len(labels)<2:
@@ -184,6 +200,10 @@ with (output / "host.log").open("w") as log:
             board_frame(f"10-question-{w}",("Astronomy","rings"),("Saturn","125","wager"),scores=("Alice 100","Bob 200","Carol minus 300","Dave 0"))
         # With one player's verdict recorded the audience has neither the
         # correct answer nor changed scores. The host can correct a verdict.
+        cmd("xdotool","windowraise",host)
+        cmd("xdotool","windowfocus",host)
+        cmd("xdotool","key","n")
+        words=host_frame("10-incomplete-final-next",("final question","record a verdict"))
         click(words,"Correct",0)
         words=host_frame("11-one-verdict",("Correct P1 set","final question"))
         board_frame("11-one-verdict-board",("rings",),("Saturn","125"),scores=("Alice 100","Bob 200","Carol minus 300","Dave 0"))

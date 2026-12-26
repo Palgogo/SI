@@ -154,3 +154,56 @@ fn random_elimination_removes_exactly_one_theme_without_opening_question() {
     assert_eq!(host.screen(), Screen::FinalWagers);
     assert!(host.expected_answer().is_none());
 }
+
+#[test]
+fn one_theme_final_keeps_photo_answer_private_until_reveal() {
+    let source = include_str!("../../../fixtures/final-round/content.xml");
+    let first = source.find("<theme name=\"History\">").unwrap();
+    let last = source.find("<theme name=\"Astronomy\">").unwrap();
+    let xml = format!("{}{}", &source[..first], &source[last..]).replace(
+        "Which planet is famous for its rings?</item></param></params>",
+        "Which planet is famous for its rings?</item></param><param name=\"answer\" type=\"content\"><item type=\"image\" isRef=\"true\">saturn.jpg</item></param></params>",
+    );
+    let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(xml.as_bytes()).unwrap();
+    zip.start_file("Images/saturn.jpg", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(include_bytes!("../../../fixtures/photo-quiz/saturn.jpg"))
+        .unwrap();
+    let mut archive = zip.finish().unwrap();
+    archive.set_position(0);
+    let package = siq::load(&mut archive).unwrap();
+    let assets = siq::read_image_assets(&mut archive, &package).unwrap();
+    let mut host = Host::with_image_assets(package, vec!["Solo".into()], assets).unwrap();
+    for _ in 0..3 {
+        host.apply(Command::Next).unwrap();
+        host.apply(Command::Next).unwrap();
+        host.apply(Command::Table).unwrap();
+    }
+    assert_eq!(host.screen(), Screen::FinalWagers);
+    assert!(host.current_image().is_none());
+    assert_eq!(
+        host.audience(),
+        AudienceContent::FinalWagers { theme: "Astronomy" }
+    );
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Question);
+    assert!(host.current_image().is_none());
+    assert_eq!(host.expected_answer(), Some("Saturn"));
+    host.apply(Command::Next).unwrap();
+    assert_eq!(
+        host.audience(),
+        AudienceContent::ImageAnswer {
+            theme: "Astronomy",
+            price: 0,
+            reference: "saturn.jpg"
+        }
+    );
+    assert!(host.current_image().is_some());
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Finished);
+    assert!(host.current_image().is_none());
+    assert!(host.final_player(0).is_none());
+}

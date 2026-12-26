@@ -193,3 +193,27 @@ fn explicitly_wrong_final_type_and_empty_final_are_rejected() {
     let bad_name = XML.replace("name=\"Nature\"", "name=\"\"");
     assert!(Engine::new(fixture(&bad_name)).is_err());
 }
+
+#[test]
+fn exact_one_point_qualifies_and_zero_wager_tie_is_preserved() {
+    let xml = XML
+        .replace("price=\"100\"", "price=\"1\"")
+        .replace("price=\"200\"", "price=\"1\"");
+    let mut engine = Engine::new(fixture(&xml)).unwrap();
+    let mut scores = ScoreBoard::new(4);
+    enter_final(&mut engine, &mut scores);
+    engine.delete_theme(0).unwrap();
+    settle(&mut engine, Stage::AwaitThemeDelete);
+    engine.delete_theme(1).unwrap();
+    settle(&mut engine, Stage::AwaitAnswer);
+    assert_eq!(scores.score(0), Some(1));
+    assert_eq!(scores.score(1), Some(1));
+    scores
+        .settle_final(
+            &engine,
+            &[(0, 0, Verdict::Correct), (1, 0, Verdict::Incorrect)],
+        )
+        .unwrap();
+    assert_eq!(scores.score(0), Some(1));
+    assert_eq!(scores.score(1), Some(1));
+}

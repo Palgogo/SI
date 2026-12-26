@@ -50,17 +50,19 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::Action(revision, command) if revision == app.revision => command,
         Message::Action(..) => return Task::none(),
         Message::FinalWagerInput(revision, player, value) if revision == app.revision => {
-            match if value.is_empty() {
+            // Editing a private wager is not a game transition. Keeping this
+            // revision stable allows multiple rapid keystrokes to be accepted;
+            // the actual NEXT transition invalidates queued edits.
+            let parsed = if value.is_empty() {
                 Ok(0)
             } else {
                 value.parse::<i64>()
-            } {
-                Ok(wager) => Command::FinalWager(player, wager),
-                Err(_) => {
-                    app.error = Some("Enter a whole-number final wager".into());
-                    return Task::none();
-                }
-            }
+            };
+            app.error = parsed
+                .map_err(|_| "Enter a whole-number final wager".to_owned())
+                .and_then(|wager| app.host.apply(Command::FinalWager(player, wager)))
+                .err();
+            return Task::none();
         }
         Message::FinalWagerInput(..) => return Task::none(),
         Message::KeyNext(id)
@@ -773,6 +775,53 @@ mod tests {
     use super::*;
     use std::io::{Cursor, Write};
     use zip::{ZipWriter, write::SimpleFileOptions};
+
+    #[test]
+    fn final_wager_text_accepts_rapid_edits_but_stale_edits_cannot_change_locked_wager() {
+        let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
+        zip.start_file("content.xml", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(include_bytes!("../../../fixtures/final-round/content.xml"))
+            .unwrap();
+        let mut pack = zip.finish().unwrap();
+        pack.set_position(0);
+        let mut host = Host::new(siq::load(pack).unwrap()).unwrap();
+        for question in 0..3 {
+            host.apply(Command::Choose(si_engine::QuestionId {
+                round: 0,
+                theme: 0,
+                question,
+            }))
+            .unwrap();
+            host.apply(Command::Judge(0, Verdict::Correct)).unwrap();
+            host.apply(Command::Table).unwrap();
+        }
+        host.apply(Command::DeleteFinalTheme(0)).unwrap();
+        host.apply(Command::DeleteFinalTheme(1)).unwrap();
+        let timers = GameTimers::new(timer_context(&host), Instant::now());
+        let mut app = App {
+            host,
+            timers,
+            media: MediaController::default(),
+            player_buttons: None,
+            error: None,
+            revision: 50,
+            host_window: window::Id::unique(),
+            board_window: None,
+            board_fullscreen: false,
+        };
+        for value in ["1", "12", "125"] {
+            let _ = update(&mut app, Message::FinalWagerInput(50, 0, value.into()));
+        }
+        assert_eq!(app.host.final_player(0).unwrap().wager, 125);
+        assert_eq!(app.revision, 50);
+        let _ = update(&mut app, Message::Action(50, Command::Next));
+        assert_eq!(app.host.screen(), Screen::Question);
+        assert_eq!(app.revision, 51);
+        let _ = update(&mut app, Message::FinalWagerInput(50, 0, "600".into()));
+        assert_eq!(app.host.final_player(0).unwrap().wager, 125);
+        assert!(app.error.is_none());
+    }
 
     #[test]
     fn stale_next_click_cannot_reveal_or_skip_the_freshly_opened_question() {

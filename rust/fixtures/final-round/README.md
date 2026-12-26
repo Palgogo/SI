@@ -22,10 +22,10 @@ removes History and Nature, selects the first Astronomy question and ends.
   scoring (offline C# permits the round). The connected C# client asks for a stake
   only when `player.Sum > 1`; Rust's positive-score rule is an explicit choice
   for the moderator, not a byte-for-byte SImulator phone protocol port.
-- Score and canonical answer remain hidden from the board until NEXT reveals;
+- Score changes and canonical answer remain hidden from the board until NEXT reveals;
   the host sees the canonical answer only after wagers lock and the prompt opens.
 - Only one Classic `final` round at the end, named nonempty themes, default
-  `stakeAll` (or explicitly `stakeAll`), first question of survivor. Do not claim
+  `stakeAll` (or explicitly `stakeAll`), nonnegative price, first question of survivor. Do not claim
   support for `PlayAllQuestionsInFinalRound`, arbitrary script/answer modes,
   online phone stake/answer submission, automatic score correction/undo or
   alternate rulesets. Actual physical projector/phone rehearsal is still manual.
