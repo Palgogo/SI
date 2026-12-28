@@ -333,6 +333,8 @@ def main():
                         page.locator('[data-action="save-conflict-copy"]').click()
                         new_id=wait(lambda:next(iter({d['id'] for d in catalog()['drafts']}-old_ids),None),30)
                         assert draft(new_id)['current']['rounds'][1]['themes'][0]['questions'][2]['answer']=='Local offline edit'
+                        expect(page.locator(f'.studio-pack-tab[aria-selected="true"][data-id="{new_id}"]')).to_be_visible(timeout=20000)
+                        saved(page)
                         print('PASS: conflict copy preserves local and committed remote revisions',flush=True)
                     elif page.locator('[data-action="reload-remote"]:visible').count():
                         page.locator('[data-action="reload-remote"]').click()
@@ -340,8 +342,10 @@ def main():
                 else:
                     assert os.environ.get('STUDIO_QA_REQUIRE_CLI')!='1','actual CLI binary required'
                     print('BLOCKED: actual CLI binary not supplied; CLI checks not run',flush=True)
-                ids={d['id'] for d in catalog()['drafts']};open_count=page.locator('.studio-pack-tab').count()
-                stop();start();page.reload(wait_until='domcontentloaded');expect(page.locator('.studio-pack-tab')).to_have_count(open_count,timeout=20000)
+                ids={d['id'] for d in catalog()['drafts']};open_ids=set(page.locator('.studio-pack-tab').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.id)'));active_id=current_tab(page)
+                stop();start();page.reload(wait_until='domcontentloaded');expect(page.locator('.studio-pack-tab')).to_have_count(len(open_ids),timeout=20000)
+                assert set(page.locator('.studio-pack-tab').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.id)'))==open_ids
+                expect(page.locator(f'.studio-pack-tab[aria-selected="true"][data-id="{active_id}"]')).to_be_visible(timeout=20000)
                 assert {d['id'] for d in catalog()['drafts']}==ids
                 print('PASS: server restart preserves workspace and browser open tabs',flush=True)
                 context.close();browser.close()
