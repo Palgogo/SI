@@ -1,0 +1,21 @@
+/* Self-contained, persistent import status shown across workspace rerenders. */
+.import-status{position:fixed;inset:auto 16px 16px auto;width:min(380px,calc(100vw - 32px));box-sizing:border-box;z-index:90;padding:16px;border:1px solid #536281;border-radius:12px;background:#152039;color:#f2f5fc;box-shadow:0 12px 32px #0007;font-size:14px;line-height:1.45;overflow-wrap:anywhere;max-height:calc(100vh - 32px);overflow:auto}
+.import-status[data-phase="complete"]{border-color:#5bbd9a}
+.import-status[data-phase="failed"]{border-color:#f3958c}
+.import-status [hidden]{display:none!important}
+.import-status-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.import-status-label{font-size:12px;font-weight:700;color:#bac7df;letter-spacing:.04em;text-transform:uppercase}
+.import-status-dismiss{color:#f2f5fc;background:transparent;border:1px solid #65708b;border-radius:7px;min-width:32px;min-height:32px;font-size:24px;line-height:24px;cursor:pointer}
+.import-status-dismiss:focus-visible{outline:2px solid #9bc0ff;outline-offset:3px}
+.import-status-name{font-weight:600;margin:8px 0 12px;max-height:3em;overflow:auto;color:#d4def2}
+.import-status-title{font-size:17px;font-weight:700;margin:0 0 4px;color:#fff}
+.import-status-detail{font-size:13px;margin:0;color:#d5def1}
+.import-status-progress{display:block;width:100%;height:8px;margin-top:12px;accent-color:#83adff}
+.import-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 0;text-align:center}
+.import-summary>div{box-sizing:border-box;border:1px solid currentColor;border-color:#8194bd66;border-radius:8px;padding:8px 4px;min-width:0}
+.import-summary dt{font-size:11px;line-height:1.3;color:inherit;overflow-wrap:anywhere}
+.import-summary dd{font-size:19px;font-weight:700;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.import-summary-warnings{padding-inline-start:20px;margin-top:10px;font-size:13px;overflow-wrap:anywhere}
+.import-summary-warnings li+li{margin-top:5px}
+.import-status-warning-title{font-weight:700;margin:14px 0 0;color:#f9d991}
+@media(max-width:440px){.import-status{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:70vh}.import-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

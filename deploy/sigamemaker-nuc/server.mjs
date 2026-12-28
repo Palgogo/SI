@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
+import {WorkspaceStore,draftFields,workspaceError} from './workspace-store.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const web=path.join(root,'web');
@@ -39,9 +40,10 @@ async function verifyRefs(input){
   if(++nodes>1_000_000||depth>100)throw error(400,'Draft exceeds nesting limit');
   if(!v||typeof v!=='object')return;
   if(Object.hasOwn(v,'__quizBlob')){
-   if(typeof v.__quizBlob!=='string'||!sha.test(v.__quizBlob)||typeof v.type!=='string'||v.type.length>200)throw error(400,'Invalid media reference');
+   if(typeof v.__quizBlob!=='string'||!sha.test(v.__quizBlob)||typeof v.type!=='string'||v.type.length>200||Object.hasOwn(v,'__quizMap'))throw error(400,'Invalid media reference');
    refs.add(v.__quizBlob);
   }
+  if(Object.hasOwn(v,'__quizMap')&&(!Array.isArray(v.__quizMap)||v.__quizMap.some(entry=>!Array.isArray(entry)||entry.length!==2)))throw error(400,'Invalid encoded map');
   for(const x of Object.values(v))visit(x,depth+1);
  }
  visit(input);
@@ -50,6 +52,18 @@ async function verifyRefs(input){
   const present=await Promise.all(all.slice(offset,offset+64).map(ref=>exists(path.join(blobs,ref))));
   if(present.some(value=>!value))throw error(400,'Missing media blob');
  }
+}
+const workspace=await WorkspaceStore.open({data,atomic,verifyRefs});
+// The operations helper lands in a separate draft PR. Until the branches
+// are integrated, the workspace CRUD API remains usable and /apply explicitly
+// reports unavailable rather than partially executing an operation.
+let applyWorkspaceOperations=null;
+if(await exists(path.join(root,'workspace-ops.mjs'))){
+ ({applyWorkspaceOperations}=await import('./workspace-ops.mjs'));
+ if(typeof applyWorkspaceOperations!=='function')throw new Error('Invalid workspace operations module');
+}
+async function readyWorkspace(){
+ if(!workspace.migrated)await lock(()=>workspace.ensureMigrated(state));
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
 const policy="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
@@ -63,6 +77,7 @@ const server=http.createServer(async(req,res)=>{
    if(pathname==='/api/state'&&req.method==='PUT'){
     const next=await readJson(req);
     return await lock(async()=>{
+     if(!workspace.legacyWritable)throw workspaceError(409,'This legacy workspace has been migrated. Export unsaved edits and reload the updated editor.','workspace_migrated');
      if(!next||typeof next!=='object'||Array.isArray(next)||!Number.isSafeInteger(next.revision)||next.revision<0)throw error(400,'Invalid draft revision');
      if(next.revision!==state.revision)throw error(409,'Draft changed on another device. Export unsaved edits before reloading.');
      if(!Array.isArray(next.media)||!Object.hasOwn(next,'current')||!Object.hasOwn(next,'merge'))throw error(400,'Invalid draft');
@@ -79,6 +94,52 @@ const server=http.createServer(async(req,res)=>{
      for(const file of files.slice(0,Math.max(0,files.length-MAX_HISTORY)))await fs.rm(path.join(history,file)).catch(()=>{});
      return json(res,200,{revision:state.revision});
     });
+   }
+   if(pathname==='/api/workspace'&&req.method==='GET'){
+    await readyWorkspace();return json(res,200,workspace.summary());
+   }
+   if(pathname==='/api/workspace/drafts'&&req.method==='POST'){
+    const input=await readJson(req);
+    return await lock(async()=>{
+     // A malformed create request must not activate migration and freeze the
+     // old client. Validate it before any workspace publication.
+     const fields=draftFields(input,{create:true});await verifyRefs(fields);
+     await workspace.ensureMigrated(state);
+     return json(res,201,await workspace.create(fields));
+    });
+   }
+   if(pathname==='/api/workspace/context'){
+    if(req.method==='GET'){await readyWorkspace();return json(res,200,workspace.context());}
+    if(req.method==='PUT'){
+     const input=await readJson(req);
+     return await lock(async()=>{
+      if(!workspace.migrated)throw workspaceError(409,'Open the workspace catalog before setting context','workspace_uninitialized');
+      return json(res,200,await workspace.setContext(input));
+     });
+    }
+   }
+   const draftMatch=pathname.match(/^\/api\/workspace\/drafts\/([a-f0-9-]+)(\/apply)?$/);
+   if(draftMatch){
+    const [,id,apply]=draftMatch;
+    if(!apply&&req.method==='GET'){
+     if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
+     return json(res,200,await workspace.get(id));
+    }
+    if(!apply&&req.method==='PUT'){
+     const input=await readJson(req);
+     return await lock(async()=>{
+      if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
+      return json(res,200,await workspace.update(id,input));
+     });
+    }
+    if(apply&&req.method==='POST'){
+     if(!applyWorkspaceOperations)throw workspaceError(501,'Workspace operations are not installed yet','operations_unavailable');
+     const input=await readJson(req);
+     return await lock(async()=>{
+      if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
+      return json(res,200,await workspace.apply(id,input,applyWorkspaceOperations));
+     });
+    }
    }
    // Existence checks are an ordinary successful operation, not failed asset retrieval.
    if(pathname==='/api/blobs/exists'&&req.method==='POST'){
@@ -119,7 +180,14 @@ const server=http.createServer(async(req,res)=>{
   const relative=decodeURIComponent(pathname).replace(/^\/+/,''),file=path.resolve(web,relative);
   if(file!==web&&!file.startsWith(web+path.sep))throw error(403,'Forbidden');
   let target=file;try{if((await fs.stat(target)).isDirectory())target=path.join(target,'index.html');const stat=await fs.stat(target);if(!stat.isFile())throw error(404,'Not found');res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream','Content-Length':stat.size});if(req.method==='HEAD')return res.end();await pipeline(createReadStream(target),res);}catch(e){if(e.code==='ENOENT')throw error(404,'Not found');throw e;}
- }catch(e){if(!res.headersSent&&!res.destroyed)json(res,e.status||500,{error:e.status?e.message:'Server save failed; preserve your local export and check server logs'});else if(!res.destroyed)res.destroy();if(!e.status)console.error(e.code||e.name);}
+  }catch(e){
+  const body={error:e.status?e.message:'Server save failed; preserve your local export and check server logs'};
+  if(e.status&&typeof e.code==='string')body.code=e.code;
+  if(e.status&&Number.isSafeInteger(e.revision))body.revision=e.revision;
+  if(e.status&&Number.isSafeInteger(e.operationIndex))body.operationIndex=e.operationIndex;
+  if(!res.headersSent&&!res.destroyed)json(res,e.status||500,body);else if(!res.destroyed)res.destroy();
+  if(!e.status)console.error(e.code||e.name);
+ }
 });
 server.requestTimeout=180_000;server.headersTimeout=15_000;
 server.listen(Number(process.env.PORT||4173),process.env.HOST||'0.0.0.0',()=>console.log('Private Quiz Studio ready'));
