@@ -10,7 +10,7 @@
 - Every question type: simple, stake, secret, secretPublicPrice, noRisk, forAll, stakeAll, final round.
 - CI checks the board on a virtual screen on every change.
 
-**Embedded board window:** it plays media through GStreamer. Without `gst-plugins-good`, `gst-plugins-bad` and `gst-libav` it stops at the first video; the browser board (the default) does not need them.
+**Embedded board window:** it plays media through GStreamer; the package now installs `gstreamer`, `gst-plugins-base` (Ogg), `gst-plugins-good`, `gst-plugins-bad` and `gst-libav` with the game.
 
 **Arch Linux / Omarchy:** download the `.pkg.tar.zst` file and run `sudo pacman -U sigame-bin-*-x86_64.pkg.tar.zst`. Then start SIGame from the app menu.
 Keep **Browser** as the board screen.
