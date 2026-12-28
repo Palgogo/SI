@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {zipSync} from '../web/vendor/fflate.js';
-import {summarizeImport,importReviewWarnings,importReportHTML,importReadyHTML,countArchiveMediaEntries,archiveMediaWarning} from '../web/import-report.js';
+import {summarizeImport,importReviewWarnings,importReportHTML,importReadyHTML,countArchiveMediaEntries,archiveMediaWarning,inspectArchiveDiagnostics,importCompatibilityWarnings} from '../web/import-report.js';
 
 const result={pack:{rounds:[{themes:[{questions:[{},{}]},{questions:[{}]}]},{themes:[]}]},media:new Map([['image',new Blob()],['audio',new Blob()]])};
 test('summary describes imported rounds, themes, questions and distinct media',()=>{
@@ -43,4 +43,17 @@ test('archive extra media are disclosed without inflating or changing source',()
  assert.equal(archiveMediaWarning(result,2),null);assert.equal(archiveMediaWarning(result,null),null);
  const html=importReadyHTML({result,sourceMediaCount:3},'neutral.siq');assert.match(html,/Не перенесено в черновик: 1/);
  assert.equal(countArchiveMediaEntries(new Uint8Array([1,2,3])),null);
+});
+
+
+test('bounded archive diagnostics count extra objects without exposing paths or values',()=>{
+ const bytes=zipSync({'content.xml':new TextEncoder().encode('<package/>'),'Images/a.png':new Uint8Array([0]),'Extra/private-object.dat':new Uint8Array([1]),'_rels/.rels':new Uint8Array([2]),'[Content_Types].xml':new Uint8Array([3]),'SIGameMaker.json':new Uint8Array([4])});
+ const before=Buffer.from(bytes),diagnostics=inspectArchiveDiagnostics(bytes);
+ assert.deepEqual(diagnostics,{sourceMediaCount:1,incidentalCount:1,containerCount:2,hintCount:1,metadata:null});
+ assert.doesNotMatch(JSON.stringify(diagnostics),/private-object|content.xml/);assert.deepEqual(Buffer.from(bytes),before);
+ const warnings=importCompatibilityWarnings(result,{...diagnostics,metadata:{unmodeledCount:2,unmodeledFields:['@logo'],unknownCount:1,normalizedCount:1,normalizedFields:['info/authors (объединяются в одну строку)'],regeneratedFields:['date']}});
+ assert.equal(warnings.length,3);assert.match(warnings[0],/Непереносимые поля метаданных пака: 2.*@logo/);assert.match(warnings[1],/Представление полей метаданных изменится/);assert.match(warnings[2],/Дополнительных файлов архива/);
+ assert.deepEqual(importCompatibilityWarnings(result,{...diagnostics,incidentalCount:0,metadata:{regeneratedFields:['date','generator']}}),[]);
+ assert.equal(inspectArchiveDiagnostics(new Uint8Array([1,2,3])),null);
+ const html=importReadyHTML({result},'neutral.siq');assert.match(html,/не копируется побайтно/);
 });

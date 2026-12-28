@@ -71,6 +71,7 @@ def main():
                 assert not any(m=='HEAD' for m,_,_ in monitor.api),monitor.api
                 context.close();stop(proc);proc=launch_server(data)
                 context,page,monitor=launch_page(browser)
+                expect(page.locator('[data-action="resume-pack"], #save-status').first).to_be_visible(timeout=30000)
                 if page.locator('[data-action="resume-pack"]').is_visible():page.locator('[data-action="resume-pack"]').click()
                 saved(page);monitor.clean()
                 assert monitor.count('GET','/api/blob/*')==550,monitor.api

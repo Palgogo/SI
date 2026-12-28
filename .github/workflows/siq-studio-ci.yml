@@ -1,0 +1,103 @@
+name: SIQ Studio integration
+on:
+  push:
+    branches: [editor/studio-night-integration]
+    paths: ['deploy/sigamemaker-nuc/**', '.github/workflows/siq-studio-ci.yml']
+  pull_request:
+    branches: [editor/nuc-preview]
+    paths: ['deploy/sigamemaker-nuc/**', '.github/workflows/siq-studio-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-and-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: deploy/sigamemaker-nuc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Legacy storage and migration
+        run: node tests/storage-integration.mjs
+      - name: Workspace API, migration, revisions and restart
+        run: node tests/workspace-integration.mjs
+      - name: Workspace operations and diagnostics
+        run: node --test tests/workspace-ops.mjs tests/import-status.mjs
+      - name: Independent transaction acceptance
+        run: node tests/studio-independent-api.mjs
+      - name: Build and verify actual Compose
+        run: |
+          mkdir -p data
+          export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
+          docker compose config --quiet
+          docker compose -f compose.studio-preview-rootless.yaml config --quiet
+          sh -n start-studio-preview-rootless.sh
+          docker compose up -d --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:4173/ | grep -q SIGameMaker
+          curl -fsS -H 'X-Quiz-Workspace: 1' http://127.0.0.1:4173/api/workspace | python -c 'import json,sys; v=json.load(sys.stdin); assert v["schema_version"]==1 and v["drafts"]==[]'
+          node --input-type=module -e 'import {initial} from "./web/model.js";const current=initial(false);current.name="Neutral container draft";console.log(JSON.stringify({name:current.name,current,media:[],merge:null}));' > /tmp/neutral-studio-draft.json
+          curl -fsS -H 'X-Quiz-Workspace: 1' -H 'Content-Type: application/json' -X POST --data-binary @/tmp/neutral-studio-draft.json http://127.0.0.1:4173/api/workspace/drafts
+          docker compose down
+          docker compose up -d --wait --wait-timeout 90
+          curl -fsS -H 'X-Quiz-Workspace: 1' http://127.0.0.1:4173/api/workspace | python -c 'import json,sys; v=json.load(sys.stdin); assert len(v["drafts"])==1 and v["drafts"][0]["name"]=="Neutral container draft"'
+      - if: always()
+        run: |
+          docker compose logs --no-color
+          docker compose down
+  chromium-and-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: deploy/sigamemaker-nuc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact independent CLI revision
+        uses: actions/checkout@v4
+        with:
+          ref: a10cc6ddf17f745da2ce7f894f78d152b0276292
+          path: studio-cli-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Rust SIQ CLI
+        working-directory: studio-cli-source/rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable build --locked -p siq --features pack-cli --release --bin siq-pack
+          ./target/release/siq-pack workspace agent-help --json
+      - name: Install Chromium and media fixture tools
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Existing import, edit, media, conflict and export regressions
+        run: python tests/e2e.py
+      - name: Large import and failure preservation
+        run: python tests/network-e2e.py
+      - name: Import diagnostics browser smoke
+        run: python tests/import-status-e2e.py
+      - name: Responsive pack tabs, round grid and focus
+        run: |
+          export STUDIO_SCREENSHOTS="$RUNNER_TEMP/studio-shots"
+          python tests/studio-board-tabs-e2e.py
+      - name: Independent actual browser and CLI acceptance
+        run: |
+          export STUDIO_QA_CLI="$GITHUB_WORKSPACE/studio-cli-source/rust/target/release/siq-pack"
+          export STUDIO_QA_REQUIRE_CLI=1
+          export STUDIO_QA_SCREENSHOTS="$RUNNER_TEMP/studio-shots"
+          python tests/studio-independent-e2e.py
+      - name: Neutral browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neutral-studio-screenshots
+          path: ${{ runner.temp }}/studio-shots/
+          if-no-files-found: warn

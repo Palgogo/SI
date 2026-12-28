@@ -45,13 +45,40 @@ def main():
                   return (await import('./import-report.js')).summarizeImport(review.result);
                 }""")
                 assert counts=={'rounds':1,'themes':5,'questions':25,'media':6},counts
+                # Browser DOMParser examines metadata in a bounded content.xml only;
+                # values and private-looking names below must never appear in diagnostics.
+                diagnostics=page.evaluate("""async()=>{
+                  const mod=await import('./import-report.js');
+                  const {zipSync,unzipSync,strFromU8,strToU8}=await import('./vendor/fflate.js');
+                  const original=new Uint8Array(await document.querySelector('#fixture').files[0].arrayBuffer());
+                  const neutral=mod.inspectArchiveDiagnostics(original);
+                  if(mod.importCompatibilityWarnings(review.result,neutral).length)throw Error('Own neutral export should not require an extra compatibility choice');
+                  const files=unzipSync(original);
+                  const xml=strFromU8(files['content.xml']).replace('<package ','<package logo="DO_NOT_SHOW_LOGO_VALUE" mystery="DO_NOT_SHOW_VALUE" ').replace('<authors></authors>','<authors><author>DO_NOT_SHOW_AUTHOR_ONE</author><author>DO_NOT_SHOW_AUTHOR_TWO</author></authors>').replace('</info>','<sources><source>DO_NOT_SHOW_SOURCE</source></sources></info>').replace('<rounds>','<tags><tag>DO_NOT_SHOW_TAG</tag></tags><rounds>');
+                  files['content.xml']=strToU8(xml);files['Images/unused.png']=new Uint8Array([0]);files['extra/DO_NOT_SHOW_PATH.dat']=new Uint8Array([0]);files['_rels/.rels']=new Uint8Array([0]);files['[Content_Types].xml']=new Uint8Array([0]);
+                  const altered=zipSync(files),details=mod.inspectArchiveDiagnostics(altered);
+                  const {createImportReview}=await import('./import-review.js');const state=createImportReview(altered).scan();
+                  if(!state.result)throw Error('Existing importer should parse this neutral metadata compatibility case');
+                  window.archiveDiagnostics=details;window.compatibilityWarnings=mod.importCompatibilityWarnings(state.result,details);
+                  const report=mod.importReadyHTML({...state,archiveDiagnostics:details},'neutral.siq');
+                  return {details,warnings:compatibilityWarnings,report};
+                }""")
+                details=diagnostics['details'];metadata=details['metadata']
+                assert details['sourceMediaCount']==7 and details['incidentalCount']==1 and details['containerCount']==2,details
+                assert metadata['unmodeledCount']==4 and metadata['unknownCount']==1,metadata
+                assert set(metadata['unmodeledFields'])=={'@logo','info/sources','tags'},metadata
+                assert metadata['normalizedFields']==['info/authors (объединяются в одну строку)'],metadata
+                assert set(metadata['regeneratedFields'])=={'date','generator'},metadata
+                assert len(diagnostics['warnings'])==4,diagnostics['warnings']
+                assert 'DO_NOT_SHOW' not in str(diagnostics),diagnostics
+                assert 'не копируется побайтно' in diagnostics['report'] and 'Непереносимые поля метаданных пака: 4' in diagnostics['report']
                 page.evaluate("window.status1.update('uploading',{done:2,total:6})")
                 expect(card).to_contain_text('Файлы: 2 / 6');expect(card.locator('progress')).to_have_attribute('max','6');expect(card.locator('progress')).to_have_attribute('value','2')
                 page.evaluate("window.status1.update('saving')");expect(card).to_contain_text('4 / 4 · Создаём черновик')
                 # Explicit state change, not automatic success on the upload count.
                 assert not card.locator('progress').get_attribute('value')
-                page.evaluate("window.status1.complete(review.result,{summary:{clearedQuestions:1},sourceMediaCount:7,warnings:['Проверьте <script>']})")
-                expect(card).to_have_attribute('data-phase','complete');expect(card).to_contain_text('Пак сохранён на NUC');expect(card).to_contain_text('Очищено вопросов: 1');expect(card).to_contain_text('Проверьте <script>');expect(card).to_contain_text('Не перенесено в черновик: 1')
+                page.evaluate("window.status1.complete(review.result,{summary:{clearedQuestions:1},sourceMediaCount:7,archiveDiagnostics:window.archiveDiagnostics,warnings:['Проверьте <script>']})")
+                expect(card).to_have_attribute('data-phase','complete');expect(card).to_contain_text('Пак сохранён на NUC');expect(card).to_contain_text('Очищено вопросов: 1');expect(card).to_contain_text('Проверьте <script>');expect(card).to_contain_text('Не перенесено в черновик: 1');expect(card).to_contain_text('Непереносимые поля метаданных пака: 4');expect(card).to_contain_text('не копируется побайтно')
                 assert card.locator('script').count()==0
                 expect(card.locator('.import-summary dd')).to_have_text(['1','5','25','6']);expect(card.locator('progress')).not_to_be_visible()
                 page.evaluate("window.status1.update('uploading',{done:0,total:6})");expect(card).to_have_attribute('data-phase','complete')

@@ -45,6 +45,7 @@ with tempfile.TemporaryDirectory() as d:
   drafts=api('/api/workspace')['drafts'];assert len(drafts)==1,drafts
   return api('/api/workspace/drafts/'+drafts[0]['id'])
  def resume(page):
+  expect(page.locator('[data-action="resume-pack"], #correct-answer').first).to_be_visible(timeout=25000)
   if page.locator('[data-action="resume-pack"]').is_visible():page.locator('[data-action="resume-pack"]').click()
   expect(page.locator('#correct-answer')).to_be_visible(timeout=20000)
  p=start()
@@ -79,7 +80,8 @@ with tempfile.TemporaryDirectory() as d:
    page.locator('#correct-answer').fill('Newest server answer')
    expect(page.locator('#save-status')).to_have_text('Сохранено на NUC')
    p2.locator('#correct-answer').fill('Stale edit must not overwrite')
-   expect(p2.locator('#save-status')).to_have_text('Не сохранено')
+   expect(p2.locator('#save-status')).to_have_text('Конфликт изменений')
+   expect(p2.locator('#correct-answer')).to_have_value('Stale edit must not overwrite')
    assert state()['current']['rounds'][0]['themes'][0]['questions'][0]['answer']=='Newest server answer'
    monitor.clean();monitor2.clean(conflict=True)
    # Restart server and new browser (no browser persistence).
@@ -106,7 +108,11 @@ with tempfile.TemporaryDirectory() as d:
    p3.locator('[data-merge="copy"][data-side="0"][data-ri="0"]:not([data-ti])').click()
    expect(p3.locator('#merge-save-status')).to_have_text('Сборка сохранена на NUC',timeout=20000)
    monitor3.clean();c3.close();c4=browser.new_context(viewport={'width':1440,'height':900},accept_downloads=True)
-   p4=c4.new_page();monitor4=Observe(p4);p4.goto(port);p4.locator('[data-action="merge-packs"]').click()
+   p4=c4.new_page();monitor4=Observe(p4);p4.goto(port)
+   if not p4.locator('[data-action="merge-packs"]').is_visible():
+    resume(p4);p4.locator('[data-action="home"]').last.click()
+   before_merge_gets=monitor4.count('GET','/api/blob/')
+   p4.locator('[data-action="merge-packs"]').click()
    expect(p4.locator('.merge-result')).to_be_visible()
    expect(p4.locator('.merge-source').first).to_contain_text('Private QA test')
    with p4.expect_download(timeout=10000) as dl:p4.locator('[data-merge="export"]').click()
@@ -114,7 +120,7 @@ with tempfile.TemporaryDirectory() as d:
    with zipfile.ZipFile(str(merged)) as a:
     for folder in ['Images/','Audio/','Video/']: assert len([n for n in a.namelist() if n.startswith(folder)])==2
    assert state()['current']['rounds'][0]['themes'][0]['questions'][0]['answer']=='Newest server answer'
-   monitor4.clean();assert monitor4.count('GET','/api/blob/')==3,monitor4.api
+   monitor4.clean();assert monitor4.count('GET','/api/blob/')==before_merge_gets+3,monitor4.api
    print('PASS: real browser: photo/video/audio, zero unexpected HTTP and console errors, dedup, stale 409, server restart, exact SIQ export, cross-browser merge and export.')
    browser.close()
  finally:stop(p)

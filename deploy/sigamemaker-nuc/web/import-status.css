@@ -19,3 +19,5 @@
 .import-summary-warnings li+li{margin-top:5px}
 .import-status-warning-title{font-weight:700;margin:14px 0 0;color:#f9d991}
 @media(max-width:440px){.import-status{inset:auto 8px 8px;width:calc(100vw - 16px);max-height:70vh}.import-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.import-status .import-compatibility-notice{margin:12px 0 0;padding-top:10px;border-top:1px solid #8194bd66;color:#c3cee2;font-size:12px;line-height:1.45}

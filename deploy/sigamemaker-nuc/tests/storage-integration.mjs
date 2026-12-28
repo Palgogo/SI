@@ -27,7 +27,8 @@ async function start(){
  throw Error('server not ready');
 }
 async function stop(){if(server&&server.exitCode===null){server.kill();await once(server,'exit');}}
-const snapshot=async()=>await (await req('/api/state')).json();
+let draftId;
+const snapshot=async()=>await (await req('/api/workspace/drafts/'+draftId)).json();
 try{
  await start();
  assert.equal((await fetch('/api/state')).status,403);
@@ -42,9 +43,9 @@ try{
  const p=initial(),q=p.rounds[0].themes[0].questions[0];q.answer='Original';
  const s=step('image');s.mediaId=crypto.randomUUID();s.filename='test.png';q.steps.unshift(s);
  const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScL6WQAAAABJRU5ErkJggg==','base64'),blob=new Blob([bytes],{type:'image/png'});
+ const duplicate=step('image');duplicate.mediaId='duplicate-id';duplicate.filename='duplicate.png';q.steps.unshift(duplicate);
  const initialRequests=requests.length;
- await a.putMediaBatch(new Map([[s.mediaId,blob],['duplicate-id',new Blob([bytes],{type:'image/png'})]]));
- await a.saveDraft(p);
+ const created=await a.createDraft(p,new Map([[s.mediaId,blob],['duplicate-id',new Blob([bytes],{type:'image/png'})]]));draftId=created.id;
  const normal=requests.slice(initialRequests);
  assert.equal(normal.filter(r=>r.path==='/api/blobs/exists').length,1);
  assert.equal(normal.filter(r=>r.method==='PUT'&&r.path.startsWith('/api/blob/')).length,1);
@@ -65,22 +66,23 @@ try{
  await b.openDB();assert.equal((await b.getDraft()).rounds[0].themes[0].questions[0].answer,'Original');
  assert.deepEqual(Buffer.from(await (await b.getMedia()).get(s.mediaId).arrayBuffer()),bytes);
  // New blob ID using identical bytes shares one file.
- await a.saveMergeDraft({sources:[{pack:p,media:new Map([[s.mediaId,blob]])},null],pack:p,media:new Map([[s.mediaId,blob]]),stage:1});
+ await a.saveMergeDraft({sources:[{pack:p,media:new Map([[s.mediaId,blob],["duplicate-id",blob]])},null],pack:p,media:new Map([[s.mediaId,blob],["duplicate-id",blob]]),stage:1});
  assert.equal((await readdir(join(data,'blobs'))).length,1);
  q.answer='Newest';await a.saveDraft(p);
  const stale=await b.getDraft();stale.rounds[0].themes[0].questions[0].answer='Old';await assert.rejects(b.saveDraft(stale),/другом устройстве/);
  assert.equal((await snapshot()).current.rounds[0].themes[0].questions[0].answer,'Newest');
  // Failed validation leaves prior committed state unchanged.
  const before=await snapshot(),broken={...before,media:[['missing',{__quizBlob:'f'.repeat(64),type:'image/png'}]]};
- const bad=await req('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(broken)});
+ const bad=await req('/api/workspace/drafts/'+draftId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(broken)});
  assert.equal(bad.status,400);assert.deepEqual(await snapshot(),before);
  for(const invalid of [null,[],{...before,revision:'bad'}, {...before,media:[null]}, {...before,media:[['same',before.media[0][1]],['same',before.media[0][1]]]}]){
-  assert.equal((await req('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(invalid)})).status,400);
+  assert.equal((await req('/api/workspace/drafts/'+draftId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(invalid)})).status,400);
   assert.deepEqual(await snapshot(),before);
  }
  const wrong=await req('/api/blob/'+'a'.repeat(64),{method:'PUT',body:blob});assert.equal(wrong.status,400);
  assert.equal((await readdir(join(data,'blobs'))).length,1);
- assert.ok((await readdir(join(data,'history'))).length>=2);
+ assert.ok((await readdir(join(data,'workspace-drafts',draftId))).length>=3);
+ const history=await (await req('/api/workspace/drafts/'+draftId+'/history')).json();assert.ok(history.history.length>=2);
  await stop();await start();
  const c=await import('../web/storage.js?client=c');await c.openDB();
  const restored=await c.getDraft(),files=await c.getMedia(),merge=await c.getMergeDraft();
@@ -89,7 +91,7 @@ try{
  assert.ok(merge.media instanceof Map&&merge.sources[0].media instanceof Map);
  assert.deepEqual(Buffer.from(await merge.sources[0].media.get(s.mediaId).arrayBuffer()),bytes);
  const zip=unzipSync(await exportSIQ(restored,files));
- assert.deepEqual(Buffer.from(zip[Object.keys(zip).find(k=>k.startsWith('Images/'))]),bytes);
+ const imageEntries=Object.keys(zip).filter(k=>k.startsWith('Images/'));assert.equal(imageEntries.length,2);for(const imageEntry of imageEntries)assert.deepEqual(Buffer.from(zip[imageEntry]),bytes);
  assert.match(Buffer.from(zip['content.xml']).toString(),/Newest/);
  console.log('PASS: HTTP API + storage: batched existence (missing=200), distinct retrieval 404, invalid hashes, dedup, failed staged import, merge maps, stale write, history, restart and byte-exact SIQ export.');
 }finally{await stop();await rm(data,{recursive:true,force:true});}
