@@ -378,3 +378,32 @@ fn unique_image_assets_share_the_pack_budget_while_repeated_refs_are_deduplicate
         1
     );
 }
+
+#[test]
+fn accepts_zero_attribute_dos_directory_markers_from_real_pack_layouts() {
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    writer
+        .start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    writer.write_all(CONTENT.as_bytes()).unwrap();
+    writer
+        .add_directory("Audio/", SimpleFileOptions::default())
+        .unwrap();
+    writer
+        .add_directory("Images/", SimpleFileOptions::default())
+        .unwrap();
+    let mut bytes = writer.finish().unwrap().into_inner();
+    let headers: Vec<_> = bytes
+        .windows(CENTRAL.len())
+        .enumerate()
+        .filter_map(|(i, value)| (value == CENTRAL).then_some(i))
+        .collect();
+    for at in headers.into_iter().skip(1) {
+        bytes[at + 5] = 0; // DOS creator
+        bytes[at + 38..at + 42].fill(0); // zero external attributes
+    }
+    let package = load(Cursor::new(bytes)).unwrap();
+    assert!(package.media.audio.is_empty());
+    assert!(package.media.images.is_empty());
+    assert!(package.missing_media().is_empty());
+}

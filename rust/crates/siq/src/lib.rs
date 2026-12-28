@@ -1,4 +1,4 @@
-//! Limited SIQ v5 reader for the first Rust walking-skeleton slice.
+//! Bounded SIQ metadata reader. Source model and legacy offline playback projection are separate.
 #[path = "../../../shared/siq_archive.rs"]
 mod siq_archive;
 mod v4;
@@ -13,6 +13,7 @@ use std::{
 
 const MAX_XML_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_XML_NODES: u32 = 200_000;
+const MAX_PARAMETER_DEPTH: usize = 32;
 const MAX_IMAGE_BYTES: u64 = 12 * 1024 * 1024;
 const MAX_IMAGE_TOTAL_BYTES: u64 = 64 * 1024 * 1024;
 const NS: &str = "https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd";
@@ -42,10 +43,18 @@ pub struct Package {
     pub date: String,
     pub language: String,
     pub logo: String,
+    /// Authored integrity registry (metadata only; hashes are not verified here).
+    pub file_hashes: Vec<FileHash>,
     pub tags: Vec<String>,
     pub info: Info,
     pub rounds: Vec<Round>,
     pub media: MediaFiles,
+}
+
+#[derive(Debug)]
+pub struct FileHash {
+    pub name: String,
+    pub hash: String,
 }
 
 #[derive(Debug)]
@@ -95,7 +104,7 @@ pub struct Parameter {
     pub is_ref: bool,
     pub simple: String,
     pub content: Option<Vec<ContentItem>>,
-    pub group: Option<()>,
+    pub group: Option<Vec<Parameter>>,
     pub numbers: Option<NumberSet>,
 }
 
@@ -114,12 +123,14 @@ pub struct ContentItem {
     pub value: String,
     pub is_ref: bool,
     pub placement: String,
+    /// Milliseconds, matching the C# model-trace contract.
     pub duration: u64,
     pub wait_for_finish: bool,
 }
 
 /// Read metadata from a real SIQ ZIP without extracting or decoding media.
-/// Only modern v5 simple questions are accepted in this first slice.
+/// Preserve authored v5 parameters, references and timing. This is not a
+/// guarantee that the host implements every authored mechanic.
 pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
     let (mut archive, entries) = siq_archive::open(reader)?;
     let mut media = MediaFiles::default();
@@ -185,9 +196,14 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
     if version != "5" && version != "5.0" {
         return Err(format!("unsupported package version {version}"));
     }
-    // `files` is a hash registry for integrity tools; the package logo is
-    // shown by SIGame only in its lobby. Neither changes the game.
     only_children(root, &["tags", "info", "files", "rounds"])?;
+    let file_hashes = parse_file_hashes(root)?;
+    let logo = attr(root, "logo", "");
+    if let Some(reference) = logo.strip_prefix('@')
+        && !safe_file_path(reference)
+    {
+        return Err("unsafe internal package logo reference".into());
+    }
     let rounds = children(root, "rounds", "round")?
         .into_iter()
         .map(parse_round)
@@ -202,12 +218,65 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
             .map_err(|_| "invalid difficulty")?,
         date: attr(root, "date", ""),
         language: attr(root, "language", ""),
-        logo: String::new(),
+        logo,
+        file_hashes,
         tags: text_list(root, "tags", "tag")?,
         info: parse_info(root)?,
         rounds,
         media,
     })
+}
+
+/// Temporary compatibility projection for the pre-existing offline host.
+/// Source validation and model dumps must call [load] instead. The current
+/// native host deliberately plays select options as slides, ignores authored
+/// durations and displays moderator lines on screen; the next mechanics
+/// layer will consume the original data directly.
+pub fn load_for_legacy_host(reader: impl Read + Seek) -> Result<Package, String> {
+    let mut package = load(reader)?;
+    for round in &mut package.rounds {
+        let final_round = round.kind == "final";
+        for question in round
+            .themes
+            .iter_mut()
+            .flat_map(|theme| &mut theme.questions)
+        {
+            project_legacy_question(question)?;
+            if final_round {
+                // In the offline Classic final, wagers replace authored
+                // question type and price; do not rewrite the source model.
+                question.type_name.clear();
+                question.price = question.price.max(0);
+                question
+                    .parameters
+                    .retain(|p| !matches!(p.name.as_str(), "price" | "selectionMode" | "theme"));
+            }
+        }
+    }
+    Ok(package)
+}
+
+fn parse_file_hashes(root: Node<'_, '_>) -> Result<Vec<FileHash>, String> {
+    let mut names = HashSet::new();
+    children(root, "files", "file")?
+        .into_iter()
+        .map(|node| {
+            if !text(node)?.trim().is_empty() {
+                return Err("unexpected text in package file hash entry".into());
+            }
+            let name = required_attr(node, "name")?;
+            let hash = required_attr(node, "hash")?;
+            // Some real manifests also hash zero-byte directory markers.
+            // Retain the trailing slash as authored, but validate/deduplicate
+            // the same canonical directory path as the ZIP reader.
+            let canonical = name.strip_suffix('/').unwrap_or(&name);
+            if !safe_file_path(canonical) || hash.is_empty() || !names.insert(canonical.to_owned())
+            {
+                return Err("invalid or duplicate package file hash entry".into());
+            }
+            Ok(FileHash { name, hash })
+        })
+        .collect()
 }
 
 /// Read only referenced image entries from the already parsed package's ZIP.
@@ -391,21 +460,10 @@ fn parse_round(node: Node<'_, '_>) -> Result<Round, String> {
     if !matches!(kind.as_str(), "standart" | "table" | "final") {
         return Err(format!("round type {kind} is not supported yet"));
     }
-    let mut themes: Vec<Theme> = children(node, "themes", "theme")?
+    let themes = children(node, "themes", "theme")?
         .into_iter()
         .map(parse_theme)
         .collect::<Result<_, _>>()?;
-    if kind == "final" {
-        // Every final question is played as the classic final: each player
-        // wagers privately, so the authored type and price do not apply.
-        for question in themes.iter_mut().flat_map(|theme| &mut theme.questions) {
-            question.type_name.clear();
-            question.price = question.price.max(0);
-            question
-                .parameters
-                .retain(|p| !matches!(p.name.as_str(), "price" | "selectionMode" | "theme"));
-        }
-    }
     Ok(Round {
         name: required_attr(node, "name")?,
         kind,
@@ -435,24 +493,7 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     ) {
         return Err(format!("question type {type_name} is not supported yet"));
     }
-    let (groups, plain): (Vec<_>, Vec<_>) = children(node, "params", "param")?
-        .into_iter()
-        .partition(|param| param.attribute("type") == Some("group"));
-    let mut parameters = plain
-        .into_iter()
-        .map(parse_parameter)
-        .collect::<Result<Vec<_>, _>>()?;
-    let mut options = Vec::new();
-    for group in groups {
-        if group.attribute("name") != Some("answerOptions") {
-            return Err("only the answerOptions parameter group is supported".into());
-        }
-        for option in group.children().filter(Node::is_element) {
-            let option = parse_parameter(option)?;
-            let items = option.content.ok_or("answer option must be content")?;
-            options.push((option.name, items));
-        }
-    }
+    let parameters = parse_parameters(children(node, "params", "param")?, 0)?;
     if parameters
         .iter()
         .filter(|p| p.name == "question" && p.content.is_some())
@@ -461,48 +502,87 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     {
         return Err("question requires exactly one content parameter named question".into());
     }
-    let price: i32 = required_attr(node, "price")?
-        .parse()
-        .map_err(|_| "invalid question price")?;
-    if matches!(type_name.as_str(), "secret" | "secretPublicPrice") {
-        let prices = parameters
-            .iter()
-            .filter(|p| p.name == "price" && p.numbers.is_some())
-            .count();
-        if prices > 1 {
-            return Err("secret has more than one numberSet price".into());
-        }
-        if prices == 0 {
-            // Like SIEngine: without a price range the secret question keeps
-            // its own price.
-            parameters.retain(|p| p.name != "price");
-            parameters.push(Parameter {
-                name: "price".into(),
-                kind: "numberSet".into(),
-                is_ref: false,
-                simple: String::new(),
-                content: None,
-                group: None,
-                numbers: Some(NumberSet {
-                    min: price,
-                    max: price,
-                    step: 0,
-                }),
-            });
-        }
-    }
-    let mut right = text_list(node, "right", "answer")?;
-    if !options.is_empty() {
-        show_answer_options(&mut parameters, &mut right, options);
-    }
     Ok(Question {
-        price,
+        price: required_attr(node, "price")?
+            .parse()
+            .map_err(|_| "invalid question price")?,
         type_name,
         parameters,
-        right,
+        right: text_list(node, "right", "answer")?,
         wrong: text_list(node, "wrong", "answer")?,
         info: parse_info(node)?,
     })
+}
+
+fn project_legacy_question(question: &mut Question) -> Result<(), String> {
+    let mut options = Vec::new();
+    let mut parameters = Vec::new();
+    for mut parameter in std::mem::take(&mut question.parameters) {
+        if let Some(group) = parameter.group.take() {
+            if parameter.name != "answerOptions" {
+                return Err(
+                    "only the answerOptions parameter group is supported by the legacy host".into(),
+                );
+            }
+            for option in group {
+                let mut items = option.content.ok_or("answer option must be content")?;
+                for item in &mut items {
+                    project_legacy_item(item);
+                }
+                if items.iter().filter(|item| item.kind != "text").count() > 1 {
+                    return Err(
+                        "legacy host cannot display multiple media items in one answer option"
+                            .into(),
+                    );
+                }
+                options.push((option.name, items));
+            }
+        } else {
+            if let Some(items) = &mut parameter.content {
+                for item in items {
+                    project_legacy_item(item);
+                }
+            }
+            parameters.push(parameter);
+        }
+    }
+    if matches!(question.type_name.as_str(), "secret" | "secretPublicPrice") {
+        match parameters.iter().find(|p| p.name == "price") {
+            Some(p) if p.numbers.is_none() || p.is_ref => {
+                return Err("secret price must be an internal numberSet".into());
+            }
+            Some(_) => {}
+            None => {
+                // C# leaves the nominal price unchanged when a secret
+                // question has no authored price range.
+                parameters.push(Parameter {
+                    name: "price".into(),
+                    kind: "numberSet".into(),
+                    is_ref: false,
+                    simple: String::new(),
+                    content: None,
+                    group: None,
+                    numbers: Some(NumberSet {
+                        min: question.price,
+                        max: question.price,
+                        step: 0,
+                    }),
+                });
+            }
+        }
+    }
+    if !options.is_empty() {
+        show_answer_options(&mut parameters, &mut question.right, options);
+    }
+    question.parameters = parameters;
+    Ok(())
+}
+
+fn project_legacy_item(item: &mut ContentItem) {
+    if item.kind != "audio" || item.placement != "background" {
+        item.placement = "screen".into();
+    }
+    item.duration = 0;
 }
 
 /// The native host has no option picker yet. Like a printed quiz, the options
@@ -573,11 +653,28 @@ fn show_answer_options(
     }
 }
 
-fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
+fn parse_parameters(nodes: Vec<Node<'_, '_>>, depth: usize) -> Result<Vec<Parameter>, String> {
+    if depth > MAX_PARAMETER_DEPTH {
+        return Err("SIQ parameter nesting exceeds 32 levels".into());
+    }
+    let mut names = HashSet::new();
+    nodes
+        .into_iter()
+        .map(|node| {
+            let parameter = parse_parameter(node, depth)?;
+            if parameter.name.is_empty() || !names.insert(parameter.name.clone()) {
+                return Err("empty or duplicate SIQ parameter name".into());
+            }
+            Ok(parameter)
+        })
+        .collect()
+}
+
+fn parse_parameter(node: Node<'_, '_>, depth: usize) -> Result<Parameter, String> {
     let name = required_attr(node, "name")?;
     let kind = attr(node, "type", "simple");
     let is_ref = bool_attr(node, "isRef", false)?;
-    let (simple, content, numbers) = match kind.as_str() {
+    let (simple, content, group, numbers) = match kind.as_str() {
         "content" if !is_ref => {
             only_children(node, &["item"])?;
             let items = node
@@ -585,9 +682,15 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
                 .filter(Node::is_element)
                 .map(parse_item)
                 .collect::<Result<_, _>>()?;
-            (String::new(), Some(items), None)
+            (String::new(), Some(items), None, None)
         }
-        "simple" => (text(node)?, None, None),
+        "simple" => (text(node)?, None, None, None),
+        "group" if !is_ref => {
+            only_children(node, &["param"])?;
+            let nodes = node.children().filter(Node::is_element).collect();
+            let parameters = parse_parameters(nodes, depth + 1)?;
+            (String::new(), None, Some(parameters), None)
+        }
         "numberSet" if !is_ref => {
             only_children(node, &["numberSet"])?;
             let mut children = node.children().filter(Node::is_element);
@@ -604,6 +707,7 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
             (
                 String::new(),
                 None,
+                None,
                 Some(NumberSet {
                     min: number("minimum")?,
                     max: number("maximum")?,
@@ -619,9 +723,56 @@ fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
         is_ref,
         simple,
         content,
-        group: None,
+        group,
         numbers,
     })
+}
+
+/// Parse nonnegative TimeSpan's standard invariant representation. Convert to
+/// whole milliseconds as PackageModelDump/TraceRecorder does in C#.
+fn parse_duration(value: &str) -> Result<u64, String> {
+    fn number(text: &str) -> Option<u64> {
+        if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        text.parse().ok()
+    }
+    let invalid = || "invalid nonnegative SIQ content duration".to_owned();
+    let mut parts = value.split(':');
+    let first = parts.next().ok_or_else(invalid)?;
+    let minute = number(parts.next().ok_or_else(invalid)?).ok_or_else(invalid)?;
+    let last = parts.next().ok_or_else(invalid)?;
+    if parts.next().is_some() {
+        return Err(invalid());
+    }
+    let (days, hours) = if let Some((days, hours)) = first.split_once('.') {
+        (
+            number(days).ok_or_else(invalid)?,
+            number(hours).ok_or_else(invalid)?,
+        )
+    } else {
+        (0, number(first).ok_or_else(invalid)?)
+    };
+    let (second, millisecond) = if let Some((seconds, fraction)) = last.split_once('.') {
+        if fraction.len() > 7 {
+            return Err(invalid());
+        }
+        let fraction_value = number(fraction).ok_or_else(invalid)?;
+        let millis = fraction_value * 10u64.pow(7 - fraction.len() as u32) / 10_000;
+        (number(seconds).ok_or_else(invalid)?, millis)
+    } else {
+        (number(last).ok_or_else(invalid)?, 0)
+    };
+    if hours > 23 || minute > 59 || second > 59 {
+        return Err(invalid());
+    }
+    days.checked_mul(86_400_000)
+        .and_then(|ms| {
+            ms.checked_add(hours * 3_600_000 + minute * 60_000 + second * 1000 + millisecond)
+        })
+        // Upper bound of a nonnegative signed .NET TimeSpan in milliseconds.
+        .filter(|ms| *ms <= 922_337_203_685_477)
+        .ok_or_else(invalid)
 }
 
 fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
@@ -635,42 +786,57 @@ fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
         return Err("unsafe media reference".into());
     }
     Ok(ContentItem {
-        placement: {
-            let placement = attr(
-                node,
-                "placement",
-                if kind == "audio" {
-                    "background"
-                } else {
-                    "screen"
-                },
-            );
-            // Only sound can play behind the screen; "replic" host lines and
-            // background pictures or text are shown on screen.
-            if kind == "audio" && placement == "background" {
-                placement
+        placement: attr(
+            node,
+            "placement",
+            if kind == "audio" {
+                "background"
             } else {
-                "screen".into()
-            }
-        },
+                "screen"
+            },
+        ),
         kind,
         value,
         is_ref,
-        duration: 0,
+        duration: node
+            .attribute("duration")
+            .map(parse_duration)
+            .transpose()?
+            .unwrap_or(0),
         wait_for_finish: bool_attr(node, "waitForFinish", true)?,
     })
 }
 
 impl Package {
-    /// Unique internal image references, excluding unrelated archive entries.
-    pub fn image_refs(&self) -> BTreeSet<&str> {
-        self.rounds
+    fn content_items(&self) -> Vec<&ContentItem> {
+        fn append<'a>(parameter: &'a Parameter, output: &mut Vec<&'a ContentItem>) {
+            if let Some(content) = &parameter.content {
+                output.extend(content);
+            }
+            if let Some(group) = &parameter.group {
+                for entry in group {
+                    append(entry, output);
+                }
+            }
+        }
+        let mut output = Vec::new();
+        for parameter in self
+            .rounds
             .iter()
             .flat_map(|round| &round.themes)
             .flat_map(|theme| &theme.questions)
             .flat_map(|question| &question.parameters)
-            .filter_map(|parameter| parameter.content.as_ref())
-            .flatten()
+        {
+            append(parameter, &mut output);
+        }
+        output
+    }
+
+    /// Unique internal image references used by questions/options, excluding
+    /// unrelated archive entries and the lobby-only package logo.
+    pub fn image_refs(&self) -> BTreeSet<&str> {
+        self.content_items()
+            .into_iter()
             .filter(|item| item.kind == "image" && item.is_ref)
             .map(|item| item.value.as_str())
             .collect()
@@ -719,16 +885,12 @@ impl Package {
         ]
         .map(|files| files.iter().map(String::as_str).collect::<HashSet<_>>());
         let mut missing = BTreeSet::new();
-        for item in self
-            .rounds
-            .iter()
-            .flat_map(|r| &r.themes)
-            .flat_map(|t| &t.questions)
-            .flat_map(|q| &q.parameters)
-            .filter_map(|p| p.content.as_ref())
-            .flatten()
-            .filter(|i| i.is_ref)
+        if let Some(reference) = self.logo.strip_prefix('@')
+            && !images.contains(reference)
         {
+            missing.insert(format!("Images/{reference}"));
+        }
+        for item in self.content_items().into_iter().filter(|i| i.is_ref) {
             let (folder, files) = match item.kind.as_str() {
                 "image" => ("Images", &images),
                 "audio" => ("Audio", &audio),

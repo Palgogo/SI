@@ -137,7 +137,11 @@ fn malformed_special_or_unsupported_parameter_stays_explicitly_rejected() {
         r#"<param name="completionMode">unknown</param>"#,
         r#"<param name="completionMode">firstCorrect</param><param name="completionMode">firstCorrect</param>"#,
     ] {
-        assert!(Engine::new(load(&single("forAll", "Q", "A", extras)).unwrap()).is_err());
+        assert!(
+            load(&single("forAll", "Q", "A", extras))
+                .and_then(Engine::new)
+                .is_err()
+        );
     }
     // Hints for the online game (answerType, answerDuration, ...) are ignored.
     let hint = r#"<param name="answerDuration">30</param>"#;

@@ -9,7 +9,7 @@ fn main() {
         let start = Instant::now();
         let result = (|| {
             let mut file = File::open(&path).map_err(|e| e.to_string())?;
-            let package = siq::load(&mut file)?;
+            let package = siq::load_for_legacy_host(&mut file)?;
             let assets = siq::read_image_assets(file, &package)?;
             let images = assets.len();
             Host::with_image_assets(package, vec!["A".into(), "B".into()], assets).map(|_| images)

@@ -1,5 +1,5 @@
 use si_trace::compare_traces;
-use siq::load;
+use siq::{load, load_for_legacy_host};
 use std::{
     fs,
     io::{Cursor, Write},
@@ -98,12 +98,20 @@ fn rejects_broken_archives_and_xml() {
         )))
         .is_err()
     );
-    // A secret question without a price range keeps its own price.
-    let secret = load(text_pack(&CONTENT.replace(
+    // The source model does not invent a missing secret price; only the
+    // existing offline host projection uses the nominal price.
+    let xml = CONTENT.replace(
         "<question price=\"100\">",
         "<question price=\"100\" type=\"secret\">",
-    )))
-    .unwrap();
+    );
+    let source = load(text_pack(&xml)).unwrap();
+    assert!(
+        !source.rounds[0].themes[0].questions[0]
+            .parameters
+            .iter()
+            .any(|p| p.name == "price")
+    );
+    let secret = load_for_legacy_host(text_pack(&xml)).unwrap();
     let price = secret.rounds[0].themes[0].questions[0]
         .parameters
         .iter()
@@ -151,7 +159,23 @@ fn answer_options_follow_the_question_and_expand_the_right_letter() {
 <question price="100"><params><param name="question" type="content"><item>Pick one</item></param><param name="answerType">select</param>
 <param name="answerOptions" type="group"><param name="A" type="content"><item>Red</item></param><param name="B" type="content"><item>Blue</item></param></param></params>
 <right><answer>B</answer></right></question></questions></theme></themes></round></rounds></package>"#;
-    let package = load(text_pack(xml)).unwrap();
+    let source = load(text_pack(xml)).unwrap();
+    let exact = &source.rounds[0].themes[0].questions[0];
+    assert_eq!(exact.right, ["B"]);
+    assert_eq!(exact.content("question").unwrap().len(), 1);
+    let options = exact.parameters[2].group.as_ref().unwrap();
+    assert_eq!(
+        options.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
+        ["A", "B"]
+    );
+    assert_eq!(options[1].content.as_ref().unwrap()[0].value, "Blue");
+    let trace = source.model_trace();
+    let event: serde_json::Value = serde_json::from_str(trace.lines().last().unwrap()).unwrap();
+    assert_eq!(
+        event["parameters"][2]["group"][1]["content"][0]["value"],
+        "Blue"
+    );
+    let package = load_for_legacy_host(text_pack(xml)).unwrap();
     let question = &package.rounds[0].themes[0].questions[0];
     let content = question
         .parameters
@@ -205,4 +229,104 @@ fn v4_package_is_upgraded_like_sipackages() {
     );
     assert_eq!(questions[2].type_name, "stake");
     assert_eq!(content(2, "question")[0].kind, "audio");
+}
+
+#[test]
+fn metadata_duration_and_nested_group_references_remain_authored() {
+    let xml = r#"<package name="Metadata" version="5" logo="@logo.png" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd">
+    <files><file name="Images/logo.png" hash="opaque-test-hash" /><file name="Images/picture.png" hash="second-hash" /><file name="Audio/" hash="directory-hash" /></files>
+    <rounds><round name="Final" type="final"><themes><theme name="T"><questions>
+    <question price="-5" type="secret"><params><param name="question" type="content"><item placement="replic" duration="00:00:02.3456789" waitForFinish="False">Moderator line</item><item duration="1.02:03:04">Long item</item></param>
+    <param name="answerOptions" type="group"><param name="A" type="group"><param name="image" type="content"><item type="image" isRef="True">picture.png</item></param></param></param></params>
+    <right><answer>A</answer></right></question></questions></theme></themes></round></rounds></package>"#;
+    let pack = load(archive(&[
+        ("content.xml", xml.as_bytes()),
+        ("Images/logo.png", b"test metadata, not image decoding"),
+        ("Images/picture.png", b"referenced file bytes"),
+    ]))
+    .unwrap();
+    assert_eq!(pack.logo, "@logo.png");
+    assert_eq!(pack.file_hashes[0].name, "Images/logo.png");
+    assert_eq!(pack.file_hashes[1].hash, "second-hash");
+    assert_eq!(pack.file_hashes[2].name, "Audio/");
+    let q = &pack.rounds[0].themes[0].questions[0];
+    assert_eq!((q.type_name.as_str(), q.price), ("secret", -5));
+    assert_eq!(q.right, ["A"]);
+    let items = q.content("question").unwrap();
+    assert_eq!(
+        (
+            items[0].placement.as_str(),
+            items[0].duration,
+            items[0].wait_for_finish
+        ),
+        ("replic", 2345, false)
+    );
+    assert_eq!(items[1].duration, 93_784_000);
+    assert_eq!(
+        pack.image_refs().into_iter().collect::<Vec<_>>(),
+        ["picture.png"]
+    );
+    assert!(pack.missing_media().is_empty());
+    let missing = load(text_pack(xml)).unwrap();
+    assert_eq!(
+        missing.missing_media(),
+        ["Images/logo.png", "Images/picture.png"]
+    );
+    assert!(
+        load_for_legacy_host(text_pack(xml)).is_err(),
+        "legacy host cannot play arbitrary nested options"
+    );
+}
+
+#[test]
+fn rejects_malformed_hash_registry_duplicate_parameters_and_unsafe_logo() {
+    for registry in [
+        r#"<files><unexpected /></files>"#,
+        r#"<files><file name="Images/safe.png" /></files>"#,
+        r#"<files><file name="../outside.png" hash="a" /></files>"#,
+        r#"<files><file name="Images/safe.png" hash="a" /><file name="Images/safe.png" hash="b" /></files>"#,
+        r#"<files><file name="Audio/" hash="a" /><file name="Audio" hash="b" /></files>"#,
+        r#"<files /><files />"#,
+    ] {
+        let xml = CONTENT.replace("<rounds>", &format!("{registry}<rounds>"));
+        assert!(load(text_pack(&xml)).is_err());
+    }
+    let xml = CONTENT.replace("version=\"5\"", "version=\"5\" logo=\"@../outside.png\"");
+    assert!(load(text_pack(&xml)).is_err());
+    let xml = CONTENT.replace(
+        "</params>",
+        r#"<param name="question">duplicate</param></params>"#,
+    );
+    assert!(load(text_pack(&xml)).is_err());
+    let xml = CONTENT.replace(
+        "</params>",
+        r#"<param name="answerOptions" type="group"><param name="A">one</param><param name="A">two</param></param></params>"#,
+    );
+    assert!(load(text_pack(&xml)).is_err());
+    let nested = format!(
+        "{}{}{}",
+        r#"<param name="x" type="group">"#.repeat(34),
+        r#"<param name="end">value</param>"#,
+        "</param>".repeat(34)
+    );
+    let xml = CONTENT.replace("</params>", &format!("{nested}</params>"));
+    assert!(load(text_pack(&xml)).unwrap_err().contains("nesting"));
+}
+
+#[test]
+fn rejects_invalid_duration_instead_of_silently_zeroing_it() {
+    for duration in [
+        "-00:00:01",
+        "00:61:00",
+        "00:00:60",
+        "00:00:00.12345678",
+        "99999999999999999999.00:00:00",
+        "not-a-duration",
+    ] {
+        let xml = CONTENT.replace("<item>", &format!(r#"<item duration="{duration}">"#));
+        assert!(
+            load(text_pack(&xml)).unwrap_err().contains("duration"),
+            "{duration}"
+        );
+    }
 }

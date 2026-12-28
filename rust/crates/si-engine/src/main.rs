@@ -13,7 +13,7 @@ fn main() -> ExitCode {
     };
     let result = File::open(path)
         .map_err(|e| e.to_string())
-        .and_then(siq::load)
+        .and_then(siq::load_for_legacy_host)
         .and_then(|package| si_engine::classic_trace(package, name));
     match result {
         Ok(trace) => {

@@ -972,7 +972,7 @@ fn run() -> Result<(), String> {
     let (buzzer_address, path, players, selection_seconds) =
         buzzer_ui::parse_args(std::env::args_os().skip(1))?;
     let mut file = File::open(&path).map_err(|error| format!("open pack: {error}"))?;
-    let package = siq::load(&mut file)?;
+    let package = siq::load_for_legacy_host(&mut file)?;
     let assets = siq::read_image_assets(file, &package)?;
     let players = if players.is_empty() {
         vec!["Player 1".into(), "Player 2".into()]
