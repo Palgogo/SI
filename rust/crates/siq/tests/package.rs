@@ -98,13 +98,19 @@ fn rejects_broken_archives_and_xml() {
         )))
         .is_err()
     );
-    assert!(
-        load(text_pack(&CONTENT.replace(
-            "<question price=\"100\">",
-            "<question price=\"100\" type=\"secret\">"
-        )))
-        .is_err()
-    );
+    // A secret question without a price range keeps its own price.
+    let secret = load(text_pack(&CONTENT.replace(
+        "<question price=\"100\">",
+        "<question price=\"100\" type=\"secret\">",
+    )))
+    .unwrap();
+    let price = secret.rounds[0].themes[0].questions[0]
+        .parameters
+        .iter()
+        .find(|p| p.name == "price")
+        .and_then(|p| p.numbers.as_ref())
+        .unwrap();
+    assert_eq!((price.min, price.max), (100, 100));
 }
 
 #[test]
@@ -137,4 +143,66 @@ fn exposes_missing_media_without_losing_metadata() {
         );
     let pack = load(text_pack(&xml)).unwrap();
     assert_eq!(pack.missing_media(), ["Images/missing image.png"]);
+}
+
+#[test]
+fn answer_options_follow_the_question_and_expand_the_right_letter() {
+    let xml = r#"<package name="Options" version="5" xmlns="https://github.com/VladimirKhil/SI/blob/master/assets/siq_5.xsd"><rounds><round name="R"><themes><theme name="T"><questions>
+<question price="100"><params><param name="question" type="content"><item>Pick one</item></param><param name="answerType">select</param>
+<param name="answerOptions" type="group"><param name="A" type="content"><item>Red</item></param><param name="B" type="content"><item>Blue</item></param></param></params>
+<right><answer>B</answer></right></question></questions></theme></themes></round></rounds></package>"#;
+    let package = load(text_pack(xml)).unwrap();
+    let question = &package.rounds[0].themes[0].questions[0];
+    let content = question
+        .parameters
+        .iter()
+        .find(|p| p.name == "question")
+        .and_then(|p| p.content.as_ref())
+        .unwrap();
+    assert_eq!(content.len(), 2);
+    assert_eq!(content[1].value, "A) Red\nB) Blue");
+    assert_eq!(question.right, ["B) Blue"]);
+}
+
+#[test]
+fn v4_package_is_upgraded_like_sipackages() {
+    let xml = r#"<?xml version="1.0" encoding="utf-8"?><package name="Old" version="4" xmlns="http://vladimirkhil.com/ygpackage3.0.xsd"><rounds><round name="R"><themes><theme name="T"><questions>
+<question price="100"><scenario><atom>Question &amp; text</atom><atom type="marker" /><atom type="image">@pic.png</atom></scenario><right><answer>Yes</answer></right></question>
+<question price="200"><type name="cat"><param name="theme">Cats</param><param name="cost">0</param></type><scenario><atom>Secret</atom></scenario><right><answer>No</answer></right></question>
+<question price="300"><type name="auction" /><scenario><atom type="voice">@song.mp3</atom></scenario><right><answer>Song</answer></right></question>
+</questions></theme></themes></round></rounds></package>"#;
+    let package = load(text_pack(xml)).unwrap();
+    let questions = &package.rounds[0].themes[0].questions;
+    let content = |q: usize, name: &str| {
+        questions[q]
+            .parameters
+            .iter()
+            .find(|p| p.name == name)
+            .and_then(|p| p.content.as_ref())
+            .unwrap()
+    };
+    assert_eq!(content(0, "question")[0].value, "Question & text");
+    let answer = content(0, "answer");
+    assert_eq!(
+        (
+            answer[0].kind.as_str(),
+            answer[0].value.as_str(),
+            answer[0].is_ref
+        ),
+        ("image", "pic.png", true)
+    );
+    assert_eq!(questions[1].type_name, "secret");
+    let price = questions[1]
+        .parameters
+        .iter()
+        .find(|p| p.name == "price")
+        .and_then(|p| p.numbers.as_ref())
+        .unwrap();
+    assert_eq!(
+        (price.min, price.max),
+        (200, 200),
+        "zero cost keeps the nominal price"
+    );
+    assert_eq!(questions[2].type_name, "stake");
+    assert_eq!(content(2, "question")[0].kind, "audio");
 }

@@ -1,6 +1,7 @@
 //! Limited SIQ v5 reader for the first Rust walking-skeleton slice.
 #[path = "../../../shared/siq_archive.rs"]
 mod siq_archive;
+mod v4;
 use roxmltree::{Document, Node, ParsingOptions};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -170,7 +171,11 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
         // C# StringComparer.Ordinal orders UTF-16 code units.
         files.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
     }
-    let xml = content.ok_or("SIQ archive is missing content.xml")?;
+    let mut xml = content.ok_or("SIQ archive is missing content.xml")?;
+    let is_v4 = parse_xml(&xml)?.root_element().tag_name().namespace() == Some(v4::V4_NS);
+    if is_v4 {
+        xml = v4::upgrade(&xml)?;
+    }
     let doc = parse_xml(&xml)?;
     let root = doc.root_element();
     if root.tag_name().name() != "package" || root.tag_name().namespace() != Some(NS) {
@@ -386,14 +391,26 @@ fn parse_round(node: Node<'_, '_>) -> Result<Round, String> {
     if !matches!(kind.as_str(), "standart" | "table" | "final") {
         return Err(format!("round type {kind} is not supported yet"));
     }
+    let mut themes: Vec<Theme> = children(node, "themes", "theme")?
+        .into_iter()
+        .map(parse_theme)
+        .collect::<Result<_, _>>()?;
+    if kind == "final" {
+        // Every final question is played as the classic final: each player
+        // wagers privately, so the authored type and price do not apply.
+        for question in themes.iter_mut().flat_map(|theme| &mut theme.questions) {
+            question.type_name.clear();
+            question.price = question.price.max(0);
+            question
+                .parameters
+                .retain(|p| !matches!(p.name.as_str(), "price" | "selectionMode" | "theme"));
+        }
+    }
     Ok(Round {
         name: required_attr(node, "name")?,
         kind,
         info: parse_info(node)?,
-        themes: children(node, "themes", "theme")?
-            .into_iter()
-            .map(parse_theme)
-            .collect::<Result<_, _>>()?,
+        themes,
     })
 }
 
@@ -418,10 +435,24 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     ) {
         return Err(format!("question type {type_name} is not supported yet"));
     }
-    let parameters = children(node, "params", "param")?
+    let (groups, plain): (Vec<_>, Vec<_>) = children(node, "params", "param")?
+        .into_iter()
+        .partition(|param| param.attribute("type") == Some("group"));
+    let mut parameters = plain
         .into_iter()
         .map(parse_parameter)
         .collect::<Result<Vec<_>, _>>()?;
+    let mut options = Vec::new();
+    for group in groups {
+        if group.attribute("name") != Some("answerOptions") {
+            return Err("only the answerOptions parameter group is supported".into());
+        }
+        for option in group.children().filter(Node::is_element) {
+            let option = parse_parameter(option)?;
+            let items = option.content.ok_or("answer option must be content")?;
+            options.push((option.name, items));
+        }
+    }
     if parameters
         .iter()
         .filter(|p| p.name == "question" && p.content.is_some())
@@ -430,25 +461,116 @@ fn parse_question(node: Node<'_, '_>) -> Result<Question, String> {
     {
         return Err("question requires exactly one content parameter named question".into());
     }
-    if matches!(type_name.as_str(), "secret" | "secretPublicPrice")
-        && parameters
+    let price: i32 = required_attr(node, "price")?
+        .parse()
+        .map_err(|_| "invalid question price")?;
+    if matches!(type_name.as_str(), "secret" | "secretPublicPrice") {
+        let prices = parameters
             .iter()
             .filter(|p| p.name == "price" && p.numbers.is_some())
-            .count()
-            != 1
-    {
-        return Err("secret requires exactly one numberSet price".into());
+            .count();
+        if prices > 1 {
+            return Err("secret has more than one numberSet price".into());
+        }
+        if prices == 0 {
+            // Like SIEngine: without a price range the secret question keeps
+            // its own price.
+            parameters.retain(|p| p.name != "price");
+            parameters.push(Parameter {
+                name: "price".into(),
+                kind: "numberSet".into(),
+                is_ref: false,
+                simple: String::new(),
+                content: None,
+                group: None,
+                numbers: Some(NumberSet {
+                    min: price,
+                    max: price,
+                    step: 0,
+                }),
+            });
+        }
+    }
+    let mut right = text_list(node, "right", "answer")?;
+    if !options.is_empty() {
+        show_answer_options(&mut parameters, &mut right, options);
     }
     Ok(Question {
-        price: required_attr(node, "price")?
-            .parse()
-            .map_err(|_| "invalid question price")?,
+        price,
         type_name,
         parameters,
-        right: text_list(node, "right", "answer")?,
+        right,
         wrong: text_list(node, "wrong", "answer")?,
         info: parse_info(node)?,
     })
+}
+
+/// The native host has no option picker yet. Like a printed quiz, the options
+/// follow the question content as one more slide ("A) ..."), and the right
+/// answer letter is expanded to the option text for the host and the reveal.
+fn show_answer_options(
+    parameters: &mut [Parameter],
+    right: &mut [String],
+    options: Vec<(String, Vec<ContentItem>)>,
+) {
+    let text_of = |items: &[ContentItem]| {
+        items
+            .iter()
+            .filter(|item| item.kind == "text")
+            .map(|item| item.value.trim())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    for answer in right.iter_mut() {
+        if let Some((name, items)) = options.iter().find(|(name, _)| name == answer.trim()) {
+            let label = text_of(items);
+            if !label.is_empty() {
+                *answer = format!("{name}) {label}");
+            }
+        }
+    }
+    let Some(question) = parameters
+        .iter_mut()
+        .find(|p| p.name == "question")
+        .and_then(|p| p.content.as_mut())
+    else {
+        return;
+    };
+    let text_item = |value: String, wait_for_finish: bool| ContentItem {
+        kind: "text".into(),
+        value,
+        is_ref: false,
+        placement: "screen".into(),
+        duration: 0,
+        wait_for_finish,
+    };
+    if options
+        .iter()
+        .all(|(_, items)| items.iter().all(|item| item.kind == "text"))
+    {
+        let lines: Vec<String> = options
+            .iter()
+            .map(|(name, items)| format!("{name}) {}", text_of(items)))
+            .collect();
+        question.push(text_item(lines.join("\n"), true));
+        return;
+    }
+    // Picture options: one slide per option, the letter as its caption.
+    for (name, items) in options {
+        let label = text_of(&items);
+        let caption = if label.is_empty() {
+            format!("{name})")
+        } else {
+            format!("{name}) {label}")
+        };
+        question.push(text_item(caption, false));
+        if let Some(mut picture) = items.into_iter().find(|item| item.kind != "text") {
+            picture.wait_for_finish = true;
+            question.push(picture);
+        } else if let Some(last) = question.last_mut() {
+            last.wait_for_finish = true;
+        }
+    }
 }
 
 fn parse_parameter(node: Node<'_, '_>) -> Result<Parameter, String> {
@@ -513,15 +635,24 @@ fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
         return Err("unsafe media reference".into());
     }
     Ok(ContentItem {
-        placement: attr(
-            node,
-            "placement",
-            if kind == "audio" {
-                "background"
+        placement: {
+            let placement = attr(
+                node,
+                "placement",
+                if kind == "audio" {
+                    "background"
+                } else {
+                    "screen"
+                },
+            );
+            // Only sound can play behind the screen; "replic" host lines and
+            // background pictures or text are shown on screen.
+            if kind == "audio" && placement == "background" {
+                placement
             } else {
-                "screen"
-            },
-        ),
+                "screen".into()
+            }
+        },
         kind,
         value,
         is_ref,

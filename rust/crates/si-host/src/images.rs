@@ -121,6 +121,9 @@ fn limits() -> Limits {
 }
 
 fn decode(bytes: &[u8], format: ImageFormat) -> Result<Handle, String> {
+    if format == ImageFormat::Avif {
+        return decode_avif(bytes);
+    }
     let mut reader = Reader::with_format(Cursor::new(bytes), format);
     reader.limits(limits());
     let (width, height) = Reader::with_format(Cursor::new(bytes), format)
@@ -133,6 +136,25 @@ fn decode(bytes: &[u8], format: ImageFormat) -> Result<Handle, String> {
     let mut picture: DynamicImage = reader.decode().map_err(|e| e.to_string())?;
     if picture.width() > MAX_SIDE || picture.height() > MAX_SIDE {
         picture = picture.resize(MAX_SIDE, MAX_SIDE, FilterType::Triangle);
+    }
+    let rgba = picture.into_rgba8();
+    let (width, height) = rgba.dimensions();
+    Ok(Handle::from_rgba(width, height, rgba.into_raw()))
+}
+
+/// image 0.24 (shared with iced) reads only 8-bit AVIF; packs also carry
+/// 10-bit AVIF, so AVIF goes through image 0.25 and system dav1d.
+fn decode_avif(bytes: &[u8]) -> Result<Handle, String> {
+    let mut reader =
+        image25::ImageReader::with_format(Cursor::new(bytes), image25::ImageFormat::Avif);
+    let mut limits = image25::Limits::default();
+    limits.max_image_width = Some(MAX_SOURCE_SIDE);
+    limits.max_image_height = Some(MAX_SOURCE_SIDE);
+    limits.max_alloc = Some(MAX_ALLOC);
+    reader.limits(limits);
+    let mut picture = reader.decode().map_err(|e| e.to_string())?;
+    if picture.width() > MAX_SIDE || picture.height() > MAX_SIDE {
+        picture = picture.resize(MAX_SIDE, MAX_SIDE, image25::imageops::FilterType::Triangle);
     }
     let rgba = picture.into_rgba8();
     let (width, height) = rgba.dimensions();

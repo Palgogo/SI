@@ -187,9 +187,11 @@ fn final_reference_events_and_end_do_not_play_removed_or_second_question() {
 }
 
 #[test]
-fn explicitly_wrong_final_type_and_empty_final_are_rejected() {
-    let bad_type = XML.replace("price=\"999\"", "price=\"999\" type=\"simple\"");
-    assert!(Engine::new(fixture(&bad_type)).is_err());
+fn any_final_type_plays_as_classic_final_and_empty_final_is_rejected() {
+    // Real packs put secret or simple questions in the final; like the
+    // offline SImulator they are played as the classic final.
+    let other_type = XML.replace("price=\"999\"", "price=\"999\" type=\"simple\"");
+    assert!(Engine::new(fixture(&other_type)).is_ok());
     let bad_name = XML.replace("name=\"Nature\"", "name=\"\"");
     assert!(Engine::new(fixture(&bad_name)).is_err());
 }
