@@ -24,7 +24,10 @@ This checks each original with three separate entry points:
 
 - `sigame-rust-model --validate`: parse and validate internal references.
 - `sigame-rust-engine`: deterministic Classic trace traversal to the end of
-  the package. Discards the trace, because it contains actual questions and answers.
+  the package. Validates terminal events and balanced question start/end counters,
+  keeps only aggregate counts, discards the trace because it contains actual
+  questions and answers. Final theme elimination may mean fewer played than
+  authored questions.
 - `sigame-rust-host`: actual packaged host load, including the image preflight,
   with a deliberately unavailable X display. A recognized display failure means
   the process reached the GUI backend **after** preflight; it does not mean a

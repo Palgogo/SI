@@ -75,6 +75,19 @@ class CorpusTests(unittest.TestCase):
         with patch.object(qa, "run_quiet", return_value={"result": "fail", "code": "image-error"}):
             self.assertEqual(qa.preflight("host", "pack", 4)["code"], "image-error")
 
+    def test_trace_counts_verify_terminal_events_and_scrub_content(self):
+        events = [{"e": label, "question": "PRIVATE-ANSWER"} for label in
+                  ("driver.start", "OnRound", "OnQuestionStart", "OnContentStart",
+                   "OnQuestionEnd", "OnPackageEnd", "driver.end")]
+        encoded = "\n".join(json.dumps(e) for e in events).encode()
+        report = qa.trace_counts(encoded)
+        self.assertEqual(report["result"], "pass")
+        self.assertEqual(report["questions_started"], 1)
+        self.assertEqual(report["questions_ended"], 1)
+        self.assertNotIn("PRIVATE-ANSWER", json.dumps(report))
+        self.assertEqual(qa.trace_counts(b"{}")["code"], "incomplete-trace")
+        self.assertEqual(qa.trace_counts(b"not-json-private")["code"], "invalid-trace")
+
     def test_public_report_contains_only_ordinals(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -83,6 +96,7 @@ class CorpusTests(unittest.TestCase):
             args = ["real_corpus.py", "--corpus", str(root), "--bin", str(root), "--expect-packs", "1"]
             with patch("sys.argv", args), patch.object(qa, "run_quiet", return_value={"result": "pass"}), \
                  patch.object(qa, "preflight", return_value={"result": "reached-display"}), \
+                 patch.object(qa, "engine_trace", return_value={"result": "pass"}), \
                  contextlib.redirect_stdout(stdout):
                 self.assertEqual(qa.main(), 0)
             report = stdout.getvalue()

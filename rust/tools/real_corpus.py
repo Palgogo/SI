@@ -87,6 +87,45 @@ def run_quiet(command, timeout, env=None):
             "exit": p.returncode}
 
 
+def trace_counts(raw):
+    """Validate terminal events and aggregate counts without emitting trace rows."""
+    counts = Counter()
+    accepted = {"driver.start", "OnPackageEnd", "driver.end",
+                "OnQuestionStart", "OnQuestionEnd", "OnContentStart", "OnRound"}
+    try:
+        for line in raw.splitlines():
+            event = json.loads(line).get("e")
+            if event in accepted:
+                counts[event] += 1
+    except (ValueError, AttributeError, TypeError):
+        return {"result": "fail", "code": "invalid-trace"}
+    summary = {"round_events": counts["OnRound"],
+               "questions_started": counts["OnQuestionStart"],
+               "questions_ended": counts["OnQuestionEnd"],
+               "content_batches": counts["OnContentStart"]}
+    if (counts["driver.start"] != 1 or counts["driver.end"] != 1
+            or counts["OnPackageEnd"] != 1 or counts["OnQuestionStart"] == 0
+            or counts["OnQuestionStart"] != counts["OnQuestionEnd"]):
+        return {"result": "fail", "code": "incomplete-trace", **summary}
+    return {"result": "pass", **summary}
+
+
+def engine_trace(engine, pack, timeout):
+    # The trace contains game content. It lives only in memory and is reduced
+    # to fixed counters; no temporary trace file, stdout log, or raw diagnostic.
+    try:
+        p = subprocess.run([str(engine), str(pack)], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"result": "timeout"}
+    except OSError:
+        return {"result": "unavailable"}
+    if p.returncode:
+        return {"result": "fail", "code": diagnostic(p.stderr[:65536].decode("utf-8", "replace")),
+                "exit": p.returncode}
+    return trace_counts(p.stdout)
+
+
 def preflight(host, pack, timeout):
     # No actual display. This is intentionally NOT native startup evidence.
     env = private_env({"WINIT_UNIX_BACKEND": "x11", "DISPLAY": ":65534"})
@@ -429,7 +468,7 @@ def main():
             all_assets += assets
             result = {"pack": pack_id, "inventory": inventory,
                       "model": run_quiet([model, "--validate", path], args.timeout),
-                      "engine_trace": run_quiet([engine, path], args.timeout),
+                      "engine_trace": engine_trace(engine, path, args.timeout),
                       "host_preflight": preflight(host, path, args.timeout)}
             if args.gui:
                 result["gui"] = host_smoke(host, path, args.timeout)
