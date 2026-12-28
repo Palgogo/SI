@@ -1,5 +1,8 @@
 //! Private moderator view for special-question preparation.
-use super::{App, Message, host_button};
+use super::{
+    App, Message, host_button,
+    hotkeys::{self, Hotkey},
+};
 use iced::widget::{Column, Row, button, container, scrollable, text};
 use iced::{Color, Element, Length};
 use si_host::Command;
@@ -11,11 +14,15 @@ pub fn setup(app: &App) -> Element<'_, Message> {
         .expect("special setup requires a session");
     let action = |command| Message::Action(app.revision, command);
     let gray = Color::from_rgb8(48, 48, 48);
+    // Every control may carry a key; the label then shows it
     let control = |title: String, command| {
         button(text(title).size(18))
             .padding(10)
             .style(host_button(gray))
             .on_press(action(command))
+    };
+    let keyed = |title: String, key: Hotkey, command| {
+        control(hotkeys::bind(title, key, action(command)), command)
     };
     let mut body = Column::new()
         .spacing(18)
@@ -23,10 +30,12 @@ pub fn setup(app: &App) -> Element<'_, Message> {
         .push(text(session.setup_text(host.players())).size(24));
     if !session.eligible_recipients().is_empty() {
         for &player in session.eligible_recipients() {
-            body = body.push(control(
-                format!("SELECT P{} • {}", player + 1, host.players()[player]),
-                Command::SpecialChoose(player),
-            ));
+            let title = format!("SELECT P{} • {}", player + 1, host.players()[player]);
+            let title = match hotkeys::digit(player) {
+                Some(key) => hotkeys::bind(title, key, action(Command::SpecialChoose(player))),
+                None => title,
+            };
+            body = body.push(control(title, Command::SpecialChoose(player)));
         }
         body = body.push(text("Select an eligible recipient before NEXT.").size(18));
     } else if let Some(input) = session.stake_input() {
@@ -44,32 +53,56 @@ pub fn setup(app: &App) -> Element<'_, Message> {
             .push(
                 Row::new()
                     .spacing(8)
-                    .push(control(
+                    .push(keyed(
                         format!("-{}", if input.hidden { 100 } else { input.step }),
+                        Hotkey::Char('-'),
                         Command::SpecialAdjust(if input.hidden { -100 } else { -input.step }),
                     ))
-                    .push(control(
+                    .push(keyed(
                         format!("+{}", if input.hidden { 100 } else { input.step }),
+                        Hotkey::Char('+'),
                         Command::SpecialAdjust(if input.hidden { 100 } else { input.step }),
                     ))
-                    .push(control("MIN".into(), Command::SpecialMinimum))
-                    .push(control("MAX".into(), Command::SpecialMaximum)),
+                    .push(keyed("MIN".into(), Hotkey::Home, Command::SpecialMinimum))
+                    .push(keyed("MAX".into(), Hotkey::End, Command::SpecialMaximum)),
             );
         if input.hidden {
             body = body.push(
                 Row::new()
                     .spacing(8)
-                    .push(control("-10".into(), Command::SpecialAdjust(-10)))
-                    .push(control("+10".into(), Command::SpecialAdjust(10)))
-                    .push(control("-1".into(), Command::SpecialAdjust(-1)))
-                    .push(control("+1".into(), Command::SpecialAdjust(1))),
+                    .push(keyed(
+                        "-10".into(),
+                        Hotkey::Char('['),
+                        Command::SpecialAdjust(-10),
+                    ))
+                    .push(keyed(
+                        "+10".into(),
+                        Hotkey::Char(']'),
+                        Command::SpecialAdjust(10),
+                    ))
+                    .push(keyed(
+                        "-1".into(),
+                        Hotkey::Char(','),
+                        Command::SpecialAdjust(-1),
+                    ))
+                    .push(keyed(
+                        "+1".into(),
+                        Hotkey::Char('.'),
+                        Command::SpecialAdjust(1),
+                    )),
             );
         }
-        let mut decisions = Row::new()
-            .spacing(8)
-            .push(control("CONFIRM STAKE".into(), Command::SpecialConfirm));
+        let mut decisions = Row::new().spacing(8).push(keyed(
+            "CONFIRM STAKE".into(),
+            Hotkey::Enter,
+            Command::SpecialConfirm,
+        ));
         if input.can_pass {
-            decisions = decisions.push(control("PASS STAKE".into(), Command::SpecialPass));
+            decisions = decisions.push(keyed(
+                "PASS STAKE".into(),
+                Hotkey::Char('x'),
+                Command::SpecialPass,
+            ));
         }
         body = body
             .push(decisions)

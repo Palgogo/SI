@@ -1,6 +1,7 @@
 mod board;
 mod buzzer_ui;
 mod host_table;
+mod hotkeys;
 mod media;
 mod special_ui;
 mod timer_ui;
@@ -36,6 +37,8 @@ struct App {
     host_window: window::Id,
     board_window: Option<window::Id>,
     board_fullscreen: bool,
+    /// The player picked with a digit key for the next + / - verdict, valid for one game revision.
+    armed_player: Option<(u64, usize)>,
 }
 
 #[derive(Debug, Clone)]
@@ -53,6 +56,8 @@ enum Message {
     Fullscreen(window::Id),
     CloseRequested(window::Id),
     Opened(window::Id),
+    Shortcut(window::Id, hotkeys::Hotkey),
+    ArmPlayer(u64, usize),
 }
 
 fn update(app: &mut App, message: Message) -> Task<Message> {
@@ -79,6 +84,21 @@ fn update_at(app: &mut App, message: Message, now: Instant) -> Task<Message> {
             return Task::none();
         }
         Message::FinalWagerInput(..) => return Task::none(),
+        Message::Shortcut(id, key)
+            if id == app.host_window && app.host.screen() != Screen::FinalWagers =>
+        {
+            // The wagers screen types digits into its fields, so shortcuts stay off there
+            return match hotkeys::message_for(key) {
+                Some(message) => update_at(app, message, now),
+                None => Task::none(),
+            };
+        }
+        Message::Shortcut(..) => return Task::none(),
+        Message::ArmPlayer(revision, player) if revision == app.revision => {
+            app.armed_player = Some((revision, player));
+            return Task::none();
+        }
+        Message::ArmPlayer(..) => return Task::none(),
         Message::KeyNextPressed(id)
             if id == app.host_window && app.host.screen() != Screen::FinalWagers =>
         {
@@ -299,6 +319,10 @@ fn subscription(app: &App) -> Subscription<Message> {
             {
                 Some(Message::KeyNextPressed(id))
             }
+            Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }) => {
+                hotkeys::Hotkey::from_event(&key, modifiers)
+                    .map(|hotkey| Message::Shortcut(id, hotkey))
+            }
             Event::Keyboard(keyboard::Event::KeyReleased { key, modifiers, .. }) => {
                 if key == keyboard::Key::Character("n".into())
                     || key == keyboard::Key::Character("N".into())
@@ -422,6 +446,7 @@ fn host_button(color: Color) -> impl Fn(&Theme, button::Status) -> button::Style
 }
 
 fn view_host(app: &App, size: Size) -> Element<'_, Message> {
+    hotkeys::begin_frame();
     let host = &app.host;
     let action = |command| Message::Action(app.revision, command);
     let status = match host.screen() {
@@ -450,8 +475,34 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     if host.screen() == Screen::Table {
         scores = scores.push(text(format!("Chooser: {}", host.players()[host.chooser()])).size(16));
     }
+    let armed = app
+        .armed_player
+        .filter(|(revision, _)| *revision == app.revision)
+        .map(|(_, player)| player);
     for (index, name) in host.players().iter().enumerate() {
         let mut label = format!("{name}: {}", host.score(index).unwrap_or_default());
+        // A digit picks the player, then + / - gives the verdict (any number of players, no clashes)
+        let judgeable =
+            (host.is_final_round() && host.answering() && host.final_player(index).is_some())
+                || host.can_judge(index);
+        if judgeable {
+            if let Some(key) = hotkeys::digit(index) {
+                label = hotkeys::bind(label, key, Message::ArmPlayer(app.revision, index));
+            }
+            if armed == Some(index) {
+                label = format!("▶ {label}");
+            }
+        }
+        let verdict_key = |verdict: Verdict| {
+            (armed == Some(index)).then_some(match verdict {
+                Verdict::Correct => hotkeys::Hotkey::Char('+'),
+                Verdict::Incorrect => hotkeys::Hotkey::Char('-'),
+            })
+        };
+        let keyed = |label: String, verdict: Verdict, command: Command| match verdict_key(verdict) {
+            Some(key) => hotkeys::bind(label, key, action(command)),
+            None => label,
+        };
         if let Some(wager) = host
             .special_session()
             .and_then(|session| session.private_wager(index))
@@ -475,15 +526,19 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                         Color::from_rgb8(132, 29, 30),
                     ),
                 ] {
-                    let label = format!(
-                        "{} P{}{}",
-                        caption,
-                        index + 1,
-                        if player.verdict == Some(verdict) {
-                            " SET"
-                        } else {
-                            ""
-                        }
+                    let label = keyed(
+                        format!(
+                            "{} P{}{}",
+                            caption,
+                            index + 1,
+                            if player.verdict == Some(verdict) {
+                                " SET"
+                            } else {
+                                ""
+                            }
+                        ),
+                        verdict,
+                        Command::FinalJudge(index, verdict),
                     );
                     scores = scores.push(
                         button(text(label).size(16))
@@ -507,20 +562,34 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                         .center_y(44)
                         .style(host_panel(gray)),
                     button(
-                        container(text("−").size(23))
-                            .center_x(Length::Fill)
-                            .center_y(Length::Fill)
+                        container(
+                            text(keyed(
+                                "−".into(),
+                                Verdict::Incorrect,
+                                Command::Judge(index, Verdict::Incorrect)
+                            ))
+                            .size(23)
+                        )
+                        .center_x(Length::Fill)
+                        .center_y(Length::Fill)
                     )
-                    .width(44)
+                    .width(if armed == Some(index) { 74 } else { 44 })
                     .height(44)
                     .style(host_button(Color::from_rgb8(132, 29, 30)))
                     .on_press(action(Command::Judge(index, Verdict::Incorrect))),
                     button(
-                        container(text("+").size(23))
-                            .center_x(Length::Fill)
-                            .center_y(Length::Fill)
+                        container(
+                            text(keyed(
+                                "+".into(),
+                                Verdict::Correct,
+                                Command::Judge(index, Verdict::Correct)
+                            ))
+                            .size(23)
+                        )
+                        .center_x(Length::Fill)
+                        .center_y(Length::Fill)
                     )
-                    .width(44)
+                    .width(if armed == Some(index) { 74 } else { 44 })
                     .height(44)
                     .style(host_button(Color::from_rgb8(26, 104, 50)))
                     .on_press(action(Command::Judge(index, Verdict::Correct))),
@@ -537,25 +606,49 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             );
             if host.screen() == Screen::Table && host.chooser() != index {
                 scores = scores.push(
-                    button(text(format!("Set P{}", index + 1)).size(16))
-                        .padding(6)
-                        .style(host_button(gray))
-                        .on_press(action(Command::SetChooser(index))),
+                    button(
+                        text(match hotkeys::digit(index) {
+                            Some(key) => hotkeys::bind(
+                                format!("Set P{}", index + 1),
+                                key,
+                                action(Command::SetChooser(index)),
+                            ),
+                            None => format!("Set P{}", index + 1),
+                        })
+                        .size(16),
+                    )
+                    .padding(6)
+                    .style(host_button(gray))
+                    .on_press(action(Command::SetChooser(index))),
                 );
             }
             if host.can_judge(index) {
                 scores = scores.push(
                     row![
-                        button(text(format!("Correct P{}", index + 1)).size(16))
-                            .padding(8)
-                            .height(44)
-                            .style(host_button(Color::from_rgb8(26, 104, 50)))
-                            .on_press(action(Command::Judge(index, Verdict::Correct))),
-                        button(text(format!("Incorrect P{}", index + 1)).size(16))
-                            .padding(8)
-                            .height(44)
-                            .style(host_button(Color::from_rgb8(132, 29, 30)))
-                            .on_press(action(Command::Judge(index, Verdict::Incorrect))),
+                        button(
+                            text(keyed(
+                                format!("Correct P{}", index + 1),
+                                Verdict::Correct,
+                                Command::Judge(index, Verdict::Correct)
+                            ))
+                            .size(16)
+                        )
+                        .padding(8)
+                        .height(44)
+                        .style(host_button(Color::from_rgb8(26, 104, 50)))
+                        .on_press(action(Command::Judge(index, Verdict::Correct))),
+                        button(
+                            text(keyed(
+                                format!("Incorrect P{}", index + 1),
+                                Verdict::Incorrect,
+                                Command::Judge(index, Verdict::Incorrect)
+                            ))
+                            .size(16)
+                        )
+                        .padding(8)
+                        .height(44)
+                        .style(host_button(Color::from_rgb8(132, 29, 30)))
+                        .on_press(action(Command::Judge(index, Verdict::Incorrect))),
                     ]
                     .spacing(6),
                 );
@@ -570,11 +663,14 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             let mut rows = Column::new().spacing(8);
             for (index, theme) in host.round().themes.iter().enumerate() {
                 let active = remaining.iter().any(|id| id.theme == index);
-                let label = format!(
+                let mut label = format!(
                     "{} {}",
                     if active { "REMOVE" } else { "REMOVED" },
                     theme.name
                 );
+                if let (true, Some(key)) = (active, hotkeys::digit(index)) {
+                    label = hotkeys::bind(label, key, action(Command::DeleteFinalTheme(index)));
+                }
                 rows = rows.push(
                     button(text(label).size(22))
                         .width(Length::Fill)
@@ -656,11 +752,36 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 column![
                     text(format!("{kind} {phase}")).size(if compact { 24 } else { 32 }),
                     row![
-                        button(text("−10s")).on_press(media_action(MediaCommand::Back)),
-                        button(text("Play")).on_press(media_action(MediaCommand::Play)),
-                        button(text("Pause")).on_press(media_action(MediaCommand::Pause)),
-                        button(text("Stop")).on_press(media_action(MediaCommand::Stop)),
-                        button(text("+10s")).on_press(media_action(MediaCommand::Forward)),
+                        button(text(hotkeys::bind(
+                            "−10s",
+                            hotkeys::Hotkey::Left,
+                            media_action(MediaCommand::Back)
+                        )))
+                        .on_press(media_action(MediaCommand::Back)),
+                        button(text(hotkeys::bind(
+                            "Play",
+                            hotkeys::Hotkey::Char('p'),
+                            media_action(MediaCommand::Play)
+                        )))
+                        .on_press(media_action(MediaCommand::Play)),
+                        button(text(hotkeys::bind(
+                            "Pause",
+                            hotkeys::Hotkey::Space,
+                            media_action(MediaCommand::Pause)
+                        )))
+                        .on_press(media_action(MediaCommand::Pause)),
+                        button(text(hotkeys::bind(
+                            "Stop",
+                            hotkeys::Hotkey::Char('s'),
+                            media_action(MediaCommand::Stop)
+                        )))
+                        .on_press(media_action(MediaCommand::Stop)),
+                        button(text(hotkeys::bind(
+                            "+10s",
+                            hotkeys::Hotkey::Right,
+                            media_action(MediaCommand::Forward)
+                        )))
+                        .on_press(media_action(MediaCommand::Forward)),
                     ]
                     .spacing(6),
                     text(app.media.status()).size(16),
@@ -718,11 +839,15 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     };
     let top = row![
         button(
-            text(if app.board_window.is_some() {
-                "CLOSE BOARD"
-            } else {
-                "OPEN BOARD"
-            })
+            text(hotkeys::bind(
+                if app.board_window.is_some() {
+                    "CLOSE BOARD"
+                } else {
+                    "OPEN BOARD"
+                },
+                hotkeys::Hotkey::Char('b'),
+                Message::ToggleBoard,
+            ))
             .size(18)
         )
         .padding(10)
@@ -801,7 +926,10 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     }
     controls = controls.push(horizontal_space());
     if host.can_return_to_table() && !host.is_final_round() {
-        controls = controls.push(button_color("TABLE", Command::Table));
+        controls = controls.push(button_color(
+            hotkeys::bind("TABLE", hotkeys::Hotkey::Escape, action(Command::Table)),
+            Command::Table,
+        ));
     }
     if host.screen() != Screen::Finished {
         // NEXT is a deliberate press-down action, with no release callback.
@@ -812,7 +940,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 || !host.is_final_round()
                 || !host.answering()
                 || host.final_ready();
-            let next = button(container(text("NEXT").size(26)).center_x(Length::Fill))
+            let next = button(container(text("NEXT [N]").size(26)).center_x(Length::Fill))
                 .width((size.width * 0.38).clamp(245.0, 420.0))
                 .padding(14)
                 .style(host_button(if allowed { blue } else { gray }));
@@ -887,6 +1015,7 @@ fn run() -> Result<(), String> {
                     host_window,
                     board_window: None,
                     board_fullscreen: false,
+                    armed_player: None,
                 },
                 task.map(Message::Opened),
             )
@@ -931,6 +1060,7 @@ mod tests {
             host_window: window::Id::unique(),
             board_window: Some(window::Id::unique()),
             board_fullscreen: false,
+            armed_player: None,
         }
     }
 
@@ -1161,6 +1291,7 @@ mod tests {
             host_window: window::Id::unique(),
             board_window: None,
             board_fullscreen: false,
+            armed_player: None,
         };
         for value in ["1", "12", "125"] {
             let _ = update(&mut app, Message::FinalWagerInput(50, 0, value.into()));
@@ -1200,6 +1331,7 @@ mod tests {
             host_window: window::Id::unique(),
             board_window: Some(window::Id::unique()),
             board_fullscreen: false,
+            armed_player: None,
         };
         // A table-screen open is ignored; the source fixture never opens a socket.
         let _ = update(
@@ -1318,6 +1450,7 @@ mod tests {
             host_window: window::Id::unique(),
             board_window: None,
             board_fullscreen: false,
+            armed_player: None,
         };
         let _ = update(&mut app, Message::Action(0, Command::Next));
         assert_eq!(app.host.screen(), Screen::Question);
