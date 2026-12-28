@@ -77,7 +77,7 @@ Implementation validation:
    batch; early NEXT retires prior helper and changes all content together.
 4. Explicit negative packs (`multi-asset-two-videos.siq`,
    `multi-asset-image-video.siq`, `multi-asset-two-audios.siq`,
-   `multi-asset-three-images.siq`, `multi-asset-unsupported-answer.siq`)
+   `multi-asset-five-images.siq`, `multi-asset-unsupported-answer.siq`)
    must reject clearly at question/answer validation. Existing negative
    timing, invalid ZIP/media refs, HTML and remote assets remain unsupported.
 

@@ -273,7 +273,7 @@ fn timer_context(host: &Host) -> TimerContext {
             .or_else(|| host.available().first().copied())
             .map(|id| id.round)
     };
-    let answering = if host.answering() {
+    let answering = if host.answering() && !host.question_contains_html() {
         host.current_id()
     } else {
         None
@@ -373,17 +373,25 @@ fn host_image_group<'a>(
     size: Size,
     audio: bool,
 ) -> Element<'a, Message> {
-    let adjacent = matches!(
-        items.as_slice(),
-        [.., ScreenVisual::Image(_), ScreenVisual::Image(_)]
-            | [ScreenVisual::Image(_), ScreenVisual::Image(_), ..]
-    );
     let images = items
         .iter()
         .filter(|item| matches!(item, ScreenVisual::Image(_)))
         .count();
-    let horizontal = size.width * 0.68 >= size.height * 0.45;
-    let rows = if adjacent && horizontal { 1 } else { images };
+    let horizontal = images > 2 || size.width * 0.68 >= size.height * 0.45;
+    // Count the actual visual rows, not just whether any pair was adjacent.
+    // Text between pictures keeps its authored position.
+    let mut rows = 0;
+    let mut previous_image = false;
+    for item in &items {
+        match item {
+            ScreenVisual::Image(_) if horizontal && previous_image => previous_image = false,
+            ScreenVisual::Image(_) => {
+                rows += 1;
+                previous_image = true;
+            }
+            ScreenVisual::Text(_) => previous_image = false,
+        }
+    }
     let total_height = (size.height * if audio { 0.26 } else { 0.36 }).clamp(100.0, 360.0);
     let image_height = total_height / rows.max(1) as f32;
     let picture = |reference| {
@@ -484,9 +492,11 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
     for (index, name) in host.players().iter().enumerate() {
         let mut label = format!("{name}: {}", host.score(index).unwrap_or_default());
         // A digit picks the player, then + / - gives the verdict (any number of players, no clashes)
-        let judgeable =
-            (host.is_final_round() && host.answering() && host.final_player(index).is_some())
-                || host.can_judge(index);
+        let judgeable = (host.is_final_round()
+            && host.answering()
+            && !host.question_contains_html()
+            && host.final_player(index).is_some())
+            || host.can_judge(index);
         if judgeable {
             if let Some(key) = hotkeys::digit(index) {
                 label = hotkeys::bind(label, key, Message::ArmPlayer(app.revision, index));
@@ -511,7 +521,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
         {
             label.push_str(&format!(" • Stake {wager}"));
         }
-        if host.is_final_round() && host.answering() {
+        if host.is_final_round() && host.answering() && !host.question_contains_html() {
             scores = scores.push(
                 container(text(label).size(20))
                     .padding(6)
@@ -664,6 +674,9 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             let remaining = host.available();
             let mut rows = Column::new().spacing(8);
             for (index, theme) in host.round().themes.iter().enumerate() {
+                if theme.name.is_empty() || theme.cells.is_empty() {
+                    continue;
+                }
                 let active = remaining.iter().any(|id| id.theme == index);
                 let mut label = format!(
                     "{} {}",
@@ -790,7 +803,12 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 ]
                 .spacing(if compact { 4 } else { 12 })
             };
-            if let Some(group) = host.current_image_group() {
+            if host.current_html_placeholder() {
+                question = question.push(
+                    text("Embedded HTML is disabled in this native preview. NEXT skips this content.")
+                        .size(24),
+                );
+            } else if let Some(group) = host.current_image_group() {
                 let audio = host.media_ref().map(|(kind, _)| kind);
                 question = question.push(host_image_group(host, group, size, audio.is_some()));
                 if let Some(kind) = audio {
@@ -825,7 +843,11 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                     question = question.push(text(text_value).size(28));
                 }
             }
-            if host.answering() {
+            if host.answering() && host.question_contains_html() {
+                question = question.push(
+                    text("HTML question cannot be graded. NEXT skips without scoring.").size(18),
+                );
+            } else if host.answering() {
                 question = question.push(text(if host.is_final_round() { "Collect final answers privately. Mark every eligible player's verdict, then NEXT reveals and settles scores." } else { "Judge a player or press NEXT to reveal." }).size(18));
             } else if host.screen() == Screen::Question || !host.can_return_to_table() {
                 question = question.push(text("Press NEXT for the next content batch.").size(18));
@@ -941,6 +963,7 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             let allowed = host.screen() != Screen::Question
                 || !host.is_final_round()
                 || !host.answering()
+                || host.question_contains_html()
                 || host.final_ready();
             let next = button(container(text("NEXT [N]").size(26)).center_x(Length::Fill))
                 .width((size.width * 0.38).clamp(245.0, 420.0))
@@ -972,7 +995,7 @@ fn run() -> Result<(), String> {
     let (buzzer_address, path, players, selection_seconds) =
         buzzer_ui::parse_args(std::env::args_os().skip(1))?;
     let mut file = File::open(&path).map_err(|error| format!("open pack: {error}"))?;
-    let package = siq::load(&mut file)?;
+    let package = siq::load_for_legacy_host(&mut file)?;
     let assets = siq::read_image_assets(file, &package)?;
     let players = if players.is_empty() {
         vec!["Player 1".into(), "Player 2".into()]

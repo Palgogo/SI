@@ -34,9 +34,25 @@ test "$(readlink "$prefix/share/doc/$pkg/copyright")" = "../../licenses/$pkg/LIC
 )
 # Dynamic plugin availability matters even when ldd succeeds.
 gst-inspect-1.0 --version
-for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse autoaudiosink; do
+for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse autoaudiosink qtdemux oggdemux id3demux opusdec; do
     gst-inspect-1.0 "$element" > /dev/null
     printf 'GStreamer: found %s\n' "$element"
 done
+# Native playback can select any compatible decoder implementation. Verify
+# each required codec family without unnecessarily pinning decoder vendors.
+require_decoder() {
+    local element
+    for element in "$@"; do
+        if gst-inspect-1.0 "$element" > /dev/null 2>&1; then
+            printf 'GStreamer: found %s\n' "$element"
+            return 0
+        fi
+    done
+    printf 'Missing GStreamer decoder: %s\n' "$*" >&2
+    return 1
+}
+require_decoder mpg123audiodec avdec_mp3
+require_decoder avdec_aac faad
+require_decoder av1dec dav1ddec avdec_av1
 # Actual physical output is a separate manual gate, not inferred from installed plugins.
 fc-match --format "%{family}\n" "DejaVu Sans" | grep -Fx "DejaVu Sans"

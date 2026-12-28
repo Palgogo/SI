@@ -8,6 +8,7 @@ on:
       - "rust/fixtures/media/**"
       - "rust/fixtures/reference/**"
       - "rust/tools/native-media-smoke.py"
+      - "rust/tools/private-media-corpus.py"
       - "rust/tools/native-media-visual.py"
       - "rust/crates/si-host/**"
       - "rust/crates/si-engine/**"
@@ -21,6 +22,7 @@ on:
       - "rust/fixtures/media/**"
       - "rust/fixtures/reference/**"
       - "rust/tools/native-media-smoke.py"
+      - "rust/tools/private-media-corpus.py"
       - "rust/tools/native-media-visual.py"
       - "rust/crates/si-host/**"
       - "rust/crates/si-engine/**"
@@ -43,7 +45,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdav1d-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core python3-opencv
           gst-inspect-1.0 --version
-          for plugin in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse; do gst-inspect-1.0 "$plugin" >/dev/null; done
+          for plugin in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse qtdemux oggdemux id3demux opusdec; do gst-inspect-1.0 "$plugin" >/dev/null; done
+          require_decoder() {
+            local element
+            for element in "$@"; do
+              if gst-inspect-1.0 "$element" >/dev/null 2>&1; then
+                echo "GStreamer: found $element"
+                return 0
+              fi
+            done
+            echo "Missing GStreamer decoder: $*" >&2
+            return 1
+          }
+          require_decoder mpg123audiodec avdec_mp3
+          require_decoder avdec_aac faad
+          require_decoder av1dec dav1ddec avdec_av1
+          python3 rust/tools/private-media-corpus.py --help
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.101.0 --profile minimal --component rustfmt
       - name: Generate original media and SIQ format/answer matrices

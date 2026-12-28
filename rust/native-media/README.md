@@ -1,6 +1,6 @@
 # Native audio/video backend (experimental)
 
-An independent, opt-in Linux Rust playback slice based on GStreamer's `playbin`, with no browser or external video-site fetching. It lives in a separate Cargo workspace so the existing text/image host workspace, its lockfile and ordinary CI do not pull in system GStreamer development libraries. The game engine continues to reject unsupported question types until integration.
+An independent, opt-in Linux Rust playback slice based on GStreamer's `playbin`, with no browser or external video-site fetching. It lives in a separate Cargo workspace so the existing text/image host workspace, its lockfile and ordinary CI do not pull in system GStreamer development libraries. The native Iced host uses this helper for its active question/answer clips; HTML and external media are not executed.
 
 ## Native setup
 
@@ -32,8 +32,53 @@ While playing, type `pause`, `play`, `seek 2000`, `volume 0.5`, `status`, `stop`
 - SIQ extraction never writes archive-supplied paths: checks for invalid/duplicate decoded paths, rejects symlinks/nonregular chosen members, caps archive entries and chosen asset bytes, streams the chosen file to a private temporary directory with a generated basename. The temp directory survives until playback is dropped.
 - `Playback::open(asset)` constructs a stopped pipeline; `play`, `pause`, `seek_ms`, `stop`, `set_volume`, `position_ms`, `duration_ms`, `poll_events` provide the lifecycle. Successful requests can be asynchronous; use confirmed events and query results rather than assuming success.
 - `Playback::open_with_sinks(asset, audio_sink, video_sink)` lets a future Iced/Wayland/X11 adapter provide sink elements instead of auto outputs. The future host glue should own one playback session per active clip, drop it on question/round transitions, surface bus errors and keep UI responsive by polling events on its worker/timer.
-- Native codec selection and seek precision depend on the installed GStreamer plugins. Only recognized audio/video extensions and local paths/internal package references are admitted; this is not a sandbox for malicious codec content. Do not treat untrusted media files as safe merely from their extension.
+- Audio-class assets explicitly disable video, subtitle and visualization streams in playbin while retaining audio and volume defaults; embedded MP3 cover art cannot open a video window. Native codec selection and seek precision depend on the installed GStreamer plugins. Only recognized audio/video extensions and local paths/internal package references are admitted; this is not a sandbox for malicious codec content. Do not treat untrusted media files as safe merely from their extension.
 
-## Deferred verification and integration
+## Private original-corpus acceptance
 
-This branch intentionally has no native host integration, no automatic media questions, no projector placement, no embedded video texture, and no CI modification. Asset-focused test sources exist but were not executed. Build, playback, runtime device behavior, and error recovery were not verified in this iteration. When verification resumes, test WAV/MP3 and MP4/WebM files you own, SIQ assets with encoded spaces, pause/resume, seek, EOS, missing codec, and repeated stop/drop while observing the native output. Pin the separate lockfile or merge dependencies into the root workspace when the media adapter is integrated.
+The repository's public workflow keeps legally unencumbered regression
+fixtures. To test real clips directly from privately authorized SIQ archives,
+use the same built or installed companion entry point and local-only harness:
+
+```sh
+python3 rust/tools/private-media-corpus.py \
+  /path/to/si-media-play /path/to/private-siq-folder --mode both
+
+# More coverage: one member for every codec group in every individual pack,
+# or every audio/video member (can take a long time).
+python3 rust/tools/private-media-corpus.py \
+  /path/to/si-media-play /path/to/private-siq-folder --per-pack --mode siq
+```
+
+The Python script requires ffprobe. It inventories actual stream codecs,
+video pixel format and attached artwork; by default it selects one real member
+for each distinct signature and exercises both direct original SIQ playback and
+exact-byte local extraction. It checks confirmed GStreamer Playing, decoded
+raw buffer counts, pause, seek, resume, stop, replay, and clean exit.
+Sub-second/short clips are explicitly identified as decode-only. A missing
+decoder, failed extraction, or unsupported member is a failure, not a skipped
+test. Only aggregate format counts and fixed diagnostic categories are printed;
+private member names, paths, question/answer content, raw decoder errors and
+media bytes are not exported. The private temp files are deleted. Do not copy
+private media into a Git checkout or CI artifact.
+
+For actual native image decoding, including every WebP/GIF/AVIF from the same
+local corpus (not just one representative), run:
+
+```sh
+SI_PRIVATE_MEDIA_CORPUS=/path/to/private-siq-folder \
+cargo test --locked --manifest-path rust/Cargo.toml -p si-host --lib \
+  original_images_use_the_native_decoder_and_release_pixels -- --ignored --nocapture
+```
+
+The ignored opt-in image test reads exact original ZIP bytes and checks the
+production decoder, lazy RGBA handle and release. Ordinary PNG/JPEG get one
+representative each by default; set `SI_PRIVATE_IMAGE_ALL=1` to decode every
+image. No images or raw pixel values are written or printed. This is decoder
+and lifecycle coverage, not a replacement for full-pack game-state/GUI tests.
+
+Installed-package runtime gates require MP3, Opus, AAC, AV1, H.264 and baseline
+decoder/container plugin families; actual decoding still depends on the
+particular stream and driver. Headless raw buffers do not prove audible audio,
+projector placement or hardware decode behavior. Test those on your Linux
+desktop separately.

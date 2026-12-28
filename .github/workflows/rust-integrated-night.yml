@@ -1,7 +1,7 @@
 name: Integrated native game night
 on:
   push:
-    branches: [rust-experiment/integrated-real-game, rust-experiment/night-integration]
+    branches: [rust-experiment/integrated-real-game, rust-experiment/night-integration, rust-experiment/real-pack-integration]
   workflow_dispatch:
   workflow_call:
 permissions:

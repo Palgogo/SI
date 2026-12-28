@@ -326,6 +326,9 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
                 .height(Length::Fill)
                 .padding(metrics.gap);
             for (index, theme) in round.themes.iter().enumerate() {
+                if theme.name.is_empty() || theme.cells.is_empty() {
+                    continue;
+                }
                 let active = remaining.iter().any(|id| id.theme == index);
                 let label = if active { theme.name.as_str() } else { "" };
                 rows = rows.push(
@@ -477,6 +480,20 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
         AudienceContent::Answer { theme, price, text } => (
             public_stage_heading(host, theme, price, true),
             content(text, stage_size, metrics.large, repaint_back, true),
+        ),
+        AudienceContent::UnsupportedHtml {
+            theme,
+            price,
+            revealed,
+        } => (
+            public_stage_heading(host, theme, price, revealed),
+            content(
+                "Embedded HTML is unavailable in this native preview",
+                stage_size,
+                metrics.large,
+                repaint_back,
+                revealed,
+            ),
         ),
         AudienceContent::Finished => (
             "Game finished".into(),
@@ -651,6 +668,11 @@ fn picture_group<'a>(
         .width(Length::Fill)
         .height(Length::Fill)
         .spacing(8);
+    let image_count = items
+        .iter()
+        .filter(|item| matches!(item, ScreenVisual::Image(_)))
+        .count();
+    let pair_images = image_count > 2 || size.width >= size.height;
     let mut items = items.into_iter().peekable();
     while let Some(item) = items.next() {
         match item {
@@ -659,9 +681,7 @@ fn picture_group<'a>(
             }
             ScreenVisual::Image(reference) => {
                 let first = picture_handle(host.image_handle(reference).expect("validated image"));
-                if size.width >= size.height
-                    && let Some(ScreenVisual::Image(second)) = items.peek().copied()
-                {
+                if pair_images && let Some(ScreenVisual::Image(second)) = items.peek().copied() {
                     items.next();
                     let second =
                         picture_handle(host.image_handle(second).expect("validated image"));

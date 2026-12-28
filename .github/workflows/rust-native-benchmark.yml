@@ -1,7 +1,7 @@
 name: Native benchmark (headless)
 on:
   push:
-    branches: [rust-experiment/native-benchmark, rust-experiment/night-integration]
+    branches: [rust-experiment/native-benchmark, rust-experiment/night-integration, rust-experiment/real-pack-integration]
   workflow_dispatch:
 permissions:
   contents: read

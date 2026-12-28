@@ -109,7 +109,7 @@ fn unsupported_simultaneous_shapes_reject_question_and_explicit_answer() {
         "multi-asset-two-videos.siq",
         "multi-asset-image-video.siq",
         "multi-asset-two-audios.siq",
-        "multi-asset-three-images.siq",
+        "multi-asset-five-images.siq",
         "multi-asset-unsupported-answer.siq",
     ] {
         let (package, assets) = load(&root().join(name)).unwrap();
@@ -117,7 +117,7 @@ fn unsupported_simultaneous_shapes_reject_question_and_explicit_answer() {
             panic!("must reject {name}");
         };
         assert!(
-            error.contains("at most two images, one caption, and one background audio"),
+            error.contains("at most four images, one caption, and one background audio"),
             "{name}: {error}"
         );
     }

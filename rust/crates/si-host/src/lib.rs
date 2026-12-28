@@ -124,6 +124,11 @@ pub enum AudienceContent<'a> {
         background_audio: bool,
         revealed: bool,
     },
+    UnsupportedHtml {
+        theme: &'a str,
+        price: i32,
+        revealed: bool,
+    },
     ImageAnswer {
         theme: &'a str,
         price: i32,
@@ -328,6 +333,11 @@ impl Host {
                             theme,
                             price,
                             reference: item.value.as_str(),
+                        },
+                        (_, "html") => AudienceContent::UnsupportedHtml {
+                            theme,
+                            price,
+                            revealed,
                         },
                         (false, "audio" | "video") => AudienceContent::MediaQuestion {
                             theme,
@@ -572,8 +582,20 @@ impl Host {
         self.special.as_ref()
     }
 
+    /// A question containing HTML cannot be graded by a preview that
+    /// deliberately does not render active content. NEXT is still available.
+    pub fn question_contains_html(&self) -> bool {
+        self.engine.question_contains_html()
+    }
+
+    pub fn current_html_placeholder(&self) -> bool {
+        self.current_items()
+            .is_some_and(|items| items.iter().any(|item| item.kind == "html"))
+    }
+
     pub fn can_judge(&self, player: usize) -> bool {
-        self.engine.stage() == Stage::AwaitAnswer
+        !self.question_contains_html()
+            && self.engine.stage() == Stage::AwaitAnswer
             && !self.is_final_round()
             && player < self.players.len()
             && self
@@ -583,7 +605,8 @@ impl Host {
     }
 
     pub fn question_uses_buzzer(&self) -> bool {
-        self.engine.stage() == Stage::AwaitAnswer
+        !self.question_contains_html()
+            && self.engine.stage() == Stage::AwaitAnswer
             && !self.is_final_round()
             && self.special.is_none()
     }
@@ -666,12 +689,19 @@ impl Host {
                 self.settle()
             }
             (Screen::Question, Command::FinalJudge(player, verdict))
-                if self.is_final_round() && self.answering() =>
+                if self.is_final_round() && self.answering() && !self.question_contains_html() =>
             {
                 self.final_session
                     .as_mut()
                     .expect("final session")
                     .judge(player, verdict)
+            }
+            (Screen::Question, Command::Next)
+                if self.is_final_round() && self.answering() && self.question_contains_html() =>
+            {
+                // Inert HTML is not an answerable question; no wager settles.
+                self.engine.advance()?;
+                self.settle()
             }
             (Screen::Question, Command::Next) if self.is_final_round() && self.answering() => {
                 self.final_session

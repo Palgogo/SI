@@ -59,9 +59,10 @@ def generate(root):
         "multi-asset-two-audios.siq":
             [([("image", "left question.png"), ("audio", "question tone.wav"),
                ("audio", "answer tone.ogg")], None)],
-        "multi-asset-three-images.siq":
+        "multi-asset-five-images.siq":
             [([("image", "left question.png"), ("image", "right question.jpg"),
-               ("image", "left answer.jpg")], None)],
+               ("image", "left answer.jpg"), ("image", "right answer.png"),
+               ("image", "left question.png")], None)],
         "multi-asset-unsupported-answer.siq":
             [(("text", "Do not silently discard the second answer video"),
               [("video", "clip one.mp4"), ("video", "clip two.mp4")])],
