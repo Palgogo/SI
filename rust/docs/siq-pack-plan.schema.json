@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SIQ Pack Compose Plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "sources", "rounds"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "name": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "default": ""},
+    "authors": {"type": "array", "items": {"type": "string"}, "default": []},
+    "tags": {"type": "array", "items": {"type": "string"}, "default": []},
+    "language": {"type": ["string", "null"]},
+    "difficulty": {"type": ["integer", "null"], "minimum": 1, "maximum": 10},
+    "sources": {
+      "type": "object", "minProperties": 1, "maxProperties": 32,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1, "description": "Absolute or relative to the plan file; local regular file only."},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Exact source hash returned by inspect/catalog."}
+        }
+      }
+    },
+    "rounds": {
+      "type": "array", "minItems": 1, "maxItems": 100,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["take"],
+        "properties": {
+          "name": {"type": ["string", "null"], "description": "Optional output round name; otherwise first source name."},
+          "take": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["source", "round"],
+              "properties": {
+                "source": {"type": "string", "description": "Key from sources."},
+                "round": {"type": "integer", "minimum": 1, "description": "One-based round index from inspect."},
+                "themes": {"type": ["array", "null"], "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}, "description": "Ordered one-based theme indices. Omit/null for every theme."}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

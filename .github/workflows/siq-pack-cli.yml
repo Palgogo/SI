@@ -1,0 +1,41 @@
+name: SIQ pack CLI
+on:
+  push:
+    branches: [tools/siq-pack-cli]
+    paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
+  pull_request:
+    branches: [linux, 'rust-experiment/**']
+    paths: ['rust/crates/siq/**', 'rust/docs/siq-pack-*', '.github/workflows/siq-pack-cli.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned Rust toolchain
+        run: rustup show
+      - run: cargo fmt -p siq -- --check
+      - run: cargo test --locked -p siq --all-targets
+      - run: cargo test --locked -p siq --features pack-cli --all-targets
+      - run: cargo clippy --locked -p siq --features pack-cli --all-targets -- -D warnings
+      - run: cargo build --locked -p siq --features pack-cli --release --bin siq-pack
+      - name: Verify help and package Linux preview
+        run: |
+          target/release/siq-pack --help
+          target/release/siq-pack compose --help
+          target/release/siq-pack schema --json >/dev/null
+          target/release/siq-pack agent-help --json >/dev/null
+          mkdir -p cli-artifact
+          cp target/release/siq-pack docs/siq-pack-agent.md docs/siq-pack-plan.schema.json docs/siq-pack-review.md cli-artifact/
+          cp ../LICENSE cli-artifact/
+          ( cd cli-artifact && sha256sum siq-pack siq-pack-agent.md siq-pack-plan.schema.json siq-pack-review.md LICENSE > SHA256SUMS && sha256sum -c SHA256SUMS )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: siq-pack-linux-x86_64-preview
+          path: rust/cli-artifact/

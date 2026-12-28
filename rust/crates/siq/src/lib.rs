@@ -905,3 +905,7 @@ impl Package {
         missing.into_iter().collect()
     }
 }
+
+// Source-preserving local pack composition and discovery for the agent CLI.
+#[cfg(feature = "pack-cli")]
+pub mod pack_ops;

@@ -482,3 +482,7 @@ has decoded buffers at EOS and is retired/replaced on NEXT or Table.
 A separate generated-corpus regression also combines the image/audio group
 with sequential special forAll and final wager/score settlement. No physical
 speaker/projector test is claimed.
+
+## Local agent-friendly SIQ CLI (separate preview)
+
+Build with `cargo build --locked -p siq --features pack-cli --release --bin siq-pack`. The optional feature keeps the native host's default dependency set unchanged. See [agent workflow](docs/siq-pack-agent.md), [plan schema](docs/siq-pack-plan.schema.json) and [implementation review](docs/siq-pack-review.md). Existing `siq-model` is unchanged.

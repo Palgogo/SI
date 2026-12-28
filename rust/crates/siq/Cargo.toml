@@ -11,6 +11,12 @@ serde_json.workspace = true
 roxmltree = "0.20"
 zip = { version = "4.6", default-features = false, features = ["deflate"] }
 percent-encoding = "2.3"
+clap = { version = "4.5", features = ["derive"], optional = true }
+sha2 = { version = "0.10", optional = true }
+tempfile = { version = "3", optional = true }
+
+[features]
+pack-cli = ["dep:clap", "dep:sha2", "dep:tempfile"]
 
 [dev-dependencies]
 si-trace = { path = "../si-trace" }
@@ -18,3 +24,8 @@ si-trace = { path = "../si-trace" }
 [[bin]]
 name = "siq-model"
 path = "src/main.rs"
+
+[[bin]]
+name = "siq-pack"
+path = "src/pack_cli.rs"
+required-features = ["pack-cli"]
