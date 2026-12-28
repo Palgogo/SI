@@ -91,6 +91,21 @@ silently refresh a revision, or replay a plan after timeout: a lost response may
 follow a committed operation. Inspect first. The CLI never writes editor
 data.json directly or bypasses backend optimistic concurrency.
 
+## History and safe undo
+
+```sh
+siq-pack workspace history <draft-id> --json
+siq-pack workspace restore <draft-id> --revision 8 --restore-revision 7 --dry-run --json
+# Only with explicit authorization after inspecting preview:
+siq-pack workspace restore <draft-id> --revision 8 --restore-revision 7 --execute --json
+```
+
+History lists retained prior committed revisions, newest first. Restore (alias
+`undo`) requires both current and old retained revisions, previews by default,
+and creates a new revision rather than rewinding its number on execute.
+A missing retained revision is `revision_not_found`; stale current revision is
+`revision_conflict`. Inspect after timeout, do not automatically replay.
+
 ## Trusted local access by default
 
 ```sh

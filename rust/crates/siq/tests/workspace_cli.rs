@@ -127,7 +127,15 @@ fn detail(rev: u64) -> Value {
 fn result(rev: u64, dry: bool) -> Value {
     let mut v = detail(rev);
     v["dryRun"] = json!(dry);
-    v["changes"] = json!([{"op":"setQuestion"}]);
+    v["changes"] = json!(
+        plan()["operations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+            .map(|(i, op)| json!({"operationIndex": i, "op":op["op"]}))
+            .collect::<Vec<_>>()
+    );
     v
 }
 fn plan() -> Value {
@@ -418,5 +426,84 @@ fn schema_and_help_are_offline_and_machine_readable() {
             .unwrap()
             .len(),
         9
+    );
+}
+
+#[test]
+fn history_and_restore_preview_are_pinned_to_retained_revision() {
+    let m = mock(
+        200,
+        json!({"id":"draft-1","revision":4,"history":[{"revision":3},{"revision":1}]}),
+        "",
+    );
+    let v = okay(&cli(&["workspace", "--url", &m.url, "history", "draft-1"]));
+    assert_eq!(v["history"][0]["revision"], 3);
+    verify(m, "/api/workspace/drafts/draft-1/history", "GET");
+    for (flag, dry, rev) in [
+        ("", true, 4),
+        ("--dry-run", true, 4),
+        ("--execute", false, 5),
+    ] {
+        let mut response = detail(rev);
+        response["dryRun"] = json!(dry);
+        response["restoreRevision"] = json!(3);
+        let m = mock(200, response, "");
+        let mut a = vec![
+            "workspace",
+            "--url",
+            &m.url,
+            "restore",
+            "draft-1",
+            "--revision",
+            "4",
+            "--restore-revision",
+            "3",
+        ];
+        if !flag.is_empty() {
+            a.push(flag);
+        }
+        let v = okay(&cli(&a));
+        assert_eq!(v["revision"], rev);
+        assert_eq!(v["restoreRevision"], 3);
+        let r = verify(m, "/api/workspace/drafts/draft-1/restore", "POST");
+        assert_eq!(
+            serde_json::from_slice::<Value>(&r.body).unwrap(),
+            json!({"revision":4,"restoreRevision":3,"dryRun":dry})
+        );
+    }
+    let m = mock(
+        404,
+        json!({"code":"revision_not_found","error":"not retained"}),
+        "",
+    );
+    let v = fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "undo",
+            "draft-1",
+            "--revision",
+            "4",
+            "--restore-revision",
+            "2",
+        ]),
+        "revision_not_found",
+    );
+    assert_eq!(v["error"]["http_status"], 404);
+    verify(m, "/api/workspace/drafts/draft-1/restore", "POST");
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            "http://127.0.0.1:1",
+            "restore",
+            "draft-1",
+            "--revision",
+            "4",
+            "--restore-revision",
+            "4",
+        ]),
+        "invalid_workspace_plan",
     );
 }

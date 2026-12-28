@@ -62,6 +62,24 @@ enum WorkspaceCommand {
         #[arg(long)]
         execute: bool,
     },
+    /// List retained prior committed revisions of a draft.
+    History { id: String },
+    /// Preview or restore a retained revision as a new revision. Defaults to dry-run.
+    #[command(visible_alias = "undo")]
+    Restore {
+        id: String,
+        /// Current target revision from inspect/history.
+        #[arg(long)]
+        revision: u64,
+        /// Retained historical revision to restore.
+        #[arg(long)]
+        restore_revision: u64,
+        #[arg(long, conflicts_with = "execute")]
+        dry_run: bool,
+        /// Commit the restoration once, creating a new monotonic revision.
+        #[arg(long)]
+        execute: bool,
+    },
     /// Print JSON Schema for an editable workspace plan (no connection).
     Schema,
     /// Print machine-readable agent instructions (no connection).
@@ -528,6 +546,7 @@ fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Resu
             match server_code.as_deref() {
                 Some("revision_conflict") => "revision_conflict",
                 Some("stale_source") => "stale_source",
+                Some("revision_not_found") => "revision_not_found",
                 Some("invalid_operation") => "invalid_operation",
                 Some("invalid_field") => "invalid_field",
                 Some("not_found") => "not_found",
@@ -624,7 +643,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","history","restore","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
     let origin = trusted_origin(&args.url, args.allow_remote)?;
@@ -701,6 +720,11 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
         } => {
             let plan = read_plan(&plan)?;
             let dry_run = !execute;
+            let expected_ops: Vec<_> = plan
+                .operations
+                .iter()
+                .map(|op| op["op"].as_str().expect("checked op").to_owned())
+                .collect();
             let body = request(
                 &origin,
                 &format!("/api/workspace/drafts/{}/apply", plan.draft_id),
@@ -717,10 +741,102 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
             };
             if rev != expected
                 || body["dryRun"].as_bool() != Some(dry_run)
-                || !body.get("changes").is_some_and(Value::is_array)
+                || !body
+                    .get("changes")
+                    .and_then(Value::as_array)
+                    .is_some_and(|changes| {
+                        changes.len() == expected_ops.len()
+                            && changes.iter().enumerate().all(|(i, change)| {
+                                change["operationIndex"].as_u64() == Some(i as u64)
+                                    && change["op"].as_str() == Some(expected_ops[i].as_str())
+                            })
+                    })
             {
                 return Err(invalid_response(
                     "apply response does not match expected revision/dryRun/changes; inspect before retrying an execute",
+                ));
+            }
+            success(body)
+        }
+        WorkspaceCommand::History { id } => {
+            if !draft_id(&id) {
+                return Err(err(
+                    "invalid_workspace_id",
+                    "draft ID must be a stable ID from workspace list",
+                ));
+            }
+            let body = request(
+                &origin,
+                &format!("/api/workspace/drafts/{id}/history"),
+                "GET",
+                None,
+            )?;
+            if body["id"].as_str() != Some(id.as_str()) {
+                return Err(invalid_response(
+                    "history response ID differs from requested draft",
+                ));
+            }
+            let rev = body
+                .get("revision")
+                .and_then(revision)
+                .ok_or_else(|| invalid_response("missing history revision"))?;
+            let history = body["history"]
+                .as_array()
+                .ok_or_else(|| invalid_response("missing history list"))?;
+            let mut last = rev;
+            if history.len() > 50
+                || !history.iter().all(|item| {
+                    if let Some(old) = item
+                        .get("revision")
+                        .and_then(revision)
+                        .filter(|old| *old < last)
+                    {
+                        last = old;
+                        true
+                    } else {
+                        false
+                    }
+                })
+            {
+                return Err(invalid_response("invalid history revision ordering"));
+            }
+            success(body)
+        }
+        WorkspaceCommand::Restore {
+            id,
+            revision: current,
+            restore_revision,
+            dry_run: _,
+            execute,
+        } => {
+            if !draft_id(&id) {
+                return Err(err(
+                    "invalid_workspace_id",
+                    "draft ID must be a stable ID from workspace list",
+                ));
+            }
+            if !(1..MAX_REVISION).contains(&current) || !(1..current).contains(&restore_revision) {
+                return Err(invalid_plan(
+                    "restore requires a positive current revision and an older retained restore-revision",
+                ));
+            }
+            let dry_run = !execute;
+            let body = request(
+                &origin,
+                &format!("/api/workspace/drafts/{id}/restore"),
+                "POST",
+                Some(
+                    &json!({"revision":current,"restoreRevision":restore_revision,"dryRun":dry_run}),
+                ),
+            )?;
+            let rev = check_draft(&body, Some(&id), true)?;
+            let expected = if dry_run { current } else { current + 1 };
+            if rev != expected
+                || body["restoreRevision"] != restore_revision
+                || body["dryRun"].as_bool() != Some(dry_run)
+            {
+                return Err(invalid_response(
+                    "restore response does not match expected revision and dryRun; inspect before retrying an execute",
                 ));
             }
             success(body)
