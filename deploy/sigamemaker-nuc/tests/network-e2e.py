@@ -6,7 +6,9 @@ ROOT=Path(__file__).resolve().parents[1]
 HEADER={'X-Quiz-Workspace':'1'}
 BASE='http://127.0.0.1:18765'
 def read_state():
-    return json.load(urllib.request.urlopen(urllib.request.Request(BASE+'/api/state',headers=HEADER)))
+    drafts=json.load(urllib.request.urlopen(urllib.request.Request(BASE+'/api/workspace',headers=HEADER)))['drafts']
+    assert len(drafts)==1,drafts
+    return json.load(urllib.request.urlopen(urllib.request.Request(BASE+'/api/workspace/drafts/'+drafts[0]['id'],headers=HEADER)))
 def launch_server(data):
     proc=subprocess.Popen(['node','server.mjs'],cwd=ROOT,env={**os.environ,'DATA_DIR':str(data),'PORT':'18765','HOST':'127.0.0.1'},stdout=subprocess.DEVNULL)
     for _ in range(60):
@@ -69,7 +71,8 @@ def main():
                 assert not any(m=='HEAD' for m,_,_ in monitor.api),monitor.api
                 context.close();stop(proc);proc=launch_server(data)
                 context,page,monitor=launch_page(browser)
-                page.locator('[data-action="resume-pack"]').click();saved(page);monitor.clean()
+                if page.locator('[data-action="resume-pack"]').is_visible():page.locator('[data-action="resume-pack"]').click()
+                saved(page);monitor.clean()
                 assert monitor.count('GET','/api/blob/*')==550,monitor.api
                 with page.expect_download(timeout=60000) as downloaded:page.locator('[data-action="export"]').click()
                 out=temp/'large-export.siq';downloaded.value.save_as(str(out))

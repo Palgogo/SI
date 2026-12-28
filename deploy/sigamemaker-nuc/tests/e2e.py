@@ -14,7 +14,7 @@ class Observe:
   page.on('requestfailed',lambda r:self.failed.append((r.url,r.failure)))
  def clean(self,conflict=False):
   if conflict:
-   assert len(self.http)==1 and self.http[0][0]=='PUT' and self.http[0][1].endswith('/api/state') and self.http[0][2]==409,self.http
+   assert len(self.http)==1 and self.http[0][0]=='PUT' and '/api/workspace/drafts/' in self.http[0][1] and self.http[0][2]==409,self.http
    assert len(self.console)==1 and '409' in self.console[0],self.console
   else:
    assert not self.http,self.http
@@ -34,13 +34,19 @@ with tempfile.TemporaryDirectory() as d:
   p=subprocess.Popen(['node','server.mjs'],cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
   for _ in range(50):
    try:
-    with urllib.request.urlopen(urllib.request.Request(port+'/api/state',headers=headers),timeout=.5):return p
+    with urllib.request.urlopen(port+'/',timeout=.5):return p
    except:time.sleep(.1)
   raise RuntimeError(p.communicate(timeout=1))
  def stop(p):
   p.terminate();p.wait(timeout=5)
+ def api(path):
+  return json.load(urllib.request.urlopen(urllib.request.Request(port+path,headers=headers)))
  def state():
-  return json.load(urllib.request.urlopen(urllib.request.Request(port+'/api/state',headers=headers)))
+  drafts=api('/api/workspace')['drafts'];assert len(drafts)==1,drafts
+  return api('/api/workspace/drafts/'+drafts[0]['id'])
+ def resume(page):
+  if page.locator('[data-action="resume-pack"]').is_visible():page.locator('[data-action="resume-pack"]').click()
+  expect(page.locator('#correct-answer')).to_be_visible(timeout=20000)
  p=start()
  try:
   with sync_playwright() as pw:
@@ -62,8 +68,14 @@ with tempfile.TemporaryDirectory() as d:
    # Two simultaneous browser contexts: both start from the same revision.
    c2=browser.new_context(viewport={'width':1440,'height':900},accept_downloads=True)
    p2=c2.new_page();monitor2=Observe(p2);p2.goto(port)
-   expect(p2.locator('[data-action="resume-pack"]')).to_be_visible();p2.locator('[data-action="resume-pack"]').click()
+   resume(p2)
    expect(p2.locator('#correct-answer')).to_have_value('Edited on NUC');monitor2.clean();assert monitor2.count('GET','/api/blob/')==3,monitor2.api
+   # Hold only context 2's revision polling to model an offline/stale client.
+   old_list=api('/api/workspace')
+   def freeze_poll(route):
+    if route.request.method=='GET':route.fulfill(status=200,content_type='application/json',body=json.dumps(old_list))
+    else:route.continue_()
+   p2.route('**/api/workspace',freeze_poll)
    page.locator('#correct-answer').fill('Newest server answer')
    expect(page.locator('#save-status')).to_have_text('Сохранено на NUC')
    p2.locator('#correct-answer').fill('Stale edit must not overwrite')
@@ -73,7 +85,7 @@ with tempfile.TemporaryDirectory() as d:
    # Restart server and new browser (no browser persistence).
    c.close();c2.close();stop(p);p=start()
    c3=browser.new_context(viewport={'width':1440,'height':900},accept_downloads=True)
-   p3=c3.new_page();monitor3=Observe(p3);p3.goto(port);p3.locator('[data-action="resume-pack"]').click()
+   p3=c3.new_page();monitor3=Observe(p3);p3.goto(port);resume(p3)
    expect(p3.locator('#correct-answer')).to_have_value('Newest server answer')
    monitor3.clean();assert monitor3.count('GET','/api/blob/')==3,monitor3.api
    with p3.expect_download(timeout=10000) as dl:p3.locator('[data-action="export"]').click()
