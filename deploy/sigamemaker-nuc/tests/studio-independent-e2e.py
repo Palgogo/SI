@@ -71,7 +71,9 @@ def make_packs(directory):
         with zipfile.ZipFile(path,'w',compression=zipfile.ZIP_DEFLATED) as z:
             z.writestr('content.xml',ET.tostring(root,encoding='utf-8',xml_declaration=True))
             z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="si/xml"/></Types>')
-            for member,value in assets.items():z.writestr(member,png_bytes(color) if member.startswith('Images/') else value)
+            selected={folder+'/'+name for folder,name in first.items()}
+            for member,value in assets.items():
+                if member in selected:z.writestr(member,png_bytes(color) if member.startswith('Images/') else value)
             if unsupported:z.writestr('Html/opaque.html','<script>window.__qa_opaque_executed=true</script>')
     a,b,bad,corrupt=(directory/name for name in ('a.siq','b.siq','unsupported.siq','corrupt.siq'))
     write(a,'QA_A',[[[100,250,700],[80,150]],[[40,90,120,240]],[[0],[0]]],(25,70,100))
@@ -170,6 +172,43 @@ def cli_plan(directory,payload):
 def edit_plan(directory,did,revision,qid,answer):
     return cli_plan(directory,{'schema_version':1,'draft_id':did,'revision':revision,'operations':[{'op':'setQuestion','questionId':qid,'fields':{'answer':answer}}]})
 
+def shot(page,name):
+    directory=os.environ.get('STUDIO_QA_SCREENSHOTS')
+    if directory:
+        root=Path(directory);root.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(root/(name+'.png')),animations='disabled')
+
+def check_full_media_preview(page):
+    # Actual browser playback of neutral silence/color clips; not codec probes.
+    page.locator('[data-action="preview"]:visible').first.click()
+    expect(page.locator('#dialog.studio-preview-dialog[open]')).to_be_visible(timeout=15000)
+    counts=collections.Counter()
+    for _ in range(24):
+        area=page.locator('#dialog .demo-play-area')
+        phase='answer' if 'ПРАВИЛЬНЫЙ ОТВЕТ' in area.locator('.screen-brand').inner_text() else 'question'
+        for image in area.locator('img:visible').all():
+            image.evaluate("(e)=>e.decode()")
+            assert image.evaluate('(e)=>e.complete&&e.naturalWidth>0')
+            counts[phase+':image']+=1
+            if counts[phase+':image']==1:shot(page,'05-full-image-'+phase)
+        for kind in ('audio','video'):
+            for player in area.locator(kind+':visible').all():
+                player.evaluate("(e)=>{e.muted=true;e.play().catch(()=>{});}")
+                page.wait_for_function(
+                    "(kind)=>[...document.querySelectorAll('#dialog .demo-play-area '+kind)].some(e=>e.readyState>=2&&e.currentTime>0)",
+                    arg=kind,timeout=10000)
+                counts[phase+':'+kind]+=1
+                if kind=='video' and counts[phase+':video']==1:shot(page,'06-full-video-'+phase)
+                player.evaluate('(e)=>e.pause()')
+        next_button=page.locator('#dialog [data-preview-next]')
+        if next_button.get_attribute('data-action')=='close-dialog':
+            next_button.click();break
+        next_button.click()
+    else:raise AssertionError('media sequence did not finish')
+    for phase in ('question','answer'):
+        for kind in ('image','audio','video'):assert counts[phase+':'+kind]>=1,phase+' '+kind+' playback missing'
+    print('PASS: actual neutral full preview media frames (question+answer): '+json.dumps(dict(counts)),flush=True)
+
 def main():
     with tempfile.TemporaryDirectory(prefix='studio-independent-browser-') as name:
         directory=Path(name);a,b,unsupported,corrupt=make_packs(directory);data=directory/'data'
@@ -193,13 +232,19 @@ def main():
                 page=context.new_page();observed=Observe(page);page.goto(BASE)
                 import_pack(page,a);expect(page.locator('.studio-pack-tab')).to_have_count(1,timeout=120000);saved(page)
                 aid=current_tab(page);adoc=draft(aid);assert_board(page,adoc['current']['rounds'][0])
+                media_q=adoc['current']['rounds'][0]['themes'][0]['questions'][0]
+                select_question(page,media_q['id'])
+                shot(page,'01-import-completed')
+                page.locator('[data-action="preview-question"]').click();shot(page,'02-inline-media-question')
+                page.locator('[data-action="preview-answer"]').click();shot(page,'03-inline-media-answer')
+                check_full_media_preview(page)
                 ar2=adoc['current']['rounds'][1];choose_round(page,ar2['id']);assert_board(page,ar2)
                 aq=ar2['themes'][0]['questions'][2];select_question(page,aq['id'])
                 assert page.locator('#correct-answer').input_value()==aq['answer']
                 import_pack(page,b);expect(page.locator('.studio-pack-tab')).to_have_count(2,timeout=120000);saved(page)
                 bid=current_tab(page);assert bid!=aid;bdoc=draft(bid);assert_board(page,bdoc['current']['rounds'][0])
                 choose_round(page,bdoc['current']['rounds'][-1]['id']);assert_board(page,bdoc['current']['rounds'][-1])
-                choose_pack(page,aid)
+                choose_pack(page,aid);shot(page,'04-package-and-round-tabs')
                 expect(page.locator(f'.studio-round-tab[data-id="{ar2["id"]}"][aria-current="true"]')).to_be_visible()
                 expect(page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"][aria-current="true"]')).to_be_visible()
                 page.locator('[data-action="preview-question"]').click();preview=page.locator('.studio-card-preview')
@@ -218,6 +263,7 @@ def main():
                 expect(page.locator('.studio-pack-tab[aria-selected="true"]')).to_be_visible()
                 page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"]').scroll_into_view_if_needed()
                 expect(page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"]')).to_be_visible()
+                shot(page,'07-compact-board')
                 page.set_viewport_size({'width':1440,'height':900})
                 print('PASS: close/reopen without deletion and compact viewport',flush=True)
                 with page.expect_download(timeout=90000) as dl:page.locator('[data-action="export"]').click()
@@ -228,6 +274,7 @@ def main():
                 for path in (unsupported,corrupt):
                     import_pack(page,path);issues=page.locator('#dialog[open] .import-problems')
                     expect(issues).to_be_visible(timeout=120000);assert issues.locator('li').count()>0
+                    shot(page,'08-import-review' if path==unsupported else '09-corrupt-report')
                     assert not page.evaluate('Boolean(window.__qa_opaque_executed)')
                     assert every_before=={d['id']:draft(d['id']) for d in catalog()['drafts']}
                     page.locator('#dialog [data-action="close-dialog"]').first.click();expect(page.locator('#dialog')).not_to_be_visible()
@@ -253,6 +300,7 @@ def main():
                     assert cli('apply','--plan',edit_plan(directory,aid,before_offline['revision'],aq['id'],'Remote concurrent edit'),'--execute')['ok']
                     context.set_offline(False)
                     expect(page.locator('#workspace-conflict')).to_be_visible(timeout=20000)
+                    shot(page,'10-conflict-reconnect')
                     expect(page.locator('#correct-answer')).to_have_value('Local offline edit')
                     assert draft(aid)['current']['rounds'][1]['themes'][0]['questions'][2]['answer']=='Remote concurrent edit'
                     print('PASS: disconnected dirty client retained local edit; explicit conflict after reconnect',flush=True)
