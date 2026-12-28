@@ -1,6 +1,9 @@
 //! Host-only clock controls. The player board receives only TimerSnapshot.
 use crate::timers::{TimerCommand, countdown_label};
-use crate::{App, Message, host_button, host_panel};
+use crate::{
+    App, Message, host_button, host_panel,
+    hotkeys::{self, Hotkey},
+};
 use iced::widget::{button, column, container, row, text};
 use iced::{Color, Element, Length};
 
@@ -27,9 +30,14 @@ pub fn controls(app: &App) -> Element<'_, Message> {
             19 + (clocks.paint_epoch % 2) as u8,
         )))
     };
-    let extension = |caption: &'static str, command, enabled: bool| {
+    let extension = |caption: &'static str, key: Hotkey, command, enabled: bool| {
+        let caption = if enabled {
+            hotkeys::bind(caption, key, action(command))
+        } else {
+            caption.to_owned()
+        };
         button(container(text(caption).size(16)).center_x(Length::Fill))
-            .width(62)
+            .width(92)
             .height(44)
             .style(host_button(if enabled {
                 gray
@@ -40,16 +48,27 @@ pub fn controls(app: &App) -> Element<'_, Message> {
     };
     let pause = button(
         container(
-            text(if clocks.paused {
-                "Resume clocks"
-            } else {
-                "Pause clocks"
+            text({
+                let caption = if clocks.paused {
+                    "Resume clocks"
+                } else {
+                    "Pause clocks"
+                };
+                if clocks.round.is_some() || clocks.answer.is_some() {
+                    hotkeys::bind(
+                        caption,
+                        Hotkey::Char('c'),
+                        action(TimerCommand::TogglePause),
+                    )
+                } else {
+                    caption.to_owned()
+                }
             })
             .size(14),
         )
         .center_x(Length::Fill),
     )
-    .width(122)
+    .width(150)
     .height(44)
     .style(host_button(Color::from_rgb8(82, 71, 34)))
     .on_press_maybe(
@@ -61,14 +80,24 @@ pub fn controls(app: &App) -> Element<'_, Message> {
         column![
             row![
                 label("Round", clocks.round),
-                extension("+60s", TimerCommand::AddRoundTime, clocks.round.is_some()),
+                extension(
+                    "+60s",
+                    Hotkey::Char('r'),
+                    TimerCommand::AddRoundTime,
+                    clocks.round.is_some()
+                ),
                 pause,
             ]
             .spacing(4)
             .align_y(iced::Alignment::Center),
             row![
                 label("Answer", clocks.answer),
-                extension("+10s", TimerCommand::AddAnswerTime, clocks.answer.is_some()),
+                extension(
+                    "+10s",
+                    Hotkey::Char('t'),
+                    TimerCommand::AddAnswerTime,
+                    clocks.answer.is_some()
+                ),
                 text(if clocks.paused { "PAUSED" } else { "" }).size(16),
             ]
             .spacing(4)
