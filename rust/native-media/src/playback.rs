@@ -1,4 +1,4 @@
-use crate::MediaAsset;
+use crate::{MediaAsset, MediaKind};
 use gst::prelude::*;
 use gstreamer as gst;
 use std::time::Duration;
@@ -58,6 +58,12 @@ impl Playback {
         let uri = gst::glib::filename_to_uri(asset.path(), None)
             .map_err(|e| format!("convert local clip path to URI: {e}"))?;
         pipeline.set_property("uri", uri.as_str());
+        // Audio questions must never create a second video/visualization
+        // window, even if a real MP3 carries embedded artwork or a container
+        // is mislabeled. Keep all other playbin defaults intact.
+        if asset.kind() == MediaKind::Audio {
+            configure_audio_only(&pipeline)?;
+        }
         if let Some(sink) = audio_sink {
             pipeline.set_property("audio-sink", &sink);
         }
@@ -204,5 +210,54 @@ impl Playback {
 impl Drop for Playback {
     fn drop(&mut self) {
         let _ = self.stop();
+    }
+}
+
+fn configure_audio_only(pipeline: &gst::Element) -> Result<(), String> {
+    let current = pipeline.property_value("flags");
+    let flags_class = gst::glib::FlagsClass::with_type(current.type_())
+        .ok_or("playbin flags property is not a flags type")?;
+    let flags = flags_class
+        .builder_with_value(current)
+        .ok_or("could not initialize playbin flags")?
+        .set_by_nick("audio")
+        .unset_by_nick("video")
+        .unset_by_nick("text")
+        .unset_by_nick("vis")
+        .build()
+        .ok_or("could not configure audio-only playback")?;
+    pipeline.set_property_from_value("flags", &flags);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn audio_mode_clears_visual_streams_without_changing_other_flags() {
+        gst::init().unwrap();
+        let pipeline = gst::ElementFactory::make("playbin").build().unwrap();
+        let original = pipeline.property_value("flags");
+        let class = gst::glib::FlagsClass::with_type(original.type_()).unwrap();
+        let flags = class
+            .builder_with_value(original)
+            .unwrap()
+            .set_by_nick("video")
+            .set_by_nick("text")
+            .set_by_nick("vis")
+            .set_by_nick("soft-volume")
+            .build()
+            .unwrap();
+        pipeline.set_property_from_value("flags", &flags);
+
+        configure_audio_only(&pipeline).unwrap();
+
+        let flags = pipeline.property_value("flags");
+        assert!(class.is_set_by_nick(&flags, "audio"));
+        assert!(class.is_set_by_nick(&flags, "soft-volume"));
+        for ignored in ["video", "text", "vis"] {
+            assert!(!class.is_set_by_nick(&flags, ignored));
+        }
     }
 }

@@ -160,3 +160,131 @@ fn decode_avif(bytes: &[u8]) -> Result<Handle, String> {
     let (width, height) = rgba.dimensions();
     Ok(Handle::from_rgba(width, height, rgba.into_raw()))
 }
+
+#[cfg(test)]
+mod private_corpus_tests {
+    use super::*;
+    use std::{collections::BTreeMap, fs::File, io::Read, path::PathBuf};
+
+    fn rgba(handle: &Handle) -> (u32, u32, &[u8]) {
+        match handle {
+            Handle::Rgba {
+                width,
+                height,
+                pixels,
+                ..
+            } => (*width, *height, pixels),
+            _ => panic!("expected decoded RGBA image handle"),
+        }
+    }
+
+    /// Opt-in, local-only acceptance check for the original SIQ assets. No
+    /// media, filenames, questions, screenshots or pixel data are printed.
+    /// Always exercise *every* WebP/GIF/AVIF, since extension alone cannot
+    /// distinguish e.g. 8-bit and 10-bit AVIF or animated WebP. For ordinary
+    /// PNG/JPEG, one representative is enough unless ALL is set.
+    #[test]
+    #[ignore = "requires a privately authorized SIQ corpus directory"]
+    fn original_images_use_the_native_decoder_and_release_pixels() {
+        let root = PathBuf::from(
+            std::env::var_os("SI_PRIVATE_MEDIA_CORPUS")
+                .expect("set SI_PRIVATE_MEDIA_CORPUS to a private SIQ directory"),
+        );
+        let all = std::env::var_os("SI_PRIVATE_IMAGE_ALL").is_some_and(|s| s == "1");
+        let mut packs: Vec<_> = std::fs::read_dir(root)
+            .unwrap_or_else(|_| panic!("cannot list private SIQ directory"))
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|path| path.extension().is_some_and(|ext| ext == "siq"))
+            .collect();
+        packs.sort();
+        assert!(!packs.is_empty(), "no private SIQ packs");
+        let mut seen: BTreeMap<&str, usize> = BTreeMap::new();
+        let mut tested: BTreeMap<&str, usize> = BTreeMap::new();
+
+        for pack in &packs {
+            let file = File::open(pack).unwrap_or_else(|_| panic!("cannot open private SIQ"));
+            let mut archive = zip::ZipArchive::new(file)
+                .unwrap_or_else(|_| panic!("cannot read private SIQ ZIP"));
+            for index in 0..archive.len() {
+                let entry = archive
+                    .by_index(index)
+                    .unwrap_or_else(|_| panic!("cannot read private archive entry"));
+                if entry.is_dir() || !entry.name().starts_with("Images/") {
+                    continue;
+                }
+                let declared = entry.size();
+                assert!(
+                    declared > 0 && declared <= MAX_ENCODED,
+                    "private image exceeds encoded byte budget"
+                );
+                let mut bytes = Vec::new();
+                entry
+                    .take(declared + 1)
+                    .read_to_end(&mut bytes)
+                    .unwrap_or_else(|_| panic!("cannot read private image"));
+                assert_eq!(
+                    bytes.len() as u64,
+                    declared,
+                    "private image byte count mismatch"
+                );
+                let format = image::guess_format(&bytes)
+                    .unwrap_or_else(|_| panic!("unknown private image format"));
+                let label = match format {
+                    ImageFormat::Png => "PNG",
+                    ImageFormat::Jpeg => "JPEG",
+                    ImageFormat::WebP => "WebP",
+                    ImageFormat::Gif => "GIF",
+                    ImageFormat::Avif => "AVIF",
+                    _ => panic!("unsupported private image format"),
+                };
+                *seen.entry(label).or_default() += 1;
+                if !all
+                    && matches!(format, ImageFormat::Png | ImageFormat::Jpeg)
+                    && tested.contains_key(label)
+                {
+                    continue;
+                }
+
+                // Check the production decode path and the lazy presentation
+                // store itself. Comparing RGBA in memory detects fallback
+                // tiles without ever logging or writing the decoded pixels.
+                let expected = decode(&bytes, format)
+                    .unwrap_or_else(|_| panic!("private {label} image decode failed"));
+                let (width, height, pixels) = rgba(&expected);
+                assert!(
+                    width > 0 && height > 0 && width <= MAX_SIDE && height <= MAX_SIDE,
+                    "private image output dimensions invalid"
+                );
+                assert_eq!(
+                    pixels.len(),
+                    width as usize * height as usize * 4,
+                    "private RGBA byte count invalid"
+                );
+                let reference = "private-image".to_owned();
+                let mut store = decode_referenced(
+                    vec![reference.clone()],
+                    HashMap::from([(reference.clone(), bytes)]),
+                )
+                .unwrap_or_else(|_| panic!("private {label} image store validation failed"));
+                assert_eq!(store.decoded_count(), 0, "store eagerly retained pixels");
+                {
+                    let actual = store.get(&reference).expect("image absent from store");
+                    assert!(
+                        rgba(actual) == rgba(&expected),
+                        "private image lazy decode produced different pixels"
+                    );
+                }
+                assert_eq!(store.decoded_count(), 1);
+                store.retain_decoded(&[]);
+                assert_eq!(store.decoded_count(), 0, "decoded pixels not released");
+                *tested.entry(label).or_default() += 1;
+            }
+        }
+        assert!(!tested.is_empty(), "no private images tested");
+        let total: usize = tested.values().sum();
+        println!(
+            "private original images: packs={}, seen={seen:?}, decoded_and_released={tested:?}, total={total}",
+            packs.len()
+        );
+    }
+}

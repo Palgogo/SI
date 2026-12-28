@@ -170,10 +170,24 @@ jobs:
               ldd "$binary" | tee /tmp/ldd.txt
               if grep -Fq 'not found' /tmp/ldd.txt; then exit 1; fi
             done
-            for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse autoaudiosink; do
+            for element in playbin fakesink ximagesink avdec_h264 vp8dec vorbisdec wavparse autoaudiosink qtdemux oggdemux id3demux opusdec; do
               gst-inspect-1.0 "$element" >/dev/null
               echo "GStreamer: found $element"
             done
+            require_decoder() {
+              local element
+              for element in "$@"; do
+                if gst-inspect-1.0 "$element" >/dev/null 2>&1; then
+                  echo "GStreamer: found $element"
+                  return 0
+                fi
+              done
+              echo "Missing GStreamer decoder: $*" >&2
+              return 1
+            }
+            require_decoder mpg123audiodec avdec_mp3
+            require_decoder avdec_aac faad
+            require_decoder av1dec dav1ddec avdec_av1
           } | tee "$RUNNER_TEMP/install-evidence/runtime-before-test-tools.log"
           if [[ "${{ matrix.distro }}" == ubuntu ]]; then
             dpkg-query -W > "$RUNNER_TEMP/install-evidence/installed-os-packages.txt"
