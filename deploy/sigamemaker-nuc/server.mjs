@@ -49,7 +49,9 @@ async function verifyRefs(input){
  visit(input);
  const all=[...refs];
  for(let offset=0;offset<all.length;offset+=64){
-  const present=await Promise.all(all.slice(offset,offset+64).map(ref=>exists(path.join(blobs,ref))));
+  const present=await Promise.all(all.slice(offset,offset+64).map(async ref=>{
+   try{return (await fs.lstat(path.join(blobs,ref))).isFile();}catch(e){if(e.code==='ENOENT')return false;throw e;}
+  }));
   if(present.some(value=>!value))throw error(400,'Missing media blob');
  }
 }
@@ -118,21 +120,34 @@ const server=http.createServer(async(req,res)=>{
      });
     }
    }
-   const draftMatch=pathname.match(/^\/api\/workspace\/drafts\/([a-f0-9-]+)(\/apply)?$/);
+   const draftMatch=pathname.match(/^\/api\/workspace\/drafts\/([a-f0-9-]+)(\/(?:apply|history|restore))?$/);
    if(draftMatch){
-    const [,id,apply]=draftMatch;
-    if(!apply&&req.method==='GET'){
-     if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
-     return json(res,200,await workspace.get(id));
+    const [,id,action]=draftMatch;
+    if(!action&&req.method==='GET'){
+     return await lock(async()=>{
+      if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
+      return json(res,200,await workspace.get(id));
+     });
     }
-    if(!apply&&req.method==='PUT'){
+    if(!action&&req.method==='PUT'){
      const input=await readJson(req);
      return await lock(async()=>{
       if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
       return json(res,200,await workspace.update(id,input));
      });
     }
-    if(apply&&req.method==='POST'){
+    if(action==='/history'&&req.method==='GET'){
+     if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
+     return json(res,200,workspace.history(id));
+    }
+    if(action==='/restore'&&req.method==='POST'){
+     const input=await readJson(req);
+     return await lock(async()=>{
+      if(!workspace.migrated)throw workspaceError(404,'Workspace draft not found','draft_not_found');
+      return json(res,200,await workspace.restore(id,input));
+     });
+    }
+    if(action==='/apply'&&req.method==='POST'){
      if(!applyWorkspaceOperations)throw workspaceError(501,'Workspace operations are not installed yet','operations_unavailable');
      const input=await readJson(req);
      return await lock(async()=>{

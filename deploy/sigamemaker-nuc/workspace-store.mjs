@@ -23,6 +23,9 @@ const own = (value, key) => Object.hasOwn(value, key);
 const validRevision = value => Number.isSafeInteger(value) && value >= 1;
 const validId = value => typeof value === 'string' && value.length > 0 && value.length <= 256 && !CONTROL.test(value);
 const validDraftId = value => typeof value === 'string' && UUID.test(value);
+// Child/media IDs are interpolated in existing DOM attributes and SIQ paths.
+// Imported package.id itself is authored metadata and escaped on output.
+const editorToken = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(value);
 
 export function workspaceError(status, message, code, details = {}) {
     return Object.assign(new Error(message), {status, code, ...details});
@@ -65,24 +68,76 @@ function validPointer(entry) {
 function checkPack(pack, mediaIds) {
     if (pack === null) return;
     if (!record(pack) || !Array.isArray(pack.rounds)) throw invalid('Draft current must be a pack or null');
+    // Match the operations helper's stable ID namespace across the entire
+    // editor pack, including dormant custom reveal steps. An incomplete draft
+    // is allowed, but duplicate/missing IDs make context and edits ambiguous.
+    const ids = new Set();
+    function add(item, authoredPackage = false) {
+        if (!record(item) || !(authoredPackage ? validId(item.id) : editorToken(item.id)) || ids.has(item.id)) {
+            throw invalid('Missing or duplicate editor object identifier', 'invalid_model');
+        }
+        ids.add(item.id);
+    }
+    add(pack, true);
     for (const round of pack.rounds) {
-        if (!record(round) || !Array.isArray(round.themes)) throw invalid('Invalid draft round');
+        add(round);
+        if (!Array.isArray(round.themes) || !editorToken(round.type)) throw invalid('Invalid draft round');
         for (const theme of round.themes) {
-            if (!record(theme) || !Array.isArray(theme.questions)) throw invalid('Invalid draft theme');
+            add(theme);
+            if (!Array.isArray(theme.questions)) throw invalid('Invalid draft theme');
             for (const question of theme.questions) {
-                if (!record(question) || !Array.isArray(question.steps)) throw invalid('Invalid draft question');
-                const reveals = question.customRevealSteps ?? [];
-                if (!Array.isArray(reveals)) throw invalid('Invalid custom reveal steps');
-                for (const step of [...question.steps, ...reveals]) {
-                    if (!record(step)) throw invalid('Invalid draft content step');
-                    // Blank/unattached editing steps may have no media ID.
-                    if (step.mediaId === undefined || step.mediaId === null || step.mediaId === '') continue;
-                    if (!validId(step.mediaId) || !mediaIds.has(step.mediaId)) {
-                        throw invalid('Draft content references a missing media ID', 'missing_media_id');
-                    }
+                add(question);
+                if (!Array.isArray(question.steps)) throw invalid('Invalid draft question');
+                if (own(question, 'customRevealSteps') && !Array.isArray(question.customRevealSteps)) {
+                    throw invalid('Invalid custom reveal steps');
+                }
+                for (const step of [...question.steps, ...(question.customRevealSteps ?? [])]) {
+                    add(step);
+                    if (!editorToken(step.type)) throw invalid('Invalid content step type');
                 }
             }
         }
+    }
+    // Preserve opaque authored metadata while validating all media IDs,
+    // including future nested content and dormant reveal material.
+    const stack = [{value: pack, depth: 0}];
+    let nodes = 0;
+    while (stack.length) {
+        const {value, depth} = stack.pop();
+        if (++nodes > 1_000_000 || depth > 100) throw invalid('Draft exceeds nesting or node limit', 'invalid_model');
+        if (!value || typeof value !== 'object') continue;
+        if (own(value, 'mediaId') && value.mediaId !== undefined && value.mediaId !== null && value.mediaId !== ''
+            && (!editorToken(value.mediaId) || !mediaIds.has(value.mediaId))) {
+            throw invalid('Draft content references a missing media ID', 'missing_media_id');
+        }
+        for (const child of Object.values(value)) stack.push({value: child, depth: depth + 1});
+    }
+}
+
+function mediaIndexIds(entries) {
+    if (!Array.isArray(entries)) throw invalid('Invalid draft media index');
+    const mediaIds = new Set();
+    for (const entry of entries) {
+        if (!Array.isArray(entry) || entry.length !== 2 || !editorToken(entry[0]) || mediaIds.has(entry[0])
+            || !record(entry[1]) || typeof entry[1].__quizBlob !== 'string'
+            || !SHA.test(entry[1].__quizBlob) || typeof entry[1].type !== 'string' || entry[1].type.length > 200) {
+            throw invalid('Invalid or duplicate draft media reference');
+        }
+        mediaIds.add(entry[0]);
+    }
+    return mediaIds;
+}
+
+function checkMerge(merge) {
+    if (merge === null) return;
+    if (!record(merge) || !record(merge.pack) || !record(merge.media) || !Array.isArray(merge.sources)) {
+        throw invalid('Invalid encoded merge workspace');
+    }
+    checkPack(merge.pack, mediaIndexIds(merge.media.__quizMap));
+    for (const source of merge.sources) {
+        if (source === null) continue;
+        if (!record(source) || !record(source.pack) || !record(source.media)) throw invalid('Invalid encoded merge source');
+        checkPack(source.pack, mediaIndexIds(source.media.__quizMap));
     }
 }
 
@@ -93,25 +148,18 @@ export function draftFields(input, {create = false} = {}) {
         throw invalid('Invalid draft document');
     }
     const name = normalizedName(input.name);
-    const mediaIds = new Set();
-    for (const entry of input.media) {
-        if (!Array.isArray(entry) || entry.length !== 2 || !validId(entry[0]) || mediaIds.has(entry[0])
-            || !record(entry[1]) || typeof entry[1].__quizBlob !== 'string'
-            || !SHA.test(entry[1].__quizBlob) || typeof entry[1].type !== 'string' || entry[1].type.length > 200) {
-            throw invalid('Invalid or duplicate draft media reference');
-        }
-        mediaIds.add(entry[0]);
-    }
-    checkPack(input.current, mediaIds);
-    return {name, current: input.current, media: input.media, merge: input.merge ?? null};
+    checkPack(input.current, mediaIndexIds(input.media));
+    const merge = input.merge ?? null;
+    checkMerge(merge);
+    return {name, current: input.current, media: input.media, merge};
 }
 
 function contextShape(input) {
     if (!record(input) || !validId(input.session) || !['draftId', 'roundId', 'themeId', 'questionId'].every(key => own(input, key))) {
         throw invalid('Invalid workspace context', 'invalid_context');
     }
-    for (const key of ['draftId', 'roundId', 'themeId', 'questionId']) {
-        if (input[key] !== null && !validId(input[key])) throw invalid('Invalid context ID', 'invalid_context');
+    for (const key of ['roundId', 'themeId', 'questionId']) {
+        if (input[key] !== null && !editorToken(input[key])) throw invalid('Invalid context ID', 'invalid_context');
     }
     if (input.draftId !== null && !validDraftId(input.draftId)) throw invalid('Invalid context draft ID', 'invalid_context');
     if ((input.draftId === null && input.roundId !== null)
@@ -247,12 +295,18 @@ export class WorkspaceStore {
         return entry;
     }
 
-    async #read(entry) {
-        const doc = await readJsonFile(this.#documentPath(entry), MAX_DOCUMENT);
-        if (!record(doc) || doc.id !== entry.id || doc.name !== entry.name || doc.revision !== entry.revision
+    async #readRevision(id, pointer) {
+        const doc = await readJsonFile(this.#documentPath({id, file: pointer.file}), MAX_DOCUMENT);
+        if (!record(doc) || doc.id !== id || doc.revision !== pointer.revision
             || !Array.isArray(doc.media) || !own(doc, 'current') || !own(doc, 'merge')) {
             throw new Error('Committed workspace document does not match manifest pointer');
         }
+        return doc;
+    }
+
+    async #read(entry) {
+        const doc = await this.#readRevision(entry.id, entry);
+        if (doc.name !== entry.name) throw new Error('Committed workspace name does not match manifest pointer');
         return doc;
     }
 
@@ -337,6 +391,28 @@ export class WorkspaceStore {
         // Capture the immutable pointer; a concurrent commit may publish a
         // newer revision but cannot modify the file we are reading.
         return this.#read(this.#getEntry(id));
+    }
+
+    history(id) {
+        this.#ready();
+        const entry = this.#getEntry(id);
+        return {id, revision: entry.revision, history: entry.history.map(({revision}) => ({revision}))};
+    }
+
+    /** Preview or restore a retained revision without rolling back the counter. */
+    async restore(id, input) {
+        if (!record(input) || !validRevision(input.restoreRevision) || typeof input.dryRun !== 'boolean') {
+            throw invalid('Restore needs revision, restoreRevision and explicit dryRun', 'invalid_restore');
+        }
+        const target = await this.#committedRevision(id, input.revision);
+        const entry = this.#getEntry(id);
+        const previous = entry.history.find(item => item.revision === input.restoreRevision);
+        if (!previous) throw workspaceError(404, 'Retained draft revision not found', 'revision_not_found');
+        const source = await this.#readRevision(id, previous);
+        const doc = {id, ...draftFields(source), revision: input.dryRun ? target.revision : this.#nextRevision(target.revision)};
+        await this.#validate(doc);
+        if (!input.dryRun) await this.#commitDoc(doc);
+        return {...doc, restoreRevision: previous.revision, dryRun: input.dryRun};
     }
 
     async create(input) {
@@ -454,8 +530,14 @@ export class WorkspaceStore {
             getDraft: key => snapshots.get(key) ? structuredClone(snapshots.get(key)) : null,
         });
         if (!record(result)) throw new Error('Workspace operation helper returned an invalid result');
-        const fields = draftFields({name: target.name, current: result.current, media: result.media, merge: result.merge});
-        const dryRun = input.dryRun === true;
+        // Keep the workspace display label independent unless the caller
+        // explicitly requested a package rename through the operations API.
+        const renamesPack = input.operations.some(operation => operation.op === 'setPack'
+            && record(operation.fields) && own(operation.fields, 'name'));
+        const name = renamesPack ? result.current?.name : target.name;
+        const fields = draftFields({name, current: result.current, media: result.media, merge: result.merge});
+        // Omitted dryRun is a safe preview. Only explicit false publishes.
+        const dryRun = input.dryRun !== false;
         const doc = {id, ...fields, revision: dryRun ? target.revision : this.#nextRevision(target.revision)};
         await this.#validate(doc);
         if (!dryRun) await this.#commitDoc(doc);

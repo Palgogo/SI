@@ -173,6 +173,28 @@ try {
     ]) await json('/api/workspace/drafts', 'POST', invalid, 400);
     assert.deepEqual(await json('/api/workspace'), beforeInvalid);
 
+    // Stable editor IDs and raw DOM/path identifiers fail closed. Authored
+    // package IDs remain opaque escaped metadata, not media/DOM identifiers.
+    const validFields = {name: 'Stable IDs', current: pack('ids', 'IDs pack', 'Answer'), media: []};
+    const duplicate = structuredClone(validFields);
+    duplicate.current.rounds[0].themes[0].questions.push(structuredClone(duplicate.current.rounds[0].themes[0].questions[0]));
+    const missing = structuredClone(validFields); delete missing.current.rounds[0].themes[0].questions[0].steps[0].id;
+    const repeatedTheme = structuredClone(validFields);
+    const secondRound = structuredClone(repeatedTheme.current.rounds[0]); secondRound.id = 'another-round';
+    repeatedTheme.current.rounds.push(secondRound);
+    const unsafeMarkup = structuredClone(validFields); unsafeMarkup.current.rounds[0].id = 'bad" aria-label="injected';
+    const unsafeMedia = {name: 'Bad path', current: pack('media', 'Bad path', 'Answer', '../unsafe'), media: [['../unsafe', firstRef]]};
+    const unsafeMerge = structuredClone(oldMerge); unsafeMerge.sources[0].pack.rounds[0].themes[0].id = 'bad" markup';
+    for (const invalid of [duplicate, missing, repeatedTheme, unsafeMarkup, unsafeMedia,
+        {name:'Unsafe merger',current:null,media:[],merge:unsafeMerge}]) {
+        await json('/api/workspace/drafts', 'POST', invalid, 400);
+    }
+    assert.deepEqual(await json('/api/workspace'), beforeInvalid);
+    const customId = structuredClone(validFields); customId.current.id = 'авторский id "quoted"';
+    const authored = await json('/api/workspace/drafts', 'POST', customId, 201);
+    assert.equal(authored.current.id, customId.current.id);
+
+
     // Competing clients with the same revision cannot both win.
     const edit1 = structuredClone(draftA); edit1.name = 'Edited A 1'; selectedQuestion(edit1).answer = 'First writer';
     const edit2 = structuredClone(draftA); edit2.name = 'Edited A 2'; selectedQuestion(edit2).answer = 'Second writer';
@@ -189,6 +211,11 @@ try {
     assert.deepEqual(await getDraft(draftB.id), draftB);
     await save({...winner, media: []}, 400);
     assert.deepEqual(await getDraft(draftA.id), winner);
+    const invalidUpdate = structuredClone(winner);
+    invalidUpdate.current.rounds[0].themes[0].questions[0].steps[1].id = invalidUpdate.current.rounds[0].themes[0].questions[0].steps[0].id;
+    await save(invalidUpdate, 400);
+    assert.deepEqual(await getDraft(draftA.id), winner);
+
 
     // Last active selection validates exact ancestry without editing a draft.
     const contextA = {session: 'desktop-test', draftId: draftA.id, roundId: 'a-round', themeId: 'a-theme', questionId: 'a-question'};
@@ -216,10 +243,21 @@ try {
         assert.deepEqual(await getDraft(draftA.id), latestA);
         assert.deepEqual(await readFile(manifestPath), beforeDry);
         assert.deepEqual(await readdir(join(data, 'workspace-drafts', draftA.id)), dirBeforeDry);
+        const omitted = await json(draftPath(draftA.id) + '/apply', 'POST', {revision: latestA.revision, operations});
+        assert.equal(omitted.dryRun, true, 'omitted dryRun must not commit');
+        assert.equal(omitted.revision, latestA.revision);
+        assert.deepEqual(await readFile(manifestPath), beforeDry);
+
         const executed = await json(draftPath(draftA.id) + '/apply', 'POST', {revision: latestA.revision, operations, dryRun: false});
         assert.equal(executed.dryRun, false);
         assert.equal(executed.revision, latestA.revision + 1);
         assert.equal(selectedQuestion(executed).answer, 'Operation answer');
+        latestA = await getDraft(draftA.id);
+        const renameResult = await json(draftPath(draftA.id) + '/apply', 'POST', {
+            revision: latestA.revision, operations: [{op:'setPack', packId:'a-pack', fields:{name:'Renamed pack'}}], dryRun:false,
+        });
+        assert.equal(renameResult.name, 'Renamed pack');
+        assert.equal(renameResult.current.name, 'Renamed pack');
         latestA = await getDraft(draftA.id);
         await json(draftPath(draftA.id) + '/apply', 'POST', {revision: latestA.revision - 1, operations}, 409);
         const batch = [...operations, {op: 'setQuestion', questionId: 'no-such-question', fields: {answer: 'Never commit'}}];
@@ -265,6 +303,33 @@ try {
     assert.equal(entryA.revision, latestA.revision);
     assert.equal((await readdir(join(data, 'workspace-drafts', draftA.id))).length, 51);
     assert.deepEqual(JSON.parse(await readFile(join(data, 'workspace-drafts', draftA.id, entryA.file), 'utf8')), latestA);
+
+    const historyUrl = draftPath(draftA.id) + '/history';
+    const restoreUrl = draftPath(draftA.id) + '/restore';
+    const publicHistory = await json(historyUrl);
+    assert.deepEqual(publicHistory, {id:draftA.id, revision:latestA.revision, history:entryA.history.map(({revision})=>({revision}))});
+    const old = entryA.history[0];
+    const oldDoc = JSON.parse(await readFile(join(data,'workspace-drafts',draftA.id,old.file),'utf8'));
+    const beforeRestore = await readFile(manifestPath);
+    await json(restoreUrl, 'POST', {revision:latestA.revision,restoreRevision:old.revision}, 400);
+    await json(restoreUrl, 'POST', {revision:latestA.revision-1,restoreRevision:old.revision,dryRun:false}, 409);
+    await json(restoreUrl, 'POST', {revision:latestA.revision,restoreRevision:1,dryRun:false}, 404);
+    const restorePreview = await json(restoreUrl,'POST',{revision:latestA.revision,restoreRevision:old.revision,dryRun:true});
+    assert.equal(restorePreview.dryRun,true);
+    assert.equal(restorePreview.restoreRevision,old.revision);
+    assert.equal(restorePreview.revision,latestA.revision);
+    assert.deepEqual(restorePreview.current,oldDoc.current);
+    assert.deepEqual(restorePreview.media,oldDoc.media);
+    assert.deepEqual(await readFile(manifestPath),beforeRestore);
+    assert.deepEqual(await getDraft(draftA.id),latestA);
+    const beforeRevision = latestA.revision;
+    const restored = await json(restoreUrl,'POST',{revision:beforeRevision,restoreRevision:old.revision,dryRun:false});
+    assert.equal(restored.revision,beforeRevision+1);
+    assert.equal(restored.name,oldDoc.name);
+    assert.equal(restored.dryRun,false);
+    assert.equal((await json(historyUrl)).history[0].revision,beforeRevision,'restore retains the previous current revision');
+    latestA=await getDraft(draftA.id);
+
     assert.deepEqual(await readFile(legacyPath), legacyBytes);
     assert.deepEqual(await historyBytes(), legacyHistory);
     assert.equal((await readdir(join(data, 'blobs'))).length, 2);
@@ -278,7 +343,7 @@ try {
     assert.equal((await json('/api/state', 'PUT', frozenLegacy, 409)).code, 'workspace_migrated');
     assert.deepEqual(await readFile(legacyPath), legacyBytes);
     assert.deepEqual(await historyBytes(), legacyHistory);
-    console.log('PASS: HTTP workspace migration, frozen legacy backups, independent drafts/media, revision conflict, validated context, bounded history, restart, operations availability' + (hasOps ? ' + actual apply/dry-run/cross-copy' : ' (helper not yet stacked)'));
+    console.log('PASS: HTTP workspace migration, frozen legacy backups, independent drafts/media, revision conflict, validated context, bounded history/restore, stable safe IDs, restart, operations availability' + (hasOps ? ' + actual apply/dry-run/cross-copy' : ' (helper not yet stacked)'));
 } finally {
     await stop();
     await rm(data, {recursive: true, force: true});
@@ -298,6 +363,12 @@ try {
     };
     const options = {data: failureData, atomic, verifyRefs: async () => {}};
     let store = await WorkspaceStore.open(options);
+    const malformedLegacy = pack('malformed', 'Legacy with duplicate IDs', 'Answer');
+    malformedLegacy.rounds[0].themes[0].id = malformedLegacy.rounds[0].id;
+    await assert.rejects(store.ensureMigrated({revision: 1,current:malformedLegacy,media:[],merge:null}),
+        error=>error.code==='legacy_migration_failed');
+    assert.equal(store.legacyWritable,true);
+    assert.equal(await hasFile(join(failureData,'workspace.json')),false);
     await store.ensureMigrated({revision: 0, current: null, media: [], merge: null});
     const doc = await store.create({name: 'Before failure', current: null, media: []});
     const pointer = join(failureData, 'workspace.json');
