@@ -73,21 +73,22 @@ impl Engine {
             if final_round && round_index + 1 != package.rounds.len() {
                 return Err("a Classic final must be the last round".into());
             }
-            if final_round
-                && round
-                    .themes
-                    .iter()
-                    .any(|theme| theme.name.is_empty() || theme.questions.is_empty())
-            {
-                return Err("final themes require a name and a question".into());
+            if final_round && !round.themes.iter().any(playable_final_theme) {
+                return Err("final requires at least one named theme with a question".into());
             }
-            // Only the first question of the surviving final theme can play.
-            for question in round.themes.iter().flat_map(|theme| {
-                theme
-                    .questions
-                    .iter()
-                    .take(if final_round { 1 } else { usize::MAX })
-            }) {
+            // C# RemoveOtherThemesStrategy filters unnamed or empty themes
+            // before elimination. Keep original IDs for the eventual question.
+            for question in round
+                .themes
+                .iter()
+                .filter(|theme| !final_round || playable_final_theme(theme))
+                .flat_map(|theme| {
+                    theme
+                        .questions
+                        .iter()
+                        .take(if final_round { 1 } else { usize::MAX })
+                })
+            {
                 validate_question(question, &package.media, final_round)?;
             }
         }
@@ -129,6 +130,14 @@ impl Engine {
     pub fn current_question(&self) -> Option<&Question> {
         let id = self.selected?;
         Some(&self.package.rounds[id.round].themes[id.theme].questions[id.question])
+    }
+
+    /// Native preview has no active HTML renderer; these questions may be
+    /// advanced or skipped but never scored by the native ScoreBoard.
+    pub fn question_contains_html(&self) -> bool {
+        self.current_question()
+            .and_then(|q| q.content("question"))
+            .is_some_and(|items| items.iter().any(|item| item.kind == "html"))
     }
 
     /// The batch actually emitted by the engine (never upcoming content).
@@ -238,6 +247,7 @@ impl Engine {
                     .themes
                     .iter()
                     .enumerate()
+                    .filter(|(_, theme)| !final_round || playable_final_theme(theme))
                     .flat_map(|(theme, t)| {
                         (0..if final_round { 1 } else { t.questions.len() }).map(move |question| {
                             QuestionId {
@@ -260,6 +270,7 @@ impl Engine {
                 let themes: Vec<_> = self.package.rounds[self.round]
                     .themes
                     .iter()
+                    .filter(|theme| !self.is_final_round() || playable_final_theme(theme))
                     .map(|t| &t.name)
                     .collect();
                 if self.is_final_round() {
@@ -430,7 +441,19 @@ impl Engine {
         } else {
             Stage::AskThemeDelete
         };
-        Ok(json!({"e":"OnThemeDeleted","themeIndex":theme}))
+        let visible_index = self.final_theme_index(theme);
+        Ok(json!({"e":"OnThemeDeleted","themeIndex":visible_index}))
+    }
+
+    /// C# callbacks index the filtered list, but the eventual question has
+    /// its original package ID. Moderator commands use that original ID.
+    fn final_theme_index(&self, original: usize) -> usize {
+        self.package.rounds[self.round]
+            .themes
+            .iter()
+            .take(original)
+            .filter(|theme| playable_final_theme(theme))
+            .count()
     }
 
     /// Accept only a live, unplayed cell; selection consumes it immediately.
@@ -447,6 +470,10 @@ impl Engine {
         self.stage = Stage::QuestionType;
         Ok(json!({"e":"OnQuestionSelected","themeIndex":id.theme,"questionIndex":id.question}))
     }
+}
+
+fn playable_final_theme(theme: &siq::Theme) -> bool {
+    !theme.name.is_empty() && !theme.questions.is_empty()
 }
 
 /// C# QuestionEngine accumulates sequential items until the first item
@@ -518,7 +545,7 @@ fn validate_question(
 }
 
 /// Keep the existing single item and caption+video behavior. An expanded
-/// image batch is deliberately bounded to two screen images, one caption,
+/// image batch is deliberately bounded to four screen images, one caption,
 /// and one independently played background audio clip. Never discard an
 /// unsupported simultaneous item or silently replace one clip with another.
 fn validate_batch(
@@ -538,14 +565,14 @@ fn validate_batch(
     );
     let caption_video = items.len() == 2 && texts == 1 && videos == 1;
     let caption_audio = items.len() == 2 && texts == 1 && audios == 1;
-    let image_group = (1..=2).contains(&images)
+    let image_group = (1..=4).contains(&images)
         && texts <= 1
         && audios <= 1
         && videos == 0
         && items.len() == texts + images + audios;
     if !(caption_video || caption_audio || image_group) {
         return Err(format!(
-            "{parameter} supports one item, a caption with one video/audio, or an image batch with at most two images, one caption, and one background audio"
+            "{parameter} supports one item, a caption with one video/audio, or an image batch with at most four images, one caption, and one background audio"
         ));
     }
     for item in items {
@@ -572,9 +599,13 @@ fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(),
         ("image", true) if media.images.contains(&item.value) => {}
         ("audio", true) if media.audio.contains(&item.value) => {}
         ("video", true) if media.video.contains(&item.value) => {}
+        // The native host deliberately never opens or executes embedded HTML.
+        // An internal entry is allowed only as an explicit inert placeholder.
+        ("html", true) if media.html.contains(&item.value) => {}
         ("image", true) => return Err(format!("missing internal image Images/{}", item.value)),
         ("audio", true) => return Err(format!("missing internal audio Audio/{}", item.value)),
         ("video", true) => return Err(format!("missing internal video Video/{}", item.value)),
+        ("html", true) => return Err("missing internal HTML entry".into()),
         _ => return Err("only text and embedded media questions are supported".into()),
     }
     Ok(())
@@ -607,7 +638,10 @@ impl ScoreBoard {
         player: usize,
         verdict: Verdict,
     ) -> Result<i64, String> {
-        if engine.stage() != Stage::AwaitAnswer || engine.is_final_round() {
+        if engine.stage() != Stage::AwaitAnswer
+            || engine.is_final_round()
+            || engine.question_contains_html()
+        {
             return Err("not waiting for an answer".into());
         }
         let id = engine.current_id().ok_or("no selected question")?;
@@ -641,6 +675,7 @@ impl ScoreBoard {
     ) -> Result<i64, String> {
         if engine.stage() != Stage::AwaitAnswer
             || engine.is_final_round()
+            || engine.question_contains_html()
             || positive < 0
             || negative < 0
         {
@@ -673,7 +708,10 @@ impl ScoreBoard {
         engine: &Engine,
         wagers: &[(usize, i64, Verdict)],
     ) -> Result<(), String> {
-        if engine.stage() != Stage::AwaitAnswer || !engine.is_final_round() {
+        if engine.stage() != Stage::AwaitAnswer
+            || !engine.is_final_round()
+            || engine.question_contains_html()
+        {
             return Err("not waiting for the final answers".into());
         }
         let id = engine.current_id().ok_or("no final question selected")?;
@@ -732,7 +770,8 @@ pub fn classic_trace(package: Package, pack_name: &str) -> Result<String, String
                 .first()
                 .ok_or("empty final theme list")?
                 .theme;
-            events.push(json!({"e":"driver.deleteTheme","themeIndex":theme}));
+            events
+                .push(json!({"e":"driver.deleteTheme","themeIndex":game.final_theme_index(theme)}));
             events.push(game.delete_theme(theme)?);
         } else {
             if steps >= MAX_STEPS {

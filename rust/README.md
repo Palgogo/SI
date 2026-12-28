@@ -11,7 +11,7 @@ is unchanged; this is not a replacement release or a claim of full SIQ compatibi
   before reveal.
 - Classic SIQ v5: safe bounded ZIP/ZIP64 inspection, explicit reference validation,
   text, static PNG/JPEG, internal audio/video, sequential question/answer batches,
-  up to two simultaneous images, one caption and one background audio as defined
+  up to four simultaneous images, one caption and one background audio as defined
   below. Unsupported scripts, external URLs, HTML, multiple videos, unsupported
   content or layouts fail explicitly.
 - Regular questions, no-risk, for-all, visible auction, individual hidden stakes,
@@ -442,7 +442,7 @@ step-for-step in CI. The host cannot return to the table until the final visible
 answer batch.
 
 Each batch supports one item, a caption with one embedded video/audio, or an
-ordered simultaneous image group (up to two embedded PNG/JPEG images, one
+ordered simultaneous image group (up to four embedded images, one
 screen caption, one background audio). Adjacent images share a responsive
 row at landscape and stack on tall boards; a caption between authored images
 remains between them. The background clip plays independently and retires on

@@ -273,7 +273,7 @@ fn explicit_answer_image_rejected_if_missing_corrupt_unsafe_or_unsupported() {
         r#"<item type="image" isRef="true">../answer.png</item>"#,
         r#"<item type="image" isRef="false">https://example.invalid/answer.png</item>"#,
         r#"<item type="html" isRef="true">answer.html</item>"#,
-        r#"<item type="image" isRef="true" waitForFinish="false">answer.png</item><item type="image" isRef="true" waitForFinish="false">blue tile.png</item><item type="image" isRef="true">answer.png</item>"#,
+        r#"<item type="image" isRef="true" waitForFinish="false">answer.png</item><item type="image" isRef="true" waitForFinish="false">blue tile.png</item><item type="image" isRef="true" waitForFinish="false">answer.png</item><item type="image" isRef="true" waitForFinish="false">blue tile.png</item><item type="image" isRef="true">answer.png</item>"#,
         "",
     ] {
         let xml = with_explicit_answer(XML, bad);
@@ -487,4 +487,87 @@ fn gif_and_large_pictures_are_shown_and_released_after_the_question() {
         host.release_images();
         assert_eq!(host.decoded_images(), 0, "pixels are released off screen");
     }
+}
+
+#[test]
+fn embedded_html_question_is_an_inert_non_scoring_placeholder() {
+    let source = XML.replace(
+        r#"<item type="image" isRef="true">blue tile.png</item>"#,
+        r#"<item type="html" isRef="true">active.html</item>"#,
+    );
+    // The test HTML is intentionally not interpreted. No web view or network
+    // is involved; the host emits a status, not the source or its filename.
+    let html = b"<script>throw new Error('must never execute')</script>";
+    let mut host = host(fixture(&source, &[("Html/active.html", html)])).unwrap();
+    host.apply(Command::Choose(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    }))
+    .unwrap();
+    assert!(host.current_html_placeholder());
+    assert!(host.question_contains_html());
+    assert!(!host.can_judge(0));
+    assert!(!host.question_uses_buzzer());
+    assert_eq!(
+        host.audience(),
+        AudienceContent::UnsupportedHtml {
+            theme: "Colours",
+            price: 100,
+            revealed: false,
+        },
+    );
+    assert!(host.apply(Command::Judge(0, Verdict::Correct)).is_err());
+    assert_eq!(host.score(0), Some(0));
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Reveal);
+    host.apply(Command::Table).unwrap();
+    assert_eq!(host.score(0), Some(0));
+    assert_eq!(host.available().len(), 1);
+    assert!(self::host(fixture(&source, &[])).is_err());
+}
+
+#[test]
+fn four_images_and_caption_share_one_question_batch_in_authored_order() {
+    let source = XML.replace(
+        r#"<item type="image" isRef="true">blue tile.png</item>"#,
+        r#"<item type="image" isRef="true" waitForFinish="false">blue tile.png</item>
+           <item type="image" isRef="true" waitForFinish="false">picture two.png</item>
+           <item type="image" isRef="true" waitForFinish="false">picture three.png</item>
+           <item type="image" isRef="true" waitForFinish="false">picture four.png</item>
+           <item>Compare the four pictures.</item>"#,
+    );
+    let bytes = png(12, 8);
+    let mut host = host(fixture(
+        &source,
+        &[
+            ("Images/blue tile.png", &bytes),
+            ("Images/picture two.png", &bytes),
+            ("Images/picture three.png", &bytes),
+            ("Images/picture four.png", &bytes),
+        ],
+    ))
+    .unwrap();
+    host.apply(Command::Choose(QuestionId {
+        round: 0,
+        theme: 0,
+        question: 0,
+    }))
+    .unwrap();
+    use si_host::ScreenVisual;
+    assert_eq!(
+        host.current_image_group(),
+        Some(vec![
+            ScreenVisual::Image("blue tile.png"),
+            ScreenVisual::Image("picture two.png"),
+            ScreenVisual::Image("picture three.png"),
+            ScreenVisual::Image("picture four.png"),
+            ScreenVisual::Text("Compare the four pictures."),
+        ])
+    );
+    assert!(host.answering());
+    assert_eq!(host.batch_position(), Some((1, 1)));
+    assert_eq!(host.answer(), None);
+    host.apply(Command::Next).unwrap();
+    assert_eq!(host.screen(), Screen::Reveal);
 }

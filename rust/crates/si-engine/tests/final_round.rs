@@ -187,13 +187,32 @@ fn final_reference_events_and_end_do_not_play_removed_or_second_question() {
 }
 
 #[test]
-fn any_final_type_plays_as_classic_final_and_empty_final_is_rejected() {
+fn any_final_type_plays_as_classic_final_and_unnamed_themes_are_filtered() {
     // Real packs put secret or simple questions in the final; like the
     // offline SImulator they are played as the classic final.
     let other_type = XML.replace("price=\"999\"", "price=\"999\" type=\"simple\"");
     assert!(Engine::new(fixture(&other_type)).is_ok());
-    let bad_name = XML.replace("name=\"Nature\"", "name=\"\"");
-    assert!(Engine::new(fixture(&bad_name)).is_err());
+    let xml = XML.replace("name=\"Nature\"", "name=\"\"");
+    let mut engine = Engine::new(fixture(&xml)).unwrap();
+    let mut scores = ScoreBoard::new(4);
+    enter_final(&mut engine, &mut scores);
+    assert_eq!(
+        engine
+            .available()
+            .iter()
+            .map(|id| id.theme)
+            .collect::<Vec<_>>(),
+        vec![0, 2]
+    );
+    assert!(engine.delete_theme(1).is_err());
+    let event = engine.delete_theme(2).unwrap();
+    assert_eq!(event["themeIndex"], 1); // filtered callback index
+    settle(&mut engine, Stage::AwaitAnswer);
+    assert_eq!(engine.current_id().unwrap().theme, 0);
+    let all_unnamed = xml
+        .replace("name=\"History\"", "name=\"\"")
+        .replace("name=\"Astronomy\"", "name=\"\"");
+    assert!(Engine::new(fixture(&all_unnamed)).is_err());
 }
 
 #[test]
