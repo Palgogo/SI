@@ -88,6 +88,17 @@ try{
  firstQ({current:invalid}).steps[0].mediaId='missing-media';
  const missing=await api(pathOf(a.id),'PUT',{revision:beforeDoc.revision,name:beforeDoc.name,current:invalid,media:beforeDoc.media,merge:beforeDoc.merge});
  assert.equal(missing.status,400);assert.deepEqual(await get(a.id),beforeDoc);
+ // Ambiguous editor objects must be refused at commit, not discovered later by CLI.
+ for(const mutate of [
+  current=>{current.rounds[0].themes[0].questions[1].id=current.rounds[0].themes[0].questions[0].id;},
+  current=>{delete current.rounds[0].themes[0].questions[0].steps[0].id;},
+  current=>{current.rounds[1].themes[0].id=current.rounds[0].themes[0].id;}
+ ]){
+  const malformed=clone(beforeDoc.current);mutate(malformed);
+  const rejected=await api(pathOf(a.id),'PUT',{revision:beforeDoc.revision,name:beforeDoc.name,current:malformed,media:beforeDoc.media,merge:beforeDoc.merge});
+  assert.equal(rejected.status,400,'ambiguous or missing stable editor ID was persisted');
+  assert.deepEqual(await get(a.id),beforeDoc);
+ }
  const cloned=clone(beforeDoc.media);cloned.push(clone(cloned[0]));
  assert.equal((await api(ws+'/drafts','POST',{name:'Duplicate media ID',current:beforeDoc.current,media:cloned,merge:null})).status,400);
  assert.deepEqual(await catalog(),beforeInvalid);assert.equal((await readdir(join(data,'blobs'))).length,1);
