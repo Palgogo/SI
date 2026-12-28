@@ -490,11 +490,9 @@ fn validate_question(
             continue;
         }
         if !matches!(parameter.name.as_str(), "question" | "answer") {
-            return Err(format!(
-                "unsupported {} parameter for {}",
-                parameter.name,
-                rule.type_name()
-            ));
+            // answerType, answerDuration and similar hints tune the online
+            // game; the offline host plays the question without them.
+            continue;
         }
         let content = parameter
             .content

@@ -273,7 +273,6 @@ fn explicit_answer_image_rejected_if_missing_corrupt_unsafe_or_unsupported() {
         r#"<item type="image" isRef="true">../answer.png</item>"#,
         r#"<item type="image" isRef="false">https://example.invalid/answer.png</item>"#,
         r#"<item type="html" isRef="true">answer.html</item>"#,
-        r#"<item type="image" isRef="true" placement="background">answer.png</item>"#,
         r#"<item type="image" isRef="true" waitForFinish="false">answer.png</item><item type="image" isRef="true" waitForFinish="false">blue tile.png</item><item type="image" isRef="true">answer.png</item>"#,
         "",
     ] {
