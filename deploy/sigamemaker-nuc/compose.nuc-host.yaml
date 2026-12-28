@@ -1,0 +1,22 @@
+services:
+  editor:
+    build: .
+    restart: unless-stopped
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    # Linux host-mode fallback: no bridge/network subnet allocation.
+    network_mode: host
+    environment:
+      HOST: 127.0.0.1
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/state',{headers:{'X-Quiz-Workspace':'1'}}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

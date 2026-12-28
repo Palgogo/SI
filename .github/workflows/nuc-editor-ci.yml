@@ -9,6 +9,10 @@ permissions:
 jobs:
   storage-and-compose:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compose-file: [compose.yaml, compose.nuc-host.yaml]
     defaults:
       run:
         working-directory: deploy/sigamemaker-nuc
@@ -22,15 +26,20 @@ jobs:
         run: |
           mkdir -p data
           export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
-          docker compose config --quiet
-          docker compose up -d --build --wait --wait-timeout 90
+          docker compose -f "${{ matrix.compose-file }}" config --quiet
+          docker compose -f "${{ matrix.compose-file }}" up -d --build --wait --wait-timeout 90
           curl -fsS http://127.0.0.1:4173/ | grep -q SIGameMaker
+          if [ "${{ matrix.compose-file }}" = compose.nuc-host.yaml ]; then
+            test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$(docker compose -f compose.nuc-host.yaml ps -q editor)")" = host
+            ss -ltn | grep -q '127.0.0.1:4173'
+            if ss -ltn | grep -Eq '(0\.0\.0\.0|\[::\]|\*):4173'; then exit 1; fi
+          fi
           curl -fsS -H 'X-Quiz-Workspace: 1' http://127.0.0.1:4173/api/state
           curl -fsS -H 'X-Quiz-Workspace: 1' -H 'Content-Type: application/json' -X PUT -d '{"revision":0,"current":{"name":"Neutral Docker test"},"media":[],"merge":null}' http://127.0.0.1:4173/api/state
-          docker compose down
-          docker compose up -d --wait --wait-timeout 90
+          docker compose -f "${{ matrix.compose-file }}" down
+          docker compose -f "${{ matrix.compose-file }}" up -d --wait --wait-timeout 90
           curl -fsS -H 'X-Quiz-Workspace: 1' http://127.0.0.1:4173/api/state | grep -q 'Neutral Docker test'
       - if: always()
         run: |
-          docker compose logs --no-color
-          docker compose down
+          docker compose -f "${{ matrix.compose-file }}" logs --no-color
+          docker compose -f "${{ matrix.compose-file }}" down
