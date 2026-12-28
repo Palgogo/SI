@@ -1,0 +1,422 @@
+#![cfg(feature = "pack-cli")]
+use serde_json::{Value, json};
+use std::{
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpListener,
+    process::{Command, Output},
+    thread,
+    time::{Duration, Instant},
+};
+use tempfile::tempdir;
+fn cli(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_siq-pack"))
+        .args(args)
+        .arg("--json")
+        .output()
+        .unwrap()
+}
+fn okay(out: &Output) -> Value {
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(out.stderr.is_empty());
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(v["schema_version"], 1);
+    assert_eq!(v["ok"], true);
+    v
+}
+fn fail(out: &Output, code: &str) -> Value {
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+    let v: Value = serde_json::from_slice(&out.stderr).unwrap();
+    assert_eq!(v["schema_version"], 1);
+    assert_eq!(v["ok"], false);
+    assert_eq!(v["error"]["code"], code, "{v}");
+    v
+}
+struct Request {
+    first: String,
+    headers: Vec<(String, String)>,
+    body: Vec<u8>,
+}
+struct Mock {
+    url: String,
+    thread: thread::JoinHandle<Request>,
+}
+fn mock(status: u16, body: Value, extra: &str) -> Mock {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    l.set_nonblocking(true).unwrap();
+    let url = format!("http://{}", l.local_addr().unwrap());
+    let body = body.to_string();
+    let extra = extra.to_owned();
+    let thread = thread::spawn(move || {
+        let start = Instant::now();
+        let mut stream = loop {
+            match l.accept() {
+                Ok((s, _)) => break s,
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(
+                        start.elapsed() < Duration::from_secs(8),
+                        "client did not connect"
+                    );
+                    thread::sleep(Duration::from_millis(10));
+                }
+                Err(e) => panic!("mock: {e}"),
+            }
+        };
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        stream
+            .set_write_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut r = Request {
+            first: String::new(),
+            headers: vec![],
+            body: vec![],
+        };
+        {
+            let mut reader = BufReader::new(&stream);
+            reader.read_line(&mut r.first).unwrap();
+            r.first = r.first.trim_end().to_owned();
+            let mut length = 0;
+            loop {
+                let mut line = String::new();
+                assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+                if line == "\r\n" {
+                    break;
+                }
+                let (name, value) = line.split_once(':').unwrap();
+                let name = name.to_ascii_lowercase();
+                let value = value.trim().to_owned();
+                if name == "content-length" {
+                    length = value.parse().unwrap();
+                }
+                r.headers.push((name, value));
+            }
+            r.body.resize(length, 0);
+            reader.read_exact(&mut r.body).unwrap();
+        }
+        write!(stream,"HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n{extra}\r\n{body}",body.len()).unwrap();
+        r
+    });
+    Mock { url, thread }
+}
+fn verify(m: Mock, path: &str, method: &str) -> Request {
+    let r = m.thread.join().unwrap();
+    assert_eq!(r.first, format!("{method} {path} HTTP/1.1"));
+    assert_eq!(
+        r.headers
+            .iter()
+            .filter(|(k, _)| k == "x-quiz-workspace")
+            .count(),
+        1
+    );
+    assert!(r.headers.contains(&("x-quiz-workspace".into(), "1".into())));
+    assert!(
+        r.headers
+            .contains(&("accept".into(), "application/json".into()))
+    );
+    r
+}
+fn detail(rev: u64) -> Value {
+    json!({"id":"draft-1","name":"Test draft","revision":rev,"current":{"rounds":[{"id":"round-1","themes":[{"id":"theme-1","questions":[{"id":"question-α"}]}]}]},"media":[],"merge":null})
+}
+fn result(rev: u64, dry: bool) -> Value {
+    let mut v = detail(rev);
+    v["dryRun"] = json!(dry);
+    v["changes"] = json!([{"op":"setQuestion"}]);
+    v
+}
+fn plan() -> Value {
+    json!({"schema_version":1,"draft_id":"draft-1","revision":4,"description":"Local rationale", "operations":[
+        {"op":"setPack","packId":"pack-1","fields":{"name":"Reviewed", "difficulty":4}},
+        {"op":"setRound","roundId":"round-1","fields":{"name":"Round reviewed"}},
+        {"op":"setTheme","themeId":"theme-1","fields":{"name":"Theme reviewed"}},
+        {"op":"setQuestion","questionId":"question-α","fields":{"comment":"Reviewed"}},
+        {"op":"setStep","questionId":"question-α","stepId":"step-β","fields":{"duration":12,"wait":false}},
+        {"op":"copyTheme","sourceDraftId":"source-2","sourceRevision":7,"themeId":"theme-é","targetRoundId":"round-1"}
+    ]})
+}
+#[test]
+fn discovery_uses_stable_ids_and_context() {
+    let context = json!({"session":"editor-1","draftId":"draft-1","roundId":"round-1","themeId":"theme-1","questionId":"question-α"});
+    let m = mock(
+        200,
+        json!({"schema_version":1,"drafts":[{"id":"draft-1","name":"Name","revision":4}],"context":context}),
+        "",
+    );
+    let v = okay(&cli(&["workspace", "--url", &m.url, "list"]));
+    assert_eq!(v["drafts"][0]["revision"], 4);
+    assert_eq!(v["context"], context);
+    assert!(verify(m, "/api/workspace", "GET").body.is_empty());
+    let m = mock(200, detail(4), "");
+    let v = okay(&cli(&["workspace", "inspect", "draft-1", "--url", &m.url]));
+    assert_eq!(
+        v["current"]["rounds"][0]["themes"][0]["questions"][0]["id"],
+        "question-α"
+    );
+    verify(m, "/api/workspace/drafts/draft-1", "GET");
+    let m = mock(200, Value::Null, "");
+    assert!(okay(&cli(&["workspace", "context", "--url", &m.url]))["context"].is_null());
+    verify(m, "/api/workspace/context", "GET");
+}
+#[test]
+fn focus_targets_explicit_session_and_contiguous_hierarchy() {
+    for deep in [false, true] {
+        let context = json!({"session":"editor-1","draftId":"draft-1","roundId":deep.then_some("round-1"),"themeId":deep.then_some("theme-1"),"questionId":deep.then_some("question-α")});
+        let m = mock(200, context.clone(), "");
+        let mut a = vec![
+            "workspace",
+            "--url",
+            &m.url,
+            "focus",
+            "--session",
+            "editor-1",
+            "draft-1",
+        ];
+        if deep {
+            a.extend([
+                "--round-id",
+                "round-1",
+                "--theme-id",
+                "theme-1",
+                "--question-id",
+                "question-α",
+            ]);
+        }
+        assert_eq!(okay(&cli(&a))["context"], context);
+        let r = verify(m, "/api/workspace/context", "PUT");
+        assert_eq!(serde_json::from_slice::<Value>(&r.body).unwrap(), context);
+    }
+    let out = cli(&[
+        "workspace",
+        "focus",
+        "--session",
+        "editor-1",
+        "draft-1",
+        "--question-id",
+        "q",
+    ]);
+    assert_eq!(out.status.code(), Some(2));
+}
+#[test]
+fn apply_default_and_explicit_preview_only_execute_commits() {
+    let tmp = tempdir().unwrap();
+    let path = tmp.path().join("plan.json");
+    std::fs::write(&path, plan().to_string()).unwrap();
+    for (flag, dry, rev) in [
+        ("", true, 4),
+        ("--dry-run", true, 4),
+        ("--execute", false, 5),
+    ] {
+        let m = mock(200, result(rev, dry), "");
+        let mut a = vec![
+            "workspace",
+            "--url",
+            &m.url,
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+        ];
+        if !flag.is_empty() {
+            a.push(flag);
+        }
+        let v = okay(&cli(&a));
+        assert_eq!(v["dryRun"], dry);
+        assert_eq!(v["revision"], rev);
+        let r = verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+        assert!(
+            r.headers
+                .contains(&("content-type".into(), "application/json".into()))
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&r.body).unwrap(),
+            json!({"revision":4,"operations":plan()["operations"],"dryRun":dry})
+        );
+    }
+}
+#[test]
+fn conflict_preserves_revision_operation_index_without_retry() {
+    let tmp = tempdir().unwrap();
+    let path = tmp.path().join("plan.json");
+    std::fs::write(&path, plan().to_string()).unwrap();
+    let m = mock(
+        409,
+        json!({"error":"stale revision","code":"revision_conflict","revision":5}),
+        "",
+    );
+    let v = fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+            "--execute",
+        ]),
+        "revision_conflict",
+    );
+    assert_eq!(v["error"]["http_status"], 409);
+    assert_eq!(v["error"]["revision"], 5);
+    verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+    let m = mock(
+        409,
+        json!({"error":"source changed","code":"stale_source","operationIndex":5}),
+        "",
+    );
+    let v = fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+        ]),
+        "stale_source",
+    );
+    assert_eq!(v["error"]["operation_index"], 5);
+    verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+}
+#[test]
+fn refuses_invalid_plan_ids_remote_plaintext_before_network() {
+    let tmp = tempdir().unwrap();
+    let path = tmp.path().join("plan.json");
+    let mut p = plan();
+    p["operations"][0]["op"] = json!("deletePack");
+    std::fs::write(&path, p.to_string()).unwrap();
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            "http://127.0.0.1:1",
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+        ]),
+        "invalid_workspace_plan",
+    );
+    let mut p = plan();
+    p["operations"][5]["sourceRevision"] = json!(0);
+    std::fs::write(&path, p.to_string()).unwrap();
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            "http://127.0.0.1:1",
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+        ]),
+        "invalid_workspace_plan",
+    );
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            "http://127.0.0.1:1",
+            "inspect",
+            "../other",
+        ]),
+        "invalid_workspace_id",
+    );
+    for url in [
+        "http://example.invalid:4173",
+        "http://127.0.0.1:4173/extra",
+        "https://user:pass@example.invalid",
+        "http://127.0.0.1:4173?x=1",
+        "file:///tmp/quiz",
+        "http://localhost.example.invalid",
+    ] {
+        fail(
+            &cli(&["workspace", "--allow-remote", "--url", url, "list"]),
+            "invalid_workspace_url",
+        );
+    }
+    fail(
+        &cli(&["workspace", "--url", "https://example.invalid", "list"]),
+        "invalid_workspace_url",
+    );
+}
+#[test]
+fn rejects_redirect_even_with_curlrc_and_reports_missing_curl() {
+    let tmp = tempdir().unwrap();
+    std::fs::write(tmp.path().join(".curlrc"), "location\ninsecure\n").unwrap();
+    let m = mock(
+        302,
+        json!({"error":"redirect"}),
+        "Location: http://127.0.0.1:1/private\r\n",
+    );
+    let out = Command::new(env!("CARGO_BIN_EXE_siq-pack"))
+        .args(["workspace", "--url", &m.url, "list", "--json"])
+        .env("HOME", tmp.path())
+        .env("CURL_HOME", tmp.path())
+        .env("http_proxy", "http://127.0.0.1:1")
+        .env("no_proxy", "")
+        .output()
+        .unwrap();
+    assert_eq!(fail(&out, "workspace_http")["error"]["http_status"], 302);
+    verify(m, "/api/workspace", "GET");
+    let out = Command::new(env!("CARGO_BIN_EXE_siq-pack"))
+        .args(["workspace", "list", "--json"])
+        .env("PATH", tmp.path())
+        .output()
+        .unwrap();
+    assert!(
+        fail(&out, "workspace_transport")["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("install curl")
+    );
+}
+#[test]
+fn rejects_wrong_apply_response_and_duplicate_draft_ids() {
+    let tmp = tempdir().unwrap();
+    let path = tmp.path().join("plan.json");
+    std::fs::write(&path, plan().to_string()).unwrap();
+    let m = mock(200, result(5, false), "");
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+        ]),
+        "workspace_response",
+    );
+    verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+    let m = mock(
+        200,
+        json!({"schema_version":1,"drafts":[{"id":"draft-1","name":"A","revision":1},{"id":"draft-1","name":"B","revision":2}],"context":null}),
+        "",
+    );
+    fail(
+        &cli(&["workspace", "--url", &m.url, "list"]),
+        "workspace_response",
+    );
+    verify(m, "/api/workspace", "GET");
+}
+#[test]
+fn schema_and_help_are_offline_and_machine_readable() {
+    let h = okay(&cli(&["workspace", "--url", "invalid", "agent-help"]));
+    assert_eq!(h["default_dry_run"], true);
+    assert_eq!(h["default_url"], "http://127.0.0.1:4173");
+    assert!(h["commands"].as_array().unwrap().contains(&json!("focus")));
+    let out = cli(&["workspace", "schema"]);
+    assert!(out.status.success());
+    let s: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(s["properties"]["operations"]["maxItems"], 128);
+    assert_eq!(
+        s["properties"]["operations"]["items"]["oneOf"]
+            .as_array()
+            .unwrap()
+            .len(),
+        9
+    );
+}

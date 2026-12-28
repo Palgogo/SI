@@ -1,10 +1,10 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**']
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli]
     paths: ['rust/crates/siq/**', 'rust/docs/siq-pack-*', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
@@ -18,6 +18,8 @@ jobs:
         working-directory: rust
     steps:
       - uses: actions/checkout@v4
+      - name: Workspace HTTP transport
+        run: curl --version
       - name: Pinned Rust toolchain
         run: rustup show
       - run: cargo fmt -p siq -- --check
@@ -30,11 +32,14 @@ jobs:
           target/release/siq-pack --help
           target/release/siq-pack compose --help
           target/release/siq-pack schema --json >/dev/null
+          target/release/siq-pack workspace --help
+          target/release/siq-pack workspace schema --json >/dev/null
+          target/release/siq-pack workspace agent-help --json >/dev/null
           target/release/siq-pack agent-help --json >/dev/null
           mkdir -p cli-artifact
-          cp target/release/siq-pack docs/siq-pack-agent.md docs/siq-pack-plan.schema.json docs/siq-pack-review.md cli-artifact/
+          cp target/release/siq-pack docs/siq-pack-agent.md docs/siq-pack-plan.schema.json docs/siq-pack-review.md docs/siq-pack-workspace.md docs/siq-pack-workspace.schema.json cli-artifact/
           cp ../LICENSE cli-artifact/
-          ( cd cli-artifact && sha256sum siq-pack siq-pack-agent.md siq-pack-plan.schema.json siq-pack-review.md LICENSE > SHA256SUMS && sha256sum -c SHA256SUMS )
+          ( cd cli-artifact && sha256sum siq-pack siq-pack-agent.md siq-pack-plan.schema.json siq-pack-review.md siq-pack-workspace.md siq-pack-workspace.schema.json LICENSE > SHA256SUMS && sha256sum -c SHA256SUMS )
       - uses: actions/upload-artifact@v4
         with:
           name: siq-pack-linux-x86_64-preview

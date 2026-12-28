@@ -1,6 +1,6 @@
 # SIQ Pack CLI: agent workflow
 
-`siq-pack` is a deterministic local CLI. It does not call an LLM or network service. Use it as a tool from Codex, Hermes, OpenCode or any script; let the agent choose themes, then let the CLI verify and execute a structured plan. This preview is independent from the gameplay host.
+`siq-pack` is a deterministic local CLI. Offline archive commands never call an LLM or network service. Explicit opt-in `workspace` subcommands connect to a trusted local editor API; see [workspace agent workflow](siq-pack-workspace.md). Use it as a tool from Codex, Hermes, OpenCode or any script; let the agent choose themes, then let the CLI verify and execute a structured plan. This preview is independent from the gameplay host.
 
 ## Build and discover commands
 
@@ -11,6 +11,8 @@ cargo build --locked -p siq --features pack-cli --release --bin siq-pack
 ./target/release/siq-pack compose --help
 ./target/release/siq-pack agent-help --json
 ./target/release/siq-pack schema --json
+./target/release/siq-pack workspace agent-help --json
+./target/release/siq-pack workspace schema --json
 ```
 
 All operational output is versioned JSON on stdout (pretty by default, compact with `--json`; plain Markdown for `agent-help` without `--json`). Operational failures are JSON on stderr and exit 1; command usage errors from Clap exit 2. A successful command exits 0. No prompts. Machine consumers should check exit status and `ok`.

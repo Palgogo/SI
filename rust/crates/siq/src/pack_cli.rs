@@ -2,13 +2,14 @@ use clap::{Parser, Subcommand};
 use serde_json::{Value, json};
 use siq::pack_ops::{self, CliError, SCHEMA_VERSION};
 use std::{path::PathBuf, process::ExitCode};
+mod workspace_client;
 
 #[derive(Parser)]
 #[command(
     name = "siq-pack",
     version,
     about = "Local, agent-friendly SIQ discovery and safe composition.",
-    long_about = "Discover and compose local SIGame .siq packs. The default output is pretty JSON; --json makes it compact. Commands never modify input files. Use agent-help and schema for the agent workflow."
+    long_about = "Discover and compose local SIGame .siq packs. The default output is pretty JSON; --json makes it compact. Archive commands never modify input files. Opt-in workspace commands use a trusted local editor API; workspace apply defaults to dry-run. Use agent-help and schema for the agent workflow."
 )]
 struct Cli {
     /// Emit compact JSON; diagnostic errors are JSON on stderr.
@@ -54,6 +55,8 @@ enum Commands {
         #[arg(long)]
         dry_run: bool,
     },
+    /// Connect to a trusted local editor workspace (explicit opt-in).
+    Workspace(workspace_client::WorkspaceArgs),
     /// Print JSON Schema for the versioned composition plan.
     Schema,
     /// Print concise tested instructions for an AI agent.
@@ -96,6 +99,7 @@ fn run(command: Commands) -> Result<Value, CliError> {
                 )
             }
         }
+        Commands::Workspace(_) => unreachable!("workspace handled separately"),
         Commands::Schema => serde_json::from_str(PLAN_SCHEMA).map_err(|e| CliError {
             code: "schema",
             message: e.to_string(),
@@ -111,9 +115,15 @@ fn main() -> ExitCode {
         print!("{AGENT_HELP}");
         return ExitCode::SUCCESS;
     }
-    match run(cli.command) {
+    match cli.command {
+        Commands::Workspace(args) => emit(workspace_client::run(args), cli.json),
+        command => emit(run(command), cli.json),
+    }
+}
+fn emit<E: serde::Serialize>(result: Result<Value, E>, compact: bool) -> ExitCode {
+    match result {
         Ok(value) => {
-            if cli.json {
+            if compact {
                 println!("{value}");
             } else {
                 println!(
