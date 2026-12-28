@@ -286,14 +286,29 @@ def main():
                     old=draft(aid);plan=edit_plan(directory,aid,old['revision'],aq['id'],'CLI live update')
                     assert cli('apply','--plan',plan,'--dry-run')['ok'] and draft(aid)==old
                     navs=observed.navigations
-                    assert cli('apply','--plan',plan,'--execute')['ok']
+                    committed=cli('apply','--plan',plan,'--execute');assert committed['ok']
+                    committed_revision=draft(aid)['revision']
                     expect(page.locator('#correct-answer')).to_have_value('CLI live update',timeout=20000);assert observed.navigations==navs
                     page.locator('#correct-answer').fill('Browser after CLI');saved(page)
                     inspected=cli('inspect',aid)
                     assert inspected['current']['rounds'][1]['themes'][0]['questions'][2]['answer']=='Browser after CLI'
                     old_stale=directory/'stale.json';old_stale.write_text(json.dumps({'schema_version':1,'draft_id':aid,'revision':old['revision'],'operations':[{'op':'setQuestion','questionId':aq['id'],'fields':{'answer':'stale'}}]}))
-                    stale=cli('apply','--plan',old_stale,'--execute',expected=1);assert stale['code']=='revision_conflict'
+                    stale=cli('apply','--plan',old_stale,'--execute',expected=1);assert stale['error']['code']=='revision_conflict'
                     print('PASS: actual CLI context/dry-run/commit, no reload, browser-to-CLI edit, stale revision rejection',flush=True)
+                    other=ar2['themes'][0]['questions'][1]
+                    focused=cli('focus','--session',ctx['session'],aid,'--round-id',ar2['id'],'--theme-id',ar2['themes'][0]['id'],'--question-id',other['id'])
+                    assert focused['ok']
+                    expect(page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{other["id"]}"][aria-current="true"]')).to_be_visible(timeout=20000)
+                    select_question(page,aq['id'])
+                    now=draft(aid)
+                    history=cli('history',aid);assert any(x['revision']==committed_revision for x in history['history'])
+                    preview_restore=cli('restore',aid,'--revision',now['revision'],'--restore-revision',committed_revision,'--dry-run')
+                    assert preview_restore['ok'] and draft(aid)==now
+                    restore=cli('restore',aid,'--revision',now['revision'],'--restore-revision',committed_revision,'--execute')
+                    assert restore['ok'] and draft(aid)['revision']==now['revision']+1
+                    expect(page.locator('#correct-answer')).to_have_value('CLI live update',timeout=20000)
+                    assert observed.navigations==navs
+                    print('PASS: actual CLI focus and history/restore update live browser, revision remains monotonic',flush=True)
                     before_offline=draft(aid);context.set_offline(True)
                     page.locator('#correct-answer').fill('Local offline edit')
                     page.wait_for_timeout(2000)
