@@ -17,6 +17,23 @@ fn columns_per_band(panel_width: f32, columns: usize, max_digits: usize) -> usiz
     columns.div_ceil(bands)
 }
 
+/// Largest theme font (20 px down to 11 px) whose wrapped lines fit the
+/// theme cell. The board shows the full name to the players; the host only
+/// needs to recognise it, so a long name shrinks instead of overlapping.
+fn theme_font_size(name: &str, width: f32, height: f32) -> u16 {
+    let chars = name.chars().count().max(1) as f32;
+    for size in (11..=20).rev() {
+        let size_f = size as f32;
+        // DejaVu Sans averages about 0.55 em per character in mixed text.
+        let per_line = ((width - 8.0) / (size_f * 0.58)).floor().max(1.0);
+        let lines = (chars / per_line).ceil();
+        if lines * size_f * 1.3 <= height - 6.0 {
+            return size;
+        }
+    }
+    11
+}
+
 pub fn view(app: &App, window_height: f32) -> Element<'_, Message> {
     responsive(move |panel| {
         let host = &app.host;
@@ -52,19 +69,32 @@ pub fn view(app: &App, window_height: f32) -> Element<'_, Message> {
             for group in 0..theme_bands {
                 let start = group * band;
                 let end = (start + band).min(theme.cells.len());
+                let title_width = panel.width * 0.3;
+                let title_height = if theme_bands > 1 {
+                    height - 18.0
+                } else {
+                    height
+                };
+                let size = theme_font_size(&theme.name, title_width, title_height);
+                let name = text(&theme.name)
+                    .size(size)
+                    .align_x(iced::alignment::Horizontal::Center);
                 let title = if theme_bands > 1 {
                     column![
-                        text(&theme.name).size(20),
+                        name,
                         text(format!("{}–{} / {}", start + 1, end, theme.cells.len())).size(14)
                     ]
                     .spacing(2)
+                    .align_x(iced::alignment::Horizontal::Center)
                 } else {
-                    column![text(&theme.name).size(20)]
+                    column![name].align_x(iced::alignment::Horizontal::Center)
                 };
                 let mut cells = Row::new().spacing(4).height(height).push(
                     container(title)
                         .center_x(Length::FillPortion((3 * band).min(u16::MAX as usize) as u16))
-                        .center_y(Length::Fill),
+                        .center_y(Length::Fill)
+                        .padding([0, 4])
+                        .clip(true),
                 );
                 for index in start..start + band {
                     if let Some(cell) = theme.cells.get(index) {
@@ -140,5 +170,17 @@ mod tests {
         assert_eq!(columns_per_band(1318.0, 8, 4), 8);
         assert_eq!(columns_per_band(548.0, 5, 10), 2);
         assert_eq!(columns_per_band(100.0, 0, 3), 1);
+    }
+
+    #[test]
+    fn long_theme_names_shrink_to_fit_their_cell() {
+        assert_eq!(theme_font_size("Аниме", 300.0, 60.0), 20);
+        let long =
+            "Ахуеть только 2 раунд? Как же мы запарились, ПОЁМ ВСЕ ВМЕСТЕ, МАХНУВ РУКОЙ ВПЕРЁД";
+        let size = theme_font_size(long, 300.0, 60.0);
+        assert!(size < 20, "{size}");
+        let per_line = ((300.0 - 8.0) / (size as f32 * 0.58)).floor();
+        let lines = (long.chars().count() as f32 / per_line).ceil();
+        assert!(lines * size as f32 * 1.3 <= 54.0 || size == 11);
     }
 }
