@@ -1,0 +1,25 @@
+# Isolated experimental workspace. Never point this at the existing editor's data.
+services:
+  editor:
+    build: .
+    restart: unless-stopped
+    # Rootless Docker only: container UID 0 maps to the unprivileged daemon owner.
+    user: "0:0"
+    network_mode: bridge
+    environment:
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:4174:4173"
+    volumes:
+      - ./studio-data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/',{cache:'no-store'}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
