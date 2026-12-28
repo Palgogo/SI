@@ -25,8 +25,7 @@ import {welcomeHTML,installWelcomeDrop} from './welcome.js';
 import {mountSetup} from './setup-ui.js';
 import {captureSetupHome} from './setup-entry-motion.js';
 import {planLegacyEntry,offerLegacyMove,tryAutomaticRecovery} from './legacy-move.js';
-document.querySelector('#app').innerHTML='<main class="loading" role="status"><div class="loading-copy"><h1>Открываем редактор…</h1><p>Если редактор уже открыт в другой вкладке, закройте её. Эта вкладка продолжит работу автоматически.</p></div></main>';
-try{await storage.acquireWorkspace();}catch(error){document.querySelector('#app').querySelector('p').textContent=error.message;await new Promise(()=>{});}
+document.querySelector('#app').innerHTML='<main class="loading" role="status"><div class="loading-copy"><h1>Открываем редактор…</h1><p>Загружаем список паков с NUC.</p></div></main>';
 const previewStageMotion=createPreviewStageMotion(),revealMotion=createRevealMotion(),panelMotion=createPanelMotion(),answerListMotion=createAnswerListMotion(),importMotion=createImportMotion();
 const $=s=>document.querySelector(s),e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,label,cls='',extra='')=>`<button ${extra.includes('type="submit"')?'':'type="button"'} class="${cls}" data-action="${action}" ${extra}>${label}</button>`;
@@ -37,7 +36,7 @@ let answerExtraOwner=null,answerExtraOpen=false;
 let setupEntryOrigin=null,setupEntryScene=null;
 let screen='home',hasDraft=false,mediaLoaded=false,opening=false,setupReturn='home';
 const pendingMedia=new Set(),tabSessions=new Map(),prefs=readTabPreferences();
-let activeDraftId=null,conflict=null,remotePending=false,polling=false,contextTimer,saveTimer,saveQueuedRevision=0,saveInFlight=0,cardMode='question',pollError=false,focusRequest=null,lastContextKey=null;
+let activeDraftId=null,conflict=null,remotePending=false,polling=false,contextTimer,contextInFlight=0,saveTimer,saveQueuedRevision=0,saveInFlight=0,cardMode='question',pollError=false,focusRequest=null,lastContextKey=null;
 let pack,media=new Map(),urls=new Map(),roundId,themeId,questionId,previewIndex=0,history=[],future=[],saveQueue=Promise.resolve(),saveRevision=0,savedRevision=0,storageOK=true,focused=false,uploadTarget;
 const activeRound=()=>pack.rounds.find(r=>r.id===roundId)||pack.rounds[0];
 const activeTheme=()=>activeRound()?.themes.find(t=>t.id===themeId)||activeRound()?.themes[0];
@@ -50,11 +49,11 @@ function selection(){return {roundId:roundId??null,themeId:themeId??null,questio
 const contextKey=c=>c?JSON.stringify([c.session,c.draftId,c.roundId,c.themeId,c.questionId]):null;
 function rememberSelection(){if(!activeDraftId)return;prefs.selection[activeDraftId]=selection();writeTabPreferences(prefs);queueContext();}
 function queueContext(){
- clearTimeout(contextTimer);
+ clearTimeout(contextTimer);contextTimer=null;
  if(screen!=='editor'||!activeDraftId||conflict||saveRevision>savedRevision||opening||!storageOK||focusRequest)return;
  const id=activeDraftId,context={draftId:id,...selection()},key=contextKey({session:storage.session,...context});
  if(key===lastContextKey)return;
- contextTimer=setTimeout(()=>{if(activeDraftId===id&&screen==='editor'&&!conflict&&saveRevision===savedRevision){lastContextKey=key;storage.setContext(context).catch(()=>{lastContextKey=null;});}},160);
+ contextTimer=setTimeout(()=>{contextTimer=null;if(activeDraftId===id&&screen==='editor'&&!conflict&&saveRevision===savedRevision){contextInFlight++;lastContextKey=key;storage.setContext(context).catch(()=>{if(lastContextKey===key)lastContextKey=null;}).finally(()=>{contextInFlight--;});}},160);
 }
 function updateSaveStatus(){const status=$('#save-status');if(status)status.textContent=conflict?'Конфликт изменений':!storageOK?'Не сохранено':saveRevision>savedRevision?'Сохраняем…':'Сохранено на NUC';syncWorkspaceUI();}
 function persist(){if(!activeDraftId)return;++saveRevision;clearTimeout(saveTimer);if(!conflict)saveTimer=setTimeout(()=>{saveTimer=null;enqueueSave();},180);updateSaveStatus();}
@@ -83,7 +82,7 @@ function blockedSwitch(){return opening||importingPack||pendingMedia.size>0;}
 async function selectPack(id,wanted=null){
  if(blockedSwitch())return toast('Дождитесь открытия или сохранения медиа.');
  if(id===activeDraftId&&hasDraft){if(wanted){restorePick(wanted);render();}if(screen!=='editor')await enterEditor();return;}
- opening=true;clearTimeout(contextTimer);const oldScreen=screen,previous=activeDraftId,surface=$('#app');surface.inert=true;
+ opening=true;clearTimeout(contextTimer);contextTimer=null;const oldScreen=screen,previous=activeDraftId,surface=$('#app');surface.inert=true;
  try{
   await flushSave();stashSession();const cached=tabSessions.get(id),summary=storage.listDrafts().find(d=>d.id===id);
   if(cached&&(cached.conflict||cached.saveRevision>cached.savedRevision||storage.draftRevision(id)===summary?.revision)){
@@ -91,18 +90,18 @@ async function selectPack(id,wanted=null){
   }else{const doc=await storage.readDraft(id),blobs=await storage.mediaForDoc(doc,cached?.media);activateFresh(doc,blobs,wanted||prefs.selection[id]);}
   await closeDialog(true);closeStepEditor(true);prefs.home=false;writeTabPreferences(prefs);
   if(!hasDraft){opening=false;surface.inert=false;await openMerger();return;}
-  screen='editor';render();if(ensurePackAnswers())changed();$(`.studio-pack-tab[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+  screen='editor';render();if(ensurePackAnswers())changed();surface.inert=false;$(`.studio-pack-tab[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
  }catch(error){if(activeDraftId===previous)tabSessions.delete(previous);screen=oldScreen;toast(error.message);}finally{surface.inert=false;opening=false;queueContext();}
 }
 async function closePack(id){
  if(blockedSwitch())return;if(id===activeDraftId){await flushSave();if(conflict||saveRevision>savedRevision||!storageOK){toast('Есть несохранённые правки. Сохраните копию или разрешите конфликт перед закрытием.');return;}}
  const cached=tabSessions.get(id);if(cached&&(cached.conflict||cached.saveRevision>cached.savedRevision)){toast('В этой вкладке есть несохранённые правки. Откройте её и сохраните копию.');return;}
  prefs.closed.add(id);writeTabPreferences(prefs);if(activeDraftId!==id){releaseSession(cached);tabSessions.delete(id);syncWorkspaceUI();return;}
- const next=openDrafts(storage.listDrafts(),prefs.closed,null)[0];releaseSession({urls});tabSessions.delete(id);activeDraftId=null;storage.selectCachedDraft(null);pack=initial(false);media=new Map();urls=new Map();mediaLoaded=true;hasDraft=false;resetSaveState();restorePick();if(next){await selectPack(next.id);return;}
+ const next=openDrafts(storage.listDrafts(),prefs.closed,null)[0];releaseSession({urls});tabSessions.delete(id);activeDraftId=null;storage.selectCachedDraft(null);pack=initial(false);media=new Map();urls=new Map();mediaLoaded=true;hasDraft=false;resetSaveState();restorePick();if(next){screen='home';render();await selectPack(next.id);return;}
  screen='home';prefs.home=true;writeTabPreferences(prefs);render();storage.setContext().catch(()=>{});
 }
 function editableFocus(){return document.activeElement?.matches('input,textarea,select,[contenteditable=true]');}
-function remoteBusy(){return opening||importingPack||pendingMedia.size||$('#dialog').open||stepWindow.open||editableFocus()||screen!=='editor';}
+function remoteBusy(){return opening||importingPack||pendingMedia.size||$('#dialog').open||stepWindow.open||editableFocus()||!['editor','home'].includes(screen);}
 async function applyRemote(id,{discard=false}={}){
  const generation=saveRevision,wanted=selection();if(!discard&&(remoteBusy()||saveInFlight||saveRevision>savedRevision))return;
  if(discard){clearTimeout(saveTimer);saveTimer=null;await saveQueue.catch(()=>{});}const doc=await storage.readDraft(id),blobs=await storage.mediaForDoc(doc,media);
@@ -112,9 +111,9 @@ async function applyRemote(id,{discard=false}={}){
 async function reloadRemote(){if(!activeDraftId||opening)return;if((conflict||saveRevision>savedRevision)&&!confirm('Заменить локальные несохранённые правки версией с NUC? Сначала можно сохранить копию.'))return;opening=true;$('#app').inert=true;try{await applyRemote(activeDraftId,{discard:true});}catch(error){toast(error.message);}finally{$('#app').inert=false;opening=false;queueContext();}}
 async function saveConflictCopy(){if(!activeDraftId||blockedSwitch())return;opening=true;$('#app').inert=true;try{await loadMedia();const copy=structuredClone(pack),wanted=selection();copy.name=copy.name+' (локальная копия)';const old=activeDraftId,doc=await storage.createDraft(copy,media,(done,total)=>$('#save-status')?.replaceChildren(document.createTextNode(`Копия: ${done}/${total}`)));releaseSession({urls});tabSessions.delete(old);const blobs=media;activeDraftId=null;activateFresh(doc,blobs,wanted);screen='editor';render();toast('Локальные правки сохранены отдельным паком.');}catch(error){toast(error.message);}finally{$('#app').inert=false;opening=false;queueContext();}}
 async function pollWorkspace(){
- if(polling||document.hidden||opening||screen==='setup'||screen==='merge')return;polling=true;
+ if(polling||document.hidden||opening||importingPack||screen==='setup'||screen==='merge')return;polling=true;
  try{await storage.refreshWorkspace();pollError=false;const remote=storage.listDrafts().find(d=>d.id===activeDraftId),context=storage.getContext(),key=contextKey(context);
-  if(context?.session===storage.session&&context.draftId&&key!==lastContextKey){focusRequest=context;clearTimeout(contextTimer);}
+  if(context?.session===storage.session&&context.draftId&&key!==lastContextKey&&!contextTimer&&!contextInFlight){focusRequest=context;}
   if(remote&&screen==='editor'){
    const decision=remoteDecision({serverRevision:remote.revision,knownRevision:storage.draftRevision(activeDraftId),dirty:saveRevision>savedRevision,saving:saveInFlight>0,busy:remoteBusy()});
    if(decision==='conflict')markConflict(remote.revision);else if(decision==='reload'&&!conflict)await applyRemote(activeDraftId);else if(decision==='defer'&&remote.revision>storage.draftRevision(activeDraftId)&&!saveInFlight&&!conflict)remotePending=true;
@@ -622,18 +621,19 @@ function animateEditorMotion(before){
  if(!before||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const groups=[[".studio-round-item","data-round-id"],[".studio-board-row","data-theme-id"],[".studio-question-cell","data-id"],[".studio-step","data-step"]],live=new Set();
  for(const [selector,attr] of groups)for(const node of document.querySelectorAll(selector)){const key=node.getAttribute(attr),id=`${selector}:${key}`,old=before.items.get(id);live.add(id);const rect=node.getBoundingClientRect();if(!old){node.animate([{opacity:0,transform:"translateY(9px) scale(.985)"},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:240,easing:"cubic-bezier(.2,.75,.25,1)"});continue;}const dx=old.rect.left-rect.left,dy=old.rect.top-rect.top;if(Math.abs(dx)>1||Math.abs(dy)>1)node.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"translate(0,0)"}],{duration:210,easing:"cubic-bezier(.2,.75,.25,1)"});}
- for(const [id,old] of before.items)if(!live.has(id)&&old.rect.width&&old.rect.height){const ghost=old.node.cloneNode(true),r=old.rect;Object.assign(ghost.style,{position:"fixed",left:`${r.left}px`,top:`${r.top}px`,width:`${r.width}px`,height:`${r.height}px`,margin:"0",zIndex:"999",pointerEvents:"none",transformOrigin:"center"});document.body.append(ghost);ghost.animate([{opacity:1,transform:"scale(1) translateY(0)"},{opacity:0,transform:"scale(.96) translateY(-5px)"}],{duration:190,easing:"ease-in"}).onfinish=()=>ghost.remove();}
+ for(const [id,old] of before.items)if(!live.has(id)&&old.rect.width&&old.rect.height){const ghost=old.node.cloneNode(true),r=old.rect;ghost.inert=true;ghost.setAttribute("aria-hidden","true");for(const el of [ghost,...ghost.querySelectorAll("*")])for(const attr of ["id","data-action","data-id","data-theme-id","data-round-id","data-step"])el.removeAttribute(attr);Object.assign(ghost.style,{position:"fixed",left:`${r.left}px`,top:`${r.top}px`,width:`${r.width}px`,height:`${r.height}px`,margin:"0",zIndex:"999",pointerEvents:"none",transformOrigin:"center"});document.body.append(ghost);ghost.animate([{opacity:1,transform:"scale(1) translateY(0)"},{opacity:0,transform:"scale(.96) translateY(-5px)"}],{duration:190,easing:"ease-in"}).onfinish=()=>ghost.remove();}
  const content=document.querySelector(".studio-question-content");if(content&&before.question&&before.question!==content.dataset.question)content.animate([{opacity:.45,transform:"translateY(7px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"cubic-bezier(.2,.75,.25,1)"});
 }
-let merger,mergerRoot;
+let merger,mergerRoot,mergerDraftId;
 async function openMerger(){
+ await flushSave();if(conflict||saveRevision>savedRevision){toast('Сначала сохраните локальные правки пака.');return;}
  screen='merge';
  document.body.classList.remove('at-home','at-setup','at-editor');
  document.body.classList.add('at-merge');
  $('#app').replaceChildren();
- if(!merger){
-  mergerRoot=document.createElement('div');mergerRoot.id='merge-root';
-  merger=createMerger({root:mergerRoot,onHome:()=>{screen='home';render();},toast});
+ if(!merger||mergerDraftId!==activeDraftId){
+  mergerDraftId=activeDraftId;mergerRoot=document.createElement('div');mergerRoot.id='merge-root';
+  merger=createMerger({root:mergerRoot,onHome:()=>{activeDraftId=storage.activeDraftId();mergerDraftId=activeDraftId;screen='home';prefs.home=true;writeTabPreferences(prefs);render();},toast});
  }
  $('#app').append(mergerRoot);
  await merger.open();
@@ -962,7 +962,7 @@ async function showImportReview(session,state,{row=null}={}){
  const d=$('#dialog'),updating=d.open&&d.classList.contains('import-review-dialog');
  const valid=()=>pendingImport===session&&d.open&&d.classList.contains('import-review-dialog')&&!panelMotion.isClosing(d);
  const renderReview=()=>{
-  session.state=state;state.sourceMediaCount=session.sourceMediaCount;
+  state={...state,sourceMediaCount:session.sourceMediaCount,archiveDiagnostics:session.archiveDiagnostics};session.state=state;
   const scroll=$('.import-problems')?.scrollTop||0,ready=Boolean(state.result);
   const body=ready?importReadyHTML(state,session.filename):importReportHTML(state.error,session.filename,{interactive:true,revision:state.revision,notice:state.notice,outcome:state.outcome});
   const footer=btn('close-dialog','Отмена','secondary')+(ready?btn('import-open','Открыть пак','primary',`data-revision="${state.revision}"`):'');
@@ -985,7 +985,7 @@ async function finishImport(session,state){
  await flushSave();stashSession();if($('#dialog').classList.contains('import-review-dialog'))await closeDialog(true);if(pendingImport!==session)return;
  for(const q of questions(result.pack))q.steps=ensureAnswerStep(q.steps);session.status?.update('uploading',{done:0,total:result.media.size});
  const doc=await storage.createDraft(result.pack,result.media,(done,total)=>{session.status?.update('uploading',{done,total});if(!importReport.createImportStatus&&(done===total||done%10===0))toast(`Медиа сохранены: ${done} / ${total}`);},null,()=>session.status?.update('saving'));
- session.status?.complete(result,{summary:state.summary,sourceMediaCount:session.sourceMediaCount});activateFresh(doc,new Map(result.media));screen='editor';prefs.home=false;writeTabPreferences(prefs);pendingImport=null;closeDialog();render();queueContext();await importMotion.revealEditor($('#app'));toast(session.edited?'Ошибки импорта устранены. Пак сохранён отдельно.':'Пак открыт и сохранён отдельно');trackGoal('pack_import');
+ session.status?.complete(result,{summary:state.summary,sourceMediaCount:session.sourceMediaCount,archiveDiagnostics:session.archiveDiagnostics});activateFresh(doc,new Map(result.media));screen='editor';prefs.home=false;writeTabPreferences(prefs);pendingImport=null;closeDialog();render();queueContext();await importMotion.revealEditor($('#app'));toast(session.edited?'Ошибки импорта устранены. Пак сохранён отдельно.':'Пак открыт и сохранён отдельно');trackGoal('pack_import');
 }
 async function resolveImportIssue(button,action){
  const session=pendingImport;if(!session||importingPack)return;
@@ -996,13 +996,13 @@ async function resolveImportIssue(button,action){
   if(!state||pendingImport!==session)return;
   session.edited=true;
   await showImportReview(session,state,{row:button.closest('li')});
- }catch(error){dialog('Не удалось открыть пак',importReportHTML(error,session.filename),btn('close-dialog','Понятно','primary'));pendingImport=null;}
+ }catch(error){session.status?.fail(error);dialog('Не удалось открыть пак',importReportHTML(error,session.filename),btn('close-dialog','Понятно','primary'));pendingImport=null;}
  finally{importingPack=false;if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=label;}}
 }
 async function openPackFile(file){
  if(!file||importingPack||opening||pendingMedia.size)return;if(!/\.siq$/i.test(file.name))return toast('Выберите файл пака в формате .siq');if(file.size>250*1024*1024)return dialog('Не удалось открыть пак',importReportHTML(new Error('Пак больше 250 МБ. Разделите его на несколько паков.'),file.name),btn('close-dialog','Понятно','primary'));
  importingPack=true;pendingImport=null;const status=importReport.createImportStatus?.(file.name);if(!status)toast('Читаем и проверяем пак…');
- try{status?.update('reading');const bytes=new Uint8Array(await file.arrayBuffer());status?.update('validating');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const session={filename:file.name,review:createImportReview(bytes),edited:false,status,sourceMediaCount:importReport.countArchiveMediaEntries?.(bytes)};pendingImport=session;const state=session.review.scan();state.sourceMediaCount=session.sourceMediaCount;if(state.result)await finishImport(session,state);else await showImportReview(session,state);}
+ try{status?.update('reading');const bytes=new Uint8Array(await file.arrayBuffer());status?.update('validating');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const archiveDiagnostics=importReport.inspectArchiveDiagnostics?.(bytes);const session={filename:file.name,review:createImportReview(bytes),edited:false,status,archiveDiagnostics,sourceMediaCount:archiveDiagnostics?.sourceMediaCount??importReport.countArchiveMediaEntries?.(bytes)};pendingImport=session;const state=session.review.scan();if(state.result){const warnings=importReport.importCompatibilityWarnings?.(state.result,archiveDiagnostics)||[];if(warnings.length&&!confirm('Открыть копию пака с такими ограничениями?\n\n'+warnings.join('\n')+'\n\nИсходный .siq и другие черновики не изменятся.')){status?.dispose();pendingImport=null;return;}await finishImport(session,state);}else await showImportReview(session,state);}
  catch(error){status?.fail(error);pendingImport=null;dialog('Не удалось открыть пак',importReportHTML(error,file.name),btn('close-dialog','Понятно','primary'));}finally{importingPack=false;queueContext();}
 }
 $('#import-file').addEventListener('change',ev=>{const file=ev.target.files[0];ev.target.value='';openPackFile(file);});
@@ -1010,9 +1010,9 @@ installWelcomeDrop({enabled:()=>['home','editor'].includes(screen)&&!$('#dialog'
 window.addEventListener('beforeunload',ev=>{if(importingPack||pendingMedia.size||saveRevision>savedRevision||conflict||[...tabSessions.values()].some(t=>t.conflict||t.saveRevision>t.savedRevision)){ev.preventDefault();ev.returnValue='';}});
 async function loadMedia(){if(mediaLoaded)return;try{media=await storage.getMedia(activeDraftId);mediaLoaded=true;}catch{storageOK=false;toast('Не удалось загрузить медиа с NUC.');throw Error('Не удалось восстановить медиафайлы черновика.');}}
 function ensurePackAnswers(){let repaired=false;for(const q of questions(pack)){const next=ensureAnswerStep(q.steps);if(next!==q.steps){if(!repaired)snapshot();repaired=true;q.steps=next;}}return repaired;}
-async function enterEditor(){if(opening)return;opening=true;try{if(!activeDraftId){await showPackList();return;}if(!hasDraft){opening=false;await openMerger();return;}await loadMedia();const repaired=ensurePackAnswers();screen='editor';prefs.closed.delete(activeDraftId);prefs.home=false;writeTabPreferences(prefs);if(repaired)changed();else render();await importMotion.revealEditor($('#app'));trackGoal('draft_resume');}catch(err){toast(err.message);}finally{opening=false;queueContext();}}
+async function enterEditor(){if(opening)return;opening=true;try{if(!activeDraftId){await showPackList();return;}if(!hasDraft){opening=false;await openMerger();return;}await loadMedia();const repaired=ensurePackAnswers();screen='editor';prefs.closed.delete(activeDraftId);prefs.home=false;writeTabPreferences(prefs);if(repaired)changed();else render();opening=false;queueContext();await importMotion.revealEditor($('#app'));trackGoal('draft_resume');}catch(err){toast(err.message);}finally{opening=false;queueContext();}}
 function createPackForm(){if(blockedSwitch())return;setupReturn=screen==='editor'?'editor':'home';setupEntryOrigin=$('[data-action="create-pack"]')?.getBoundingClientRect()||null;setupEntryScene=captureSetupHome($('.welcome-page'));if($('#dialog').open)closeDialog(true);screen='setup';render();window.scrollTo(0,0);}
-async function startPack(next,name,isDemo=false){if(opening)return;opening=true;try{await flushSave();stashSession();next.name=name;for(const q of questions(next))q.steps=ensureAnswerStep(q.steps);const doc=await storage.createDraft(next);activateFresh(doc,new Map());closeDialog();screen='editor';prefs.home=false;writeTabPreferences(prefs);render();await importMotion.revealEditor($('#app'));if(!isDemo)trackGoal('pack_create');}catch(err){toast(err.message);throw err;}finally{opening=false;queueContext();}}
+async function startPack(next,name,isDemo=false){if(opening)return;opening=true;try{await flushSave();stashSession();next.name=name;for(const q of questions(next))q.steps=ensureAnswerStep(q.steps);const doc=await storage.createDraft(next);activateFresh(doc,new Map());closeDialog();screen='editor';prefs.home=false;writeTabPreferences(prefs);render();opening=false;queueContext();await importMotion.revealEditor($('#app'));if(!isDemo)trackGoal('pack_create');}catch(err){tabSessions.delete(activeDraftId);toast(err.message);throw err;}finally{opening=false;queueContext();}}
 async function openDemo(){try{await startPack(initial(true),'Хороший вечер',true);}catch{/* startPack shows error */}}
 try{await storage.openDB();activeDraftId=storage.activeDraftId();const draft=await storage.getDraft();hasDraft=!!draft;pack=draft||initial(false);if(draft)questions(pack).forEach(restoreQuestionDraft);const context=storage.getContext(),wanted=context?.draftId===activeDraftId?context:prefs.selection[activeDraftId];restorePick(wanted);lastContextKey=contextKey(context);if(activeDraftId&&hasDraft&&context?.draftId===activeDraftId&&!prefs.home&&!prefs.closed.has(activeDraftId)){await loadMedia();screen='editor';}}catch{pack=initial(false);restorePick();storageOK=false;toast('Хранилище NUC недоступно. Проверьте соединение и повторите.');}
 if(storageOK&&!hasDraft&&await tryAutomaticRecovery(storage,location.origin,location.search)){const recovered=await storage.getDraft();if(recovered){pack=recovered;hasDraft=true;activeDraftId=storage.activeDraftId();questions(pack).forEach(restoreQuestionDraft);restorePick();}toast('Черновики перенесены со старого адреса.');}const legacyEntry=storageOK?await planLegacyEntry(storage,location.origin,location.search):null;if(legacyEntry&&!legacyEntry.hasDrafts){location.replace(legacyEntry.target+'/');await new Promise(()=>{});}

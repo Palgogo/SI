@@ -1,7 +1,7 @@
 import {usedMediaIds} from './model.js';
 let workspace={schema_version:1,drafts:[],context:null},activeId=null,contextQueue=Promise.resolve();
 const documents=new Map();
-export const session=(()=>{try{const key='si-studio-session-v1',value=localStorage.getItem(key)||crypto.randomUUID();localStorage.setItem(key,value);return value;}catch{return crypto.randomUUID();}})();
+export const session=(()=>{try{const key='si-studio-session-v1',value=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,value);return value;}catch{return crypto.randomUUID();}})();
 const sent=new Set(),memo=new WeakMap(),uploads=new Map();
 const MEDIA_LIMIT=128*1024*1024,CONCURRENCY=4,PROBE_LIMIT=512;
 const request=async(url,options={})=>{
@@ -102,12 +102,12 @@ const jsonRequest=async(endpoint,method='GET',body)=>await (await request(endpoi
 const detailURL=id=>'/api/workspace/drafts/'+encodeURIComponent(id);
 const getState=id=>documents.get(id),activeState=()=>getState(activeId);
 function rememberSummary(doc){const summary={id:doc.id,name:doc.name,revision:doc.revision},i=workspace.drafts.findIndex(d=>d.id===doc.id);if(i<0)workspace.drafts.push(summary);else if(workspace.drafts[i].revision<=doc.revision)workspace.drafts[i]=summary;}
-function acceptDoc(doc){if(!doc||typeof doc.id!=='string'||!Number.isSafeInteger(doc.revision)||!Array.isArray(doc.media))throw Error('Некорректный ответ хранилища NUC');const state={doc,refs:new Map(doc.media),serial:Promise.resolve()};documents.set(doc.id,state);rememberSummary(doc);return state;}
+function acceptDoc(doc){if(doc&&getState(doc.id)?.pending)throw Error('Дождитесь сохранения черновика');if(!doc||typeof doc.id!=='string'||!Number.isSafeInteger(doc.revision)||!Array.isArray(doc.media))throw Error('Некорректный ответ хранилища NUC');const state={doc,refs:new Map(doc.media),serial:Promise.resolve(),pending:0};documents.set(doc.id,state);rememberSummary(doc);return state;}
 export function listDrafts(){return workspace.drafts.map(d=>({...d}));}
 export function getContext(){return workspace.context?{...workspace.context}:null;}
 export function draftRevision(id=activeId){return getState(id)?.doc.revision??0;}
 export function activeDraftId(){return activeId;}
-export async function refreshWorkspace(){const next=await jsonRequest('/api/workspace');if(next.schema_version!==1||!Array.isArray(next.drafts))throw Error('Некорректный список черновиков NUC');const previous=new Map(workspace.drafts.map(d=>[d.id,d]));workspace={...next,drafts:next.drafts.map(d=>previous.get(d.id)?.revision>d.revision?previous.get(d.id):d)};return listDrafts();}
+export async function refreshWorkspace(){const next=await jsonRequest('/api/workspace');if(next.schema_version!==1||!Array.isArray(next.drafts))throw Error('Некорректный список черновиков NUC');const previous=new Map(workspace.drafts.map(d=>[d.id,d]));const drafts=next.drafts.map(d=>previous.get(d.id)?.revision>d.revision?previous.get(d.id):d);for(const d of previous.values())if(!drafts.some(x=>x.id===d.id))drafts.push(d);workspace={...next,drafts};return listDrafts();}
 export async function readDraft(id){return jsonRequest(detailURL(id));}
 export function useDraft(doc){acceptDoc(doc);activeId=doc.id;return structuredClone(doc.current);}
 export function selectCachedDraft(id){if(id!==null&&!getState(id))throw Error('Черновик не загружен');activeId=id;}
@@ -121,7 +121,7 @@ export async function putMediaBatch(entries,onProgress=()=>{},draftId=activeId){
 export async function mediaForDoc(doc,existing=new Map()){const read=blobReader(),before=getState(doc.id)?.refs;return new Map(await mapLimited(doc.media,async([id,ref])=>{const old=before?.get(id);return [id,existing.has(id)&&old?.__quizBlob===ref.__quizBlob&&old.type===ref.type?existing.get(id):await read(ref)];}));}
 export async function getMedia(id=activeId){const state=getState(id);return state?mediaForDoc({id,media:[...state.refs]}):new Map();}
 export async function pruneMedia(packs,id=activeId){const state=getState(id);if(!state)return [];const keep=usedMediaIds(packs),removed=[];for(const mid of state.refs.keys())if(!keep.has(mid)){state.refs.delete(mid);removed.push(mid);}return removed;}
-function commit(state,patch){const task=state.serial.catch(()=>{}).then(async()=>{const next={...state.doc,...patch};const body={revision:state.doc.revision,name:next.name,current:next.current,media:next.media,merge:next.merge??null};const result=await jsonRequest(detailURL(state.doc.id),'PUT',body);state.doc=result;rememberSummary(result);return result;});state.serial=task;return task;}
+function commit(state,patch){state.pending++;const task=state.serial.catch(()=>{}).then(async()=>{const next={...state.doc,...patch};const body={revision:state.doc.revision,name:next.name,current:next.current,media:next.media,merge:next.merge??null};const result=await jsonRequest(detailURL(state.doc.id),'PUT',body);state.doc=result;rememberSummary(result);return result;});state.serial=task.finally(()=>{state.pending--;});return state.serial;}
 export async function createDraft(pack,blobs=new Map(),onProgress=()=>{},merge=null,onSaving=()=>{}){const keep=pack?usedMediaIds([pack]):new Set(),items=[...blobs].filter(([id])=>keep.has(id)),refs=await prepareBlobs(items.map(([,blob])=>blob),onProgress),media=items.map(([id],i)=>[id,refs[i]]);const included=new Set(media.map(([id])=>id));for(const id of keep)if(!included.has(id))throw Error('Не найден медиафайл, черновик не создан');onSaving();const doc=await jsonRequest('/api/workspace/drafts','POST',{name:pack?.name||'Сборка паков',current:pack,media,merge});acceptDoc(doc);activeId=doc.id;return doc;}
 export async function saveDraft(pack,retained=[],pending=[],id=activeId){const state=getState(id);if(!state)throw Error('Черновик не загружен');const keep=usedMediaIds([pack,...retained]);for(const mid of pending)keep.add(mid);const before=new Map(state.refs),entries=[...before].filter(([mid])=>keep.has(mid)),included=new Set(entries.map(([mid])=>mid));for(const mid of usedMediaIds([pack]))if(!included.has(mid))throw Error('Не найден медиафайл, черновик не перезаписан');await commit(state,{name:pack.name,current:pack,media:entries});const removed=[];for(const [mid,ref] of before)if(!keep.has(mid)&&state.refs.get(mid)===ref){state.refs.delete(mid);removed.push(mid);}return removed;}
 export async function getMergeDraft(){return decode(activeState()?.doc.merge??null,blobReader());}
