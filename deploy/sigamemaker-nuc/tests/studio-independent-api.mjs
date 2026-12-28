@@ -127,7 +127,9 @@ try{
   results.push('BLOCKED operations unavailable (not passed)');
  }else{
   assert.equal(dry.status,200);assert.equal(dry.value.dryRun,true);assert.deepEqual(await get(to.id),to);assert.deepEqual(await get(from.id),from);
-  assert.equal((await apply(to.id,{revision:to.revision,operations:[copy]})).status,200);
+  const implicitDry=await apply(to.id,{revision:to.revision,operations:[copy]});
+  assert.equal(implicitDry.status,200);assert.equal(implicitDry.value.dryRun,true);assert.deepEqual(await get(to.id),to);
+  assert.equal((await apply(to.id,{revision:to.revision,operations:[copy],dryRun:false})).status,200);
   const copied=await get(to.id);assert.equal(copied.revision,to.revision+1);assert.deepEqual(await get(from.id),from);
   const newTheme=copied.current.rounds[0].themes[0],oldTheme=to.current.rounds[0].themes[0];
   assert.equal(newTheme.questions.length,oldTheme.questions.length+1);
@@ -138,19 +140,41 @@ try{
   assert.deepEqual(q.steps.map(({id,mediaId,...rest})=>rest),original.steps.map(({id,mediaId,...rest})=>rest));
   const [newMid,newRef]=mediaRef(copied,q),[oldMid,oldRef]=mediaRef(from,original);
   assert.notEqual(newMid,oldMid);assert.deepEqual(newRef,oldRef);assert.equal((await readdir(join(data,'blobs'))).length,1);
-  const failed=await apply(copied.id,{revision:copied.revision,operations:[
+  const failed=await apply(copied.id,{revision:copied.revision,dryRun:false,operations:[
    {op:'setQuestion',questionId:firstQ(copied).id,fields:{answer:'MUST NOT COMMIT'}},{...copy,sourceRevision:from.revision-1}
   ]});
   assert.ok([400,409].includes(failed.status));assert.deepEqual(await get(copied.id),copied);
-  assert.equal((await apply(copied.id,{revision:copied.revision,operations:[{op:'copyTheme',sourceDraftId:from.id,sourceRevision:from.revision,themeId:from.current.rounds[0].themes[0].id,targetRoundId:copied.current.rounds[0].id}]})).status,200);
+  assert.equal((await apply(copied.id,{revision:copied.revision,dryRun:false,operations:[{op:'copyTheme',sourceDraftId:from.id,sourceRevision:from.revision,themeId:from.current.rounds[0].themes[0].id,targetRoundId:copied.current.rounds[0].id}]})).status,200);
   const withTheme=await get(copied.id);assert.equal(withTheme.current.rounds[0].themes.length,copied.current.rounds[0].themes.length+1);
-  assert.equal((await apply(withTheme.id,{revision:withTheme.revision,operations:[{op:'copyRound',sourceDraftId:from.id,sourceRevision:from.revision,roundId:from.current.rounds[0].id}]})).status,200);
+  assert.equal((await apply(withTheme.id,{revision:withTheme.revision,dryRun:false,operations:[{op:'copyRound',sourceDraftId:from.id,sourceRevision:from.revision,roundId:from.current.rounds[0].id}]})).status,200);
   const withRound=await get(withTheme.id);assert.equal(withRound.current.rounds.length,withTheme.current.rounds.length+1);assert.equal(withRound.current.rounds.at(-1).type,'final');
   assert.equal(new Set(allQuestionIds(withRound)).size,allQuestionIds(withRound).length);
   assert.deepEqual(await get(from.id),from);assert.equal((await readdir(join(data,'blobs'))).length,1);
-  const extraFinal=await apply(withRound.id,{revision:withRound.revision,operations:[{op:'copyRound',sourceDraftId:from.id,sourceRevision:from.revision,roundId:from.current.rounds.at(-1).id}]});
+  const extraFinal=await apply(withRound.id,{revision:withRound.revision,dryRun:false,operations:[{op:'copyRound',sourceDraftId:from.id,sourceRevision:from.revision,roundId:from.current.rounds.at(-1).id}]});
   assert.ok([400,409].includes(extraFinal.status));assert.deepEqual(await get(withRound.id),withRound);
   results.push('dry-run/apply, exact cross-pack media copy, theme/round order, atomic rejection');
+  const metadata=await apply(withRound.id,{revision:withRound.revision,dryRun:false,operations:[
+   {op:'setPack',packId:withRound.current.id,fields:{name:'Renamed from operation'}},
+   {op:'setRound',roundId:withRound.current.rounds[0].id,fields:{name:'Round renamed'}},
+   {op:'setTheme',themeId:withRound.current.rounds[0].themes[0].id,fields:{name:'Theme renamed'}}
+  ]});
+  assert.equal(metadata.status,200);
+  const renamed=await get(withRound.id);
+  assert.equal(renamed.name,'Renamed from operation');assert.equal(renamed.current.name,renamed.name);
+  assert.equal(renamed.current.rounds[0].name,'Round renamed');assert.equal(renamed.current.rounds[0].themes[0].name,'Theme renamed');
+  assert.equal((await catalog()).drafts.find(x=>x.id===renamed.id).name,renamed.name);
+  const hist=await status(pathOf(renamed.id)+'/history','GET',200);
+  assert.equal(hist.revision,renamed.revision);assert.ok(hist.history.some(x=>x.revision===withTheme.revision));
+  const restoration={revision:renamed.revision,restoreRevision:withTheme.revision,dryRun:true};
+  const restoreDry=await status(pathOf(renamed.id)+'/restore','POST',200,restoration);
+  assert.equal(restoreDry.dryRun,true);assert.deepEqual(restoreDry.current,withTheme.current);assert.deepEqual(await get(renamed.id),renamed);
+  const restored=await status(pathOf(renamed.id)+'/restore','POST',200,{...restoration,dryRun:false});
+  assert.equal(restored.revision,renamed.revision+1);
+  assert.deepEqual(restored.current,withTheme.current);assert.deepEqual(restored.media,withTheme.media);assert.deepEqual(restored.merge,withTheme.merge);
+  assert.equal((await api(pathOf(renamed.id)+'/restore','POST',{...restoration,dryRun:false})).status,409);
+  assert.deepEqual((await get(renamed.id)).current,withTheme.current);assert.deepEqual(await get(from.id),from);
+  assert.equal((await readdir(join(data,'blobs'))).length,1);
+  results.push('safe preview default, metadata operations, immutable history and optimistic restore');
  }
  const finalCatalog=await catalog(),finalDrafts=await Promise.all(finalCatalog.drafts.map(d=>get(d.id)));
  await stop();await start();assert.deepEqual(await catalog(),finalCatalog);
