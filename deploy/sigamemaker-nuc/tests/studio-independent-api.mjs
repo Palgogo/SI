@@ -92,13 +92,20 @@ try{
  for(const mutate of [
   current=>{current.rounds[0].themes[0].questions[1].id=current.rounds[0].themes[0].questions[0].id;},
   current=>{delete current.rounds[0].themes[0].questions[0].steps[0].id;},
-  current=>{current.rounds[1].themes[0].id=current.rounds[0].themes[0].id;}
+  current=>{current.rounds[1].themes[0].id=current.rounds[0].themes[0].id;},
+  current=>{current.rounds[0].id='\" data-qa-opaque=\"';}
  ]){
   const malformed=clone(beforeDoc.current);mutate(malformed);
   const rejected=await api(pathOf(a.id),'PUT',{revision:beforeDoc.revision,name:beforeDoc.name,current:malformed,media:beforeDoc.media,merge:beforeDoc.merge});
   assert.equal(rejected.status,400,'ambiguous or missing stable editor ID was persisted');
   assert.deepEqual(await get(a.id),beforeDoc);
  }
+ const unsafeMedia=clone(beforeDoc.current),unsafeIndex=clone(beforeDoc.media);
+ const oldMediaId=unsafeIndex[0][0];unsafeIndex[0][0]='../opaque-media';
+ for(const q of unsafeMedia.rounds.flatMap(r=>r.themes.flatMap(t=>t.questions)))
+  for(const step of q.steps)if(step.mediaId===oldMediaId)step.mediaId='../opaque-media';
+ assert.equal((await api(pathOf(a.id),'PUT',{revision:beforeDoc.revision,name:beforeDoc.name,current:unsafeMedia,media:unsafeIndex,merge:beforeDoc.merge})).status,400,'unsafe archive media identifier persisted');
+ assert.deepEqual(await get(a.id),beforeDoc);
  const cloned=clone(beforeDoc.media);cloned.push(clone(cloned[0]));
  assert.equal((await api(ws+'/drafts','POST',{name:'Duplicate media ID',current:beforeDoc.current,media:cloned,merge:null})).status,400);
  assert.deepEqual(await catalog(),beforeInvalid);assert.equal((await readdir(join(data,'blobs'))).length,1);
