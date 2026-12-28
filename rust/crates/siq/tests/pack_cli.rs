@@ -178,6 +178,7 @@ fn compose_raw_theme_order_media_and_atomic_deterministic_output() {
     let original = (sha(&a), sha(&b));
     let preview = okay(&["plan", name(&p)]);
     assert_eq!(preview["question_count"], 4);
+    assert_eq!(preview["omitted_editor_sidecars"], json!([]));
     assert_eq!(preview["dry_run"], true);
     assert_eq!(preview["media_count"], 3);
     assert!(!output.exists());
@@ -385,4 +386,72 @@ fn editor_standard_round_and_official_optional_info_roundtrip() {
     assert!(
         String::from_utf8_lossy(&error.stderr).contains("showmanComments or extension conflicts")
     );
+}
+
+#[test]
+fn editor_positional_sidecars_are_reported_but_not_copied() {
+    let d = tempdir().unwrap();
+    let a = d.path().join("a.siq");
+    let b = d.path().join("b.siq");
+    let output = d.path().join("composed.siq");
+    let p = d.path().join("plan.json");
+    build(
+        &a,
+        "Editor A",
+        "Alice",
+        &r(
+            "First",
+            "standard",
+            &(t("One", "Question", "") + &t("Two", "Other", "")),
+        ),
+        &[
+            (
+                "SIGameMaker.json",
+                br#"{"version":1,"rounds":[{"type":"interlude"}]}"#,
+            ),
+            (
+                "SIStudio-captions.json",
+                br#"{"version":1,"captions":[{"round":0,"theme":0}]}"#,
+            ),
+            (
+                "Images/SIGameMaker.json",
+                b"unreferenced member, not the editor-root sidecar",
+            ),
+        ],
+    );
+    build(
+        &b,
+        "Editor B",
+        "Bob",
+        &r("Second", "standart", &t("Third", "Question", "")),
+        &[(
+            "SIStudio-captions.json",
+            b"not parsed, only presence reported",
+        )],
+    );
+    let original = (sha(&a), sha(&b));
+    let value = json!({"schema_version":1,"name":"Combined","description":"Neutral","sources":{
+        "a":{"path":"a.siq","sha256":original.0},"b":{"path":"b.siq","sha256":original.1}},
+        "rounds":[{"take":[{"source":"b","round":1},{"source":"a","round":1,"themes":[2]}]}]});
+    fs::write(&p, value.to_string()).unwrap();
+    let preview = okay(&["plan", name(&p)]);
+    assert_eq!(preview, okay(&["compose", "--plan", name(&p), "--dry-run"]));
+    assert!(!output.exists());
+    let expected = json!([
+        {"source":"a","member":"SIGameMaker.json","purpose":"pricing_and_interludes","reason":"positional_editor_metadata_not_remapped"},
+        {"source":"a","member":"SIStudio-captions.json","purpose":"caption_layout","reason":"positional_editor_metadata_not_remapped"},
+        {"source":"b","member":"SIStudio-captions.json","purpose":"caption_layout","reason":"positional_editor_metadata_not_remapped"}
+    ]);
+    assert_eq!(preview["omitted_editor_sidecars"], expected);
+    assert!(preview["warnings"].as_array().unwrap().iter().any(|w| {
+        w.as_str()
+            .unwrap()
+            .contains("Editor-only positional sidecars are omitted")
+    }));
+    let final_result = okay(&["compose", "--plan", name(&p), "--output", name(&output)]);
+    assert_eq!(final_result["omitted_editor_sidecars"], expected);
+    assert_eq!(final_result["warnings"], preview["warnings"]);
+    assert_eq!(final_result["validated"], true);
+    assert!(!media(&output).keys().any(|n| n.ends_with(".json")));
+    assert_eq!((sha(&a), sha(&b)), original);
 }

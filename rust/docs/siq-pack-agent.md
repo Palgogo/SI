@@ -70,3 +70,17 @@ All operational output is versioned JSON on stdout (pretty by default, compact w
 The normal-round spelling `standard` exported by SIGameMaker is accepted and normalized to the official `standart` spelling in the parsed model and composed output. Official SIQ v5 `info/showmanComments` and `info/extension` strings are retained at package, round, theme and question levels. Inspect them explicitly with `inspect --answers`; the normal and question-only summaries do not expose these optional notes. Composition preserves the round/theme/question metadata and retains package-level notes when all sources agree; different or absent-versus-present package-level values require separate compositions to prevent silent loss.
 
 A successful `validate` verifies archive/model and referenced media integrity, not runtime gameplay. This change does not add rules for secretNoQuestion or editor-only interlude sidecars, and it does not certify playback of every valid SIQ document.
+
+SIGameMaker's archive-root `SIGameMaker.json` (pricing/interlude editor settings)
+and `SIStudio-captions.json` (caption layout) are editor-only positional sidecars.
+Offline composition can reorder or discard rounds/themes/questions, so the CLI
+does not blindly copy these files. Every plan/dry-run and successful compose
+returns `omitted_editor_sidecars`, an array containing source alias, member name,
+purpose, and reason `positional_editor_metadata_not_remapped` for each detected
+sidecar; an empty array means neither of these known root files was present.
+A human-readable warning accompanies nonempty results. No sidecar payload is
+read or embedded in the report. Source archives remain untouched. Reopening the
+composed pack in SIGameMaker may lose editor-only pricing/interlude settings or
+caption layout; use the live editor workspace workflow when preserving those
+features matters. This warning does not certify playback or other arbitrary
+custom archive metadata.

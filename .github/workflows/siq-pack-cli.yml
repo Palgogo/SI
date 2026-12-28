@@ -1,10 +1,10 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace]
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat]
     paths: ['rust/crates/siq/**', 'rust/docs/siq-pack-*', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:

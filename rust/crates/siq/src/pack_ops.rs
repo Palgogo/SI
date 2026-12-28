@@ -25,6 +25,12 @@ const MAX_ROUNDS: usize = 100;
 const MAX_THEMES: usize = 512;
 const MAX_ENTRIES: usize = 4096;
 const MAX_OUTPUT_XML: usize = 2 * 1024 * 1024;
+// Editor-only archive-root files encode positional metadata that must not be copied
+// after selecting or reordering rounds, themes, or questions.
+const EDITOR_SIDECARS: [(&str, &str); 2] = [
+    ("SIGameMaker.json", "pricing_and_interludes"),
+    ("SIStudio-captions.json", "caption_layout"),
+];
 
 #[derive(Debug, Serialize)]
 pub struct CliError {
@@ -81,6 +87,7 @@ struct Source {
     xml: String,
     hash: String,
     version: u32,
+    editor_sidecars: Vec<(&'static str, &'static str)>,
 }
 impl Source {
     fn open(path: &Path) -> Result<Self> {
@@ -100,13 +107,19 @@ impl Source {
         let hash = hash_file(&mut file)?;
         let package = load(&mut file).map_err(invalid)?;
         file.seek(SeekFrom::Start(0)).map_err(io_error)?;
-        let xml = {
+        let (xml, editor_sidecars) = {
             let (mut archive, entries) = siq_archive::open(&mut file).map_err(invalid)?;
             let index = entries
                 .iter()
                 .position(|e| e.name == "content.xml" && !e.is_dir)
                 .ok_or_else(|| invalid("missing content.xml"))?;
-            read_bounded_xml(archive.by_index(index).map_err(invalid)?).map_err(invalid)?
+            let sidecars = EDITOR_SIDECARS
+                .into_iter()
+                .filter(|(name, _)| entries.iter().any(|e| !e.is_dir && e.name == *name))
+                .collect();
+            let xml =
+                read_bounded_xml(archive.by_index(index).map_err(invalid)?).map_err(invalid)?;
+            (xml, sidecars)
         };
         // roxmltree positions refer to the parsed text (the reader strips UTF-8 BOM).
         let xml = xml.trim_start_matches('\u{feff}').to_owned();
@@ -130,6 +143,7 @@ impl Source {
             xml,
             hash,
             version,
+            editor_sidecars,
         })
     }
 }
@@ -839,8 +853,19 @@ pub fn prepare(path: &Path) -> Result<Prepared> {
     if assets.len() + 2 > MAX_ENTRIES {
         return Err(plan_error("output exceeds 4096 archive entries"));
     }
+    let omitted_editor_sidecars: Vec<_> = sources
+        .iter()
+        .flat_map(|(id, source)| {
+            source.editor_sidecars.iter().map(move |(name, purpose)| {
+                json!({"source":id,"member":name,"purpose":purpose,"reason":"positional_editor_metadata_not_remapped"})
+            })
+        })
+        .collect();
+    if !omitted_editor_sidecars.is_empty() {
+        warnings.insert("Editor-only positional sidecars are omitted; pricing/interlude behavior or caption layout may change when reopened in the editor. Review omitted_editor_sidecars.".to_owned());
+    }
     let summary = json!({"schema_version":SCHEMA_VERSION,"ok":true,"dry_run":true,"name":plan.name,"round_count":plan.rounds.len(),"theme_count":theme_count,"question_count":question_count,
-        "media_count":assets.len(),"media_bytes":media_total,"rounds":summary_rounds,"warnings":warnings,
+        "media_count":assets.len(),"media_bytes":media_total,"rounds":summary_rounds,"warnings":warnings,"omitted_editor_sidecars":omitted_editor_sidecars,
         "sources":sources.iter().map(|(id,s)|json!({"id":id,"sha256":s.hash})).collect::<Vec<_>>()});
     Ok(Prepared {
         sources,
