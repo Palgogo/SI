@@ -298,6 +298,8 @@ def main():
                     other=ar2['themes'][0]['questions'][1]
                     focused=cli('focus','--session',ctx['session'],aid,'--round-id',ar2['id'],'--theme-id',ar2['themes'][0]['id'],'--question-id',other['id'])
                     assert focused['ok']
+                    expect(page.locator('#workspace-notice')).to_contain_text('запрошен переход',timeout=20000)
+                    expect(page.locator('#correct-answer')).to_have_value('Browser after CLI')
                     # Remote focus must not tear away an actively edited field.
                     # Complete the local editing interaction, then expect navigation.
                     page.locator('#correct-answer').blur()
@@ -317,6 +319,10 @@ def main():
                     page.wait_for_timeout(2000)
                     assert cli('apply','--plan',edit_plan(directory,aid,before_offline['revision'],aq['id'],'Remote concurrent edit'),'--execute')['ok']
                     context.set_offline(False)
+                    expect(page.locator('#workspace-notice')).to_contain_text('Изменения пока не сохранены',timeout=20000)
+                    expect(page.locator('#correct-answer')).to_have_value('Local offline edit')
+                    assert draft(aid)['current']['rounds'][1]['themes'][0]['questions'][2]['answer']=='Remote concurrent edit'
+                    page.locator('#correct-answer').blur()
                     expect(page.locator('#workspace-conflict')).to_be_visible(timeout=20000)
                     shot(page,'10-conflict-reconnect')
                     expect(page.locator('#correct-answer')).to_have_value('Local offline edit')
