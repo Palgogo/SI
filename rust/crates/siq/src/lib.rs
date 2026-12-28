@@ -23,6 +23,10 @@ pub struct Info {
     pub authors: Vec<String>,
     pub sources: Vec<String>,
     pub comments: String,
+    #[serde(rename = "showmanComments", skip_serializing_if = "Option::is_none")]
+    pub showman_comments: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub extension: Option<String>,
 }
 
 #[derive(Debug, Serialize, Default)]
@@ -443,7 +447,16 @@ fn parse_info(node: Node<'_, '_>) -> Result<Info, String> {
     let Some(info) = child(node, "info")? else {
         return Ok(Info::default());
     };
-    only_children(info, &["authors", "sources", "comments"])?;
+    only_children(
+        info,
+        &[
+            "authors",
+            "sources",
+            "comments",
+            "showmanComments",
+            "extension",
+        ],
+    )?;
     Ok(Info {
         authors: text_list(info, "authors", "author")?,
         sources: text_list(info, "sources", "source")?,
@@ -451,12 +464,19 @@ fn parse_info(node: Node<'_, '_>) -> Result<Info, String> {
             .map(text)
             .transpose()?
             .unwrap_or_default(),
+        showman_comments: child(info, "showmanComments")?.map(text).transpose()?,
+        extension: child(info, "extension")?.map(text).transpose()?,
     })
 }
 
 fn parse_round(node: Node<'_, '_>) -> Result<Round, String> {
     only_children(node, &["info", "themes"])?;
     let kind = attr(node, "type", "standart");
+    let kind = if kind == "standard" {
+        "standart".to_owned()
+    } else {
+        kind
+    };
     if !matches!(kind.as_str(), "standart" | "table" | "final") {
         return Err(format!("round type {kind} is not supported yet"));
     }

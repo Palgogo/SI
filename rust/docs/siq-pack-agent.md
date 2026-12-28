@@ -64,3 +64,9 @@ All operational output is versioned JSON on stdout (pretty by default, compact w
 - Internal referenced media is copied byte-for-byte; identical path+bytes deduplicate. Same path with different bytes, including case collisions, is a hard error. Non-selected and orphan media are not included. Media types are not decoded or fetched from the internet; embedded HTML bytes can be preserved but remain inert to the CLI.
 - v4 is inspected through the existing reader but not composed; unsupported legacy registries/structures fail explicitly. Archive safety limits: 512 MiB input, 128 MiB per media, 512 MiB total selected media, 4096 entries, 2 MiB content.xml, 32 sources, 100 rounds, 512 themes, 1 MiB plan.
 - Next: targeted question/metadata editing, explicit collision rename with provable reference rewriting, optional local catalog index and editor integration. Do not implement those by dropping unknown XML or changing original packages in place.
+
+### SIGameMaker self-hosted editor compatibility
+
+The normal-round spelling `standard` exported by SIGameMaker is accepted and normalized to the official `standart` spelling in the parsed model and composed output. Official SIQ v5 `info/showmanComments` and `info/extension` strings are retained at package, round, theme and question levels. Inspect them explicitly with `inspect --answers`; the normal and question-only summaries do not expose these optional notes. Composition preserves the round/theme/question metadata and retains package-level notes when all sources agree; different or absent-versus-present package-level values require separate compositions to prevent silent loss.
+
+A successful `validate` verifies archive/model and referenced media integrity, not runtime gameplay. This change does not add rules for secretNoQuestion or editor-only interlude sidecars, and it does not certify playback of every valid SIQ document.

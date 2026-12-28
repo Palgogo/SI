@@ -301,3 +301,88 @@ fn external_media_and_conflicting_round_metadata_are_not_silently_discarded() {
     fs::write(&p, duplicate).unwrap();
     fail(&["plan", name(&p)], "invalid_plan");
 }
+
+#[test]
+fn editor_standard_round_and_official_optional_info_roundtrip() {
+    let d = tempdir().unwrap();
+    let source = d.path().join("editor.siq");
+    let other = d.path().join("other.siq");
+    let output = d.path().join("result.siq");
+    let plan_path = d.path().join("plan.json");
+    let notes = |scope: &str| {
+        format!(
+            "<info><showmanComments>{scope} private</showmanComments><extension>{scope} extension</extension></info>"
+        )
+    };
+    let xml = format!(
+        r#"<package xmlns="{NS}" name="Editor" version="5">{}<rounds><round name="Round" type="standard">{}<themes><theme name="Theme">{}<questions><question price="100">{}<params><param name="question" type="content"><item>Neutral question</item></param></params><right><answer>Neutral answer</answer></right></question></questions></theme></themes></round></rounds></package>"#,
+        notes("pack"),
+        notes("round"),
+        notes("theme"),
+        notes("question")
+    );
+    let write = |path: &Path, xml: &str| {
+        let mut zip = ZipWriter::new(fs::File::create(path).unwrap());
+        zip.start_file("content.xml", SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(xml.as_bytes()).unwrap();
+        zip.finish().unwrap();
+    };
+    write(&source, &xml);
+    write(&other, &xml.replace("pack private", "different note"));
+    let source_hash = sha(&source);
+    let valid = okay(&["validate", name(&source)]);
+    assert_eq!(valid["host_playback_verified"], false);
+    let public = okay(&["inspect", name(&source), "--questions"]);
+    assert!(!public.to_string().contains("private"));
+    assert!(!public.to_string().contains("extension"));
+    assert_eq!(public["rounds"][0]["kind"], "standart");
+    let private = okay(&["inspect", name(&source), "--answers"]);
+    assert_eq!(private["package"]["showmanComments"], "pack private");
+    assert_eq!(private["rounds"][0]["info"]["extension"], "round extension");
+    assert_eq!(
+        private["rounds"][0]["themes"][0]["info"]["showmanComments"],
+        "theme private"
+    );
+    assert_eq!(
+        private["rounds"][0]["themes"][0]["questions"][0]["info"]["showmanComments"],
+        "question private"
+    );
+    let plan = json!({"schema_version":1,"name":"Composed","description":"Planned description","sources":{"a":{"path":"editor.siq","sha256":source_hash}},"rounds":[{"take":[{"source":"a","round":1,"themes":[1]}]}]});
+    fs::write(&plan_path, plan.to_string()).unwrap();
+    okay(&[
+        "compose",
+        "--plan",
+        name(&plan_path),
+        "--output",
+        name(&output),
+    ]);
+    let result = load(fs::File::open(&output).unwrap()).unwrap();
+    assert_eq!(
+        result.info.showman_comments.as_deref(),
+        Some("pack private")
+    );
+    assert_eq!(result.info.extension.as_deref(), Some("pack extension"));
+    let r = &result.rounds[0];
+    assert_eq!(r.kind, "standart");
+    assert_eq!(r.info.showman_comments.as_deref(), Some("round private"));
+    let t = &r.themes[0];
+    assert_eq!(t.info.extension.as_deref(), Some("theme extension"));
+    assert_eq!(
+        t.questions[0].info.showman_comments.as_deref(),
+        Some("question private")
+    );
+    assert_eq!(sha(&source), source_hash);
+    let mut conflicting = plan;
+    conflicting["sources"]["b"] = json!({"path":"other.siq","sha256":sha(&other)});
+    conflicting["rounds"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"take":[{"source":"b","round":1}]}));
+    fs::write(&plan_path, conflicting.to_string()).unwrap();
+    let error = cli(&["plan", name(&plan_path)]);
+    assert!(!error.status.success());
+    assert!(
+        String::from_utf8_lossy(&error.stderr).contains("showmanComments or extension conflicts")
+    );
+}

@@ -145,8 +145,16 @@ fn question_json(q: &crate::Question, index: usize, include_answers: bool) -> Va
     if include_answers {
         v["right"] = json!(q.right);
         v["wrong"] = json!(q.wrong);
+        v["info"] = json!(q.info);
     }
     v
+}
+fn inspect_info(info: &Info, answers: bool) -> Value {
+    if answers {
+        json!(info)
+    } else {
+        json!({"authors":info.authors,"sources":info.sources,"comments":info.comments})
+    }
 }
 pub fn inspect(path: &Path, questions: bool, answers: bool) -> Result<Value> {
     let s = Source::open(path)?;
@@ -157,19 +165,26 @@ pub fn inspect(path: &Path, questions: bool, answers: bool) -> Result<Value> {
         round_count+=1;
         let themes:Vec<_>=r.themes.iter().enumerate().map(|(ti,t)|{
             question_count+=t.questions.len();
-            let mut item=json!({"index":ti+1,"name":t.name,"question_count":t.questions.len(),"info":t.info});
+            let mut item=json!({"index":ti+1,"name":t.name,"question_count":t.questions.len(),"info":inspect_info(&t.info, answers)});
             if questions||answers {item["questions"]=json!(t.questions.iter().enumerate().map(|(i,q)|question_json(q,i+1,answers)).collect::<Vec<_>>());}
             item
         }).collect();
-        json!({"index":ri+1,"name":r.name,"kind":r.kind,"info":r.info,"themes":themes})
+        json!({"index":ri+1,"name":r.name,"kind":r.kind,"info":inspect_info(&r.info, answers),"themes":themes})
     }).collect();
-    Ok(
-        json!({"schema_version":SCHEMA_VERSION,"ok":true,"path":path,"sha256":s.hash,"source_version":s.version,
+    let mut result = json!({"schema_version":SCHEMA_VERSION,"ok":true,"path":path,"sha256":s.hash,"source_version":s.version,
         "package":{"name":p.name,"description":p.info.comments,"authors":p.info.authors,"sources":p.info.sources,"tags":p.tags,"language":p.language,"difficulty":p.difficulty,"restriction":p.restriction},
         "round_count":round_count,"question_count":question_count,"rounds":rounds,
         "media":{"images":p.media.images.len(),"audio":p.media.audio.len(),"video":p.media.video.len(),"html":p.media.html.len()},
-        "missing_media":p.missing_media()}),
-    )
+        "missing_media":p.missing_media()});
+    if answers {
+        if let Some(value) = &p.info.showman_comments {
+            result["package"]["showmanComments"] = json!(value);
+        }
+        if let Some(value) = &p.info.extension {
+            result["package"]["extension"] = json!(value);
+        }
+    }
+    Ok(result)
 }
 fn contains_text(value: &Value, query: &str) -> bool {
     match value {
@@ -358,7 +373,7 @@ fn add_list(out: &mut String, outer: &str, inner: &str, values: &BTreeSet<String
     out.push_str(&format!("</{outer}>"));
 }
 fn clean_info(info: &Info) -> Value {
-    json!({"authors":info.authors,"sources":info.sources,"comments":info.comments})
+    json!(info)
 }
 fn add_namespaces(node: Node<'_, '_>, ns: &mut BTreeMap<String, String>) -> Result<()> {
     for item in node.namespaces() {
@@ -682,7 +697,11 @@ pub fn prepare(path: &Path) -> Result<Prepared> {
     let mut credits = BTreeSet::new();
     let mut restrictions = BTreeSet::new();
     let mut languages = BTreeSet::new();
+    let mut showman_comments = BTreeSet::new();
+    let mut extensions = BTreeSet::new();
     for s in sources.values() {
+        showman_comments.insert(s.package.info.showman_comments.as_deref());
+        extensions.insert(s.package.info.extension.as_deref());
         authors.extend(s.package.info.authors.iter().cloned());
         tags.extend(s.package.tags.iter().cloned());
         credits.extend(s.package.info.sources.iter().cloned());
@@ -707,6 +726,11 @@ pub fn prepare(path: &Path) -> Result<Prepared> {
         if !s.package.info.comments.is_empty() {
             warnings.insert("Package-level descriptions are replaced by the planned description; round/theme/question info is preserved.".to_owned());
         }
+    }
+    if showman_comments.len() > 1 || extensions.len() > 1 {
+        return Err(plan_error(
+            "source package showmanComments or extension conflicts; separate those packs",
+        ));
     }
     if restrictions.len() > 1 {
         return Err(plan_error(
@@ -753,6 +777,12 @@ pub fn prepare(path: &Path) -> Result<Prepared> {
     add_list(&mut xml, "sources", "source", &credits);
     if !plan.description.is_empty() {
         add_tag(&mut xml, "comments", &plan.description);
+    }
+    if let Some(Some(value)) = showman_comments.first() {
+        add_tag(&mut xml, "showmanComments", value);
+    }
+    if let Some(Some(value)) = extensions.first() {
+        add_tag(&mut xml, "extension", value);
     }
     xml.push_str("</info><rounds>");
     xml.push_str(&xml_rounds);
