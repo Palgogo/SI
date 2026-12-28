@@ -9,7 +9,7 @@ license=('MIT')
 depends=('glibc' 'libgcc' 'fontconfig' 'freetype2' 'libxkbcommon' 'libxkbcommon-x11'
          'wayland' 'libx11' 'libxcb' 'libxcursor' 'libxi' 'libxrandr' 'libxrender'
          'libxfixes' 'ttf-dejavu' 'glib2' 'gstreamer' 'gst-plugins-base'
-         'gst-plugins-good' 'gst-plugins-bad' 'gst-libav')
+         'gst-plugins-good' 'gst-plugins-bad' 'gst-libav' 'dav1d')
 options=('!strip' '!debug')
 source=("$pkgname-$pkgver-arch-x86_64.tar.gz")
 sha256sums=('@SHA256@')

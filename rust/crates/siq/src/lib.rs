@@ -180,10 +180,9 @@ pub fn load(reader: impl Read + Seek) -> Result<Package, String> {
     if version != "5" && version != "5.0" {
         return Err(format!("unsupported package version {version}"));
     }
-    only_children(root, &["tags", "info", "rounds"])?;
-    if !attr(root, "logo", "").is_empty() {
-        return Err("package logo is not supported yet".into());
-    }
+    // `files` is a hash registry for integrity tools; the package logo is
+    // shown by SIGame only in its lobby. Neither changes the game.
+    only_children(root, &["tags", "info", "files", "rounds"])?;
     let rounds = children(root, "rounds", "round")?
         .into_iter()
         .map(parse_round)
@@ -507,9 +506,6 @@ fn parse_item(node: Node<'_, '_>) -> Result<ContentItem, String> {
     let kind = attr(node, "type", "text");
     if !matches!(kind.as_str(), "text" | "image" | "audio" | "video" | "html") {
         return Err(format!("content type {kind} is not supported yet"));
-    }
-    if node.attribute("duration").is_some() {
-        return Err("explicit media duration is not supported yet".into());
     }
     let is_ref = bool_attr(node, "isRef", false)?;
     let value = text(node)?;

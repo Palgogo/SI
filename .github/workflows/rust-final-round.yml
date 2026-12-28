@@ -21,7 +21,7 @@ jobs:
       - name: Install Linux native visual dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdav1d-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core
       - name: Build original fixture and C# engine reference
         run: |
           python3 rust/fixtures/final-round/build.py "$RUNNER_TEMP/final-packs/final-round.siq"

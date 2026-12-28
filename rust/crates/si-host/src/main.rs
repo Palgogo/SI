@@ -61,7 +61,9 @@ enum Message {
 }
 
 fn update(app: &mut App, message: Message) -> Task<Message> {
-    update_at(app, message, Instant::now())
+    let task = update_at(app, message, Instant::now());
+    app.host.release_images();
+    task
 }
 
 fn update_at(app: &mut App, message: Message, now: Instant) -> Task<Message> {

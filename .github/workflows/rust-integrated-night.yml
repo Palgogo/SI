@@ -18,7 +18,7 @@ jobs:
       - name: Native GUI, real GStreamer decode and visual test dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends ffmpeg libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core python3-opencv
+          sudo apt-get install -y --no-install-recommends ffmpeg libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav gstreamer1.0-x libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdav1d-dev libwayland-dev xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng fonts-dejavu-core python3-opencv
           gst-inspect-1.0 ximagesink >/dev/null
           gst-inspect-1.0 avdec_h264 >/dev/null
       - name: Generate original combined fixture and C# reference trace
