@@ -102,10 +102,10 @@ def choose_pack(page,did):
     page.locator(f'[data-action="select-pack"][data-id="{did}"]').click(timeout=15000)
     expect(page.locator(f'.studio-pack-tab[aria-selected="true"][data-id="{did}"]')).to_be_visible(timeout=20000)
 def choose_round(page,rid):
-    page.locator(f'[data-action="select-round"][data-id="{rid}"]').click()
-    expect(page.locator(f'.studio-round-tab[data-id="{rid}"][aria-current="true"]')).to_be_visible()
+    page.locator(f'#app [data-action="select-round"][data-id="{rid}"]').click()
+    expect(page.locator(f'#app .studio-round-tab[data-id="{rid}"][aria-current="true"]')).to_be_visible()
 def assert_board(page,round_):
-    cells=page.locator('[data-action="board-question"]')
+    cells=page.locator('#app .studio-board-pane [data-action="board-question"]')
     ids=[q['id'] for theme in round_['themes'] for q in theme['questions']]
     expect(cells).to_have_count(len(ids),timeout=20000)
     assert cells.evaluate_all("(nodes)=>nodes.map(n=>n.dataset.id)")==ids,'board order or cell identity differs'
@@ -122,8 +122,8 @@ def import_pack(page,path):
     with page.expect_file_chooser(timeout=15000) as chooser:trigger.click()
     chooser.value.set_files(str(path))
 def select_question(page,qid):
-    page.locator(f'[data-action="board-question"][data-id="{qid}"]').click()
-    expect(page.locator(f'[data-action="board-question"][data-id="{qid}"][aria-current="true"]')).to_be_visible()
+    page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{qid}"]').click()
+    expect(page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{qid}"][aria-current="true"]')).to_be_visible()
     expect(page.locator('#correct-answer')).to_be_visible()
 
 def exact_referenced_media(path):
@@ -245,8 +245,8 @@ def main():
                 bid=current_tab(page);assert bid!=aid;bdoc=draft(bid);assert_board(page,bdoc['current']['rounds'][0])
                 choose_round(page,bdoc['current']['rounds'][-1]['id']);assert_board(page,bdoc['current']['rounds'][-1])
                 choose_pack(page,aid);shot(page,'04-package-and-round-tabs')
-                expect(page.locator(f'.studio-round-tab[data-id="{ar2["id"]}"][aria-current="true"]')).to_be_visible()
-                expect(page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"][aria-current="true"]')).to_be_visible()
+                expect(page.locator(f'#app .studio-round-tab[data-id="{ar2["id"]}"][aria-current="true"]')).to_be_visible()
+                expect(page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{aq["id"]}"][aria-current="true"]')).to_be_visible()
                 page.locator('[data-action="preview-question"]').click();preview=page.locator('.studio-card-preview')
                 expect(preview).to_be_visible();assert aq['answer'] not in preview.inner_text()
                 page.locator('[data-action="preview-answer"]').click();expect(preview).to_contain_text(aq['answer'])
@@ -258,11 +258,11 @@ def main():
                 assert draft(bid)==bdoc
                 page.locator('[data-action="open-pack-list"]').click();page.locator(f'[data-action="reopen-pack"][data-id="{bid}"]').click()
                 expect(page.locator('.studio-pack-tab')).to_have_count(2);choose_pack(page,aid)
-                expect(page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"][aria-current="true"]')).to_be_visible()
+                expect(page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{aq["id"]}"][aria-current="true"]')).to_be_visible()
                 page.set_viewport_size({'width':820,'height':640})
                 expect(page.locator('.studio-pack-tab[aria-selected="true"]')).to_be_visible()
-                page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"]').scroll_into_view_if_needed()
-                expect(page.locator(f'[data-action="board-question"][data-id="{aq["id"]}"]')).to_be_visible()
+                page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{aq["id"]}"]').scroll_into_view_if_needed()
+                expect(page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{aq["id"]}"]')).to_be_visible()
                 shot(page,'07-compact-board')
                 page.set_viewport_size({'width':1440,'height':900})
                 print('PASS: close/reopen without deletion and compact viewport',flush=True)
