@@ -53,7 +53,7 @@ function mediaRef(doc,q){
 function allQuestionIds(doc){return doc.current.rounds.flatMap(r=>r.themes.flatMap(t=>t.questions.map(q=>q.id)));}
 const results=[];
 try{
- const legacy=makePack('Legacy'),oldMerge={pack:clone(legacy.current),media:{__quizMap:legacy.media}};
+ const legacy=makePack('Legacy'),oldMerge={sources:[{pack:clone(legacy.current),media:{__quizMap:clone(legacy.media)}},null],pack:clone(legacy.current),media:{__quizMap:clone(legacy.media)},stage:1};
  const old={revision:7,current:legacy.current,media:legacy.media,merge:oldMerge};
  await mkdir(join(data,'blobs'));await mkdir(join(data,'history'));
  const stateBytes=Buffer.from(JSON.stringify(old,null,2)+'\n'),historyBytes=Buffer.from(JSON.stringify({...old,revision:6})+'\n');
