@@ -9,7 +9,7 @@ same origin by the module when the first status is created.
 ## Integration contract
 
 ```js
-import {createImportStatus, countArchiveMediaEntries} from './import-report.js';
+import {createImportStatus, inspectArchiveDiagnostics} from './import-report.js';
 
 const status=createImportStatus(file.name); // reading
 try {
@@ -17,23 +17,27 @@ try {
   status.update('validating');
   // Allow the loading phase to paint before the synchronous ZIP/XML parser.
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const sourceMediaCount=countArchiveMediaEntries(bytes);
+  const archiveDiagnostics=inspectArchiveDiagnostics(bytes);
+  const sourceMediaCount=archiveDiagnostics?.sourceMediaCount;
   const review=createImportReview(bytes); // existing importer
   const state=review.scan();
   if(!state.result){
-    // Keep `status`, `sourceMediaCount`, and `review` with the import session.
+    // Keep `status`, `archiveDiagnostics`, `sourceMediaCount`, and `review` with the import session.
     status.update('review',{total:state.issues.length});
     // Show existing importReportHTML and explicit repair/clear choices.
-    // For repaired scans: set state.sourceMediaCount before importReadyHTML.
+    // For repaired scans: set state.archiveDiagnostics before importReadyHTML.
     // Cancel/close/replace session: status.dispose().
     return;
   }
+  // Before any durable create, ask for explicit permission if
+  // importCompatibilityWarnings(state.result,archiveDiagnostics) is nonempty.
+  // The repaired-review Open pack choice already shows these warnings.
   status.update('uploading',{done:0,total:state.result.media.size});
   // During actual upload call status.update('uploading',{done,total})
   // (done counts completed durable blob-store operations, including dedup hits).
   // Before the final durable create-draft request: status.update('saving').
   // ONLY after that request confirms durable success:
-  status.complete(state.result,{summary:state.summary,sourceMediaCount});
+  status.complete(state.result,{summary:state.summary,sourceMediaCount,archiveDiagnostics});
 }catch(error){
   status.fail(error);
   // Also open the existing full error report; the card only shows the first
@@ -53,7 +57,7 @@ The valid phases are `reading`, `validating`, `review`, `uploading`, and `saving
 it or starts a new import. Calling `dispose` only removes that import's card;
 stale asynchronous callbacks cannot mutate a newer card. Optional
 `update(phase,{done,total,detail})` reports progress or detail. Optional
-`complete(result,{summary,sourceMediaCount,warnings})` passes reviewed decisions
+`complete(result,{summary,sourceMediaCount,archiveDiagnostics,warnings})` passes reviewed decisions
 and any additional warning strings.
 
 The `sourceMediaCount` is the number of media entries in the source ZIP central
@@ -68,6 +72,28 @@ validate formats beyond the existing importer, or preserve unknown data that the
 importer does not model. Actual SIQ round-trip/media validation is a separate
 gate. All imported strings are escaped or set as text; no active HTML from a pack
 is rendered.
+
+`inspectArchiveDiagnostics(bytes)` adds a bounded inspection of `content.xml`
+(maximum 16 MiB, no DTD) and counts other archive entries from the central
+directory. It returns counts, conventional metadata field labels, and counts of
+unknown fields, never metadata values, unknown field names, or incidental file
+paths. It audits the current package-level importer/exporter behavior: package
+attributes name/id/version/difficulty/language and the direct info authors and
+comments are modeled; other root metadata may be omitted, multiple authors are
+flattened, and date/generator are generated on export. It does not claim to
+identify every possible omission in nested question XML. ZIP container metadata
+and optional editor hints are not preserved as original bytes. Other incidental
+files are not included automatically. No media or arbitrary archive object is
+decoded by this inspection. The compatibility notice is always visible on success
+and in the ready review, even when the optional metadata inspection cannot run.
+
+For a clean import, call `importCompatibilityWarnings(result,archiveDiagnostics)`
+before committing the new draft. Nonempty output requires an explicit user choice
+to import a copy with the disclosed restrictions. Routine regeneration of
+`date`/`generator` and container/editor hint files remains advisory (disclosed in
+the final report), so the editor's own normal exported fixtures need no additional
+confirmation. On repaired imports, show the diagnostics in the existing ready
+review and use its explicit Open pack action instead of double-prompting.
 
 ## Focused regression tests
 

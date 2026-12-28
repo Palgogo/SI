@@ -1,4 +1,6 @@
 import {unzipSync} from './vendor/fflate.js';
+import {archiveDiagnosticWarnings,compatibilityNotice} from './import-archive-diagnostics.js';
+export {inspectArchiveDiagnostics} from './import-archive-diagnostics.js';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeCount=value=>Number.isSafeInteger(value)&&value>=0?value:0;
 const array=value=>Array.isArray(value)?value:[];
@@ -30,6 +32,12 @@ export function archiveMediaWarning(result,sourceMediaCount){
  const omitted=sourceMediaCount-summarizeImport(result).media;
  return omitted>0?`Медиафайлов в исходном архиве: ${sourceMediaCount}. Не перенесено в черновик: ${omitted} (не используются вопросами или очищены при проверке). Они остаются в исходном файле.`:null;
 }
+// Compatibility choices before creating a draft. Routine rewriting of generated
+// container/editor details is still disclosed, but does not force an extra
+// confirmation when reimporting a pack exported by this editor.
+export function importCompatibilityWarnings(result,archiveDiagnostics){
+ return [archiveMediaWarning(result,archiveDiagnostics?.sourceMediaCount),...archiveDiagnosticWarnings(archiveDiagnostics,{includeAdvisory:false})].filter(Boolean);
+}
 function importSummaryHTML(result){
  const {rounds,themes,questions,media}=summarizeImport(result);
  return `<dl class="import-summary" aria-label="Содержимое импортируемого черновика"><div><dt>Раунды</dt><dd>${rounds}</dd></div><div><dt>Темы</dt><dd>${themes}</dd></div><div><dt>Вопросы</dt><dd>${questions}</dd></div><div><dt>Медиафайлы</dt><dd>${media}</dd></div></dl>`;
@@ -48,8 +56,8 @@ export function importReportHTML(error,filename,{interactive=false,revision=0,no
 }
 
 export function importReadyHTML(state,filename){
- const cleared=safeCount(state.summary?.clearedQuestions)||safeCount(state.summary?.clearedRounds),warnings=[...importReviewWarnings(state.summary),archiveMediaWarning(state.result,state.sourceMediaCount)].filter(Boolean);
- return `<p class="dialog-description">«${escape(filename)}»</p><section class="import-review-notice is-success" role="status"><strong>Проблем импорта больше нет</strong><p>${escape(state.notice||'Пак проверен и готов к открытию.')}</p></section><p class="dialog-description import-ready-description">Проверка пройдена. Теперь можно открыть пак в редакторе.</p>${importSummaryHTML(state.result)}${warnings.length?`<ul class="import-summary-warnings" aria-label="Изменения при импорте">${warnings.map(warning=>`<li>${escape(warning)}</li>`).join('')}</ul>`:''}${cleared?'<p class="dialog-description">Очищенные вопросы остались пустыми. Их нужно заполнить перед экспортом.</p>':''}<p class="dialog-description">Открытие создаст отдельный черновик. Существующие черновики и исходный файл не изменятся.</p>`;
+ const cleared=safeCount(state.summary?.clearedQuestions)||safeCount(state.summary?.clearedRounds),warnings=[...importReviewWarnings(state.summary),archiveMediaWarning(state.result,state.sourceMediaCount??state.archiveDiagnostics?.sourceMediaCount),...archiveDiagnosticWarnings(state.archiveDiagnostics)].filter(Boolean);
+ return `<p class="dialog-description">«${escape(filename)}»</p><section class="import-review-notice is-success" role="status"><strong>Проблем импорта больше нет</strong><p>${escape(state.notice||'Пак проверен и готов к открытию.')}</p></section><p class="dialog-description import-ready-description">Проверка пройдена. Теперь можно открыть пак в редакторе.</p>${importSummaryHTML(state.result)}${warnings.length?`<ul class="import-summary-warnings" aria-label="Изменения при импорте">${warnings.map(warning=>`<li>${escape(warning)}</li>`).join('')}</ul>`:''}${cleared?'<p class="dialog-description">Очищенные вопросы остались пустыми. Их нужно заполнить перед экспортом.</p>':''}<p class="dialog-description import-compatibility-notice">${escape(compatibilityNotice)}</p><p class="dialog-description">Открытие создаст отдельный черновик. Существующие черновики и исходный файл не изменятся.</p>`;
 }
 
 const stages={
@@ -93,13 +101,14 @@ export function createImportStatus(filename){
   if(phase==='uploading'&&validTotal){progress.max=total||1;progress.value=total?Math.min(validDone?done:0,total):1;progress.setAttribute('aria-label','Количество сохранённых медиафайлов');}
   else{progress.max=4;progress.removeAttribute('value');progress.setAttribute('aria-label','Ход импорта');}
  }
- function complete(result,{summary:reviewSummary,sourceMediaCount,warnings=[]}={}){
+ function complete(result,{summary:reviewSummary,sourceMediaCount,archiveDiagnostics,warnings=[]}={}){
   if(!active())return;
   terminal=true;card.dataset.phase='complete';dismiss.hidden=false;hideProgress();
   stage.textContent='Пак сохранён на NUC';detail.textContent='Открыт новый черновик. Другие паки и исходный файл не изменены.';
   summary.hidden=false;summary.innerHTML=importSummaryHTML(result);
-  const items=[...importReviewWarnings(reviewSummary),archiveMediaWarning(result,sourceMediaCount),...array(warnings).map(String)].filter(Boolean);
+  const items=[...importReviewWarnings(reviewSummary),archiveMediaWarning(result,sourceMediaCount??archiveDiagnostics?.sourceMediaCount),...archiveDiagnosticWarnings(archiveDiagnostics),...array(warnings).map(String)].filter(Boolean);
   if(items.length){const warningTitle=node('p','import-status-warning-title','Проверьте изменения');const list=node('ul','import-summary-warnings');list.setAttribute('aria-label','Изменения при импорте');for(const item of items)list.append(node('li','',item));summary.append(warningTitle,list);}
+  summary.append(node('p','import-compatibility-notice',compatibilityNotice));
  }
  function fail(error){
   if(!active())return;
