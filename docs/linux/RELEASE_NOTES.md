@@ -1,16 +1,15 @@
+**New**
+
+- The package installs the media plugins with the game: `webkit2gtk-4.1`, `gstreamer`, `gst-plugins-base` (Ogg/Opus), `gst-plugins-good`, `gst-plugins-bad` and `gst-libav`. Video and sound in the embedded board window work without installing anything by hand.
+- NEXT goes to the next question right away, without waiting for the selection timer.
+
 **Fixed**
 
-- After "End game" the browser board closes itself instead of showing "Connection to SImulator is lost".
-- Answer options in the host window: every option is drawn, and the option the host picked stays marked after the reveal, as on the board.
-- The board no longer asks for a sound with an empty name on every question ("Audio loading error").
+- The selection timer settings are kept after an upgrade.
 
-**Checked**
+**Updated from upstream**
 
-- Every kind of media found in real packs plays on the browser board: H.264 and AV1 10-bit video, MP3 inside MP4, MP4 with the index at the end, MP3 and Opus audio, AVIF, GIF, WebP.
-- Every question type: simple, stake, secret, secretPublicPrice, noRisk, forAll, stakeAll, final round.
-- CI checks the board on a virtual screen on every change.
-
-**Embedded board window:** it plays media through GStreamer; the package now installs `gstreamer`, `gst-plugins-base` (Ogg), `gst-plugins-good`, `gst-plugins-bad` and `gst-libav` with the game.
+- YamlDotNet 18, .NET 10 SDK for release builds, SIQuester join frame fix.
 
 **Arch Linux / Omarchy:** download the `.pkg.tar.zst` file and run `sudo pacman -U sigame-bin-*-x86_64.pkg.tar.zst`. Then start SIGame from the app menu.
 Keep **Browser** as the board screen.
