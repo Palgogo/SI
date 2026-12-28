@@ -879,8 +879,12 @@ async function finishImport(session,state){
  if(hasDraft&&!confirm(`Открыть «${result.pack.name}» вместо черновика «${pack.name}»? Для отдельной копии сначала скачайте текущий пак. Замену можно отменить в редакторе.`)){pendingImport=null;closeDialog();return;}
  for(const id of result.media.keys())pendingMedia.add(id);
  try{
- for(const [id,blob]of result.media)await storage.putMedia(id,blob);
+ // Load only the old draft for undo; fetching newly uploaded media back
+ // from the server needlessly doubled the traffic on an empty workspace.
  await loadMedia();if(pendingImport!==session)return;
+ if(result.media.size)toast('Сохраняем медиа на NUC…');
+ await storage.putMediaBatch(result.media,(done,total)=>{if(done===total||done%10===0)toast(`Медиа сохранены: ${done} / ${total}`);});
+ if(pendingImport!==session)return;
  if($('#dialog').classList.contains('import-review-dialog')){await closeDialog();if(pendingImport!==session)return;}
  snapshot();pack=result.pack;for(const q of questions(pack))q.steps=ensureAnswerStep(q.steps);
  for(const [id,blob]of result.media)media.set(id,blob);
@@ -913,7 +917,7 @@ async function openPackFile(file){
 }
 $('#import-file').addEventListener('change',ev=>{const file=ev.target.files[0];ev.target.value='';openPackFile(file);});
 installWelcomeDrop({enabled:()=>screen==='home'&&!$('#dialog').open&&!importingPack,onFile:openPackFile,onError:toast});
-window.addEventListener('beforeunload',ev=>{if(!storageOK||saveRevision>savedRevision){ev.preventDefault();ev.returnValue='';}});
+window.addEventListener('beforeunload',ev=>{if(importingPack||!storageOK||saveRevision>savedRevision){ev.preventDefault();ev.returnValue='';}});
 async function loadMedia(){if(mediaLoaded)return;if(!storageOK&&!hasDraft){mediaLoaded=true;return;}try{media=await storage.getMedia();mediaLoaded=true;}catch{storageOK=false;toast('Не удалось загрузить медиа с NUC.');throw Error('Не удалось восстановить медиафайлы черновика.');}}
 function ensurePackAnswers(){let repaired=false;for(const q of questions(pack)){const next=ensureAnswerStep(q.steps);if(next!==q.steps){if(!repaired)snapshot();repaired=true;q.steps=next;}}return repaired;}
 async function enterEditor(){if(opening)return;opening=true;try{await loadMedia();const repaired=ensurePackAnswers();screen='editor';if(repaired)changed();else render();await importMotion.revealEditor($('#app'));trackGoal('draft_resume');}catch(err){toast(err.message);}finally{opening=false;}}

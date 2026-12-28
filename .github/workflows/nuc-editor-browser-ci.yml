@@ -1,0 +1,30 @@
+name: NUC editor browser regressions
+on:
+  push:
+    branches: [editor/nuc-preview]
+    paths: ['deploy/sigamemaker-nuc/**', '.github/workflows/nuc-editor-browser-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: deploy/sigamemaker-nuc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium and media fixture tools
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - run: python tests/e2e.py
+      - run: python tests/network-e2e.py

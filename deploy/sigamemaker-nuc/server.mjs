@@ -11,7 +11,7 @@ const root=path.dirname(fileURLToPath(import.meta.url));
 const web=path.join(root,'web');
 const data=path.resolve(process.env.DATA_DIR||path.join(root,'data'));
 const blobs=path.join(data,'blobs'), history=path.join(data,'history'), statePath=path.join(data,'state.json');
-const MAX_BLOB=128*1024*1024,MAX_STATE=32*1024*1024,MAX_HISTORY=50;
+const MAX_BLOB=128*1024*1024,MAX_STATE=32*1024*1024,MAX_HISTORY=50,MAX_PROBE=512;
 const sha=/^[a-f0-9]{64}$/;
 await fs.mkdir(blobs,{recursive:true});await fs.mkdir(history,{recursive:true});
 let state={revision:0,current:null,media:[],merge:null};
@@ -45,7 +45,11 @@ async function verifyRefs(input){
   for(const x of Object.values(v))visit(x,depth+1);
  }
  visit(input);
- for(const ref of refs)if(!await exists(path.join(blobs,ref)))throw error(400,'Missing media blob');
+ const all=[...refs];
+ for(let offset=0;offset<all.length;offset+=64){
+  const present=await Promise.all(all.slice(offset,offset+64).map(ref=>exists(path.join(blobs,ref))));
+  if(present.some(value=>!value))throw error(400,'Missing media blob');
+ }
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.txt':'text/plain; charset=utf-8','.xml':'application/xml'};
 const policy="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
@@ -59,8 +63,14 @@ const server=http.createServer(async(req,res)=>{
    if(pathname==='/api/state'&&req.method==='PUT'){
     const next=await readJson(req);
     return await lock(async()=>{
+     if(!next||typeof next!=='object'||Array.isArray(next)||!Number.isSafeInteger(next.revision)||next.revision<0)throw error(400,'Invalid draft revision');
      if(next.revision!==state.revision)throw error(409,'Draft changed on another device. Export unsaved edits before reloading.');
      if(!Array.isArray(next.media)||!Object.hasOwn(next,'current')||!Object.hasOwn(next,'merge'))throw error(400,'Invalid draft');
+     const mediaIds=new Set();
+     for(const entry of next.media){
+      if(!Array.isArray(entry)||entry.length!==2||typeof entry[0]!=='string'||!entry[0]||mediaIds.has(entry[0])||!entry[1]||typeof entry[1]!=='object'||!Object.hasOwn(entry[1],'__quizBlob'))throw error(400,'Invalid draft media index');
+      mediaIds.add(entry[0]);
+     }
      await verifyRefs(next);
      const updated={revision:state.revision+1,current:next.current,media:next.media,merge:next.merge};
      if(state.revision>0)await atomic(path.join(history,String(state.revision).padStart(12,'0')+'.json'),JSON.stringify(state));
@@ -69,6 +79,17 @@ const server=http.createServer(async(req,res)=>{
      for(const file of files.slice(0,Math.max(0,files.length-MAX_HISTORY)))await fs.rm(path.join(history,file)).catch(()=>{});
      return json(res,200,{revision:state.revision});
     });
+   }
+   // Existence checks are an ordinary successful operation, not failed asset retrieval.
+   if(pathname==='/api/blobs/exists'&&req.method==='POST'){
+    const body=await readJson(req),keys=body?.hashes;
+    if(!Array.isArray(keys)||keys.length>MAX_PROBE||keys.some(key=>typeof key!=='string'||!sha.test(key)))throw error(400,'Invalid media hashes');
+    const unique=[...new Set(keys)],found=[];
+    for(let offset=0;offset<unique.length;offset+=64){
+     const chunk=unique.slice(offset,offset+64),present=await Promise.all(chunk.map(key=>exists(path.join(blobs,key))));
+     for(let i=0;i<chunk.length;i++)if(present[i])found.push(chunk[i]);
+    }
+    return json(res,200,{exists:found});
    }
    const match=pathname.match(/^\/api\/blob\/([a-f0-9]{64})$/);
    if(match){
