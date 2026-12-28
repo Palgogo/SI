@@ -10,10 +10,21 @@ const ANSWER_EXTENSION: Duration = Duration::from_secs(10);
 const MAX_DURATION: Duration = Duration::from_secs(24 * 60 * 60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ContentTiming {
+    pub question: QuestionId,
+    pub revealed: bool,
+    pub batch: usize,
+    pub duration: Duration,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TimerContext {
     pub round: Option<usize>,
     /// Some only while a question is visibly accepting an answer.
     pub answering: Option<QuestionId>,
+    pub answer_duration: Option<Duration>,
+    /// Authored content hold is advisory; it never blocks or triggers NEXT.
+    pub content: Option<ContentTiming>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +39,7 @@ pub enum TimerCommand {
 pub struct TimerSnapshot {
     pub round: Option<Duration>,
     pub answer: Option<Duration>,
+    pub content: Option<Duration>,
     pub paused: bool,
     pub paint_epoch: u64,
 }
@@ -36,6 +48,7 @@ pub struct GameTimers {
     context: TimerContext,
     round: Option<Duration>,
     answer: Option<Duration>,
+    content: Option<Duration>,
     paused: bool,
     last_tick: Instant,
     paint_epoch: u64,
@@ -46,7 +59,10 @@ impl GameTimers {
         Self {
             context,
             round: context.round.map(|_| ROUND_DURATION),
-            answer: context.answering.map(|_| ANSWER_DURATION),
+            answer: context
+                .answering
+                .map(|_| context.answer_duration.unwrap_or(ANSWER_DURATION)),
+            content: context.content.map(|timing| timing.duration),
             paused: false,
             last_tick: now,
             paint_epoch: 0,
@@ -73,6 +89,9 @@ impl GameTimers {
             if let Some(remaining) = &mut self.answer {
                 *remaining = remaining.saturating_sub(elapsed);
             }
+            if let Some(remaining) = &mut self.content {
+                *remaining = remaining.saturating_sub(elapsed);
+            }
         }
     }
 
@@ -86,10 +105,15 @@ impl GameTimers {
             self.round = context.round.map(|_| ROUND_DURATION);
         }
         if self.context.answering != context.answering {
-            self.answer = context.answering.map(|_| ANSWER_DURATION);
+            self.answer = context
+                .answering
+                .map(|_| context.answer_duration.unwrap_or(ANSWER_DURATION));
+        }
+        if self.context.content != context.content {
+            self.content = context.content.map(|timing| timing.duration);
         }
         self.context = context;
-        if context.round.is_none() && context.answering.is_none() {
+        if context.round.is_none() && context.answering.is_none() && context.content.is_none() {
             self.paused = false;
         }
     }
@@ -98,7 +122,9 @@ impl GameTimers {
         self.advance(now);
         self.paint_epoch = self.paint_epoch.wrapping_add(1);
         match command {
-            TimerCommand::TogglePause if self.round.is_some() || self.answer.is_some() => {
+            TimerCommand::TogglePause
+                if self.round.is_some() || self.answer.is_some() || self.content.is_some() =>
+            {
                 self.paused = !self.paused;
             }
             TimerCommand::AddRoundTime => extend(&mut self.round, ROUND_EXTENSION),
@@ -111,6 +137,7 @@ impl GameTimers {
         TimerSnapshot {
             round: self.round,
             answer: self.answer,
+            content: self.content,
             paused: self.paused,
             paint_epoch: self.paint_epoch,
         }
@@ -119,7 +146,7 @@ impl GameTimers {
     /// The UI can unsubscribe its ticker when nothing can be counting down.
     pub fn is_ticking(&self) -> bool {
         !self.paused
-            && [self.round, self.answer]
+            && [self.round, self.answer, self.content]
                 .into_iter()
                 .flatten()
                 .any(|remaining| !remaining.is_zero())
@@ -162,6 +189,8 @@ mod tests {
                 theme: 0,
                 question,
             }),
+            answer_duration: None,
+            content: None,
         }
     }
 
@@ -203,6 +232,8 @@ mod tests {
         let context = TimerContext {
             round: None,
             answering: context(1, Some(0)).answering,
+            answer_duration: None,
+            content: None,
         };
         let mut clocks = GameTimers::new(context, start);
         clocks.apply(TimerCommand::TogglePause, start + Duration::from_secs(5));
@@ -254,6 +285,8 @@ mod tests {
             TimerContext {
                 round: None,
                 answering: None,
+                answer_duration: None,
+                content: None,
             },
             start + Duration::from_secs(90),
         );
@@ -286,5 +319,39 @@ mod tests {
         let mut value = Some(MAX_DURATION - Duration::from_secs(1));
         extend(&mut value, ROUND_EXTENSION);
         assert_eq!(value, Some(MAX_DURATION));
+    }
+    #[test]
+    fn authored_answer_and_content_clocks_are_independent_and_advisory() {
+        let start = Instant::now();
+        let mut current = context(0, Some(0));
+        current.answer_duration = Some(Duration::from_secs(15));
+        current.content = Some(ContentTiming {
+            question: current.answering.unwrap(),
+            revealed: false,
+            batch: 1,
+            duration: Duration::from_secs(5),
+        });
+        let mut clocks = GameTimers::new(current, start);
+        clocks.tick(start + Duration::from_secs(3));
+        assert_eq!(clocks.snapshot().answer, Some(Duration::from_secs(12)));
+        assert_eq!(clocks.snapshot().content, Some(Duration::from_secs(2)));
+        clocks.apply(TimerCommand::TogglePause, start + Duration::from_secs(3));
+        clocks.tick(start + Duration::from_secs(30));
+        assert_eq!(clocks.snapshot().content, Some(Duration::from_secs(2)));
+        clocks.apply(TimerCommand::TogglePause, start + Duration::from_secs(30));
+        clocks.tick(start + Duration::from_secs(33));
+        assert_eq!(clocks.snapshot().content, Some(Duration::ZERO));
+        assert_eq!(clocks.snapshot().answer, Some(Duration::from_secs(9)));
+        current.content = current
+            .content
+            .map(|timing| ContentTiming { batch: 2, ..timing });
+        clocks.sync(current, start + Duration::from_secs(33));
+        assert_eq!(clocks.snapshot().content, Some(Duration::from_secs(5)));
+        assert_eq!(clocks.snapshot().answer, Some(Duration::from_secs(9)));
+        current.content = None;
+        current.answering = None;
+        clocks.sync(current, start + Duration::from_secs(34));
+        assert_eq!(clocks.snapshot().content, None);
+        assert_eq!(clocks.snapshot().answer, None);
     }
 }

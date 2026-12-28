@@ -5,7 +5,7 @@ use crate::Message;
 use crate::timers::{TimerSnapshot, countdown_label};
 use iced::widget::{Column, Row, column, container, image, row, text};
 use iced::{Border, Color, Element, Font, Length, Size, Theme, alignment, font};
-use si_host::{AudienceContent, Host, Screen, ScreenVisual};
+use si_host::{AudienceContent, Host, OptionCard, OptionState, Screen, ScreenVisual};
 
 const BACK: Color = Color::from_rgb(10.0 / 255.0, 14.0 / 255.0, 48.0 / 255.0);
 const BANNER: Color = Color::from_rgb(7.0 / 255.0, 10.0 / 255.0, 34.0 / 255.0);
@@ -196,9 +196,17 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
     } else {
         size.height * 0.061
     };
+    let available_height = (size.height - metrics.cards - banner_height).max(1.0);
+    let options = host.answer_options();
+    let options_height = options.as_ref().map_or(0.0, |options| {
+        let fraction = if options.len() <= 2 { 0.25 } else { 0.39 };
+        (available_height * fraction).max(1.0)
+    });
+    let replic = host.replic_overlay();
+    let replic_height = replic.map_or(0.0, |_| (available_height * 0.14).max(1.0));
     let stage_size = Size::new(
         size.width,
-        (size.height - metrics.cards - banner_height).max(1.0),
+        (available_height - options_height - replic_height).max(1.0),
     );
     let mut scores = Column::new()
         .spacing(if metrics.card_rows > 1 {
@@ -481,6 +489,34 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
             public_stage_heading(host, theme, price, true),
             content(text, stage_size, metrics.large, repaint_back, true),
         ),
+        AudienceContent::ShowmanReplic {
+            theme,
+            price,
+            text,
+            revealed,
+        } => (
+            public_stage_heading(host, theme, price, revealed),
+            stage_frame(
+                column![
+                    centered("Showman", metrics.large * 0.45),
+                    centered(
+                        text,
+                        wrapped_font(
+                            text,
+                            stage_size.width * 0.94,
+                            stage_size.height * 0.7,
+                            metrics.large
+                        )
+                        .0
+                    ),
+                ]
+                .spacing(10)
+                .into(),
+                stage_size,
+                repaint_back,
+                revealed,
+            ),
+        ),
         AudienceContent::UnsupportedHtml {
             theme,
             price,
@@ -520,16 +556,28 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
     let caption_size = (banner_height * 0.61).max(12.0);
     // Keep the content/title centered. The answer countdown is a read-only
     // chip in the existing banner and never consumes space from the question.
-    let caption: Element<'_, Message> = if let Some(remaining) = clocks.answer {
+    let caption: Element<'_, Message> = if let Some(remaining) = clocks.answer.or(clocks.content) {
+        let content_clock = clocks.answer.is_none();
         let side = (size.width * 0.25).clamp(116.0, 240.0);
         let heading_width = (size.width - 2.0 * side).max(96.0);
         let heading = short_label(&heading, heading_width);
         let label = if remaining.is_zero() {
-            "TIME UP".to_owned()
+            if content_clock {
+                "HOLD DONE"
+            } else {
+                "TIME UP"
+            }
+            .to_owned()
         } else {
             format!(
                 "{} {}",
-                if clocks.paused { "PAUSED" } else { "TIME" },
+                if clocks.paused {
+                    "PAUSED"
+                } else if content_clock {
+                    "HOLD"
+                } else {
+                    "TIME"
+                },
                 countdown_label(Some(remaining)),
             )
         };
@@ -567,15 +615,38 @@ pub fn view(host: &Host, size: Size, revision: u64, clocks: TimerSnapshot) -> El
         .width(Length::Fill)
         .height(banner_height)
         .style(panel(BANNER, BANNER, 0.0, 0.0));
-    container(
-        column![scores, banner, body]
-            .height(Length::Fill)
-            .width(Length::Fill),
-    )
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .style(panel(repaint_back, repaint_back, 0.0, 0.0))
-    .into()
+    let mut layout = column![scores, banner];
+    if let Some(replic) = replic {
+        layout = layout.push(
+            container(centered(
+                format!("Showman • {replic}"),
+                wrapped_font(
+                    replic,
+                    size.width * 0.94,
+                    replic_height * 0.82,
+                    metrics.large * 0.6,
+                )
+                .0,
+            ))
+            .center_x(Length::Fill)
+            .center_y(replic_height)
+            .style(panel(CARD, OUTLINE, 3.0, 1.0)),
+        );
+    }
+    layout = layout.push(body);
+    if let Some(options) = options {
+        layout = layout.push(answer_options(
+            host,
+            options,
+            Size::new(size.width, options_height),
+            metrics.large,
+        ));
+    }
+    container(layout.height(Length::Fill).width(Length::Fill))
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .style(panel(repaint_back, repaint_back, 0.0, 0.0))
+        .into()
 }
 
 fn repaint_background(revision: u64) -> Color {
@@ -637,7 +708,77 @@ fn stage_frame<'a>(
 }
 
 fn picture(host: &Host) -> Element<'_, Message> {
-    picture_handle(host.current_image().expect("validated image"))
+    picture_handle(
+        host.point_reveal_image()
+            .or_else(|| host.current_image())
+            .expect("validated image"),
+    )
+}
+
+fn answer_options<'a>(
+    host: &'a Host,
+    options: Vec<OptionCard<'a>>,
+    size: Size,
+    preferred: f32,
+) -> Element<'a, Message> {
+    let rows = options.len().div_ceil(2).max(1);
+    let mut grid = Column::new().spacing(5).padding(5).height(size.height);
+    for pair in options.chunks(2) {
+        let mut line = Row::new().spacing(5).height(Length::FillPortion(1));
+        for option in pair {
+            let color = match option.state {
+                OptionState::Normal => VALUE,
+                OptionState::Active => Color::from_rgb8(135, 92, 0),
+                OptionState::Wrong => Color::from_rgb8(122, 34, 39),
+                OptionState::Correct => Color::from_rgb8(24, 107, 48),
+            };
+            let state_label = match option.state {
+                OptionState::Normal => "",
+                OptionState::Active => " • Selected",
+                OptionState::Wrong => " • Incorrect",
+                OptionState::Correct => " • Correct",
+            };
+            let label = format!("{}{}", option.label, state_label);
+            let card: Element<'a, Message> = match option.content {
+                ScreenVisual::Text(value) => {
+                    let text = format!("{label}. {value}");
+                    let font = wrapped_font(
+                        &text,
+                        size.width * 0.45,
+                        size.height / rows as f32 * 0.8,
+                        preferred * 0.65,
+                    )
+                    .0;
+                    container(centered(text, font))
+                        .center_x(Length::Fill)
+                        .center_y(Length::Fill)
+                        .into()
+                }
+                ScreenVisual::Image(reference) => column![
+                    centered(label, (preferred * 0.45).max(11.0)),
+                    picture_handle(
+                        host.image_handle(reference)
+                            .expect("validated option image")
+                    ),
+                ]
+                .height(Length::Fill)
+                .width(Length::Fill)
+                .into(),
+            };
+            line = line.push(
+                container(card)
+                    .width(Length::FillPortion(1))
+                    .height(Length::Fill)
+                    .padding(4)
+                    .style(panel(color, OUTLINE, 4.0, 1.0)),
+            );
+        }
+        if pair.len() == 1 {
+            line = line.push(container(text("")).width(Length::FillPortion(1)));
+        }
+        grid = grid.push(line);
+    }
+    grid.into()
 }
 
 fn picture_handle(handle: &iced::widget::image::Handle) -> Element<'_, Message> {

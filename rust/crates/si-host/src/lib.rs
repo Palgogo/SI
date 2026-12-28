@@ -5,15 +5,23 @@ mod final_round;
 pub use final_round::FinalPlayer;
 use final_round::FinalSession;
 mod images;
+mod point;
 pub mod special;
-use si_engine::special::Rule;
+use si_engine::{
+    answers::{self, AnswerKind},
+    special::Rule,
+};
 use special::SpecialSession;
 pub mod selection;
 
 use iced::widget::image::Handle;
 use si_engine::{Engine, QuestionId, ScoreBoard, Stage, Verdict};
 use siq::Package;
-use std::collections::HashMap;
+use std::{
+    cell::OnceCell,
+    collections::{BTreeSet, HashMap},
+    time::Duration,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
@@ -36,6 +44,7 @@ pub enum Command {
     Table,
     Judge(usize, Verdict),
     SetChooser(usize),
+    SelectOption(usize),
     SpecialAdjust(i32),
     SpecialMaximum,
     SpecialMinimum,
@@ -66,6 +75,21 @@ pub struct BoardRound {
 pub enum ScreenVisual<'a> {
     Text(&'a str),
     Image(&'a str),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OptionState {
+    Normal,
+    Active,
+    Wrong,
+    Correct,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OptionCard<'a> {
+    pub label: &'a str,
+    pub content: ScreenVisual<'a>,
+    pub state: OptionState,
 }
 
 /// Deliberately read-only player projection; never carries unrevealed answers.
@@ -124,6 +148,12 @@ pub enum AudienceContent<'a> {
         background_audio: bool,
         revealed: bool,
     },
+    ShowmanReplic {
+        theme: &'a str,
+        price: i32,
+        text: &'a str,
+        revealed: bool,
+    },
     UnsupportedHtml {
         theme: &'a str,
         price: i32,
@@ -158,6 +188,9 @@ pub struct Host {
     chooser: usize,
     special: Option<SpecialSession>,
     final_session: Option<FinalSession>,
+    selected_option: Option<usize>,
+    wrong_options: BTreeSet<usize>,
+    point_image: OnceCell<Handle>,
 }
 
 impl Host {
@@ -184,7 +217,7 @@ impl Host {
         {
             return Err("provide 1–10 non-empty player names (up to 40 characters)".into());
         }
-        if players.len() == 1 && package.rounds.iter().flat_map(|r| &r.themes).flat_map(|t| &t.questions).any(|q| matches!(Rule::from_question(q), Ok(Rule::Secret { selection, .. }) if selection != Some(si_engine::special::SelectionMode::Any))) {
+        if players.len() == 1 && package.rounds.iter().filter(|r| r.kind != "final").flat_map(|r| &r.themes).flat_map(|t| &t.questions).any(|q| matches!(Rule::from_question(q), Ok(Rule::Secret { selection, .. }) if selection != Some(si_engine::special::SelectionMode::Any))) {
             return Err("secret questions excluding the chooser require at least two players".into());
         }
         let name = package.name.clone();
@@ -235,6 +268,9 @@ impl Host {
             chooser: 0,
             special: None,
             final_session: None,
+            selected_option: None,
+            wrong_options: BTreeSet::new(),
+            point_image: OnceCell::new(),
         };
         host.settle()?;
         Ok(host)
@@ -277,11 +313,21 @@ impl Host {
                     .unwrap_or(self.rounds[id.round].themes[id.theme].name.as_str());
                 let price = self.price().expect("visible question has a price");
                 let revealed = self.screen() == Screen::Reveal;
-                if let Some(items) = if revealed {
-                    self.answer_items()
-                } else {
-                    self.question_items()
-                } {
+                let implicit_typed_reveal = revealed
+                    && self.answer_items().is_none()
+                    && matches!(
+                        self.answer_kind(),
+                        Some(AnswerKind::Select(_) | AnswerKind::Point(_))
+                    );
+                if let Some(items) = self.display_items(revealed, implicit_typed_reveal) {
+                    if items.iter().all(|item| item.placement == "replic") {
+                        return AudienceContent::ShowmanReplic {
+                            theme,
+                            price,
+                            text: items[0].value.as_str(),
+                            revealed,
+                        };
+                    }
                     if let Some(visuals) = Self::image_group(items) {
                         return AudienceContent::ImageGroup {
                             theme,
@@ -455,12 +501,180 @@ impl Host {
         self.engine.current_answer_batch()
     }
 
-    /// Preserve the prior question preview for implicit text-answer workflows.
+    fn raw_current_items(&self) -> Option<&[siq::ContentItem]> {
+        match self.screen() {
+            Screen::Question => self.question_items(),
+            Screen::Reveal => self.answer_items(),
+            _ => None,
+        }
+    }
+
+    fn display_items(&self, revealed: bool, keep_question: bool) -> Option<&[siq::ContentItem]> {
+        let items = if revealed {
+            self.answer_items()
+                .or_else(|| keep_question.then(|| self.question_items()).flatten())
+        } else {
+            self.question_items()
+        }?;
+        if items.iter().all(|item| item.placement == "replic") {
+            self.engine
+                .previous_static_batch(revealed && self.answer_items().is_some())
+                .or(Some(items))
+        } else {
+            Some(items)
+        }
+    }
+
+    /// The moderator retains the prior question preview for implicit answer
+    /// workflows; the audience receives it only for typed reveals.
     fn current_items(&self) -> Option<&[siq::ContentItem]> {
         if !matches!(self.screen(), Screen::Question | Screen::Reveal) {
             return None;
         }
-        self.answer_items().or_else(|| self.question_items())
+        self.display_items(self.screen() == Screen::Reveal, true)
+    }
+
+    pub fn replic_text(&self) -> Option<&str> {
+        self.raw_current_items()?
+            .iter()
+            .find(|item| item.placement == "replic")
+            .map(|item| item.value.as_str())
+    }
+
+    /// A replic following a static image/text keeps that content on screen
+    /// and adds an explicit showman message. The first replic has its own stage.
+    pub fn replic_overlay(&self) -> Option<&str> {
+        self.replic_text().filter(|_| {
+            self.engine
+                .previous_static_batch(self.screen() == Screen::Reveal)
+                .is_some()
+        })
+    }
+
+    pub fn authored_content_duration(&self) -> Option<Duration> {
+        self.raw_current_items()?
+            .iter()
+            .map(|item| item.duration)
+            .max()
+            .filter(|duration| *duration > 0)
+            .map(Duration::from_millis)
+    }
+
+    pub fn authored_answer_duration(&self) -> Option<Duration> {
+        answers::answer_duration(self.engine.current_question()?)
+            .ok()
+            .filter(|seconds| *seconds > 0)
+            .map(Duration::from_secs)
+    }
+
+    fn answer_kind(&self) -> Option<AnswerKind<'_>> {
+        answers::kind(self.engine.current_question()?).ok()
+    }
+
+    pub fn answer_options(&self) -> Option<Vec<OptionCard<'_>>> {
+        let revealed = self.screen() == Screen::Reveal;
+        if !(self.answering() || (revealed && self.answer_items().is_none())) {
+            return None;
+        }
+        let AnswerKind::Select(options) = self.answer_kind()? else {
+            return None;
+        };
+        let q = self.engine.current_question()?;
+        Some(
+            options
+                .iter()
+                .enumerate()
+                .map(|(index, option)| OptionCard {
+                    label: option.label,
+                    content: match option.content.kind.as_str() {
+                        "image" => ScreenVisual::Image(option.content.value.as_str()),
+                        _ => ScreenVisual::Text(option.content.value.as_str()),
+                    },
+                    state: if revealed && q.right.iter().any(|right| right == option.label) {
+                        OptionState::Correct
+                    } else if self.wrong_options.contains(&index) {
+                        OptionState::Wrong
+                    } else if self.selected_option == Some(index) {
+                        OptionState::Active
+                    } else {
+                        OptionState::Normal
+                    },
+                })
+                .collect(),
+        )
+    }
+
+    /// Public host selection is deliberately disabled in hidden-stake/final
+    /// answers; the moderator collects those answers privately.
+    pub fn can_select_option(&self) -> bool {
+        self.answering()
+            && !self.question_contains_html()
+            && !self.is_final_round()
+            && self
+                .special
+                .as_ref()
+                .is_none_or(|session| !session.hidden_stakes())
+            && matches!(self.answer_kind(), Some(AnswerKind::Select(_)))
+    }
+
+    fn select_option(&mut self, index: usize) -> Result<(), String> {
+        if !self.can_select_option() {
+            return Err("select options are not publicly answerable now".into());
+        }
+        if self
+            .answer_options()
+            .is_none_or(|options| index >= options.len())
+            || self.wrong_options.contains(&index)
+        {
+            return Err("option is unavailable".into());
+        }
+        self.selected_option = (self.selected_option != Some(index)).then_some(index);
+        Ok(())
+    }
+
+    fn record_option_verdict(&mut self, verdict: Verdict) {
+        if verdict == Verdict::Incorrect
+            && let Some(index) = self.selected_option.take()
+        {
+            self.wrong_options.insert(index);
+        }
+    }
+
+    fn clear_answer_selection(&mut self) {
+        self.selected_option = None;
+        self.wrong_options.clear();
+        self.point_image = OnceCell::new();
+    }
+
+    pub fn is_point_question(&self) -> bool {
+        matches!(self.answer_kind(), Some(AnswerKind::Point(_)))
+    }
+
+    /// Public audience projection of the marked image is available only
+    /// after an implicit point reveal.
+    pub fn point_reveal_image(&self) -> Option<&Handle> {
+        if self.screen() != Screen::Reveal || self.answer_items().is_some() {
+            return None;
+        }
+        self.moderator_point_target()
+    }
+
+    /// Private moderator preview. The public board uses current_image() for
+    /// the unmarked image throughout the question, and point_reveal_image()
+    /// only after the moderator's explicit reveal.
+    pub fn moderator_point_target(&self) -> Option<&Handle> {
+        if !(self.answering() || (self.screen() == Screen::Reveal && self.answer_items().is_none()))
+        {
+            return None;
+        }
+        let AnswerKind::Point(target) = self.answer_kind()? else {
+            return None;
+        };
+        if self.point_image.get().is_none() {
+            let marked = point::marked(self.current_image()?, target)?;
+            let _ = self.point_image.set(marked);
+        }
+        self.point_image.get()
     }
 
     fn asset_item(items: &[siq::ContentItem]) -> Option<&siq::ContentItem> {
@@ -508,6 +722,13 @@ impl Host {
         if let Some(group) = self.current_image_group() {
             for item in group {
                 if let ScreenVisual::Image(reference) = item {
+                    keep.push(reference.to_owned());
+                }
+            }
+        }
+        if let Some(options) = self.answer_options() {
+            for option in options {
+                if let ScreenVisual::Image(reference) = option.content {
                     keep.push(reference.to_owned());
                 }
             }
@@ -589,7 +810,7 @@ impl Host {
     }
 
     pub fn current_html_placeholder(&self) -> bool {
-        self.current_items()
+        self.raw_current_items()
             .is_some_and(|items| items.iter().any(|item| item.kind == "html"))
     }
 
@@ -715,6 +936,7 @@ impl Host {
                 self.engine.advance()?;
                 self.settle()
             }
+            (Screen::Question, Command::SelectOption(index)) => self.select_option(index),
             (Screen::Question, Command::Judge(player, verdict)) => {
                 if !self.can_judge(player) {
                     return Err("cannot judge this player now".into());
@@ -726,7 +948,9 @@ impl Host {
                     if verdict == Verdict::Correct && !special.hidden_stakes() {
                         self.chooser = player;
                     }
-                    if special.record(player, verdict) {
+                    let complete = special.record(player, verdict);
+                    self.record_option_verdict(verdict);
+                    if complete {
                         self.engine.advance()?;
                     }
                 } else {
@@ -734,6 +958,7 @@ impl Host {
                     if verdict == Verdict::Correct {
                         self.chooser = player;
                     }
+                    self.record_option_verdict(verdict);
                     self.engine.advance()?;
                 }
                 self.settle()
@@ -746,6 +971,7 @@ impl Host {
                 self.engine.advance()?;
                 if self.engine.current_id() != id {
                     self.special = None;
+                    self.clear_answer_selection();
                 }
                 self.settle()?;
                 if command == Command::Next && self.screen() == Screen::Table {
@@ -762,6 +988,7 @@ impl Host {
     }
     fn choose(&mut self, id: QuestionId) -> Result<(), String> {
         self.engine.select(id)?;
+        self.clear_answer_selection();
         let q = self.engine.current_question().expect("selected question");
         self.special = SpecialSession::new(
             Rule::from_question(q)?,

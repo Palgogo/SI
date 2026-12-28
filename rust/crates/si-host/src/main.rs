@@ -17,12 +17,12 @@ use iced::{
 use media::{MediaCommand, MediaController};
 use si_engine::Verdict;
 use si_host::{
-    Command, Host, Screen, ScreenVisual,
+    Command, Host, OptionState, Screen, ScreenVisual,
     selection::{NextInput, SelectionClock},
 };
 use std::fs::File;
 use std::time::{Duration, Instant};
-use timers::{GameTimers, TimerCommand, TimerContext};
+use timers::{ContentTiming, GameTimers, TimerCommand, TimerContext};
 
 struct App {
     host: Host,
@@ -278,7 +278,25 @@ fn timer_context(host: &Host) -> TimerContext {
     } else {
         None
     };
-    TimerContext { round, answering }
+    let content = match (
+        host.current_id(),
+        host.batch_position(),
+        host.authored_content_duration(),
+    ) {
+        (Some(question), Some((batch, _)), Some(duration)) => Some(ContentTiming {
+            question,
+            revealed: screen == Screen::Reveal,
+            batch,
+            duration,
+        }),
+        _ => None,
+    };
+    TimerContext {
+        round,
+        answering,
+        answer_duration: host.authored_answer_duration(),
+        content,
+    }
 }
 
 /// Bound the message queue and release the worker when the subscription drops.
@@ -757,6 +775,17 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
             if let Some((number, total)) = sequence {
                 question = question.push(text(format!("Content {number} of {total}")).size(18));
             }
+            if let Some(remaining) = app.timers.snapshot().content {
+                let label = if remaining.is_zero() {
+                    "Authored hold completed • NEXT is available".to_owned()
+                } else {
+                    format!(
+                        "Authored hold {} • NEXT can advance now",
+                        timers::countdown_label(Some(remaining))
+                    )
+                };
+                question = question.push(text(label).size(18));
+            }
             let media_controls = |kind: &str, compact: bool| {
                 let phase = if host.screen() == Screen::Reveal {
                     "answer"
@@ -803,11 +832,21 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 ]
                 .spacing(if compact { 4 } else { 12 })
             };
+            if let Some(replic) = host.replic_text() {
+                question = question.push(
+                    container(text(format!("Showman • {replic}")).size(24))
+                        .padding(10)
+                        .width(Length::Fill)
+                        .style(host_panel(Color::from_rgb8(56, 49, 28))),
+                );
+            }
             if host.current_html_placeholder() {
                 question = question.push(
                     text("Embedded HTML is disabled in this native preview. NEXT skips this content.")
                         .size(24),
                 );
+            } else if host.replic_text().is_some() && host.replic_overlay().is_none() {
+                // A standalone showman line has no other screen content.
             } else if let Some(group) = host.current_image_group() {
                 let audio = host.media_ref().map(|(kind, _)| kind);
                 question = question.push(host_image_group(host, group, size, audio.is_some()));
@@ -819,7 +858,10 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 if let Some((text_value, true)) = caption {
                     question = question.push(text(text_value).size(28));
                 }
-                if let Some(handle) = host.current_image() {
+                if let Some(handle) = host
+                    .moderator_point_target()
+                    .or_else(|| host.current_image())
+                {
                     // Reserve space for captions so the pinned grading card
                     // does not push the caption below ordinary host viewports.
                     let preview_fraction = match (caption.is_some(), sequence.is_some()) {
@@ -842,6 +884,74 @@ fn view_host(app: &App, size: Size) -> Element<'_, Message> {
                 if let Some((text_value, false)) = caption {
                     question = question.push(text(text_value).size(28));
                 }
+            }
+            if let Some(options) = host.answer_options() {
+                let selectable = host.can_select_option();
+                let mut grid = Column::new().spacing(6);
+                for (row_index, pair) in options.chunks(2).enumerate() {
+                    let mut line = Row::new().spacing(6);
+                    for (column_index, option) in pair.iter().enumerate() {
+                        let index = row_index * 2 + column_index;
+                        let color = match option.state {
+                            OptionState::Normal => gray,
+                            OptionState::Active => Color::from_rgb8(135, 92, 0),
+                            OptionState::Wrong => Color::from_rgb8(122, 34, 39),
+                            OptionState::Correct => Color::from_rgb8(24, 107, 48),
+                        };
+                        let state = match option.state {
+                            OptionState::Normal => "",
+                            OptionState::Active => " • Selected",
+                            OptionState::Wrong => " • Incorrect",
+                            OptionState::Correct => " • Correct",
+                        };
+                        let label = format!("{}{}", option.label, state);
+                        let card: Element<'_, Message> = match option.content {
+                            ScreenVisual::Text(value) => {
+                                text(format!("{label}. {value}")).size(20).into()
+                            }
+                            ScreenVisual::Image(reference) => column![
+                                text(label).size(18),
+                                image(
+                                    host.image_handle(reference)
+                                        .expect("validated option")
+                                        .clone()
+                                )
+                                .width(Length::Fill)
+                                .height(100)
+                                .content_fit(iced::ContentFit::Contain),
+                            ]
+                            .into(),
+                        };
+                        line = line.push(
+                            button(card)
+                                .width(Length::FillPortion(1))
+                                .padding(8)
+                                .style(host_button(color))
+                                .on_press_maybe(
+                                    (selectable && option.state != OptionState::Wrong)
+                                        .then(|| action(Command::SelectOption(index))),
+                                ),
+                        );
+                    }
+                    if pair.len() == 1 {
+                        line = line.push(container(text("")).width(Length::FillPortion(1)));
+                    }
+                    grid = grid.push(line);
+                }
+                let caption = if selectable {
+                    "Select the option named by the player, then judge manually."
+                } else if host.screen() == Screen::Reveal {
+                    "Correct answer option"
+                } else {
+                    "Collect the selected options privately; judge each player manually."
+                };
+                question = question.push(text(caption).size(18)).push(grid);
+            }
+            if host.answering() && host.is_point_question() {
+                question = question.push(
+                    text("Host-only target marker. Ask the player to indicate the location, then judge manually.")
+                        .size(18),
+                );
             }
             if host.answering() && host.question_contains_html() {
                 question = question.push(
@@ -995,7 +1105,7 @@ fn run() -> Result<(), String> {
     let (buzzer_address, path, players, selection_seconds) =
         buzzer_ui::parse_args(std::env::args_os().skip(1))?;
     let mut file = File::open(&path).map_err(|error| format!("open pack: {error}"))?;
-    let package = siq::load_for_legacy_host(&mut file)?;
+    let package = siq::load(&mut file)?;
     let assets = siq::read_image_assets(file, &package)?;
     let players = if players.is_empty() {
         vec!["Player 1".into(), "Player 2".into()]

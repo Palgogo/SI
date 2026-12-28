@@ -143,9 +143,26 @@ fn malformed_special_or_unsupported_parameter_stays_explicitly_rejected() {
                 .is_err()
         );
     }
-    // Hints for the online game (answerType, answerDuration, ...) are ignored.
+    // Authored answerDuration is a supported moderator countdown parameter.
     let hint = r#"<param name="answerDuration">30</param>"#;
     assert!(Engine::new(load(&single("forAll", "Q", "A", hint)).unwrap()).is_ok());
     let huge = single("noRisk", "Q", "A", "").replace("price=\"100\"", "price=\"2147483647\"");
     assert!(Engine::new(load(&huge).unwrap()).is_err());
+}
+
+#[test]
+fn missing_secret_price_retains_nominal_range_without_inventing_a_source_parameter() {
+    let xml = single("secret", "Clue", "Answer", "");
+    let package = load(&xml).unwrap();
+    let q = &package.rounds[0].themes[0].questions[0];
+    assert!(!q.parameters.iter().any(|p| p.name == "price"));
+    let rule = si_engine::special::Rule::from_question(q).unwrap();
+    let events = rule.prelude(q);
+    assert!(!events.iter().any(|e| e["e"] == "OnAnnouncePrice"));
+    assert!(
+        events
+            .iter()
+            .any(|e| e["e"] == "OnSetPrice" && e["range"].is_null())
+    );
+    assert!(Engine::new(package).is_ok());
 }
