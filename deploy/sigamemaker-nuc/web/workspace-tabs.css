@@ -58,3 +58,12 @@ html:has(body.at-editor),body.at-editor{min-width:0}
 .studio-card-screen .screen-content{font-size:15px}
 }
 @media(max-width:480px){.studio-pack-strip{flex-wrap:wrap}.studio-pack-tabs{flex-basis:100%}.studio-round-tabs{flex-basis:100%}.studio-board-scroll{padding:0 8px 8px}.studio-board{padding:8px}.studio-board-row{grid-template-columns:100px minmax(0,1fr)}.studio-card-screen.game-screen{max-height:270px}}
+/* Maintain selected-state contrast and avoid heading controls overlapping on phones. */
+.studio-board:not(.studio-final-board) .studio-question-cell[aria-current=true]{color:#234b89}
+.studio-card-preview .studio-card-toggle{transition:none!important}
+.studio-card-preview>p{margin:8px 0 0;font-size:12px;line-height:1.45;color:#586e8b}
+@media(max-width:600px){
+.studio-question-heading{grid-template-columns:minmax(0,1fr);gap:8px;padding:15px 18px;min-height:0}
+.studio-question-heading h1{flex-wrap:wrap}
+.studio-question-heading .studio-question-actions{margin-top:0;justify-self:start}
+}
