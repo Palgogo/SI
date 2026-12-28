@@ -41,6 +41,18 @@ jobs:
         run: cargo test --locked --workspace --all-targets -- --nocapture
       - name: Release build
         run: cargo build --locked --workspace --release
+      - name: Local-only corpus harness structural and privacy tests
+        run: python3 -m unittest discover -s tools -p test_real_corpus.py -v
+      - name: Corpus harness against public photo fixture (not the private corpus)
+        run: |
+          mkdir -p "$RUNNER_TEMP/corpus-harness-fixture" "$RUNNER_TEMP/corpus-harness-bin"
+          python3 fixtures/photo-quiz/build.py "$RUNNER_TEMP/corpus-harness-fixture/public-photo.siq"
+          cargo run --locked -p si-host --release --example check_packs -- --private --trace -- "$RUNNER_TEMP/corpus-harness-fixture/public-photo.siq"
+          ln -s "$PWD/target/release/siq-model" "$RUNNER_TEMP/corpus-harness-bin/sigame-rust-model"
+          ln -s "$PWD/target/release/si-engine" "$RUNNER_TEMP/corpus-harness-bin/sigame-rust-engine"
+          ln -s "$PWD/target/release/si-host" "$RUNNER_TEMP/corpus-harness-bin/sigame-rust-host"
+          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/real_corpus.py --corpus "$RUNNER_TEMP/corpus-harness-fixture" --bin "$RUNNER_TEMP/corpus-harness-bin" --expect-packs 1 --images --gui
+
       - name: Smoke-test release CLI
         run: |
           trace=../test/Common/SIEngine.Trace.Tests/Golden/synthetic-features.Classic.jsonl
