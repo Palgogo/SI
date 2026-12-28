@@ -1,0 +1,25 @@
+services:
+  editor:
+    build: .
+    restart: unless-stopped
+    # ONLY for rootless Docker: UID 0 maps to the unprivileged daemon owner.
+    user: "0:0"
+    # Reuse the built-in bridge; do not allocate another subnet.
+    network_mode: bridge
+    environment:
+      HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:4173:4173"
+    volumes:
+      - ./data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/state',{headers:{'X-Quiz-Workspace':'1'}}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
