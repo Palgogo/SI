@@ -1,0 +1,35 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+https://preview.sigamemaker.cc/*
+  X-Robots-Tag: noindex
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-src https://preview-sigamemaker.karkaplay.workers.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+https://preview-sigamemaker.karkaplay.workers.dev/*
+  X-Robots-Tag: noindex
+
+https://preview-sigamemaker.karkaplay.workers.dev/migration/probe/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors https://preview.sigamemaker.cc; base-uri 'none'; form-action 'none'
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+https://sigamemaker.cc/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://mc.yandex.ru; media-src 'self' blob:; connect-src 'self' https://mc.yandex.ru; frame-src https://sigamemaker.karkaplay.workers.dev; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+https://sigamemaker.karkaplay.workers.dev/migration/probe/*
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; frame-ancestors https://sigamemaker.cc; base-uri 'none'; form-action 'none'
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/migration/*
+  X-Robots-Tag: noindex, nofollow

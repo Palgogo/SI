@@ -1,0 +1,36 @@
+name: NUC editor CI
+on:
+  push:
+    branches: [editor/nuc-preview]
+    paths: ['deploy/sigamemaker-nuc/**', '.github/workflows/nuc-editor-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage-and-compose:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/sigamemaker-nuc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tests/storage-integration.mjs
+      - name: Build and verify actual Compose
+        run: |
+          mkdir -p data
+          export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:4173/ | grep -q SIGameMaker
+          curl -fsS -H 'X-Quiz-Workspace: 1' http://127.0.0.1:4173/api/state
+          curl -fsS -H 'X-Quiz-Workspace: 1' -H 'Content-Type: application/json' -X PUT -d '{"revision":0,"current":{"name":"Neutral Docker test"},"media":[],"merge":null}' http://127.0.0.1:4173/api/state
+          docker compose down
+          docker compose up -d --wait --wait-timeout 90
+          curl -fsS -H 'X-Quiz-Workspace: 1' http://127.0.0.1:4173/api/state | grep -q 'Neutral Docker test'
+      - if: always()
+        run: |
+          docker compose logs --no-color
+          docker compose down

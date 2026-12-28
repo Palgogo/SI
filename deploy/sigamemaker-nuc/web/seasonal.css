@@ -1,0 +1,20 @@
+/* The selector is rendered only on the explicitly allowed preview origins. */
+.seasonal-preview-select {
+  appearance: auto;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 230px;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid #dce4f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #526fa8;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.seasonal-preview-select:focus-visible {
+  outline: 2px solid #9aafff;
+  outline-offset: 2px;
+}

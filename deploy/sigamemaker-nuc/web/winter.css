@@ -1,0 +1,243 @@
+/* The wrapper itself must not form a stacking context: snow and trees sit
+   below content, while the garland remains above the public header. */
+.winter-decor {
+  display: none;
+  pointer-events: none;
+}
+body.at-home > .winter-decor,
+body.winter-public > .winter-decor {
+  display: block;
+}
+body.at-home:has(> .winter-decor) {
+  background: var(--welcome-background);
+  background-attachment: fixed;
+}
+body.at-home:has(> .winter-decor) .welcome-page {
+  background: transparent;
+}
+body.at-home:has(> .winter-decor) > #app,
+body.winter-public:has(> .winter-decor) > #content,
+body.winter-public:has(> .winter-decor) > .page-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Snow falls over the whole background, behind cards, text and buttons. */
+.winter-snow {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 30px, #000 calc(100% - 30px), transparent);
+}
+.winter-snow > span {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, var(--x), calc(100% - 24px));
+  width: var(--size);
+  height: var(--size);
+  font: var(--size)/1 Arial, sans-serif;
+  text-align: center;
+  color: #9bb9df;
+  text-shadow: 0 1px 0 #fff, 0 0 3px #fff;
+  opacity: var(--opacity);
+  animation: winter-snowfall var(--duration) linear var(--delay) infinite;
+}
+@keyframes winter-snowfall {
+  from { transform: translate3d(0, -28px, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift), calc(100dvh + 28px), 0) rotate(120deg); }
+}
+
+/* Bulbs hang from a soft scalloped wire, with independent light pulses. */
+.winter-garland {
+  position: fixed;
+  z-index: 21;
+  inset: 0 92px auto;
+  height: 28px;
+  display: flex;
+}
+.winter-wire {
+  position: relative;
+  flex: 1;
+  height: 9px;
+  border-bottom: 1.5px solid #627f70;
+  border-radius: 0 0 50% 50%;
+}
+.winter-wire > i {
+  position: absolute;
+  top: 6px;
+  left: 23%;
+  width: 9px;
+  height: 13px;
+  background: radial-gradient(ellipse at 34% 29%, #ffffffb0 0, transparent 45%), var(--bulb);
+  border-radius: 36% 36% 55% 55%;
+  box-shadow: 0 2px 10px var(--bulb);
+  transform: rotate(13deg);
+}
+.winter-wire > i::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  width: 5px;
+  height: 4px;
+  border-radius: 1px;
+  background: #536c60;
+}
+.winter-wire > i::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--bulb), transparent 68%);
+  opacity: .36;
+  animation: winter-twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite alternate;
+}
+.winter-wire > i:nth-child(2) { left: 50%; top: 9px; transform: none; }
+.winter-wire > i:nth-child(3) { left: 77%; transform: rotate(-13deg); }
+@keyframes winter-twinkle {
+  from { opacity: .15; transform: scale(.75); }
+  to { opacity: .85; transform: scale(1.35); }
+}
+
+/* Pale, layered evergreen silhouettes, fading into the snowy ground.
+   Their complete outlines fit inside the scene instead of clipped corner art. */
+.winter-forest {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+}
+.winter-forest > span {
+  position: absolute;
+  bottom: var(--ground, 0px);
+  width: var(--tree-width);
+  height: var(--tree-height);
+  background: linear-gradient(115deg, var(--tree-light), var(--tree-dark));
+  opacity: var(--tree-opacity, .46);
+  clip-path: polygon(
+    50% 0%, 59% 16%, 65% 23%, 61% 24%, 75% 39%, 67% 39%,
+    84% 56%, 75% 55%, 92% 72%, 82% 71%, 100% 88%,
+    88% 87%, 74% 90%, 56% 87%, 55% 100%, 46% 100%, 45% 88%,
+    30% 91%, 17% 88%, 0% 89%, 17% 73%, 8% 74%, 26% 56%,
+    18% 57%, 34% 39%, 27% 41%, 41% 24%, 35% 25%
+  );
+  mask-image: linear-gradient(#000 55%, #0009 82%, transparent);
+}
+.winter-forest > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #fff9, #ffffff12);
+  clip-path: polygon(
+    50% 0%, 47% 20%, 35% 25%, 42% 27%, 27% 41%, 40% 43%,
+    18% 57%, 35% 60%, 8% 74%, 29% 74%, 0% 89%, 45% 88%,
+    48% 70%, 49% 52%
+  );
+}
+.winter-forest > span:nth-child(1),
+.winter-forest > span:nth-child(4) {
+  --tree-width: clamp(135px, 14vw, 235px);
+  --tree-height: clamp(260px, 52vh, 530px);
+  --tree-light: #d9e7eb;
+  --tree-dark: #b3cdd6;
+  --tree-opacity: .40;
+  --ground: 28px;
+}
+.winter-forest > span:nth-child(1) { left: 10%; }
+.winter-forest > span:nth-child(4) { right: 10%; }
+.winter-forest > span:nth-child(2),
+.winter-forest > span:nth-child(5) {
+  --tree-width: clamp(155px, 18vw, 282px);
+  --tree-height: clamp(300px, 68vh, 660px);
+  --tree-light: #d1e2e7;
+  --tree-dark: #a7c7d0;
+  --tree-opacity: .52;
+  --ground: 12px;
+}
+.winter-forest > span:nth-child(2) { left: 2%; }
+.winter-forest > span:nth-child(5) { right: 2%; }
+.winter-forest > span:nth-child(3),
+.winter-forest > span:nth-child(6) {
+  --tree-width: clamp(105px, 12vw, 188px);
+  --tree-height: clamp(200px, 37vh, 370px);
+  --tree-light: #d5e6e9;
+  --tree-dark: #b2cfd3;
+  --tree-opacity: .58;
+  --ground: 0px;
+}
+.winter-forest > span:nth-child(3) { left: 1%; }
+.winter-forest > span:nth-child(6) { right: 1%; }
+
+/* Accessories live on their actual targets and disappear with the theme.
+   Empty pseudo-elements avoid layout shifts, focus changes and accessible text. */
+body.at-home:has(> .winter-decor) .welcome-header .brand,
+body.winter-public:has(> .winter-decor) .page-header .brand {
+  position: relative;
+  translate: 0 6px;
+}
+body.at-home:has(> .winter-decor) .welcome-header .brand::before,
+body.winter-public:has(> .winter-decor) .page-header .brand::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 7px;
+  top: -13px;
+  width: 32px;
+  height: 24px;
+  background: linear-gradient(120deg, #fb6c72, #d8253c 52%, #a91831);
+  clip-path: polygon(8% 90%, 22% 43%, 39% 13%, 52% 4%, 69% 7%, 87% 22%, 99% 61%, 81% 51%, 64% 32%, 84% 96%);
+  transform: rotate(-15deg);
+}
+body.at-home:has(> .winter-decor) .welcome-header .brand::after,
+body.winter-public:has(> .winter-decor) .page-header .brand::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  left: 5px;
+  top: -12px;
+  width: 37px;
+  height: 28px;
+  transform: rotate(-15deg);
+  background:
+    radial-gradient(circle at 85% 44%, #fff 0 3px, #e0e9f4 4px, transparent 4.8px),
+    linear-gradient(#fff, #e8eff7) 3px 20px / 28px 7px no-repeat;
+  border-radius: 0 0 7px 7px;
+  filter: drop-shadow(0 1px 1px #19396335);
+}
+
+/* Snow rests only on selected card edges, never across the logo or labels. */
+body.at-home:has(> .winter-decor) .welcome-page :is(.welcome-create, .welcome-merge, .welcome-recent),
+body.winter-public:has(> .winter-decor) .audience-card:first-child {
+  position: relative;
+}
+body.at-home:has(> .winter-decor) .welcome-page :is(.welcome-create, .welcome-merge, .welcome-recent)::before,
+body.winter-public:has(> .winter-decor) .audience-card:first-child::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  top: -8px;
+  width: 105px;
+  height: 17px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, #fff 0 61%, transparent 66%) 0 4px / 36px 12px no-repeat,
+    radial-gradient(ellipse at center, #fff 0 67%, transparent 71%) 18px 0 / 52px 18px no-repeat,
+    radial-gradient(ellipse at center, #fff 0 65%, transparent 69%) 49px 4px / 42px 13px no-repeat,
+    radial-gradient(ellipse at center, #fff 0 57%, transparent 63%) 76px 6px / 28px 10px no-repeat;
+  filter: drop-shadow(0 2px 1px #9db5d254);
+}
+body.at-home:has(> .winter-decor) .welcome-page .welcome-merge::before {
+  left: auto;
+  right: 12px;
+  transform: scaleX(-1);
+}
+body.at-home:has(> .winter-decor) .welcome-page .welcome-recent::before { width: 105px; left: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow { display: none; }
+  .winter-wire > i::after { animation: none; opacity: .45; }
+}

@@ -1,0 +1,33 @@
+.migration-page{min-height:100dvh;display:grid;place-items:center;padding:24px;color:#394354}
+.migration-card{width:min(650px,100%);background:white;border:1px solid #e1e6f0;border-radius:20px;padding:32px;box-shadow:0 14px 55px #263f6810;display:grid;gap:18px}
+.migration-card h1{color:#253149;font-size:28px}
+.migration-card p,.migration-card #status{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.migration-card #status:not(:empty){background:#f1f5fc;border-radius:10px;padding:12px 16px}
+.migration-card #choices{display:grid;gap:12px}
+.migration-card #choices:empty{display:none}
+.migration-choice{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:start;border:1px solid #e1e6f0;border-radius:10px;padding:14px;cursor:pointer}
+.migration-choice input{width:18px;height:18px;accent-color:#315cdb;margin:2px 0}
+.migration-choice strong,.migration-choice span{display:block;overflow-wrap:anywhere}
+.migration-choice span{margin-top:4px;color:#65738a;font-size:14px;line-height:1.5}
+.migration-actions{display:flex;justify-content:flex-end;gap:10px}
+.migration-actions [hidden]{display:none}
+
+.migration-actions a[hidden]{display:none}
+
+/* A single visually dominant action; version-by-version decisions are optional. */
+.migration-card{width:min(570px,100%);gap:16px}
+.migration-card #choices{gap:14px}
+.migration-drafts{display:grid;gap:10px;background:#f5f7fc;border-radius:12px;padding:14px 16px}
+.migration-drafts>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.migration-drafts strong{font-size:16px;color:#253149}
+.migration-drafts span{font-size:14px;color:#65738a}
+.migration-card .migration-warning{font-size:14px;line-height:1.55;color:#785c36;background:#fcf6e9;border-radius:10px;padding:12px 14px}
+.migration-options summary{color:#315cdb;font-size:14px;padding:4px 0;cursor:pointer}
+.migration-options[open] summary{margin-bottom:8px}
+.migration-options .migration-choice{margin-top:8px;padding:10px 12px}
+.migration-card .migration-backup-note{font-size:14px;color:#65738a;line-height:1.5}
+.migration-actions{flex-direction:column;align-items:stretch;gap:8px}
+.migration-actions .primary{min-height:44px;font-size:16px}
+.migration-actions .secondary{min-height:40px;border-color:transparent;background:transparent;color:#526583}
+.migration-actions .secondary:hover{text-decoration:underline;background:#f5f7fc}
+.migration-card #status:empty{display:none}
