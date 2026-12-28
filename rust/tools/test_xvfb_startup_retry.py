@@ -220,6 +220,72 @@ class WrapperTests(unittest.TestCase):
         self.assertFalse((self.output / APP_LOG).exists())
         self.assertFalse((self.output / FAILED_LAUNCH).exists())
 
+    def test_actual_selection_and_special_launch_sites_fail_closed(self):
+        # Exercise the actual CI driver launch loops, rather than only a
+        # substitute driver using the evidence helper. The host and X11 are
+        # deliberately fakes: no visual/gameplay success is asserted.
+        host = self.bin / "fake-host"
+        host.write_text(f"""#!{sys.executable}
+import os, sys
+sys.stderr.write(os.environ["FAKE_PANIC"])
+sys.exit(int(os.environ["FAKE_HOST_EXIT"]))
+""")
+        host.chmod(0o755)
+        xdotool = self.bin / "xdotool"
+        xdotool.write_text(f"""#!{sys.executable}
+import os, sys
+if sys.argv[1] == "search" and os.environ["FAKE_HOST_WINDOW"] == "1":
+    print("4242")
+    sys.exit(0)
+sys.exit(1)
+""")
+        xdotool.chmod(0o755)
+
+        drivers = [
+            ("selection", "native-selection-smoke.py", ["--scenario", "manual-override"]),
+            ("special", "native-special-visual.py", []),
+        ]
+        for label, script, args in drivers:
+            for case, child_exit, window, attempts in [
+                ("prewindow", 101, False, 2),
+                ("wrong-exit", 1, False, 1),
+                ("window-observed", 101, True, 1),
+            ]:
+                with self.subTest(driver=label, case=case):
+                    self.state = self.root / f"{label}-{case}-state.json"
+                    evidence_root = self.root / f"{label}-{case}"
+                    # Prior successful sibling scenarios must not be deleted,
+                    # retried or confused with this launch's own evidence.
+                    prior = evidence_root / "completed-scenario"
+                    prior.mkdir(parents=True)
+                    prior_frame = prior / "01-visible.png"
+                    prior_frame.write_bytes(b"earlier functional evidence")
+                    self.output = evidence_root / "pending-scenario"
+
+                    env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+                               FAKE_PANIC=PANIC, FAKE_XVFB_STATE=str(self.state),
+                               FAKE_HOST_EXIT=str(child_exit), FAKE_HOST_WINDOW="1" if window else "0")
+                    result = subprocess.run(
+                        [sys.executable, str(WRAPPER), "--output", str(self.output), "--",
+                         sys.executable, str(TOOLS / script), *args, str(host)],
+                        env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15,
+                    )
+                    self.assertNotEqual(result.returncode, 0, (label, case, result.stdout, result.stderr))
+                    self.assert_attempts(attempts)
+                    self.assertEqual(prior_frame.read_bytes(), b"earlier functional evidence")
+                    self.assertFalse(any(self.output.rglob("*.png")))
+                    if attempts == 2:
+                        first = self.output / FAILED_LAUNCH
+                        self.assertTrue(verified_prewindow_failure(first), result.stdout + result.stderr)
+                        self.assertEqual((first / APP_LOG).read_text(), PANIC)
+                        self.assertTrue((first / "driver.log").is_file())
+                        self.assertTrue(verified_prewindow_failure(self.output))
+                    else:
+                        self.assertFalse((self.output / FAILED_LAUNCH).exists())
+                        self.assertFalse((self.output / FAILURE_MARKER).exists())
+                        self.assertTrue((self.output / WINDOW_MARKER).exists() == window)
+
+
     def test_existing_output_cannot_qualify_stale_marker_or_be_overwritten(self):
         self.output.mkdir()
         (self.output / APP_LOG).write_text(PANIC)

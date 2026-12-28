@@ -10,6 +10,8 @@ import sys
 import time
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from xvfb_startup import mark_host_window, record_pre_window_exit
+
 binary, output = (Path(arg).resolve() for arg in sys.argv[1:3])
 source = Path(__file__).resolve().parents[1] / "fixtures/special-rules"
 output.mkdir(parents=True, exist_ok=True)
@@ -40,14 +42,19 @@ def capture(window,path):
     g=geom(window)
     cmd("import","-window","root","-crop",f"{g['WIDTH']}x{g['HEIGHT']}+{g['X']}+{g['Y']}","+repage",str(path))
 
-def find(title):
+def find(title, *, initial_host=False):
     for _ in range(150):
         try:
             ids=cmd("xdotool","search","--onlyvisible","--name",title).split()
+            if initial_host and ids:
+                mark_host_window(output, ids)
             if len(ids)==1: return ids[0]
         except sp.CalledProcessError:
             pass
-        if process.poll() is not None: raise RuntimeError(f"native host terminated {process.returncode}")
+        if process.poll() is not None:
+            if initial_host:
+                record_pre_window_exit(output, process.returncode)
+            raise RuntimeError(f"native host terminated {process.returncode}")
         time.sleep(.2)
     raise AssertionError(f"no window {title}")
 
@@ -101,7 +108,7 @@ def click(words,label):
 with (output/"host.log").open("w") as log:
     process=sp.Popen([str(binary),"--selection-seconds","0",str(pack),"Alice","Bob"],env=dict(os.environ,WINIT_UNIX_BACKEND="x11"),stdout=log,stderr=sp.STDOUT)
     try:
-        host=find("^SIGame Native Host$")
+        host=find("^SIGame Native Host$", initial_host=True)
         park(host,0,0,1100,720)
         click(frame(host,"00-table-host",("choose question","200","300","open")),"OPEN")
         board=find("^SIGame Player Board$")
