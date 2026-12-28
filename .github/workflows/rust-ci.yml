@@ -120,7 +120,11 @@ jobs:
       - name: Native selection countdown, manual choice and immediate NEXT E2E
         if: always()
         run: |
-          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-selection-smoke.py ./target/release/si-host "$RUNNER_TEMP/native-selection"
+          # Each scenario is independently evidenced. A proven pre-window
+          # panic in a later launch cannot repeat any completed scenario.
+          for scenario in default-auto manual-zero pause-resume manual-override; do
+            python3 tools/run_xvfb_startup_retry.py --output "$RUNNER_TEMP/native-selection/$scenario" -- python3 tools/native-selection-smoke.py --scenario "$scenario" ./target/release/si-host
+          done
       - name: Native selection countdown visual evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -164,7 +168,7 @@ jobs:
       - name: Actual native special question setup, judging and public secrecy
         if: always()
         run: |
-          xvfb-run -a -s '-screen 0 3840x1200x24' python3 tools/native-special-visual.py ./target/release/si-host "$RUNNER_TEMP/native-special"
+          python3 tools/run_xvfb_startup_retry.py --output "$RUNNER_TEMP/native-special" -- python3 tools/native-special-visual.py ./target/release/si-host
       - name: Real wide host table at three window sizes
         if: always()
         run: |

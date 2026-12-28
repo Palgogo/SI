@@ -11,7 +11,7 @@ fn fixture(xml: &str) -> siq::Package {
     zip.write_all(xml.as_bytes()).unwrap();
     let mut file = zip.finish().unwrap();
     file.set_position(0);
-    siq::load_for_legacy_host(file).unwrap()
+    siq::load(file).unwrap()
 }
 
 fn settle(engine: &mut Engine, target: Stage) {

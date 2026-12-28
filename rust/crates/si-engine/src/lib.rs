@@ -5,6 +5,7 @@ use std::{
     collections::{BTreeSet, HashSet},
     ops::Range,
 };
+pub mod answers;
 pub mod special;
 use special::Rule;
 
@@ -156,6 +157,35 @@ impl Engine {
         self.current_question()?
             .content("answer")?
             .get(self.answer_batch.clone()?)
+    }
+
+    /// Last already-shown static screen batch before the active standalone
+    /// showman replic. Never replay a previous audio or video.
+    pub fn previous_static_batch(&self, answer: bool) -> Option<&[siq::ContentItem]> {
+        let q = self.current_question()?;
+        let (items, active) = if answer {
+            (q.content("answer")?, self.answer_batch.as_ref()?)
+        } else {
+            (q.content("question")?, self.question_batch.as_ref()?)
+        };
+        let mut start = 0;
+        let mut previous = None;
+        while start < active.start {
+            let range = batch_range(items, start);
+            start = range.end;
+            let batch = items.get(range)?;
+            if batch.iter().all(|item| {
+                item.placement == "screen" && matches!(item.kind.as_str(), "text" | "image")
+            }) {
+                previous = Some(batch);
+            } else if batch
+                .iter()
+                .any(|item| item.kind != "text" || item.placement != "replic")
+            {
+                previous = None;
+            }
+        }
+        previous
     }
 
     pub fn has_more_answer_batches(&self) -> bool {
@@ -322,8 +352,11 @@ impl Engine {
                 )
             }
             Stage::QuestionType => {
-                let rule =
-                    Rule::from_question(self.current_question().ok_or("no selected question")?)?;
+                let rule = if self.is_final_round() {
+                    Rule::StakeAll
+                } else {
+                    Rule::from_question(self.current_question().ok_or("no selected question")?)?
+                };
                 (
                     Stage::ShowQuestion,
                     vec![
@@ -338,11 +371,16 @@ impl Engine {
                 let range = batch_range(content, self.question_batch.as_ref().map_or(0, |r| r.end));
                 let last = range.end == content.len();
                 let waits = content[range.end - 1].wait_for_finish;
-                let rule = Rule::from_question(q)?;
                 let final_round = self.is_final_round();
+                let rule = if final_round {
+                    Rule::StakeAll
+                } else {
+                    Rule::from_question(q)?
+                };
                 let mut events = Vec::new();
                 if first {
                     events.push(json!({"e":"OnQuestionStart","buttonsRequired":!final_round && rule.buttons_required(),"rightAnswers":q.right}));
+                    events.extend(answers::prelude(q)?);
                     if final_round {
                         events.push(json!({"e":"OnSetAnswerer","mode":"stake","select":"allPossible","stakeVisibility":"hidden","ret":false}));
                     } else {
@@ -364,19 +402,36 @@ impl Engine {
                     (self.stage, events)
                 }
             }
-            Stage::AskAnswer => (
-                Stage::AwaitAnswer,
-                vec![if self.is_final_round() {
+            Stage::AskAnswer => {
+                let q = self.current_question().ok_or("no selected question")?;
+                let mut event = if self.is_final_round() {
                     json!({"e":"OnAskAnswer","mode":"direct","duration":0,"completionMode":null})
                 } else {
-                    Rule::from_question(self.current_question().ok_or("no selected question")?)?
-                        .ask_answer()
-                }],
-            ),
+                    Rule::from_question(q)?.ask_answer()
+                };
+                event["duration"] = json!(answers::answer_duration(q)?);
+                (Stage::AwaitAnswer, vec![event])
+            }
             Stage::AwaitAnswer => {
                 let q = self.current_question().ok_or("no selected question")?;
                 if q.content("answer").is_some() {
                     self.show_explicit_answer(true)?
+                } else if matches!(answers::kind(q)?, answers::AnswerKind::Select(_)) {
+                    (
+                        Stage::CloseQuestion,
+                        vec![
+                            json!({"e":"OnAnswerStart"}),
+                            json!({"e":"OnRightAnswerOption","rightOptionLabel":q.right[0],"ret":false}),
+                        ],
+                    )
+                } else if matches!(answers::kind(q)?, answers::AnswerKind::Point(_)) {
+                    (
+                        Stage::CloseQuestion,
+                        vec![
+                            json!({"e":"OnAnswerStart"}),
+                            json!({"e":"OnRightAnswerPoint","rightAnswer":q.right[0],"ret":false}),
+                        ],
+                    )
                 } else {
                     let answer = json!([{"type":"text","value":q.right[0],"isRef":false,"placement":"screen","duration":0,"waitForFinish":true}]);
                     (
@@ -492,18 +547,17 @@ fn validate_question(
     media: &siq::MediaFiles,
     final_round: bool,
 ) -> Result<(), String> {
-    if final_round {
-        // Price is ignored in a Classic final; the individual wagers replace it.
-        if q.price < 0 || !matches!(q.type_name.as_str(), "" | "stakeAll") {
-            return Err(
-                "only nonnegative-price default stake-all questions are supported in the final"
-                    .into(),
-            );
-        }
-    } else if q.price <= 0 {
+    // An authored final type and price remain in the source model, but
+    // Classic final play uses the default hidden individual wagers.
+    if !final_round && q.price <= 0 {
         return Err("only positive-price questions are supported".into());
     }
-    let rule = Rule::from_question(q)?;
+    let rule = if final_round {
+        Rule::StakeAll
+    } else {
+        Rule::from_question(q)?
+    };
+    answers::validate(q, media)?;
     if q.right.is_empty() {
         return Err("missing right answer".into());
     }
@@ -513,13 +567,18 @@ fn validate_question(
         return Err("requires question and optional unique answer content parameter".into());
     }
     for parameter in &q.parameters {
-        if rule.accepts_parameter(&parameter.name) {
+        if rule.accepts_parameter(&parameter.name)
+            || answers::is_answer_parameter(&parameter.name)
+            || (final_round
+                && matches!(
+                    parameter.name.as_str(),
+                    "price" | "selectionMode" | "theme" | "completionMode"
+                ))
+        {
             continue;
         }
         if !matches!(parameter.name.as_str(), "question" | "answer") {
-            // answerType, answerDuration and similar hints tune the online
-            // game; the offline host plays the question without them.
-            continue;
+            return Err(format!("unsupported question parameter {}", parameter.name));
         }
         let content = parameter
             .content
@@ -556,6 +615,9 @@ fn validate_batch(
     if let [item] = items {
         return validate_item(item, media);
     }
+    if items.iter().any(|item| item.placement == "replic") {
+        return Err("simultaneous showman replic with other content is not supported yet".into());
+    }
     let count = |kind: &str| items.iter().filter(|item| item.kind == kind).count();
     let (texts, images, audios, videos) = (
         count("text"),
@@ -589,10 +651,12 @@ fn validate_batch(
 }
 
 fn validate_item(item: &siq::ContentItem, media: &siq::MediaFiles) -> Result<(), String> {
-    if !(item.placement == "screen" || (item.kind == "audio" && item.placement == "background"))
-        || item.duration != 0
+    if !(item.placement == "screen"
+        || (item.kind == "audio" && item.placement == "background")
+        || (item.kind == "text" && item.placement == "replic"))
+        || item.duration > 24 * 60 * 60 * 1000
     {
-        return Err("unsupported content placement or timing".into());
+        return Err("unsupported content placement or duration".into());
     }
     match (item.kind.as_str(), item.is_ref) {
         ("text", false) => {}

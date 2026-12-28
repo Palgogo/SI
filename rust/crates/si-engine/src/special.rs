@@ -59,10 +59,20 @@ impl Rule {
                 };
                 simple_parameter(q, "theme")?;
                 let mut prices = q.parameters.iter().filter(|p| p.name == "price");
-                let p = prices.next().ok_or("secret price is required")?;
-                let price = p.numbers.ok_or("secret price must be a numberSet")?;
+                let price_param = prices.next();
+                let price = if let Some(p) = price_param {
+                    p.numbers.ok_or("secret price must be a numberSet")?
+                } else {
+                    // C# leaves the nominal price unchanged if SetPrice has
+                    // no range. Preserve absence in the source model.
+                    NumberSet {
+                        min: q.price,
+                        max: q.price,
+                        step: 0,
+                    }
+                };
                 if prices.next().is_some()
-                    || p.is_ref
+                    || price_param.is_some_and(|p| p.is_ref || p.kind != "numberSet")
                     || !(price
                         == (NumberSet {
                             min: 0,
@@ -145,11 +155,18 @@ impl Rule {
                 if let Some(theme) = q.parameters.iter().find(|p| p.name == "theme") {
                     events.push(json!({"e":"OnSetTheme","themeName": theme.simple,"ret":false}));
                 }
-                events.push(json!({"e":"OnAnnouncePrice","range":price,"ret":false}));
+                let range = q
+                    .parameters
+                    .iter()
+                    .any(|p| p.name == "price")
+                    .then_some(price);
+                if let Some(range) = range {
+                    events.push(json!({"e":"OnAnnouncePrice","range":range,"ret":false}));
+                }
                 if public_price {
                     events.push(recipient);
                 }
-                events.push(json!({"e":"OnSetPrice","mode":"select","range":price,"ret":false}));
+                events.push(json!({"e":"OnSetPrice","mode":"select","range":range,"ret":false}));
                 events
             }
             Self::StakeAll => vec![

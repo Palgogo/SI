@@ -9,11 +9,15 @@ is unchanged; this is not a replacement release or a claim of full SIQ compatibi
 - Native Iced moderator and read-only fullscreen audience windows; responsive
   score cards and wide host themes; accepted answer visible only to the moderator
   before reveal.
-- Classic SIQ v5: safe bounded ZIP/ZIP64 inspection, explicit reference validation,
-  text, static PNG/JPEG, internal audio/video, sequential question/answer batches,
-  up to four simultaneous images, one caption and one background audio as defined
-  below. Unsupported scripts, external URLs, HTML, multiple videos, unsupported
-  content or layouts fail explicitly.
+- Classic SIQ v5: safe bounded ZIP/ZIP64 inspection, source-preserving model,
+  explicit reference validation, text, PNG/JPEG/WebP/GIF/AVIF still presentation,
+  internal audio/video, sequential question/answer batches, up to four simultaneous
+  images, one caption and one background audio. Embedded HTML is an explicit
+  inert non-scoring placeholder; scripts, external URLs, multiple videos and
+  unsupported content or layouts fail explicitly.
+- Authored select options, private moderator point targets, point reveal, standalone
+  showman lines and nonblocking authored content/answer timers. The moderator
+  still judges manually; see [typed answer compatibility](docs/real-pack-typed-answers.md).
 - Regular questions, no-risk, for-all, visible auction, individual hidden stakes,
   secret and secret-public-price decisions, and the Classic removable-theme final.
   Moderator enters wagers/verdicts manually; the final settles all eligible wagers
@@ -35,10 +39,10 @@ exact C# engine traces, actual X11 native windows/decoded media, and install
 tests. See [verification matrix](docs/verification.md), [archive limits](docs/siq-archive-safety.md)
 and [combined game fixture](fixtures/integrated-night/README.md). Check the
 exact commit's CI before treating any candidate as verified. Synthetic media
-and attributed public-domain NASA photos are used rather than redistributing
-commercial question packages. Physical laptop/projector, real phone Wi-Fi and
-audible speaker output, Wayland placement, arbitrary user packs, advanced
-question scripts/alternate finals and optional WASM remain separate work.
+and attributed public-domain NASA photos cover public CI; user-supplied media
+is tested only through the private corpus workflow. Physical laptop/projector,
+real phone Wi-Fi, audible speaker output, Wayland placement, arbitrary additional
+packs, advanced scripts/alternate finals and optional WASM remain separate work.
 
 ## Quick start (source)
 

@@ -6,7 +6,7 @@ use std::{ffi::OsString, fs::File, path::Path, time::Instant};
 
 fn open_host(path: &Path) -> Result<usize, (&'static str, String)> {
     let mut file = File::open(path).map_err(|e| ("open", e.to_string()))?;
-    let package = siq::load_for_legacy_host(&mut file).map_err(|e| ("parser", e))?;
+    let package = siq::load(&mut file).map_err(|e| ("parser", e))?;
     let assets = siq::read_image_assets(file, &package).map_err(|e| ("image-read", e))?;
     let images = assets.len();
     Host::with_image_assets(package, vec!["QA1".into(), "QA2".into()], assets)
@@ -16,7 +16,7 @@ fn open_host(path: &Path) -> Result<usize, (&'static str, String)> {
 
 fn trace(path: &Path) -> Result<(), (&'static str, String)> {
     let file = File::open(path).map_err(|e| ("open", e.to_string()))?;
-    let package = siq::load_for_legacy_host(file).map_err(|e| ("parser", e))?;
+    let package = siq::load(file).map_err(|e| ("parser", e))?;
     // The full trace can contain answers. Drop it without writing or printing.
     si_engine::classic_trace(package, "private-corpus")
         .map(|_| ())
