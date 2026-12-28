@@ -19,7 +19,7 @@ jobs:
       - name: Install visual test dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus python3-opencv fonts-dejavu-core dbus-x11 at-spi2-core python3-gi gir1.2-atspi-2.0 libwebkit2gtk-4.1-0 libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libwayland-dev x11-utils
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool imagemagick tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus python3-opencv fonts-dejavu-core dbus-x11 at-spi2-core python3-gi gir1.2-atspi-2.0 libwebkit2gtk-4.1-0 libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1-dev libdav1d-dev libwayland-dev x11-utils
       - uses: actions/setup-dotnet@v4
         if: matrix.mode == 'original'
         with:

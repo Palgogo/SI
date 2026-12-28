@@ -147,7 +147,7 @@ pub struct Host {
     pub rounds: Vec<BoardRound>,
     engine: Engine,
     scores: ScoreBoard,
-    images: HashMap<String, Handle>,
+    images: images::ImageStore,
     players: Vec<String>,
     round: usize,
     chooser: usize,
@@ -487,6 +487,27 @@ impl Host {
 
     pub fn image_handle(&self, reference: &str) -> Option<&Handle> {
         self.images.get(reference)
+    }
+
+    /// Release decoded pixels of pictures that are no longer on screen.
+    pub fn release_images(&mut self) {
+        let mut keep: Vec<String> = Vec::new();
+        if let Some(reference) = self.image_ref() {
+            keep.push(reference.to_owned());
+        }
+        if let Some(group) = self.current_image_group() {
+            for item in group {
+                if let ScreenVisual::Image(reference) = item {
+                    keep.push(reference.to_owned());
+                }
+            }
+        }
+        let keep: Vec<&str> = keep.iter().map(String::as_str).collect();
+        self.images.retain_decoded(&keep);
+    }
+
+    pub fn decoded_images(&self) -> usize {
+        self.images.decoded_count()
     }
 
     fn batch_caption(items: &[siq::ContentItem]) -> Option<(&str, bool)> {

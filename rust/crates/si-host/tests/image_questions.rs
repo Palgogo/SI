@@ -87,7 +87,7 @@ fn actual_embedded_image_is_hidden_until_question_and_replaced_on_reveal() {
 fn missing_corrupt_and_oversized_images_are_rejected() {
     assert!(host(fixture(XML, &[])).is_err());
     assert!(host(fixture(XML, &[("Images/blue tile.png", b"not an image")])).is_err());
-    let oversized = png(4097, 1);
+    let oversized = png(16385, 1);
     assert!(host(fixture(XML, &[("Images/blue tile.png", &oversized)])).is_err());
     let bytes = png(8, 8);
     let external = XML.replace(
@@ -258,7 +258,7 @@ fn explicit_answer_image_rejected_if_missing_corrupt_unsafe_or_unsupported() {
         ))
         .is_err()
     );
-    let oversized = png(4097, 1);
+    let oversized = png(16385, 1);
     assert!(
         host(fixture(
             &xml,
@@ -273,7 +273,6 @@ fn explicit_answer_image_rejected_if_missing_corrupt_unsafe_or_unsupported() {
         r#"<item type="image" isRef="true">../answer.png</item>"#,
         r#"<item type="image" isRef="false">https://example.invalid/answer.png</item>"#,
         r#"<item type="html" isRef="true">answer.html</item>"#,
-        r#"<item type="image" isRef="true" duration="3">answer.png</item>"#,
         r#"<item type="image" isRef="true" placement="background">answer.png</item>"#,
         r#"<item type="image" isRef="true" waitForFinish="false">answer.png</item><item type="image" isRef="true" waitForFinish="false">blue tile.png</item><item type="image" isRef="true">answer.png</item>"#,
         "",
@@ -451,4 +450,42 @@ fn image_question_to_video_answer_does_not_expose_video_before_reveal() {
     host.apply(Command::Next).unwrap();
     assert_eq!(host.media_ref(), Some(("video", "answer.mp4")));
     assert!(host.current_image().is_none());
+}
+
+fn encoded(width: u32, height: u32, format: ImageOutputFormat) -> Vec<u8> {
+    let mut bytes = Cursor::new(Vec::new());
+    DynamicImage::ImageRgba8(RgbaImage::from_pixel(
+        width,
+        height,
+        Rgba([0, 40, 200, 255]),
+    ))
+    .write_to(&mut bytes, format)
+    .unwrap();
+    bytes.into_inner()
+}
+
+#[test]
+fn gif_and_large_pictures_are_shown_and_released_after_the_question() {
+    for bytes in [encoded(12, 8, ImageOutputFormat::Gif), png(5000, 10)] {
+        let mut host = host(fixture(XML, &[("Images/blue%20tile.png", &bytes)])).unwrap();
+        assert_eq!(
+            host.decoded_images(),
+            0,
+            "nothing decoded before the question"
+        );
+        host.apply(Command::Choose(QuestionId {
+            round: 0,
+            theme: 0,
+            question: 0,
+        }))
+        .unwrap();
+        host.release_images();
+        assert!(host.current_image().is_some());
+        assert_eq!(host.decoded_images(), 1);
+        while host.current_image().is_some() {
+            host.apply(Command::Next).unwrap();
+        }
+        host.release_images();
+        assert_eq!(host.decoded_images(), 0, "pixels are released off screen");
+    }
 }

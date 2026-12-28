@@ -41,13 +41,13 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             ca-certificates curl git build-essential pkg-config python3 libxkbcommon-dev libxkbcommon-x11-dev \
-            libfontconfig1-dev libwayland-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+            libfontconfig1-dev libdav1d-dev libwayland-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
       - name: Arch build and package dependencies
         if: matrix.distro == 'arch'
         run: |
           pacman -Syu --noconfirm --needed git ca-certificates curl python rustup \
             libgcc fontconfig freetype2 libxkbcommon libxkbcommon-x11 wayland \
-            libx11 libxcb libxcursor libxi libxrandr libxrender libxfixes ttf-dejavu glib2 glib2-devel \
+            libx11 libxcb libxcursor libxi libxrandr libxrender libxfixes ttf-dejavu glib2 glib2-devel dav1d \
             gstreamer gst-plugins-base gst-plugins-good gst-plugins-bad gst-libav
       - uses: actions/checkout@v4
       - name: Install Rustup on Ubuntu
