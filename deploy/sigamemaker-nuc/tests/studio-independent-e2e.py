@@ -298,6 +298,9 @@ def main():
                     other=ar2['themes'][0]['questions'][1]
                     focused=cli('focus','--session',ctx['session'],aid,'--round-id',ar2['id'],'--theme-id',ar2['themes'][0]['id'],'--question-id',other['id'])
                     assert focused['ok']
+                    # Remote focus must not tear away an actively edited field.
+                    # Complete the local editing interaction, then expect navigation.
+                    page.locator('#correct-answer').blur()
                     expect(page.locator(f'#app .studio-board-pane [data-action="board-question"][data-id="{other["id"]}"][aria-current="true"]')).to_be_visible(timeout=20000)
                     select_question(page,aq['id'])
                     now=draft(aid)
