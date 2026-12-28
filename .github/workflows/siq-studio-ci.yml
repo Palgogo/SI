@@ -88,6 +88,8 @@ jobs:
         run: |
           export STUDIO_SCREENSHOTS="$RUNNER_TEMP/studio-shots"
           python tests/studio-board-tabs-e2e.py
+      - name: Deterministic early file import before workspace ready
+        run: python tests/studio-early-import-e2e.py
       - name: Independent actual browser and CLI acceptance
         run: |
           export STUDIO_QA_CLI="$GITHUB_WORKSPACE/studio-cli-source/rust/target/release/siq-pack"
