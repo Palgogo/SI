@@ -4,10 +4,17 @@ use siq::pack_ops::{self, CliError, SCHEMA_VERSION};
 use std::{path::PathBuf, process::ExitCode};
 mod workspace_client;
 
+// Release builds opt in to a date/hash stamp without changing Cargo semver
+// or the versioned JSON protocol. Unstamped development builds retain semver.
+const CLI_VERSION: &str = match option_env!("SIQ_PACK_RELEASE_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
 #[derive(Parser)]
 #[command(
     name = "siq-pack",
-    version,
+    version = CLI_VERSION,
     about = "Local, agent-friendly SIQ discovery and safe composition.",
     long_about = "Discover and compose local SIGame .siq packs. The default output is pretty JSON; --json makes it compact. Archive commands never modify input files. Opt-in workspace commands use a trusted local editor API; workspace apply defaults to dry-run. Use agent-help and schema for the agent workflow."
 )]
