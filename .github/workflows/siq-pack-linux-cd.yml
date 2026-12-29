@@ -29,7 +29,7 @@ jobs:
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git build-essential python3 binutils dpkg-dev
           test "$(. /etc/os-release; printf '%s' "$VERSION_ID")" = 12
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Install checked Rustup and pinned Rust toolchain
@@ -70,12 +70,12 @@ jobs:
           bash rust/cli-packaging/build-linux.sh "$RUNNER_TEMP/cli-upgrade-test" --tag "$next"
           dpkg-deb --info "$RUNNER_TEMP/cli-dist/"*.deb
           dpkg-deb --info "$RUNNER_TEMP/cli-upgrade-test/"*.deb
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: siq-pack-debian-portable-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-dist/
           if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: siq-pack-debian-upgrade-TEST-ONLY-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-upgrade-test/
@@ -89,11 +89,11 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: siq-pack-debian-portable-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-dist
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: siq-pack-debian-upgrade-TEST-ONLY-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-upgrade-test
@@ -110,12 +110,12 @@ jobs:
             cp "$dir/"*.pkg.tar.zst "$dir/arch-upload/"
             (cd "$dir/arch-upload" && sha256sum ./*.pkg.tar.zst > ARCH-SHA256SUMS && sha256sum -c ARCH-SHA256SUMS)
           done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: siq-pack-arch-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-dist/arch-upload/
           if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: siq-pack-arch-upgrade-TEST-ONLY-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-upgrade-test/arch-upload/
@@ -149,32 +149,33 @@ jobs:
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git curl ca-certificates python3 python3-lxml libgcc-s1
           fi
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Palgogo/SIGameMaker
           ref: ec665694e07a100e4796249bd5f374bbc063b30c
           path: maker-reference
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: siq-pack-debian-portable-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-dist
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: siq-pack-debian-upgrade-TEST-ONLY-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-upgrade-test
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: matrix.distro == 'arch'
         with:
           name: siq-pack-arch-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/cli-dist
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: matrix.distro == 'arch'
         with:
           name: siq-pack-arch-upgrade-TEST-ONLY-${{ github.run_id }}-${{ github.run_attempt }}
@@ -202,15 +203,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: siq-pack-debian-portable-${{ github.run_id }}-${{ github.run_attempt }}
           path: cli-release-assets
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: siq-pack-arch-${{ github.run_id }}-${{ github.run_attempt }}
           path: cli-release-assets
