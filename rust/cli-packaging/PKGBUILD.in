@@ -1,0 +1,16 @@
+pkgname=siq-pack
+pkgver=@ARCH_PKGVER@
+pkgrel=1
+pkgdesc='Local SIQ pack inspection, safe composition and editor workspace CLI'
+arch=('x86_64')
+url='https://github.com/Palgogo/SI'
+license=('MIT')
+depends=('glibc>=@GLIBC@' 'libgcc' 'curl' 'ca-certificates')
+options=('!strip' '!debug')
+source=('@ARCHIVE@')
+sha256sums=('@SHA256@')
+package() {
+    cd "$srcdir/@ROOT@"
+    install -d "$pkgdir/usr"
+    cp -a --no-preserve=ownership bin share "$pkgdir/usr/"
+}

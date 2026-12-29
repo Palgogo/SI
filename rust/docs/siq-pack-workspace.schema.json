@@ -1,0 +1,734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SIQ Workspace apply plan v1",
+  "description": "Revision-pinned local editor operations. Preview is default. Execute is a separate explicit CLI flag.",
+  "$defs": {
+    "stableId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "draftId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "not": {
+        "enum": [
+          ".",
+          ".."
+        ]
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "mediaDescriptor": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 104857600
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^/\\\\]+$"
+        },
+        "kind": {
+          "enum": [
+            "image",
+            "audio",
+            "video"
+          ]
+        }
+      },
+      "required": [
+        "sha256",
+        "bytes",
+        "filename",
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "draft_id": {
+      "$ref": "#/$defs/draftId"
+    },
+    "revision": {
+      "$ref": "#/$defs/revision"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1048576
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "setPack"
+              },
+              "packId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "author": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "language": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "difficulty": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "packId",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "setRound"
+              },
+              "roundId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "roundId",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "setTheme"
+              },
+              "themeId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "themeId",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "setQuestion"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "answer": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "alternatives": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 1048576
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 1048576
+                        }
+                      }
+                    ]
+                  },
+                  "wrong": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 1048576
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 1048576
+                        }
+                      }
+                    ]
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "type": {
+                    "enum": [
+                      "simple",
+                      "forAll",
+                      "stake",
+                      "stakeAll",
+                      "bagcat",
+                      "noRisk",
+                      "secretNoQuestion"
+                    ]
+                  },
+                  "price": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "cat": {
+                    "type": "object",
+                    "properties": {
+                      "theme": {
+                        "type": "string",
+                        "maxLength": 1048576
+                      },
+                      "selectionMode": {
+                        "enum": [
+                          "any",
+                          "exceptCurrent"
+                        ]
+                      },
+                      "showBeforeTransfer": {
+                        "type": "boolean"
+                      },
+                      "price": {
+                        "type": "object",
+                        "properties": {
+                          "min": {
+                            "type": "integer"
+                          },
+                          "max": {
+                            "type": "integer"
+                          },
+                          "step": {
+                            "type": "integer"
+                          },
+                          "minimum": {
+                            "type": "integer"
+                          },
+                          "maximum": {
+                            "type": "integer"
+                          }
+                        },
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "allOf": [
+                          {
+                            "not": {
+                              "required": [
+                                "min",
+                                "minimum"
+                              ]
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "max",
+                                "maximum"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  },
+                  "correctOption": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "answerDeviation": {
+                    "type": "string",
+                    "pattern": "^[+-]?[0-9]+$"
+                  },
+                  "pointDeviation": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "completionMode": {
+                    "enum": [
+                      "all",
+                      "firstCorrect"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "questionId",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "setStep"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "stepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "fields": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 1048576
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 35999
+                  },
+                  "wait": {
+                    "type": "boolean"
+                  },
+                  "placement": {
+                    "enum": [
+                      "screen",
+                      "replic",
+                      "background"
+                    ]
+                  },
+                  "point": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "ratio": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "x",
+                      "y",
+                      "ratio"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "questionId",
+              "stepId",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "setAnswerDuration"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "questionId",
+              "duration"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "copyQuestion"
+              },
+              "sourceDraftId": {
+                "$ref": "#/$defs/draftId"
+              },
+              "sourceRevision": {
+                "$ref": "#/$defs/revision"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "targetThemeId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "sourceDraftId",
+              "sourceRevision",
+              "questionId",
+              "targetThemeId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "copyTheme"
+              },
+              "sourceDraftId": {
+                "$ref": "#/$defs/draftId"
+              },
+              "sourceRevision": {
+                "$ref": "#/$defs/revision"
+              },
+              "themeId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "targetRoundId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "sourceDraftId",
+              "sourceRevision",
+              "themeId",
+              "targetRoundId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "copyRound"
+              },
+              "sourceDraftId": {
+                "$ref": "#/$defs/draftId"
+              },
+              "sourceRevision": {
+                "$ref": "#/$defs/revision"
+              },
+              "roundId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "sourceDraftId",
+              "sourceRevision",
+              "roundId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "insertMedia"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "role": {
+                "enum": [
+                  "question",
+                  "answer"
+                ]
+              },
+              "media": {
+                "$ref": "#/$defs/mediaDescriptor"
+              },
+              "afterStepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "restoreDormant": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              },
+              "wait": {
+                "type": "boolean"
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "role",
+              "media"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "replaceMedia"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "stepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "media": {
+                "$ref": "#/$defs/mediaDescriptor"
+              },
+              "role": {
+                "enum": [
+                  "question",
+                  "answer"
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "stepId",
+              "media"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "insertRevealText"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1048576,
+                "pattern": "\\S"
+              },
+              "afterStepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "restoreDormant": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              },
+              "wait": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "createRound"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "\\S"
+              },
+              "type": {
+                "enum": [
+                  "standard",
+                  "final",
+                  "interlude"
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "name",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "deleteRound"
+              },
+              "roundId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "required": [
+              "op",
+              "roundId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "reuseMedia"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "role": {
+                "enum": [
+                  "question",
+                  "answer"
+                ]
+              },
+              "afterStepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "restoreDormant": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              },
+              "wait": {
+                "type": "boolean"
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "fromStepId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "role",
+              "fromStepId"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "draft_id",
+    "revision",
+    "operations"
+  ]
+}
