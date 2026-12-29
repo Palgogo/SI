@@ -39,21 +39,16 @@ install_package() {
   if [[ $distro == arch ]]; then
     pacman -U --noconfirm "$1/"*.pkg.tar.zst
   else
-    dpkg -i "$1/"*.deb
+    # CLI options are applied after Docker dpkg.cfg.d exclusions; a config
+    # fragment alone can lose to a later docker exclusion fragment.
+    dpkg --path-include='/usr/share/doc/siq-pack' \
+      --path-include='/usr/share/doc/siq-pack/*' \
+      --path-include='/usr/share/licenses/siq-pack' \
+      --path-include='/usr/share/licenses/siq-pack/*' -i "$1/"*.deb
   fi
 }
 [[ -z $(command -v siq-pack || true) ]]
-if [[ $distro != arch ]]; then
-  # Debian/Ubuntu minimal Docker images intentionally exclude most docs in
-  # dpkg.cfg.d. This gate must inspect the full package manifest; opt only
-  # these package paths back in, inside the disposable test container.
-  cat > /etc/dpkg/dpkg.cfg.d/99siq-pack-full-test-docs <<'CONFIG'
-path-include=/usr/share/doc/siq-pack
-path-include=/usr/share/doc/siq-pack/*
-path-include=/usr/share/licenses/siq-pack
-path-include=/usr/share/licenses/siq-pack/*
-CONFIG
-fi
+
 # CD uses a single Debian 12-built binary, but the Arch package and installer
 # remain actual makepkg and pacman; both versions are package-manager ordered.
 if [[ $distro == arch ]]; then
