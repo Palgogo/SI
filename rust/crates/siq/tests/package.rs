@@ -330,3 +330,106 @@ fn rejects_invalid_duration_instead_of_silently_zeroing_it() {
         );
     }
 }
+
+#[test]
+fn v4_timing_placement_reveal_and_credits_match_official_upgrade() {
+    // SIQ v4 structure per official ygpackage3.1.xsd. The official XmlReader
+    // uses signed int time even though the XSD allows double.
+    let xml = include_str!("../../../fixtures/legacy-v4-timing.xml");
+    let pack = load(text_pack(xml)).unwrap();
+    let round = &pack.rounds[0];
+    let theme = &round.themes[0];
+    let q = &theme.questions[0];
+    assert_eq!(pack.logo, "@logo.png");
+    assert_eq!(pack.info.authors, ["A", "B"]);
+    assert_eq!(pack.info.sources, ["Package source"]);
+    assert_eq!(pack.info.comments, "Package note");
+    assert_eq!(pack.info.extension.as_deref(), Some("Extra"));
+    assert_eq!(round.info.comments, "Round note");
+    assert_eq!(theme.info.authors, ["Theme author"]);
+    assert_eq!(q.info.sources, ["Question source"]);
+    let project = |items: &[siq::ContentItem]| {
+        items
+            .iter()
+            .map(|i| {
+                (
+                    i.kind.clone(),
+                    i.value.clone(),
+                    i.placement.clone(),
+                    i.is_ref,
+                    i.duration,
+                    i.wait_for_finish,
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let question = project(q.content("question").unwrap());
+    assert_eq!(
+        question,
+        [
+            (
+                "text".into(),
+                "Neutral moderator".into(),
+                "replic".into(),
+                false,
+                2000,
+                true
+            ),
+            (
+                "text".into(),
+                "Neutral prompt".into(),
+                "screen".into(),
+                false,
+                0,
+                false
+            ),
+            (
+                "audio".into(),
+                "tone.wav".into(),
+                "background".into(),
+                true,
+                3000,
+                true
+            ),
+        ]
+    );
+    let answer = project(q.content("answer").unwrap());
+    assert_eq!(
+        answer,
+        [
+            (
+                "image".into(),
+                "picture.png".into(),
+                "screen".into(),
+                true,
+                4000,
+                true
+            ),
+            (
+                "text".into(),
+                "Reveal".into(),
+                "screen".into(),
+                false,
+                86401000,
+                true
+            ),
+            (
+                "text".into(),
+                "Fractional time".into(),
+                "screen".into(),
+                false,
+                0,
+                true
+            ),
+        ]
+    );
+}
+
+#[test]
+fn v4_no_question_secret_never_becomes_an_ordinary_secret() {
+    let xml = include_str!("../../../fixtures/legacy-v4-no-question.xml");
+    let err = load(text_pack(xml)).unwrap_err();
+    assert!(err.contains("secretNoQuestion"), "{err}");
+    let err = load_for_legacy_host(text_pack(xml)).unwrap_err();
+    assert!(err.contains("secretNoQuestion"), "{err}");
+}

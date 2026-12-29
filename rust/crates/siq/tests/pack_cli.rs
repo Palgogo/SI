@@ -542,3 +542,27 @@ fn editor_metadata_preserve_requires_explicit_defaults_and_rejects_stale_sidecar
     fs::write(&p, v.to_string()).unwrap();
     fail(&["plan", name(&p)], "editor_metadata_conflict");
 }
+
+#[test]
+fn v4_no_question_secret_has_a_structured_unsupported_code() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("legacy.siq");
+    let mut zip = ZipWriter::new(fs::File::create(&path).unwrap());
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(include_bytes!(
+        "../../../fixtures/legacy-v4-no-question.xml"
+    ))
+    .unwrap();
+    zip.finish().unwrap();
+    let original = sha(&path);
+    fail(
+        &["inspect", name(&path)],
+        "unsupported_legacy_secret_no_question",
+    );
+    fail(
+        &["validate", name(&path)],
+        "unsupported_legacy_secret_no_question",
+    );
+    assert_eq!(sha(&path), original);
+}
