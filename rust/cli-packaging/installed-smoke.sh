@@ -37,7 +37,7 @@ verify_installed() {
 }
 install_package() {
   if [[ $distro == arch ]]; then
-    pacman -U --noconfirm "$1/"*.pkg.tar.zst
+    pacman --config "$arch_config" -U --noconfirm "$1/"*.pkg.tar.zst
   else
     # CLI options are applied after Docker dpkg.cfg.d exclusions; a config
     # fragment alone can lose to a later docker exclusion fragment.
@@ -48,6 +48,16 @@ install_package() {
   fi
 }
 [[ -z $(command -v siq-pack || true) ]]
+if [[ $distro == arch ]]; then
+  # Minimal Arch container excludes documentation via NoExtract, just as
+  # the slim Debian images do. Use a disposable full-payload config for this
+  # test, leaving normal package contents and system config untouched.
+  echo 'Original Arch NoExtract policy:'
+  pacman-conf NoExtract || true
+  arch_config=$(mktemp)
+  sed -E '/^[[:space:]]*NoExtract[[:space:]]*=/d' /etc/pacman.conf > "$arch_config"
+  [[ -z $(pacman-conf --config "$arch_config" NoExtract) ]]
+fi
 
 # CD uses a single Debian 12-built binary, but the Arch package and installer
 # remain actual makepkg and pacman; both versions are package-manager ordered.
