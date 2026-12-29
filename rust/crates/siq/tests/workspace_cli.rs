@@ -422,12 +422,14 @@ fn schema_and_help_are_offline_and_machine_readable() {
     assert!(out.status.success());
     let s: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(s["properties"]["operations"]["maxItems"], 128);
-    assert_eq!(
-        s["properties"]["operations"]["items"]["oneOf"]
-            .as_array()
-            .unwrap()
-            .len(),
-        13
+    let operations = s["properties"]["operations"]["items"]["oneOf"]
+        .as_array()
+        .unwrap();
+    assert_eq!(operations.len(), 14);
+    assert!(
+        operations
+            .iter()
+            .any(|op| op["properties"]["op"]["const"] == "insertRevealText")
     );
 }
 
