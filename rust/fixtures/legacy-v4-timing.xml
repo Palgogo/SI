@@ -1,0 +1,6 @@
+<package id="neutral" name="Legacy" version="4" logo="@logo.png" xmlns="http://vladimirkhil.com/ygpackage3.0.xsd">
+    <info><authors><author>A</author><author>B</author></authors><sources><source>Package source</source></sources><comments>Package note</comments><extension>Extra</extension></info>
+    <rounds><round name="R" type="standart"><info><authors/><sources/><comments>Round note</comments></info><themes><theme name="T"><info><authors><author>Theme author</author></authors><sources/><comments/></info><questions>
+    <question price="100"><info><authors/><sources><source>Question source</source></sources><comments>Question note</comments></info><type name="simple"/><scenario>
+    <atom type="say" time="2">Neutral moderator</atom><atom type="text" time="-1">Neutral prompt</atom><atom type="voice" time="3">@tone.wav</atom><atom type="marker"/><atom type="image" time="4">@picture.png</atom><atom type="marker"/><atom time="86401">Reveal</atom><atom time="1.5">Fractional time</atom></scenario><right><answer>Neutral answer</answer></right><wrong/></question>
+    </questions></theme></themes></round></rounds></package>

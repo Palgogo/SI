@@ -1,0 +1,180 @@
+name: SIQ pack CLI
+on:
+  push:
+    branches: [linux, release/siq-pack-cli-linux, tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds, tools/siq-pack-workspace-profiles, tools/siq-pack-reveal-text, tools/siq-pack-linux-cd-reveal, tools/siq-pack-linux-cd, tools/siq-pack-linux-cd-media-reuse]
+    paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
+  pull_request:
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds, tools/siq-pack-workspace-profiles, tools/siq-pack-reveal-text, tools/siq-pack-linux-cd-reveal, tools/siq-pack-linux-cd, tools/siq-pack-linux-cd-media-reuse]
+    paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Workspace HTTP transport
+        run: curl --version
+      - name: Pinned Rust toolchain
+        run: rustup show
+      - run: cargo fmt -p siq -- --check
+      - run: cargo test --locked -p siq --all-targets
+      - run: cargo test --locked -p siq --features pack-cli --all-targets
+      - name: Headless compatibility oracle tests (not shipped)
+        run: |
+          cargo test --locked -p si-engine --all-targets
+          cargo test --locked -p si-trace --all-targets
+      - run: cargo clippy --locked -p siq --features pack-cli --all-targets -- -D warnings
+      - run: cargo build --locked -p siq --features pack-cli --release --bin siq-pack
+      - name: Legacy no-question fixture native CLI refuses before scoring
+        run: |
+          cargo build --locked -p si-engine --bin si-engine
+          python3 - <<'PYTHON'
+          import hashlib, json, pathlib, subprocess, tempfile, zipfile
+          with tempfile.TemporaryDirectory() as directory:
+              path = pathlib.Path(directory) / "legacy.siq"
+              with zipfile.ZipFile(path, "w") as archive:
+                  archive.write("fixtures/legacy-v4-no-question.xml", "content.xml")
+              original = hashlib.sha256(path.read_bytes()).hexdigest()
+              native = subprocess.run(["target/debug/si-engine", str(path)], capture_output=True, text=True)
+              assert native.returncode != 0 and not native.stdout and "secretNoQuestion" in native.stderr, native
+              cli = subprocess.run(["target/release/siq-pack", "validate", str(path), "--json"], capture_output=True, text=True)
+              assert cli.returncode != 0 and not cli.stdout, cli
+              assert json.loads(cli.stderr)["error"]["code"] == "unsupported_legacy_secret_no_question", cli
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == original
+          PYTHON
+      - name: Verify help and package Linux preview
+        run: |
+          target/release/siq-pack --help
+          target/release/siq-pack compose --help
+          target/release/siq-pack schema --json >/dev/null
+          target/release/siq-pack workspace --help
+          target/release/siq-pack workspace copy-theme --help
+          target/release/siq-pack workspace copy-question --help
+          target/release/siq-pack workspace copy-round --help
+          target/release/siq-pack workspace scope --help
+          target/release/siq-pack ws p --help
+          target/release/siq-pack ws q edit --help
+          target/release/siq-pack ws r --help
+          target/release/siq-pack ws m --help
+          target/release/siq-pack workspace schema --json >/dev/null
+          target/release/siq-pack workspace agent-help --json >/dev/null
+          target/release/siq-pack agent-help --json >/dev/null
+          mkdir -p cli-artifact
+          cp target/release/siq-pack docs/siq-pack-agent.md docs/siq-pack-plan.schema.json docs/siq-pack-review.md docs/siq-pack-workspace.md docs/siq-pack-workspace.schema.json docs/siq-v4-compatibility.md cli-artifact/
+          cp ../LICENSE cli-artifact/
+          ( cd cli-artifact && sha256sum siq-pack siq-pack-agent.md siq-pack-plan.schema.json siq-pack-review.md siq-pack-workspace.md siq-pack-workspace.schema.json siq-v4-compatibility.md LICENSE > SHA256SUMS && sha256sum -c SHA256SUMS )
+      - uses: actions/upload-artifact@v4
+        with:
+          name: siq-pack-linux-x86_64-preview
+          path: rust/cli-artifact/
+  maker-browser-roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out exact reviewed Maker editor
+        uses: actions/checkout@v4
+        with:
+          repository: Palgogo/SIGameMaker
+          ref: 625cd85c31598aed1b432d306639b3f3bdf9b555
+          path: maker-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned official v5 schema
+        run: echo '9147675fbadd46ff27b8cc9b8f9475c2996eca33b6e483abf17d023bef420149  maker-reference/si-studio/docs/siq_5.xsd' | sha256sum -c -
+      - run: pip install 'playwright==1.62.0' 'lxml==6.1.1'
+      - name: Install pinned Chromium for Linux
+        run: |
+          npm install --prefix "$RUNNER_TEMP/siq-browser" --no-audit --no-fund @sparticuz/chromium@158.0.1
+          cd "$RUNNER_TEMP/siq-browser"
+          CHROME="$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')"
+          "$CHROME" --version
+          test -x "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - name: Build current CLI
+        working-directory: rust
+        run: cargo build --locked -p siq --features pack-cli --bin siq-pack
+      - name: Browser export, CLI compose, browser reopen and re-export
+        run: |
+          python rust/tools/check_maker_editor_sidecars.py \
+            --maker maker-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-reference/si-studio/docs/siq_5.xsd \
+            --chromium "$CHROMIUM_PATH"
+  maker-live-workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out exact reviewed live Maker workspace
+        uses: actions/checkout@v4
+        with:
+          repository: Palgogo/SIGameMaker
+          ref: ec665694e07a100e4796249bd5f374bbc063b30c
+          path: maker-live-reference
+          persist-credentials: false
+      - name: Check out old reference workspace
+        uses: actions/checkout@v4
+        with:
+          ref: 89a8be69ebb1351df894179f5d01eafde6fbbce1
+          path: maker-old-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned official v5 schema
+        run: echo '9147675fbadd46ff27b8cc9b8f9475c2996eca33b6e483abf17d023bef420149  maker-live-reference/si-studio/docs/siq_5.xsd' | sha256sum -c -
+      - run: pip install 'lxml==6.1.1'
+      - name: Build current CLI
+        working-directory: rust
+        run: cargo build --locked -p siq --features pack-cli --bin siq-pack
+      - name: Exercise actual new Maker API and CLI, including revision export and undo
+        run: |
+          python rust/tools/check_maker_workspace_cli.py \
+            --maker maker-live-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-live-reference/si-studio/docs/siq_5.xsd
+      - name: Ensure neutral fixture encoders
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Exercise real local media upload CLI, exact SIQ export and undo
+        run: |
+          python rust/tools/check_maker_workspace_media.py \
+            --maker maker-live-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-live-reference/si-studio/docs/siq_5.xsd
+      - name: Exercise backward-compatible commands against old reference API
+        run: |
+          python rust/tools/check_maker_workspace_cli.py \
+            --maker maker-old-reference/deploy/sigamemaker-nuc \
+            --cli rust/target/debug/siq-pack --legacy
+      - name: Exercise local profile isolation and shortened round/copy/question/media CLI
+        run: |
+          python rust/tools/check_maker_workspace_profiles.py \
+            --maker maker-live-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-live-reference/si-studio/docs/siq_5.xsd
+      - run: pip install 'playwright==1.62.0'
+      - name: Install pinned Chromium for Linux
+        run: |
+          npm install --prefix "$RUNNER_TEMP/siq-browser" --no-audit --no-fund @sparticuz/chromium@158.0.1
+          cd "$RUNNER_TEMP/siq-browser"
+          CHROME="$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')"
+          "$CHROME" --version
+          test -x "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - name: Actual browser answer text, caption, AV media, export and reimport
+        run: python rust/tools/check_maker_reveal_text.py maker-live-reference/self-hosted rust/target/debug/siq-pack

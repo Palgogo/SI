@@ -3,6 +3,12 @@
 > **This fork adds SIGame for Linux**: an offline quiz host with the board on a second screen.
 > [Install and use](docs/linux/README.md) · [По-русски](docs/linux/README.ru.md) · [Plans](docs/linux/ROADMAP.md)
 
+> **SIQ pack editor CLI (Linux x86_64)**: inspect, validate and compose quiz
+> packages, and edit an opt-in SIGameMaker workspace from an agent or script.
+> [Install/update on Arch, Omarchy or Debian/Ubuntu](rust/cli-packaging/README.md) ·
+> [Agent commands](rust/docs/siq-pack-agent.md) · [Workspace commands](rust/docs/siq-pack-workspace.md).
+> It is independently versioned and does not replace the existing C# Linux game.
+
 Desktop applications and shared libraries for the SI family of projects:
 
 - **SIGame** — desktop game client and host UI
