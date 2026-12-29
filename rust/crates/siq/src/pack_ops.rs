@@ -48,7 +48,13 @@ fn io_error(error: impl std::fmt::Display) -> CliError {
     err("io", error.to_string())
 }
 fn invalid(message: impl std::fmt::Display) -> CliError {
-    err("invalid_pack", message.to_string())
+    let message = message.to_string();
+    let code = if message == crate::v4::NO_QUESTION_SECRET {
+        "unsupported_legacy_secret_no_question"
+    } else {
+        "invalid_pack"
+    };
+    err(code, message)
 }
 fn plan_error(message: impl Into<String>) -> CliError {
     err("invalid_plan", message)

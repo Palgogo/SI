@@ -455,3 +455,27 @@ fn editor_positional_sidecars_are_reported_but_not_copied() {
     assert!(!media(&output).keys().any(|n| n.ends_with(".json")));
     assert_eq!((sha(&a), sha(&b)), original);
 }
+
+#[test]
+fn v4_no_question_secret_has_a_structured_unsupported_code() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("legacy.siq");
+    let mut zip = ZipWriter::new(fs::File::create(&path).unwrap());
+    zip.start_file("content.xml", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(include_bytes!(
+        "../../../fixtures/legacy-v4-no-question.xml"
+    ))
+    .unwrap();
+    zip.finish().unwrap();
+    let original = sha(&path);
+    fail(
+        &["inspect", name(&path)],
+        "unsupported_legacy_secret_no_question",
+    );
+    fail(
+        &["validate", name(&path)],
+        "unsupported_legacy_secret_no_question",
+    );
+    assert_eq!(sha(&path), original);
+}

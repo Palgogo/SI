@@ -1,11 +1,11 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-legacy-v4]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat]
-    paths: ['rust/crates/siq/**', 'rust/docs/siq-pack-*', '.github/workflows/siq-pack-cli.yml']
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars]
+    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,8 +25,27 @@ jobs:
       - run: cargo fmt -p siq -- --check
       - run: cargo test --locked -p siq --all-targets
       - run: cargo test --locked -p siq --features pack-cli --all-targets
+      - name: Legacy v4 native-engine regressions
+        run: cargo test --locked -p si-engine --all-targets
       - run: cargo clippy --locked -p siq --features pack-cli --all-targets -- -D warnings
       - run: cargo build --locked -p siq --features pack-cli --release --bin siq-pack
+      - name: Legacy no-question fixture native CLI refuses before scoring
+        run: |
+          cargo build --locked -p si-engine --bin si-engine
+          python3 - <<'PYTHON'
+          import hashlib, json, pathlib, subprocess, tempfile, zipfile
+          with tempfile.TemporaryDirectory() as directory:
+              path = pathlib.Path(directory) / "legacy.siq"
+              with zipfile.ZipFile(path, "w") as archive:
+                  archive.write("fixtures/legacy-v4-no-question.xml", "content.xml")
+              original = hashlib.sha256(path.read_bytes()).hexdigest()
+              native = subprocess.run(["target/debug/si-engine", str(path)], capture_output=True, text=True)
+              assert native.returncode != 0 and not native.stdout and "secretNoQuestion" in native.stderr, native
+              cli = subprocess.run(["target/release/siq-pack", "validate", str(path), "--json"], capture_output=True, text=True)
+              assert cli.returncode != 0 and not cli.stdout, cli
+              assert json.loads(cli.stderr)["error"]["code"] == "unsupported_legacy_secret_no_question", cli
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == original
+          PYTHON
       - name: Verify help and package Linux preview
         run: |
           target/release/siq-pack --help
