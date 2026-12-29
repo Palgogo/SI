@@ -1,11 +1,11 @@
 name: siq-pack Linux CD
 on:
   push:
-    branches: [tools/siq-pack-linux-cd]
+    branches: [linux, tools/siq-pack-linux-cd]
     tags: ['siq-pack-v*']
     paths: ['rust/cli-packaging/**', 'rust/crates/siq/**', 'rust/tools/check_maker_workspace_profiles.py', 'rust/Cargo.lock', 'rust/rust-toolchain.toml', '.github/workflows/siq-pack-linux-cd.yml']
   pull_request:
-    branches: [tools/siq-pack-workspace-profiles, tools/siq-pack-linux-cd]
+    branches: [linux, tools/siq-pack-workspace-profiles, tools/siq-pack-linux-cd]
     paths: ['rust/cli-packaging/**', 'rust/crates/siq/**', 'rust/tools/check_maker_workspace_profiles.py', 'rust/Cargo.lock', 'rust/rust-toolchain.toml', '.github/workflows/siq-pack-linux-cd.yml']
   workflow_dispatch:
     inputs:
