@@ -15,6 +15,32 @@ pub(super) struct QuestionArgs {
 enum QuestionCommand {
     /// Edit specific fields of one selected question; preview by default.
     Edit(EditArgs),
+    /// Append visible answer text, or edit an explicit existing reveal text step.
+    RevealText(RevealTextArgs),
+}
+#[derive(Args)]
+struct RevealTextArgs {
+    id: Option<String>,
+    #[arg(long)]
+    revision: Option<u64>,
+    #[arg(long)]
+    question_id: Option<String>,
+    /// Visible spectator text, separate from the accepted answer and host comment.
+    #[arg(long)]
+    text: String,
+    /// Replace this active answer-side text step instead of appending.
+    #[arg(long, conflicts_with_all = ["after_step_id", "restore_dormant"])]
+    step_id: Option<String>,
+    #[arg(long)]
+    after_step_id: Option<String>,
+    #[arg(long)]
+    restore_dormant: bool,
+    #[arg(long)]
+    duration: Option<u32>,
+    #[arg(long, conflicts_with = "execute")]
+    dry_run: bool,
+    #[arg(long)]
+    execute: bool,
 }
 #[derive(Args)]
 struct EditArgs {
@@ -24,10 +50,12 @@ struct EditArgs {
     revision: Option<u64>,
     #[arg(long)]
     question_id: Option<String>,
+    /// Accepted answer (not custom spectator reveal).
     #[arg(long)]
     answer: Option<String>,
     #[arg(long)]
     price: Option<u32>,
+    /// Host-only comment, not visible to spectators.
     #[arg(long)]
     comment: Option<String>,
     #[arg(long)]
@@ -58,6 +86,7 @@ fn active_text_step(
     revision: u64,
     question: &str,
     step: Option<&str>,
+    reveal: bool,
 ) -> Result<String> {
     let doc = request(
         origin,
@@ -88,10 +117,23 @@ fn active_text_step(
         }
     }
     let q = matched.ok_or_else(|| err("selector_not_found", "selected question ID not found"))?;
-    let choices: Vec<_> = super::convenience::array(q, "steps")?
+    let steps = super::convenience::array(q, "steps")?;
+    let marker = steps.iter().position(|v| v["type"] == "answer");
+    let side = if reveal {
+        if q["revealMode"] == "standard" {
+            return Err(invalid_plan("custom reveal is not active"));
+        }
+        &steps[marker.ok_or_else(|| invalid_plan("missing answer marker"))? + 1..]
+    } else {
+        &steps[..marker.unwrap_or(steps.len())]
+    };
+    let choices: Vec<_> = side
         .iter()
-        .take_while(|v| v["type"] != "answer")
-        .filter(|v| v["type"] == "text" && step.is_none_or(|s| v["id"].as_str() == Some(s)))
+        .filter(|v| {
+            v["type"] == "text"
+                && step.is_none_or(|s| v["id"].as_str() == Some(s))
+                && (!reveal || v["placement"] != "replic")
+        })
         .collect();
     if choices.len() != 1 {
         return Err(err(
@@ -100,14 +142,23 @@ fn active_text_step(
             } else {
                 "ambiguous_selector"
             },
-            "text edit requires exactly one existing pre-answer text step; specify --step-id when multiple",
+            if reveal {
+                "step must be an active visible answer text step"
+            } else {
+                "text edit requires exactly one existing pre-answer text step; specify --step-id when multiple"
+            },
         ));
     }
     Ok(super::convenience::id(choices[0])?.to_owned())
 }
-pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -> Result<Value> {
-    let QuestionCommand::Edit(a) = args.command;
-    let (draft, revision, question) = match (a.id, a.revision, a.question_id) {
+fn resolve_target(
+    origin: &str,
+    profile: Option<&Profile>,
+    id: Option<String>,
+    revision: Option<u64>,
+    question_id: Option<String>,
+) -> Result<(String, u64, String)> {
+    let (draft, revision, question) = match (id, revision, question_id) {
         (Some(id), Some(revision), Some(question)) => (id, revision, question),
         (id, revision, question) => {
             let p = profiles::require(profile)?;
@@ -128,6 +179,15 @@ pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -
     if !stable_id(&question) {
         return Err(invalid_plan("invalid question ID"));
     }
+    Ok((draft, revision, question))
+}
+pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -> Result<Value> {
+    let a = match args.command {
+        QuestionCommand::Edit(a) => a,
+        QuestionCommand::RevealText(a) => return reveal_text(origin, profile, a),
+    };
+    let (draft, revision, question) =
+        resolve_target(origin, profile, a.id, a.revision, a.question_id)?;
     let mut fields = serde_json::Map::new();
     if let Some(answer) = a.answer {
         fields.insert("answer".into(), json!(answer));
@@ -152,7 +212,14 @@ pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -
         operations.push(json!({"op":"setQuestion","questionId":question,"fields":fields}));
     }
     if let Some(text) = a.text {
-        let step = active_text_step(origin, &draft, revision, &question, a.step_id.as_deref())?;
+        let step = active_text_step(
+            origin,
+            &draft,
+            revision,
+            &question,
+            a.step_id.as_deref(),
+            false,
+        )?;
         operations.push(
             json!({"op":"setStep","questionId":question,"stepId":step,"fields":{"value":text}}),
         );
@@ -164,4 +231,73 @@ pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -
     success(
         json!({"id":draft,"previousRevision":revision,"revision":result["revision"],"questionId":question,"dryRun":result["dryRun"],"changes":result["changes"],"plan":{"schema_version":1,"draft_id":draft,"revision":revision,"operations":operations}}),
     )
+}
+
+fn reveal_text(origin: &str, profile: Option<&Profile>, a: RevealTextArgs) -> Result<Value> {
+    if a.text.trim().is_empty()
+        || a.text.len() > 1024 * 1024
+        || a.duration.is_some_and(|d| d > 35999)
+    {
+        return Err(invalid_plan(
+            "reveal text must be nonempty and bounded; duration 0–35999",
+        ));
+    }
+    let (draft, revision, question) =
+        resolve_target(origin, profile, a.id, a.revision, a.question_id)?;
+    let op = if let Some(step_id) = a.step_id {
+        let step = active_text_step(origin, &draft, revision, &question, Some(&step_id), true)?;
+        let mut fields = json!({"value":a.text});
+        if let Some(duration) = a.duration {
+            fields["duration"] = json!(duration);
+        }
+        json!({"op":"setStep","questionId":question,"stepId":step,"fields":fields})
+    } else {
+        let mut op = json!({"op":"insertRevealText","questionId":question,"value":a.text});
+        if let Some(anchor) = a.after_step_id {
+            op["afterStepId"] = json!(anchor);
+        }
+        if let Some(duration) = a.duration {
+            op["duration"] = json!(duration);
+        }
+        if a.restore_dormant {
+            op["restoreDormant"] = json!(true);
+        }
+        op
+    };
+    let operations = vec![op];
+    let result = apply_operations(origin, &draft, revision, &operations, !a.execute)?;
+    success(
+        json!({"id":draft,"previousRevision":revision,"revision":result["revision"],"questionId":question,"dryRun":result["dryRun"],"changes":result["changes"],"plan":{"schema_version":1,"draft_id":draft,"revision":revision,"operations":operations}}),
+    )
+}
+
+pub(super) fn validate_reveal_operation(
+    operation: &Value,
+) -> std::result::Result<(), &'static str> {
+    let keys = operation.as_object().ok_or("must be an object")?;
+    let allowed = [
+        "op",
+        "questionId",
+        "value",
+        "afterStepId",
+        "duration",
+        "wait",
+        "restoreDormant",
+    ];
+    if keys.keys().any(|k| !allowed.contains(&k.as_str()))
+        || !operation["questionId"].as_str().is_some_and(stable_id)
+        || !operation["value"]
+            .as_str()
+            .is_some_and(|s| !s.trim().is_empty() && s.len() <= 1024 * 1024)
+        || keys.contains_key("afterStepId")
+            && !operation["afterStepId"].as_str().is_some_and(stable_id)
+        || keys.contains_key("duration")
+            && !operation["duration"].as_u64().is_some_and(|v| v <= 35999)
+        || ["wait", "restoreDormant"]
+            .iter()
+            .any(|k| keys.contains_key(*k) && !operation[*k].is_boolean())
+    {
+        return Err("invalid reveal text operation fields");
+    }
+    Ok(())
 }

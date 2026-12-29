@@ -1,11 +1,11 @@
 name: siq-pack Linux CD
 on:
   push:
-    branches: [linux, tools/siq-pack-linux-cd]
+    branches: [linux, tools/siq-pack-linux-cd, tools/siq-pack-linux-cd-reveal]
     tags: ['siq-pack-v*']
     paths: ['rust/cli-packaging/**', 'rust/crates/siq/**', 'rust/tools/check_maker_workspace_profiles.py', 'rust/Cargo.lock', 'rust/rust-toolchain.toml', '.github/workflows/siq-pack-linux-cd.yml']
   pull_request:
-    branches: [linux, tools/siq-pack-workspace-profiles, tools/siq-pack-linux-cd]
+    branches: [linux, tools/siq-pack-workspace-profiles, tools/siq-pack-linux-cd, tools/siq-pack-linux-cd-reveal]
     paths: ['rust/cli-packaging/**', 'rust/crates/siq/**', 'rust/tools/check_maker_workspace_profiles.py', 'rust/Cargo.lock', 'rust/rust-toolchain.toml', '.github/workflows/siq-pack-linux-cd.yml']
   workflow_dispatch:
     inputs:
@@ -155,7 +155,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Palgogo/SIGameMaker
-          ref: 3bca4f73e9fe7c0ca8061683d3cd6cc0896b5cc2
+          ref: 617a147b06d2bb6e283a46497bf9dc45688da337
           path: maker-reference
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

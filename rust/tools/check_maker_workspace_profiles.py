@@ -149,7 +149,21 @@ with tempfile.TemporaryDirectory() as td:
         # Selecting a different origin clears the previous hierarchy.
         run("profile","set",profile="agent-a",url="http://127.0.0.1:1")
         assert ctx("agent-a",True)["pack"] is None
-        print("PASS explicit local profile isolation/permissions, origin and ancestor guards, live revision, short round/copy/question/media, XSD and source preservation")
+        # Native installed package regression: new feature works through current
+        # exact Maker API, not merely in help output. Separate profile unaffected.
+        run("profile","set","--pack","Target","--round","Renamed","--theme","id:target-t","--question","id:target-q",profile="agent-a",url=True)
+        initial=inspect(tid)
+        preview=run("q","reveal-text","--text","Visible package explanation",profile="agent-a")
+        assert preview["dryRun"] and inspect(tid)==initial
+        created=run("q","reveal-text","--text","Visible package explanation","--execute",profile="agent-a")
+        reveal_id=created["changes"][0]["stepId"]
+        run("q","reveal-text","--step-id",reveal_id,"--text","Revised visible explanation","--execute",profile="agent-a")
+        result=inspect(tid)
+        final_q=result["current"]["rounds"][0]["themes"][0]["questions"][0]
+        assert final_q["answer"]=="Edited\nanswer" and final_q["steps"][-1]["value"]=="Revised visible explanation"
+        assert final_q["steps"][-1]["id"]==reveal_id and final_q["revealMode"]=="custom"
+        assert inspect(sid)==original_source
+        print("PASS explicit local profile isolation/permissions, origin and ancestor guards, live revision, short round/copy/question/media/reveal text, XSD and source preservation")
     finally:
         server.terminate()
         try:server.wait(timeout=5)

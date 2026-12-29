@@ -422,3 +422,15 @@ local selection (not any pack/round/question). Existing explicit operations
 remain unchanged when no profile is selected. Use preview/execute as before;
 profiles do not change your agent's approval rules. Copy never deletes its
 source. Unsupported move/delete operations are not fabricated.
+
+### Visible answer explanation and host-only comments
+
+With an explicit selected profile question, `siq-pack ws q edit --comment "Host note"` changes the host-only note, and `--answer` changes the accepted answer, not the spectator reveal. `siq-pack ws m insert --role answer --file photo.png --caption "Caption"` adds a simultaneous image caption. For audio/video, insert the media with `--role answer` and add a separate visible text stage:
+
+```sh
+siq-pack ws q reveal-text --text "Visible explanation" --duration 5
+siq-pack ws q reveal-text --text "Visible explanation" --duration 5 --execute
+siq-pack ws q reveal-text --step-id STEP --text "Revised explanation" --execute
+```
+
+Preview is default. An explicit `--step-id` changes only that active visible post-answer text step; without it append, optionally `--after-step-id`. Switching from standard reveal to custom reveal means the accepted answer is no longer automatically displayed; include the desired audience explanation explicitly. Dormant custom steps require `--restore-dormant`. No media or right-answer metadata are replaced by text edits.

@@ -358,6 +358,9 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
     if matches!(op, "createRound" | "deleteRound") {
         return rounds::validate_operation(operation);
     }
+    if op == "insertRevealText" {
+        return question_edit::validate_reveal_operation(operation);
+    }
     if matches!(op, "insertMedia" | "replaceMedia") {
         return media::validate_operation(operation);
     }
