@@ -129,3 +129,56 @@ The CLI supports 1–128 bounded plan operations (<=1 MiB JSON), no deletion
 operations, no automatic network discovery, no public deployment, no direct
 media download/upload and no hidden writes. This is native agent workflow
 support, not a whole editor or game-player replacement.
+
+## New self-hosted SIGameMaker workspace
+
+Compatible with the shared v1 operations API; open the editor's opt-in workspace
+preview and explicitly migrate the legacy draft first. `list` on an unmigrated
+preview returns `migrated:false` and the legacy revision without changing it.
+No CLI command sends a migration request or deploys data. The older reference
+#61 server initializes its workspace during its existing GET behavior; on the
+new Maker, list is read-only before explicit migration. Newer fields are subject to
+backend capability: existing servers can reject new operation types/fields
+without committing any partial edit. `setPack.difficulty` permits 0–10;
+`setQuestion.alternatives` and `wrong` accept arrays of strings for exact
+multiline answer entries as well as legacy newline-delimited strings. Prefer
+arrays on the new editor; older servers may only accept strings.
+`secretNoQuestion` is subject to server scenario validation and never silently
+clears existing scenario content. Cat price bounds accept canonical
+`minimum`/`maximum` or legacy `min`/`max`, not both aliases for one bound.
+
+```sh
+siq-pack workspace context --session <session-id> --json
+siq-pack workspace diff <draft-id> --revision 8 --from-revision 7 --json
+siq-pack workspace inspect <draft-id> --revision 7 --json
+siq-pack workspace export <draft-id> --revision 8 --output new-name.siq --json
+```
+
+Diff is path-only, bounded to 1000 reported JSON pointers (with total count and
+truncation indicator); inspect the relevant snapshots for values. It checks the
+current revision before fetching the pinned older retained snapshot; immutable
+revisions prevent comparing an accidentally newer document. Array paths are
+positions in the selected snapshot, not stable IDs for writes.
+
+Export asks the new Maker backend to serialize a specific current revision
+through its native editor exporter; stale revisions fail rather than exporting
+a newer draft. The CLI writes only a new local .siq, refuses overwrite, bounds
+download to 250 MiB, checks archive/reference/CRC and media SHA, publishes
+atomically, and returns SHA-256. No hidden server write, no automatic retry,
+and no claim of host playback. Older workspace servers without this endpoint
+can still use their browser export; the CLI returns the server error.
+
+
+The actual API compatibility regression (neutral fixtures only) can be run with
+the new Maker `self-hosted/` checkout and official v5 XSD:
+```sh
+python3 rust/tools/check_maker_workspace_cli.py \
+  --maker /path/SIGameMaker/self-hosted \
+  --cli rust/target/debug/siq-pack \
+  --xsd /path/SIGameMaker/si-studio/docs/siq_5.xsd
+```
+For the older #61 reference checkout, pass
+`--maker /path/SI/deploy/sigamemaker-nuc --legacy` and omit `--xsd`. The neutral
+test creates isolated temporary data, checks dry-run and stale revision guards,
+copies media by immutable hash, validates the new Maker export, then undoes the
+edit. It does not touch the user's NUC or any existing draft.

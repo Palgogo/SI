@@ -15,6 +15,8 @@ const DEFAULT_URL: &str = "http://127.0.0.1:4173";
 const SCHEMA_VERSION: u64 = 1;
 const MAX_PLAN: u64 = 1024 * 1024;
 const MAX_RESPONSE: u64 = 64 * 1024 * 1024;
+const MAX_EXPORT: u64 = 250 * 1024 * 1024;
+const MAX_DIFF_CHANGES: usize = 1000;
 const MAX_REVISION: u64 = (1 << 53) - 1;
 const PLAN_SCHEMA: &str = include_str!("../../../docs/siq-pack-workspace.schema.json");
 const AGENT_HELP: &str = include_str!("../../../docs/siq-pack-workspace.md");
@@ -36,9 +38,18 @@ enum WorkspaceCommand {
     /// List draft stable IDs, names, revisions and active editor context.
     List,
     /// Inspect one draft by its stable ID; output may contain private quiz data.
-    Inspect { id: String },
+    Inspect {
+        id: String,
+        /// Inspect an immutable retained revision instead of the current draft.
+        #[arg(long)]
+        revision: Option<u64>,
+    },
     /// Read the editor's last active draft/round/theme/question context.
-    Context,
+    Context {
+        /// Read this explicit editor session; unavailable sessions return null.
+        #[arg(long)]
+        session: Option<String>,
+    },
     /// Request editor focus in an explicit active session; does not edit draft content.
     Focus {
         id: String,
@@ -64,6 +75,22 @@ enum WorkspaceCommand {
     },
     /// List retained prior committed revisions of a draft.
     History { id: String },
+    /// Compare a pinned current revision with an older retained revision, read-only.
+    Diff {
+        id: String,
+        #[arg(long)]
+        revision: u64,
+        #[arg(long)]
+        from_revision: u64,
+    },
+    /// Download a revision-pinned SIQ export to a NEW local file (no server mutation).
+    Export {
+        id: String,
+        #[arg(long)]
+        revision: u64,
+        #[arg(long)]
+        output: PathBuf,
+    },
     /// Preview or restore a retained revision as a new revision. Defaults to dry-run.
     #[command(visible_alias = "undo")]
     Restore {
@@ -351,12 +378,18 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
     }
     for (field, value) in fields {
         let valid = match field.as_str() {
-            "difficulty" => value.as_u64().is_some_and(|n| (1..=10).contains(&n)),
+            "difficulty" => value.as_u64().is_some_and(|n| n <= 10),
             "price" => value.as_u64().is_some_and(|n| n <= 2_147_483_647),
             "type" => value.as_str().is_some_and(|s| {
                 matches!(
                     s,
-                    "simple" | "forAll" | "stake" | "stakeAll" | "bagcat" | "noRisk"
+                    "simple"
+                        | "forAll"
+                        | "stake"
+                        | "stakeAll"
+                        | "bagcat"
+                        | "noRisk"
+                        | "secretNoQuestion"
                 )
             }),
             "duration" => value.as_u64().is_some_and(|n| n <= 35_999),
@@ -367,6 +400,12 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
             "completionMode" => value
                 .as_str()
                 .is_some_and(|s| matches!(s, "all" | "firstCorrect")),
+            "alternatives" | "wrong" => {
+                value.is_string()
+                    || value
+                        .as_array()
+                        .is_some_and(|a| a.iter().all(Value::is_string))
+            }
             "correctOption" => value.as_str().is_some_and(|s| !s.is_empty()),
             "answerDeviation" => value.as_str().is_some_and(|s| s.parse::<i64>().is_ok()),
             "pointDeviation" => value.as_f64().is_some_and(|n| n.is_finite() && n >= 0.0),
@@ -391,9 +430,13 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
                         "showBeforeTransfer" => v.is_boolean(),
                         "price" => v.as_object().is_some_and(|p| {
                             !p.is_empty()
+                                && !(p.contains_key("min") && p.contains_key("minimum"))
+                                && !(p.contains_key("max") && p.contains_key("maximum"))
                                 && p.iter().all(|(k, v)| {
-                                    matches!(k.as_str(), "min" | "max" | "step")
-                                        && v.as_i64().is_some()
+                                    matches!(
+                                        k.as_str(),
+                                        "min" | "max" | "minimum" | "maximum" | "step"
+                                    ) && v.as_i64().is_some()
                                 })
                         }),
                         _ => false,
@@ -408,7 +451,14 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
     Ok(())
 }
 
-fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Result<Value> {
+fn request_bytes(
+    origin: &str,
+    path: &str,
+    method: &str,
+    body: Option<&Value>,
+    max_response: u64,
+    accept: &str,
+) -> Result<Vec<u8>> {
     let url = format!("{origin}{path}");
     let payload = body.map(Value::to_string);
     let mut cmd = Command::new("curl");
@@ -433,11 +483,11 @@ fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Resu
         "45",
         "--http1.1",
         "--max-filesize",
-        &MAX_RESPONSE.to_string(),
+        &max_response.to_string(),
         "--header",
         "X-Quiz-Workspace: 1",
         "--header",
-        "Accept: application/json",
+        accept,
         "--output",
         "-",
         "--write-out",
@@ -505,14 +555,14 @@ fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Resu
         .stdout
         .take()
         .expect("piped curl stdout")
-        .take(MAX_RESPONSE + 5)
+        .take(max_response + 5)
         .read_to_end(&mut out);
-    if result.is_err() || out.len() as u64 > MAX_RESPONSE + 4 {
+    if result.is_err() || out.len() as u64 > max_response + 4 {
         let _ = child.kill();
         let _ = child.wait();
         return Err(err(
             "workspace_transport",
-            "response exceeded 64 MiB or could not be read; inspect revision/context before retrying a write",
+            "response exceeded permitted size or could not be read; inspect revision/context before retrying a write",
         ));
     }
     let status = child
@@ -545,7 +595,7 @@ fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Resu
         let mut error = err(
             match server_code.as_deref() {
                 Some("revision_conflict") => "revision_conflict",
-                Some("stale_source") => "stale_source",
+                Some("stale_source" | "source_revision_conflict") => "stale_source",
                 Some("revision_not_found") => "revision_not_found",
                 Some("invalid_operation") => "invalid_operation",
                 Some("invalid_field") => "invalid_field",
@@ -553,6 +603,8 @@ fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Resu
                 Some("incompatible_round") => "incompatible_round",
                 Some("missing_media") => "missing_media",
                 Some("invalid_model") => "invalid_model",
+                Some("migration_required") => "migration_required",
+                Some("workspace_not_migrated") => "workspace_not_migrated",
                 _ => "workspace_http",
             },
             body.get("error")
@@ -566,7 +618,19 @@ fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Resu
         error.operation_index = body.get("operationIndex").and_then(Value::as_u64);
         return Err(error);
     }
-    serde_json::from_slice(&out[..split]).map_err(|_| {
+    out.truncate(split);
+    Ok(out)
+}
+fn request(origin: &str, path: &str, method: &str, body: Option<&Value>) -> Result<Value> {
+    let bytes = request_bytes(
+        origin,
+        path,
+        method,
+        body,
+        MAX_RESPONSE,
+        "Accept: application/json",
+    )?;
+    serde_json::from_slice(&bytes).map_err(|_| {
         invalid_response("workspace returned invalid JSON; inspect before retrying a write")
     })
 }
@@ -636,6 +700,110 @@ fn success(mut body: Value) -> Result<Value> {
     obj.insert("ok".into(), json!(true));
     Ok(body)
 }
+fn checked_revision_target(id: &str, revision: u64) -> Result<()> {
+    if !draft_id(id) || !(1..=MAX_REVISION).contains(&revision) {
+        return Err(invalid_plan(
+            "explicit stable draft ID and positive safe revision required",
+        ));
+    }
+    Ok(())
+}
+fn diff_values(
+    before: Option<&Value>,
+    after: Option<&Value>,
+    path: &str,
+    changes: &mut Vec<Value>,
+    count: &mut usize,
+    depth: usize,
+) {
+    if before == after {
+        return;
+    }
+    match (before, after) {
+        (Some(Value::Object(a)), Some(Value::Object(b))) if depth < 128 => {
+            let keys: std::collections::BTreeSet<_> = a.keys().chain(b.keys()).collect();
+            for key in keys {
+                let key_path = format!("{path}/{}", key.replace('~', "~0").replace('/', "~1"));
+                diff_values(a.get(key), b.get(key), &key_path, changes, count, depth + 1);
+            }
+        }
+        (Some(Value::Array(a)), Some(Value::Array(b))) if depth < 128 => {
+            for i in 0..a.len().max(b.len()) {
+                diff_values(
+                    a.get(i),
+                    b.get(i),
+                    &format!("{path}/{i}"),
+                    changes,
+                    count,
+                    depth + 1,
+                );
+            }
+        }
+        _ => {
+            *count += 1;
+            if changes.len() < MAX_DIFF_CHANGES {
+                // A privacy-conscious path-only diff; use inspect for values.
+                changes.push(json!({"path":path,"kind":if before.is_none() {"added"} else if after.is_none() {"removed"} else {"changed"}}));
+            }
+        }
+    }
+}
+fn export_draft(origin: &str, id: &str, current: u64, output: &Path) -> Result<Value> {
+    if output.to_str().is_none()
+        || output
+            .extension()
+            .is_none_or(|x| !x.eq_ignore_ascii_case("siq"))
+    {
+        return Err(invalid_plan("export output must be a UTF-8 .siq path"));
+    }
+    if output.exists() {
+        return Err(err(
+            "output_exists",
+            "output already exists; choose a fresh filename",
+        ));
+    }
+    let dir = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut temporary =
+        tempfile::NamedTempFile::new_in(dir).map_err(|e| err("io", e.to_string()))?;
+    let bytes = request_bytes(
+        origin,
+        &format!("/api/workspace/drafts/{id}/export?revision={current}"),
+        "GET",
+        None,
+        MAX_EXPORT,
+        "Accept: application/zip",
+    )?;
+    temporary
+        .write_all(&bytes)
+        .map_err(|e| err("io", e.to_string()))?;
+    drop(bytes);
+    temporary
+        .as_file_mut()
+        .sync_all()
+        .map_err(|e| err("io", e.to_string()))?;
+    let validation = siq::pack_ops::validate(temporary.path()).map_err(|_| {
+        err(
+            "invalid_export",
+            "downloaded archive did not pass SIQ/reference validation; output was not published",
+        )
+    })?;
+    temporary.persist_noclobber(output).map_err(|e| {
+        if e.error.kind() == std::io::ErrorKind::AlreadyExists {
+            err(
+                "output_exists",
+                "output already exists; choose a fresh filename",
+            )
+        } else {
+            err("io", e.error.to_string())
+        }
+    })?;
+    success(
+        json!({"id":id,"revision":current,"output":output,"sha256":validation["sha256"],"validated":true,"media_crc_and_sha256_verified":validation["media_crc_and_sha256_verified"],"host_playback_verified":false}),
+    )
+}
 pub fn run(args: WorkspaceArgs) -> Result<Value> {
     if matches!(args.command, WorkspaceCommand::Schema) {
         return serde_json::from_str(PLAN_SCHEMA)
@@ -643,7 +811,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","history","restore","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
     let origin = trusted_origin(&args.url, args.allow_remote)?;
@@ -663,26 +831,70 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
                     return Err(invalid_response("duplicate draft IDs in list"));
                 }
             }
+            if body.get("migrated").and_then(Value::as_bool) == Some(false) {
+                if !drafts.is_empty()
+                    || !body["legacy_revision"]
+                        .as_u64()
+                        .is_some_and(|r| r <= MAX_REVISION)
+                {
+                    return Err(invalid_response("invalid unmigrated workspace response"));
+                }
+                // Do not implicitly migrate or fabricate context; the user must opt in via the editor.
+                return success(body);
+            }
             check_context(
                 body.get("context")
                     .ok_or_else(|| invalid_response("missing editor context"))?,
             )?;
             success(body)
         }
-        WorkspaceCommand::Inspect { id } => {
+        WorkspaceCommand::Inspect {
+            id,
+            revision: retained,
+        } => {
             if !draft_id(&id) {
                 return Err(err(
                     "invalid_workspace_id",
                     "draft ID must be a stable ID from workspace list",
                 ));
             }
-            let body = request(&origin, &format!("/api/workspace/drafts/{id}"), "GET", None)?;
-            check_draft(&body, Some(&id), true)?;
+            let path = if let Some(rev) = retained {
+                checked_revision_target(&id, rev)?;
+                format!("/api/workspace/drafts/{id}/revisions/{rev}")
+            } else {
+                format!("/api/workspace/drafts/{id}")
+            };
+            let body = request(&origin, &path, "GET", None)?;
+            let found = check_draft(&body, Some(&id), true)?;
+            if retained.is_some_and(|rev| rev != found) {
+                return Err(invalid_response(
+                    "historical revision differs from requested revision",
+                ));
+            }
             success(body)
         }
-        WorkspaceCommand::Context => {
-            let body = request(&origin, "/api/workspace/context", "GET", None)?;
+        WorkspaceCommand::Context { session } => {
+            if session.as_deref().is_some_and(|s| !stable_id(s)) {
+                return Err(invalid_plan("invalid editor session ID"));
+            }
+            let path = if let Some(s) = &session {
+                format!(
+                    "/api/workspace/context?session={}",
+                    percent_encoding::utf8_percent_encode(s, percent_encoding::NON_ALPHANUMERIC)
+                )
+            } else {
+                "/api/workspace/context".into()
+            };
+            let body = request(&origin, &path, "GET", None)?;
             check_context(&body)?;
+            if let Some(s) = session
+                && !body.is_null()
+                && body["session"].as_str() != Some(s.as_str())
+            {
+                return Err(invalid_response(
+                    "context response belongs to a different session",
+                ));
+            }
             success(json!({"context":body}))
         }
         WorkspaceCommand::Focus {
@@ -801,6 +1013,63 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
                 return Err(invalid_response("invalid history revision ordering"));
             }
             success(body)
+        }
+        WorkspaceCommand::Diff {
+            id,
+            revision: current,
+            from_revision,
+        } => {
+            checked_revision_target(&id, current)?;
+            if !(1..current).contains(&from_revision) {
+                return Err(invalid_plan(
+                    "diff requires an older retained from-revision",
+                ));
+            }
+            let current_body =
+                request(&origin, &format!("/api/workspace/drafts/{id}"), "GET", None)?;
+            let found = check_draft(&current_body, Some(&id), true)?;
+            if found != current {
+                let mut e = err(
+                    "revision_conflict",
+                    "current draft revision differs from pinned revision; inspect again",
+                );
+                e.revision = Some(found);
+                return Err(e);
+            }
+            let old = request(
+                &origin,
+                &format!("/api/workspace/drafts/{id}/revisions/{from_revision}"),
+                "GET",
+                None,
+            )?;
+            if check_draft(&old, Some(&id), true)? != from_revision {
+                return Err(invalid_response(
+                    "historical revision differs from requested revision",
+                ));
+            }
+            let mut changes = Vec::new();
+            let mut count = 0;
+            for k in ["name", "current", "media", "merge", "originalImportId"] {
+                diff_values(
+                    old.get(k),
+                    current_body.get(k),
+                    &format!("/{k}"),
+                    &mut changes,
+                    &mut count,
+                    0,
+                );
+            }
+            success(
+                json!({"id":id,"revision":current,"fromRevision":from_revision,"changeCount":count,"truncated":count>changes.len(),"changes":changes}),
+            )
+        }
+        WorkspaceCommand::Export {
+            id,
+            revision: current,
+            output,
+        } => {
+            checked_revision_target(&id, current)?;
+            export_draft(&origin, &id, current, &output)
         }
         WorkspaceCommand::Restore {
             id,

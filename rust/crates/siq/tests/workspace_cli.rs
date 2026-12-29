@@ -507,3 +507,225 @@ fn history_and_restore_preview_are_pinned_to_retained_revision() {
         "invalid_workspace_plan",
     );
 }
+
+#[test]
+fn unmigrated_preview_list_is_read_only_and_explicit_context_matches_session() {
+    let m = mock(
+        200,
+        json!({"schema_version":1,"migrated":false,"legacy_revision":0,"drafts":[]}),
+        "",
+    );
+    let v = okay(&cli(&["workspace", "--url", &m.url, "list"]));
+    assert_eq!(v["migrated"], false);
+    assert_eq!(v["legacy_revision"], 0);
+    verify(m, "/api/workspace", "GET");
+    let context = json!({"session":"editor-1","draftId":"draft-1","roundId":null,"themeId":null,"questionId":null});
+    let m = mock(200, context.clone(), "");
+    assert_eq!(
+        okay(&cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "context",
+            "--session",
+            "editor-1"
+        ]))["context"],
+        context
+    );
+    verify(m, "/api/workspace/context?session=editor%2D1", "GET");
+    let m = mock(200, context, "");
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "context",
+            "--session",
+            "another",
+        ]),
+        "workspace_response",
+    );
+    verify(m, "/api/workspace/context?session=another", "GET");
+}
+
+#[test]
+fn exact_model_answers_and_new_types_reach_server_dry_run_while_invalid_aliases_fail_locally() {
+    let tmp = tempdir().unwrap();
+    let path = tmp.path().join("p.json");
+    let mut p = json!({"schema_version":1,"draft_id":"draft-1","revision":4,"operations":[
+        {"op":"setPack","packId":"pack","fields":{"difficulty":0}},
+        {"op":"setQuestion","questionId":"question-α","fields":{"alternatives":["single\nmultiline"," other "],"wrong":["wrong\nline"],"type":"secretNoQuestion","cat":{"price":{"minimum":0,"maximum":100,"step":100}}}}
+    ]});
+    std::fs::write(&path, p.to_string()).unwrap();
+    let mut res = detail(4);
+    res["dryRun"] = json!(true);
+    res["changes"] =
+        json!([{"operationIndex":0,"op":"setPack"},{"operationIndex":1,"op":"setQuestion"}]);
+    let m = mock(200, res, "");
+    okay(&cli(&[
+        "workspace",
+        "--url",
+        &m.url,
+        "apply",
+        "--plan",
+        path.to_str().unwrap(),
+    ]));
+    let req = verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+    let body: Value = serde_json::from_slice(&req.body).unwrap();
+    assert_eq!(body["dryRun"], true);
+    assert_eq!(body["operations"], p["operations"]);
+    p["operations"][1]["fields"]["cat"]["price"]["min"] = json!(5);
+    std::fs::write(&path, p.to_string()).unwrap();
+    fail(
+        &cli(&["workspace", "apply", "--plan", path.to_str().unwrap()]),
+        "invalid_workspace_plan",
+    );
+}
+
+#[test]
+fn diff_pins_both_revisions_and_never_issues_write() {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", l.local_addr().unwrap());
+    l.set_nonblocking(true).unwrap();
+    let th = thread::spawn(move || {
+        let start = Instant::now();
+        for (path, mut d) in [
+            ("/api/workspace/drafts/draft-1", detail(4)),
+            ("/api/workspace/drafts/draft-1/revisions/3", detail(3)),
+        ] {
+            d["current"]["description"] = json!(if d["revision"] == 4 { "New" } else { "Old" });
+            let mut s = loop {
+                match l.accept() {
+                    Ok((s, _)) => break s,
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                        assert!(start.elapsed() < Duration::from_secs(8));
+                        thread::sleep(Duration::from_millis(10));
+                    }
+                    Err(e) => panic!("{e}"),
+                }
+            };
+            s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+            let mut reader = BufReader::new(&s);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            assert_eq!(line.trim_end(), format!("GET {path} HTTP/1.1"));
+            while line != "\r\n" {
+                line.clear();
+                assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+            }
+            let body = d.to_string();
+            write!(s,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
+        }
+    });
+    let diff = okay(&cli(&[
+        "workspace",
+        "--url",
+        &url,
+        "diff",
+        "draft-1",
+        "--revision",
+        "4",
+        "--from-revision",
+        "3",
+    ]));
+    assert_eq!(diff["changeCount"], 1);
+    assert_eq!(
+        diff["changes"],
+        json!([{"path":"/current/description","kind":"changed"}])
+    );
+    th.join().unwrap();
+    let m = mock(200, detail(5), "");
+    let e = fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "diff",
+            "draft-1",
+            "--revision",
+            "4",
+            "--from-revision",
+            "3",
+        ]),
+        "revision_conflict",
+    );
+    assert_eq!(e["error"]["revision"], 5);
+    verify(m, "/api/workspace/drafts/draft-1", "GET");
+}
+
+#[test]
+fn export_never_overwrites_or_publishes_invalid_archive() {
+    let tmp = tempdir().unwrap();
+    let out = tmp.path().join("new.siq");
+    let m = mock(200, json!({"not":"a ZIP"}), "");
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "export",
+            "draft-1",
+            "--revision",
+            "4",
+            "--output",
+            out.to_str().unwrap(),
+        ]),
+        "invalid_export",
+    );
+    assert!(!out.exists());
+    let req = m.thread.join().unwrap();
+    assert_eq!(
+        req.first,
+        "GET /api/workspace/drafts/draft-1/export?revision=4 HTTP/1.1"
+    );
+    assert!(
+        req.headers
+            .contains(&("accept".into(), "application/zip".into()))
+    );
+    std::fs::write(&out, b"unchanged").unwrap();
+    fail(
+        &cli(&[
+            "workspace",
+            "export",
+            "draft-1",
+            "--revision",
+            "4",
+            "--output",
+            out.to_str().unwrap(),
+        ]),
+        "output_exists",
+    );
+    assert_eq!(std::fs::read(&out).unwrap(), b"unchanged");
+}
+
+#[test]
+fn inspect_retained_revision_is_explicit_and_checks_response() {
+    let m = mock(200, detail(3), "");
+    assert_eq!(
+        okay(&cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "inspect",
+            "draft-1",
+            "--revision",
+            "3"
+        ]))["revision"],
+        3
+    );
+    verify(m, "/api/workspace/drafts/draft-1/revisions/3", "GET");
+    let m = mock(200, detail(4), "");
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &m.url,
+            "inspect",
+            "draft-1",
+            "--revision",
+            "3",
+        ]),
+        "workspace_response",
+    );
+    verify(m, "/api/workspace/drafts/draft-1/revisions/3", "GET");
+}

@@ -1,11 +1,11 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars]
-    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', '.github/workflows/siq-pack-cli.yml']
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated]
+    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -102,3 +102,44 @@ jobs:
             --cli rust/target/debug/siq-pack \
             --xsd maker-reference/si-studio/docs/siq_5.xsd \
             --chromium "$CHROMIUM_PATH"
+  maker-live-workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out exact reviewed live Maker workspace
+        uses: actions/checkout@v4
+        with:
+          repository: Palgogo/SIGameMaker
+          ref: f14401f2b5afbe70331782de7a346d77d7229312
+          path: maker-live-reference
+          persist-credentials: false
+      - name: Check out old reference workspace
+        uses: actions/checkout@v4
+        with:
+          ref: 89a8be69ebb1351df894179f5d01eafde6fbbce1
+          path: maker-old-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned official v5 schema
+        run: echo '9147675fbadd46ff27b8cc9b8f9475c2996eca33b6e483abf17d023bef420149  maker-live-reference/si-studio/docs/siq_5.xsd' | sha256sum -c -
+      - run: pip install 'lxml==6.1.1'
+      - name: Build current CLI
+        working-directory: rust
+        run: cargo build --locked -p siq --features pack-cli --bin siq-pack
+      - name: Exercise actual new Maker API and CLI, including revision export and undo
+        run: |
+          python rust/tools/check_maker_workspace_cli.py \
+            --maker maker-live-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-live-reference/si-studio/docs/siq_5.xsd
+      - name: Exercise backward-compatible commands against old reference API
+        run: |
+          python rust/tools/check_maker_workspace_cli.py \
+            --maker maker-old-reference/deploy/sigamemaker-nuc \
+            --cli rust/target/debug/siq-pack --legacy
