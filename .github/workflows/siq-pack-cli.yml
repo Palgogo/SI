@@ -44,3 +44,42 @@ jobs:
         with:
           name: siq-pack-linux-x86_64-preview
           path: rust/cli-artifact/
+  maker-browser-roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out exact reviewed Maker editor
+        uses: actions/checkout@v4
+        with:
+          repository: Palgogo/SIGameMaker
+          ref: 625cd85c31598aed1b432d306639b3f3bdf9b555
+          path: maker-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned official v5 schema
+        run: echo '9147675fbadd46ff27b8cc9b8f9475c2996eca33b6e483abf17d023bef420149  maker-reference/si-studio/docs/siq_5.xsd' | sha256sum -c -
+      - run: pip install 'playwright==1.62.0' 'lxml==6.1.1'
+      - name: Install pinned Chromium for Linux
+        run: |
+          npm install --prefix "$RUNNER_TEMP/siq-browser" --no-audit --no-fund @sparticuz/chromium@158.0.1
+          cd "$RUNNER_TEMP/siq-browser"
+          CHROME="$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')"
+          "$CHROME" --version
+          test -x "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - name: Build current CLI
+        working-directory: rust
+        run: cargo build --locked -p siq --features pack-cli --bin siq-pack
+      - name: Browser export, CLI compose, browser reopen and re-export
+        run: |
+          python rust/tools/check_maker_editor_sidecars.py \
+            --maker maker-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-reference/si-studio/docs/siq_5.xsd \
+            --chromium "$CHROMIUM_PATH"
