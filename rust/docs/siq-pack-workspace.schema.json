@@ -24,6 +24,40 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
+    },
+    "mediaDescriptor": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 104857600
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^/\\\\]+$"
+        },
+        "kind": {
+          "enum": [
+            "image",
+            "audio",
+            "video"
+          ]
+        }
+      },
+      "required": [
+        "sha256",
+        "bytes",
+        "filename",
+        "kind"
+      ],
+      "additionalProperties": false
     }
   },
   "type": "object",
@@ -485,6 +519,81 @@
               "sourceRevision",
               "roundId"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "insertMedia"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "role": {
+                "enum": [
+                  "question",
+                  "answer"
+                ]
+              },
+              "media": {
+                "$ref": "#/$defs/mediaDescriptor"
+              },
+              "afterStepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "restoreDormant": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              },
+              "wait": {
+                "type": "boolean"
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "role",
+              "media"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "replaceMedia"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "stepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "media": {
+                "$ref": "#/$defs/mediaDescriptor"
+              },
+              "role": {
+                "enum": [
+                  "question",
+                  "answer"
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "stepId",
+              "media"
+            ],
+            "additionalProperties": false
           }
         ]
       }

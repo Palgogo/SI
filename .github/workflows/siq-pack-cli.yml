@@ -1,11 +1,11 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live]
-    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', '.github/workflows/siq-pack-cli.yml']
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience]
+    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', 'rust/tools/check_maker_workspace_media.py', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -115,7 +115,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Palgogo/SIGameMaker
-          ref: a6b92117349423939a14ce0dd1ac64cff1ea31c1
+          ref: 551097b4c0260907dc61e6047ff284dd69d66f11
           path: maker-live-reference
           persist-credentials: false
       - name: Check out old reference workspace
@@ -139,6 +139,14 @@ jobs:
       - name: Exercise actual new Maker API and CLI, including revision export and undo
         run: |
           python rust/tools/check_maker_workspace_cli.py \
+            --maker maker-live-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-live-reference/si-studio/docs/siq_5.xsd
+      - name: Ensure neutral fixture encoders
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Exercise real local media upload CLI, exact SIQ export and undo
+        run: |
+          python rust/tools/check_maker_workspace_media.py \
             --maker maker-live-reference/self-hosted \
             --cli rust/target/debug/siq-pack \
             --xsd maker-live-reference/si-studio/docs/siq_5.xsd

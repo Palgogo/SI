@@ -267,3 +267,46 @@ short clue preview (not answers). Narrow scope if it exceeds 2,000 inspected
 entities or 1 MiB output. The clue preview may be truncated; use its stable ID
 for subsequent operations. Do not send private prompt previews outside the
 trusted workspace.
+
+## Local media upload and edit
+
+Use the trusted private workspace origin and exact current draft/question/step
+IDs. Default is dry-run: read the local regular file, check size/container and
+SHA-256, then read-only server preflight. No upload or saved revision unless
+`--execute` is explicit.
+
+```sh
+siq-pack workspace media insert DRAFT --revision 7 --question-id Q --role question --file ./clue.avif
+siq-pack workspace media insert DRAFT --revision 7 --question-id Q --role question --file ./clue.avif --execute
+siq-pack workspace media insert DRAFT --revision 8 --question-id Q --role answer --file ./reveal.opus --execute
+siq-pack workspace media replace DRAFT --revision 9 --question-id Q --step-id S --file ./replacement.webm --role answer --execute
+```
+
+Each successful execute makes one draft revision. Insert normally appends within
+the role; use `--after-step-id` for exact active position. Answer insertion
+enables custom reveal; dormant reveal content requires explicit
+`--restore-dormant`. Optional `--duration`, `--wait true|false` and
+`--caption` (image only) configure the inserted step. Replace is same-kind
+only, retaining stable step ID, timing, placement and caption; point-target
+image replacement requires explicit coordinate review in Maker. Text and
+answer marker replacement are rejected.
+
+Recognized image containers: PNG, JPEG (.jpg/.jpeg), WebP, GIF, AVIF, BMP,
+ICO, TIFF, HEIC/HEIF. Audio: MP3, WAV/WAVE, OGG/OGA/Opus, FLAC, AAC,
+M4A/MP4, WebM/WEBA, AIFF/AIF, WMA. Video: MP4/M4V/MOV, WebM, MKV, AVI,
+OGV/OGG, MPEG/MPG, TS/MTS/M2TS, WMV. Ambiguous extensions can use
+`--kind audio|video` (MP4/WebM default video; OGG defaults audio).
+This is container-signature validation and byte-preserving storage/export,
+not codec transcoding or proof of browser/host support for every profile,
+especially AV1/10-bit and uncommon formats. Unknown formats, active SVG,
+mismatched container signatures, empty files, and files over 100 MiB reject.
+
+For advanced plans, `insertMedia` and `replaceMedia` accept
+`media:{sha256,bytes,filename,kind}` (local paths are never sent). Missing
+SHA dry-run is advisory until uploaded. Execution uploads only missing bytes
+to the existing content-addressed blob API, then applies the exact same plan
+with a revision precondition. A concurrent edit can leave a verified,
+unreferenced blob; it is retained for safe reuse and older revisions rather
+than automatically deleted. On conflict inspect the latest draft; no automatic
+retry. Original local file and prior SIQ remain unchanged. Undo via workspace
+restore creates a new revision and recovers prior step/media references.

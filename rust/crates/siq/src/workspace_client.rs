@@ -14,6 +14,9 @@ use std::{
 #[path = "workspace_client/convenience.rs"]
 mod convenience;
 
+#[path = "workspace_client/media.rs"]
+mod media;
+
 const DEFAULT_URL: &str = "http://127.0.0.1:4173";
 const SCHEMA_VERSION: u64 = 1;
 const MAX_PLAN: u64 = 1024 * 1024;
@@ -85,6 +88,9 @@ enum WorkspaceCommand {
     CopyRound(convenience::CopyRoundArgs),
     /// Compact read-only discovery of one pack/round/theme without private answers.
     Scope(convenience::ScopeArgs),
+
+    /// Insert or replace local image/audio/video files in the live workspace.
+    Media(media::MediaArgs),
     /// List retained prior committed revisions of a draft.
     History { id: String },
     /// Compare a pinned current revision with an older retained revision, read-only.
@@ -327,6 +333,9 @@ fn read_plan(path: &Path) -> Result<Plan> {
 fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str> {
     let obj = operation.as_object().ok_or("must be an object")?;
     let op = obj.get("op").and_then(Value::as_str).ok_or("missing op")?;
+    if matches!(op, "insertMedia" | "replaceMedia") {
+        return media::validate_operation(operation);
+    }
     let keys: &[&str] = match op {
         "setPack" => &["op", "packId", "fields"],
         "setRound" => &["op", "roundId", "fields"],
@@ -479,8 +488,29 @@ fn request_bytes(
     max_response: u64,
     accept: &str,
 ) -> Result<Vec<u8>> {
-    let url = format!("{origin}{path}");
     let payload = body.map(Value::to_string);
+    request_raw(
+        origin,
+        path,
+        method,
+        payload.as_deref().map(str::as_bytes),
+        max_response,
+        accept,
+        ("application/json", "45"),
+    )
+}
+
+fn request_raw(
+    origin: &str,
+    path: &str,
+    method: &str,
+    payload: Option<&[u8]>,
+    max_response: u64,
+    accept: &str,
+    transport: (&str, &str),
+) -> Result<Vec<u8>> {
+    let (content_type, max_time) = transport;
+    let url = format!("{origin}{path}");
     let mut cmd = Command::new("curl");
     // --disable MUST be first: never inherit .curlrc flags, credentials,
     // proxies, redirects, header additions, or TLS bypass options.
@@ -500,7 +530,7 @@ fn request_bytes(
         "--connect-timeout",
         "5",
         "--max-time",
-        "45",
+        max_time,
         "--http1.1",
         "--max-filesize",
         &max_response.to_string(),
@@ -529,7 +559,7 @@ fn request_bytes(
     if payload.is_some() {
         cmd.args([
             "--header",
-            "Content-Type: application/json",
+            &format!("Content-Type: {content_type}"),
             "--data-binary",
             "@-",
         ]);
@@ -560,7 +590,7 @@ fn request_bytes(
             .stdin
             .take()
             .expect("piped curl stdin")
-            .write_all(payload.as_bytes());
+            .write_all(payload);
         if result.is_err() {
             let _ = child.kill();
             let _ = child.wait();
@@ -881,7 +911,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
     let origin = trusted_origin(&args.url, args.allow_remote)?;
@@ -1013,6 +1043,8 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
         WorkspaceCommand::CopyQuestion(args) => convenience::copy_question(&origin, args),
         WorkspaceCommand::CopyRound(args) => convenience::copy_round(&origin, args),
         WorkspaceCommand::Scope(args) => convenience::scope(&origin, args),
+
+        WorkspaceCommand::Media(args) => media::run(&origin, args),
         WorkspaceCommand::History { id } => {
             if !draft_id(&id) {
                 return Err(err(
