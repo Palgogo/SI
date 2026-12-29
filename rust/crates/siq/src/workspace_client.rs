@@ -361,7 +361,7 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
     if op == "insertRevealText" {
         return question_edit::validate_reveal_operation(operation);
     }
-    if matches!(op, "insertMedia" | "replaceMedia") {
+    if matches!(op, "insertMedia" | "replaceMedia" | "reuseMedia") {
         return media::validate_operation(operation);
     }
     let keys: &[&str] = match op {
@@ -680,6 +680,7 @@ fn request_raw(
                 Some("not_found") => "not_found",
                 Some("incompatible_round") => "incompatible_round",
                 Some("missing_media") => "missing_media",
+                Some("media_corrupt") => "media_corrupt",
                 Some("invalid_model") => "invalid_model",
                 Some("migration_required") => "migration_required",
                 Some("workspace_not_migrated") => "workspace_not_migrated",

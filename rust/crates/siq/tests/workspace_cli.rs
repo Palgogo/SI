@@ -425,7 +425,7 @@ fn schema_and_help_are_offline_and_machine_readable() {
     let operations = s["properties"]["operations"]["items"]["oneOf"]
         .as_array()
         .unwrap();
-    assert_eq!(operations.len(), 14);
+    assert_eq!(operations.len(), 15);
     assert!(
         operations
             .iter()

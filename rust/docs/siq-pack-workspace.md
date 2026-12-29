@@ -434,3 +434,27 @@ siq-pack ws q reveal-text --step-id STEP --text "Revised explanation" --execute
 ```
 
 Preview is default. An explicit `--step-id` changes only that active visible post-answer text step; without it append, optionally `--after-step-id`. Switching from standard reveal to custom reveal means the accepted answer is no longer automatically displayed; include the desired audience explanation explicitly. Dormant custom steps require `--restore-dormant`. No media or right-answer metadata are replaced by text edits.
+
+### Reuse existing media without a local file
+
+`workspace media reuse` (short `ws m reuse`) copies a reference from an
+active media step in the **same selected question**, not the media bytes.
+Find the exact step ID using inspect or question scope; select a profile
+question or pass explicit draft/revision/question IDs. Preview first, then
+execute at the pinned revision:
+
+```sh
+siq-pack ws --profile party m reuse --from-step STEP --role answer --caption 'Explanation'
+siq-pack ws --profile party m reuse --from-step STEP --role answer --caption 'Explanation' --execute
+siq-pack workspace media reuse DRAFT --revision N --question-id Q --from-step STEP --role answer --duration 3 --wait false --execute
+```
+
+The inserted step gets a fresh ID, existing media ID, same filename and
+blob SHA. Defaults are duration 0, wait true, no caption; source settings
+are untouched. Optional timing, anchor, caption and dormant-reveal flags
+follow media insertion rules. No file argument, no blob upload or download,
+no new media-index entry. The existing server blob SHA is checked on preview
+and execute, missing/corrupt material fails closed, history/undo remain.
+Same archive path is emitted once and referenced from both roles. Existing
+accepted image/audio/video formats are preserved without transcoding.
+Cross-question or cross-draft reuse is not supported by this command.

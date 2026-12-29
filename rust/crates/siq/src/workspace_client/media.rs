@@ -78,14 +78,15 @@ struct ResolvedCommon {
     execute: bool,
     shorthand: bool,
 }
-fn resolve_common(
+fn resolve_target(
     origin: &str,
-    common: Common,
+    id: Option<String>,
+    revision: Option<u64>,
+    question_id: Option<String>,
     profile: Option<&Profile>,
-) -> Result<ResolvedCommon> {
-    let shorthand =
-        common.id.is_none() || common.revision.is_none() || common.question_id.is_none();
-    let (id, revision, question_id) = match (common.id, common.revision, common.question_id) {
+) -> Result<(String, u64, String, bool)> {
+    let shorthand = id.is_none() || revision.is_none() || question_id.is_none();
+    let (id, revision, question_id) = match (id, revision, question_id) {
         (Some(id), Some(revision), Some(question_id)) => (id, revision, question_id),
         (id, revision, question_id) => {
             let p = profiles::require(profile)?;
@@ -102,6 +103,20 @@ fn resolve_common(
             profiles::question_snapshot(origin, p, id.as_deref(), revision, question_id.as_deref())?
         }
     };
+    Ok((id, revision, question_id, shorthand))
+}
+fn resolve_common(
+    origin: &str,
+    common: Common,
+    profile: Option<&Profile>,
+) -> Result<ResolvedCommon> {
+    let (id, revision, question_id, shorthand) = resolve_target(
+        origin,
+        common.id,
+        common.revision,
+        common.question_id,
+        profile,
+    )?;
     Ok(ResolvedCommon {
         id,
         revision,
@@ -121,8 +136,38 @@ fn output(common: &ResolvedCommon, body: Value) -> Result<Value> {
         success(body)
     }
 }
+#[derive(Args)]
+struct ReuseArgs {
+    /// Stable draft ID (or use selected profile).
+    id: Option<String>,
+    #[arg(long)]
+    revision: Option<u64>,
+    #[arg(long)]
+    question_id: Option<String>,
+    /// Stable active source media step ID in the same question.
+    #[arg(long, visible_alias = "from-step-id")]
+    from_step: String,
+    #[arg(long, value_enum)]
+    role: Role,
+    #[arg(long)]
+    after_step_id: Option<String>,
+    #[arg(long)]
+    restore_dormant: bool,
+    #[arg(long)]
+    duration: Option<u32>,
+    #[arg(long)]
+    wait: Option<bool>,
+    #[arg(long)]
+    caption: Option<String>,
+    #[arg(long, conflicts_with = "execute")]
+    dry_run: bool,
+    #[arg(long)]
+    execute: bool,
+}
 #[derive(Subcommand)]
 enum MediaCommand {
+    /// Reuse an existing media reference in the same question; no file, upload or download.
+    Reuse(ReuseArgs),
     /// Insert a new media step before/after the answer marker.
     Insert {
         #[command(flatten)]
@@ -399,6 +444,16 @@ pub(super) fn validate_operation(operation: &Value) -> std::result::Result<(), &
             ],
         ),
         "replaceMedia" => (&["op", "questionId", "stepId", "media"], &["role"]),
+        "reuseMedia" => (
+            &["op", "questionId", "fromStepId", "role"],
+            &[
+                "afterStepId",
+                "restoreDormant",
+                "duration",
+                "wait",
+                "caption",
+            ],
+        ),
         _ => return Err("unsupported media operation"),
     };
     if required.iter().any(|k| !o.contains_key(*k))
@@ -407,7 +462,7 @@ pub(super) fn validate_operation(operation: &Value) -> std::result::Result<(), &
     {
         return Err("missing or unsupported media operation fields");
     }
-    for key in ["questionId", "stepId", "afterStepId"] {
+    for key in ["questionId", "stepId", "fromStepId", "afterStepId"] {
         if o.contains_key(key) && !o[key].as_str().is_some_and(stable_id) {
             return Err("invalid media stable ID");
         }
@@ -434,6 +489,9 @@ pub(super) fn validate_operation(operation: &Value) -> std::result::Result<(), &
             .is_some_and(|s| s.chars().count() <= 1024 * 1024)
     {
         return Err("invalid media caption");
+    }
+    if op == "reuseMedia" {
+        return Ok(());
     }
     let m = o["media"].as_object().ok_or("invalid media descriptor")?;
     if m.len() != 4
@@ -503,8 +561,83 @@ fn apply(origin: &str, common: &ResolvedCommon, operation: &Value, dry_run: bool
     }
     Ok(result)
 }
+fn reuse(origin: &str, args: ReuseArgs, profile: Option<&Profile>) -> Result<Value> {
+    let (id, revision, question_id, shorthand) =
+        resolve_target(origin, args.id, args.revision, args.question_id, profile)?;
+    let mut op = json!({"op":"reuseMedia","questionId":question_id,"fromStepId":args.from_step,"role":args.role.as_str()});
+    if let Some(x) = args.after_step_id {
+        op["afterStepId"] = json!(x);
+    }
+    if args.restore_dormant {
+        op["restoreDormant"] = json!(true);
+    }
+    if let Some(x) = args.duration {
+        op["duration"] = json!(x);
+    }
+    if let Some(x) = args.wait {
+        op["wait"] = json!(x);
+    }
+    if let Some(x) = args.caption {
+        op["caption"] = json!(x);
+    }
+    validate_operation(&op).map_err(|e| err("invalid_workspace_plan", e))?;
+    let check = |body: &Value| -> Result<()> {
+        let change = &body["changes"][0];
+        let reused = body["mediaReuses"]
+            .as_array()
+            .filter(|v| v.len() == 1)
+            .ok_or_else(|| invalid_response("missing verified media reuse descriptor"))?;
+        let r = &reused[0];
+        if r["reuse"] != true
+            || r["present"] != true
+            || r["operationIndex"] != 0
+            || r["sourceStepId"] != op["fromStepId"]
+            || change["sourceStepId"] != op["fromStepId"]
+            || change["questionId"] != op["questionId"]
+            || change["role"] != op["role"]
+            || change["stepId"] == op["fromStepId"]
+            || !change["stepId"].as_str().is_some_and(stable_id)
+            || change["reused"] != true
+            || r["mediaId"] != change["media"]["id"]
+            || r["sha256"] != change["media"]["sha256"]
+            || r["filename"] != change["media"]["filename"]
+            || change["after"]["mediaId"] != r["mediaId"]
+            || change["after"]["id"] != change["stepId"]
+            || !body["mediaUploads"].is_null()
+        {
+            return Err(invalid_response(
+                "media reuse response does not match the requested source and target; inspect before retrying",
+            ));
+        }
+        Ok(())
+    };
+    let mut body = super::apply_operations(origin, &id, revision, std::slice::from_ref(&op), true)?;
+    check(&body)?;
+    if args.execute {
+        let committed =
+            super::apply_operations(origin, &id, revision, std::slice::from_ref(&op), false)?;
+        check(&committed)?;
+        if committed["changes"] != body["changes"]
+            || committed["mediaReuses"] != body["mediaReuses"]
+        {
+            return Err(invalid_response(
+                "committed reuse differs from preview; inspect before retrying",
+            ));
+        }
+        body = committed;
+    }
+    body["uploadedBlob"] = json!(false);
+    if shorthand {
+        success(
+            json!({"id":id,"previousRevision":revision,"revision":body["revision"],"dryRun":body["dryRun"],"changes":body["changes"],"mediaReuses":body["mediaReuses"],"uploadedBlob":false}),
+        )
+    } else {
+        success(body)
+    }
+}
 pub(super) fn run(origin: &str, args: MediaArgs, profile: Option<&Profile>) -> Result<Value> {
     let (common, mut operation) = match args.command {
+        MediaCommand::Reuse(args) => return reuse(origin, args, profile),
         MediaCommand::Insert {
             common,
             role,

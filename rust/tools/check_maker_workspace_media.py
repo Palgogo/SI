@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory() as td:
         if body is not None:raw=json.dumps(body).encode();headers["Content-Type"]="application/json"
         with urllib.request.urlopen(urllib.request.Request(origin+path,data=raw,headers=headers,method=method),timeout=10) as r:return json.loads(r.read())
     def run(*cmd,error=None):
-        r=subprocess.run([cli,"workspace","--url",origin,*map(str,cmd),"--json"],capture_output=True,timeout=180)
+        r=subprocess.run([cli,"workspace","--url",origin,*map(str,cmd),"--json"],capture_output=True,timeout=180,env={**os.environ,"XDG_CONFIG_HOME":str(data/"config")})
         if error:
             assert r.returncode==1 and not r.stdout,(r.returncode,r.stdout,r.stderr)
             e=json.loads(r.stderr)["error"];assert e["code"]==error,e;return e
@@ -96,6 +96,53 @@ with tempfile.TemporaryDirectory() as td:
         assert run("inspect",id)==before and blobs()==count
         restored=run("undo",id,"--revision",rev,"--restore-revision",7,"--execute")
         assert restored["current"]==inserted["current"] and restored["media"]==inserted["media"]
+        # No local file needed; reuse existing active Q media in its A role.
+        rev=restored["revision"]
+        before=run("inspect",id);count=blobs()
+        for role,kind,f in media[::2]:
+            source=steps[(role,kind)]
+            cmd=["media","reuse",id,"--revision",rev,"--question-id","q","--from-step",source,"--role","answer","--duration",3,"--wait","false"]
+            if kind=="image":cmd+=["--caption","Shared image"]
+            pre=run(*cmd);assert pre["dryRun"] and not pre["uploadedBlob"] and "mediaUploads" not in pre
+            assert run("inspect",id)["revision"]==rev and blobs()==count
+            result=run(*cmd,"--execute")
+            assert result["changes"]==pre["changes"] and result["mediaReuses"]==pre["mediaReuses"]
+            ch=result["changes"][0]
+            assert ch["sourceStepId"]==source and ch["stepId"]!=source and ch["after"]["mediaId"]==ch["media"]["id"]
+            assert ch["after"]["duration"]==3 and ch["after"]["wait"] is False
+            assert result["media"]==before["media"] and blobs()==count
+            rev+=1
+        after=run("inspect",id)
+        qbefore=before["current"]["rounds"][0]["themes"][0]["questions"][0]
+        qafter=after["current"]["rounds"][0]["themes"][0]["questions"][0]
+        assert all(next(s for s in qafter["steps"] if s["id"]==o["id"])==o for o in qbefore["steps"])
+        out=data/"reuse.siq";run("export",id,"--revision",rev,"--output",out)
+        with ZipFile(out) as z:
+            xml_bytes=z.read("content.xml")
+            etree.XMLSchema(etree.parse(str(args.xsd))).assertValid(etree.fromstring(xml_bytes))
+            assert len([n for n in z.namelist() if n.startswith(("Images/","Audio/","Video/"))])==6
+            root=ET.fromstring(xml_bytes)
+            for _,kind,f in media[::2]:
+                path={"image":"Images","audio":"Audio","video":"Video"}[kind]
+                question_refs=[i.text for i in root.findall(".//s:param[@name='question']/s:item[@isRef='True']",namespace) if i.get("type")==kind]
+                answer_refs=[i.text for i in root.findall(".//s:param[@name='answer']/s:item[@isRef='True']",namespace) if i.get("type")==kind]
+                assert len(question_refs)==1 and question_refs[0] in answer_refs
+                assert z.namelist().count(path+"/"+question_refs[0])==1
+                assert sha(z.read(path+"/"+question_refs[0]))==baseline[f]
+        run("media","reuse",id,"--revision",rev-1,"--question-id","q","--from-step",steps[("question","image")],"--role","answer","--execute",error="revision_conflict")
+        run("media","reuse",id,"--revision",rev,"--question-id","q","--from-step","missing","--role","answer",error="not_found")
+        blob=data/"blobs"/baseline[media[0][2]];original=blob.read_bytes()
+        blob.write_bytes(bytes([original[0]^255])+original[1:])
+        run("media","reuse",id,"--revision",rev,"--question-id","q","--from-step",steps[("question","image")],"--role","answer",error="media_corrupt")
+        blob.write_bytes(original)
+        # Profile-selected question: no draft, revision, or question arguments.
+        run("--profile","reuse-test","profile","set","--pack","id:"+id,"--round","id:r","--theme","id:t","--question","id:q")
+        short=run("--profile","reuse-test","m","reuse","--from-step",steps[("question","image")],"--role","answer")
+        assert short["dryRun"] and short["revision"]==rev and not short["uploadedBlob"]
+        assert run("inspect",id)==after and blobs()==count
+        undo=run("undo",id,"--revision",rev,"--restore-revision",restored["revision"],"--execute")
+        assert undo["current"]==before["current"] and undo["media"]==before["media"]
+        print("PASS existing image/audio/video reuse (explicit and profile), no new blob/index, single shared ZIP entries and exactly preserved source, corruption/stale/undo")
         assert {f:sha(f.read_bytes()) for f in baseline}==baseline
         print("PASS: actual CLI six PNG/AVIF WAV/Opus MP4/WebM insert previews no writes, execution exact bytes and role SIQ export + XSD, three dedup replacements stable IDs, bad/stale no upload, undo and originals unchanged")
     finally:

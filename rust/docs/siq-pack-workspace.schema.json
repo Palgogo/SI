@@ -674,6 +674,51 @@
               "roundId"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "reuseMedia"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "role": {
+                "enum": [
+                  "question",
+                  "answer"
+                ]
+              },
+              "afterStepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "restoreDormant": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              },
+              "wait": {
+                "type": "boolean"
+              },
+              "caption": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "fromStepId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "role",
+              "fromStepId"
+            ],
+            "additionalProperties": false
           }
         ]
       }
