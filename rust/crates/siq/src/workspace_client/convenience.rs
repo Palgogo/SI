@@ -1,5 +1,6 @@
 //! Single-command workspace discovery and cross-pack copy. Resolve exact names
 //! to stable IDs and pin both snapshots before issuing one atomic apply.
+use super::profiles::{self, Profile};
 use super::{
     MAX_REVISION, Result, SCHEMA_VERSION, apply_operations, check_context, check_draft, draft_id,
     err, invalid_plan, invalid_response, request, stable_id, success,
@@ -14,10 +15,10 @@ struct CopyCommon {
     #[arg(long)]
     from_pack: String,
     /// Destination draft name (exact) or id:<stable draft ID>.
-    #[arg(long, required_unless_present = "session", conflicts_with = "session")]
+    #[arg(long, conflicts_with = "session")]
     to_pack: Option<String>,
     /// Use the exact current location of this explicit editor session, never implicit global context.
-    #[arg(long, required_unless_present = "to_pack", conflicts_with = "to_pack")]
+    #[arg(long, conflicts_with = "to_pack")]
     session: Option<String>,
     /// Optional source revision from an earlier preview; required together with expect-target-revision.
     #[arg(long, requires = "expect_target_revision")]
@@ -75,7 +76,7 @@ pub(super) struct CopyRoundArgs {
 pub(super) struct ScopeArgs {
     /// Exact pack display name or id:<stable draft ID>.
     #[arg(long)]
-    pack: String,
+    pack: Option<String>,
     /// Optional exact round name or id:<stable round ID>.
     #[arg(long)]
     round: Option<String>,
@@ -145,7 +146,7 @@ pub(super) fn select<'a>(
         )
     })
 }
-fn first_prompt(q: &Value) -> Option<&str> {
+pub(super) fn first_prompt(q: &Value) -> Option<&str> {
     q["steps"].as_array()?.iter().take_while(|s|s["type"]!="answer")
         .find(|s|s["type"]=="text" && s["value"].as_str().is_some_and(|v|!v.is_empty()))?
         ["value"].as_str()
@@ -309,7 +310,12 @@ struct Pair {
     target: Value,
     context: Option<Value>,
 }
-fn pair(origin: &str, common: &CopyCommon) -> Result<Pair> {
+fn pair(origin: &str, common: &CopyCommon, profile: Option<&Profile>) -> Result<Pair> {
+    if common.session.is_none() && common.to_pack.is_none() && profile.is_none() {
+        return Err(invalid_plan(
+            "explicit target pack, session, or matching-origin profile is required",
+        ));
+    }
     let context = common
         .session
         .as_deref()
@@ -323,13 +329,11 @@ fn pair(origin: &str, common: &CopyCommon) -> Result<Pair> {
             .ok_or_else(|| invalid_response("missing session draft"))?;
         selected_pack(&c, &format!("id:{draft}"))?
     } else {
-        selected_pack(
-            &c,
-            common
-                .to_pack
-                .as_deref()
-                .ok_or_else(|| invalid_plan("explicit target pack required"))?,
-        )?
+        let selector = match &common.to_pack {
+            Some(v) => v.clone(),
+            None => profiles::require(profile)?.pack_selector()?,
+        };
+        selected_pack(&c, &selector)?
     };
     if source["id"] == target["id"] {
         return Err(invalid_plan(
@@ -454,14 +458,18 @@ fn make_ops(
     }
     Ok(ops)
 }
-pub(super) fn copy_theme(origin: &str, args: CopyThemeArgs) -> Result<Value> {
+pub(super) fn copy_theme(
+    origin: &str,
+    args: CopyThemeArgs,
+    profile: Option<&Profile>,
+) -> Result<Value> {
     check_batch(&args.theme)?;
-    if args.common.session.is_none() && args.to_round.is_none() {
+    if args.common.session.is_none() && args.to_round.is_none() && profile.is_none() {
         return Err(invalid_plan(
             "copy-theme requires --to-round with --to-pack, or explicit --session",
         ));
     }
-    let pair = pair(origin, &args.common)?;
+    let pair = pair(origin, &args.common, profile)?;
     let source_rounds = rounds(&pair.source, args.from_round.as_deref())?;
     let list = all_themes(&source_rounds)?;
     let items = args
@@ -472,20 +480,27 @@ pub(super) fn copy_theme(origin: &str, args: CopyThemeArgs) -> Result<Value> {
     let target_selector = if let Some(context) = &pair.context {
         context_id(context, "roundId")?
     } else {
-        args.to_round.expect("checked")
+        match args.to_round {
+            Some(v) => v,
+            None => profiles::require(profile)?.round_selector(id(&pair.target)?)?,
+        }
     };
     let target_round = rounds(&pair.target, Some(&target_selector))?[0];
     let ops = make_ops(items, "copyTheme", &pair.source, Some(id(target_round)?))?;
     apply_copies(origin, &args.common, &pair, &ops)
 }
-pub(super) fn copy_question(origin: &str, args: CopyQuestionArgs) -> Result<Value> {
+pub(super) fn copy_question(
+    origin: &str,
+    args: CopyQuestionArgs,
+    profile: Option<&Profile>,
+) -> Result<Value> {
     check_batch(&args.question)?;
-    if args.common.session.is_none() && args.to_theme.is_none() {
+    if args.common.session.is_none() && args.to_theme.is_none() && profile.is_none() {
         return Err(invalid_plan(
             "copy-question requires --to-theme with --to-pack, or explicit --session",
         ));
     }
-    let pair = pair(origin, &args.common)?;
+    let pair = pair(origin, &args.common, profile)?;
     let source_rounds = rounds(&pair.source, args.from_round.as_deref())?;
     let source_themes = themes(&source_rounds, args.from_theme.as_deref())?;
     let list = all_questions(&source_themes)?;
@@ -497,16 +512,34 @@ pub(super) fn copy_question(origin: &str, args: CopyQuestionArgs) -> Result<Valu
     let (to_round, to_theme) = if let Some(c) = &pair.context {
         (Some(context_id(c, "roundId")?), context_id(c, "themeId")?)
     } else {
-        (args.to_round, args.to_theme.expect("checked"))
+        if let Some(theme) = args.to_theme {
+            (args.to_round, theme)
+        } else {
+            let p = profiles::require(profile)?;
+            let target_id = id(&pair.target)?;
+            let round_selector = match args.to_round {
+                Some(v) => v,
+                None => p.round_selector(target_id)?,
+            };
+            let r = rounds(&pair.target, Some(&round_selector))?[0];
+            (
+                Some(format!("id:{}", id(r)?)),
+                p.theme_selector(target_id, id(r)?)?,
+            )
+        }
     };
     let target_rounds = rounds(&pair.target, to_round.as_deref())?;
     let target_theme = themes(&target_rounds, Some(&to_theme))?[0];
     let ops = make_ops(items, "copyQuestion", &pair.source, Some(id(target_theme)?))?;
     apply_copies(origin, &args.common, &pair, &ops)
 }
-pub(super) fn copy_round(origin: &str, args: CopyRoundArgs) -> Result<Value> {
+pub(super) fn copy_round(
+    origin: &str,
+    args: CopyRoundArgs,
+    profile: Option<&Profile>,
+) -> Result<Value> {
     check_batch(&args.round)?;
-    let pair = pair(origin, &args.common)?;
+    let pair = pair(origin, &args.common, profile)?;
     let list = rounds(&pair.source, None)?;
     let items = args
         .round
@@ -516,9 +549,13 @@ pub(super) fn copy_round(origin: &str, args: CopyRoundArgs) -> Result<Value> {
     let ops = make_ops(items, "copyRound", &pair.source, None)?;
     apply_copies(origin, &args.common, &pair, &ops)
 }
-pub(super) fn scope(origin: &str, args: ScopeArgs) -> Result<Value> {
+pub(super) fn scope(origin: &str, args: ScopeArgs, profile: Option<&Profile>) -> Result<Value> {
     let c = catalog(origin)?;
-    let entry = selected_pack(&c, &args.pack)?;
+    let selector = match args.pack {
+        Some(v) => v,
+        None => profiles::require(profile)?.pack_selector()?,
+    };
+    let entry = selected_pack(&c, &selector)?;
     let snapshot = get_snapshot(origin, entry, None)?;
     let selected_rounds = rounds(&snapshot, args.round.as_deref())?;
     let selected_theme = if let Some(selector) = &args.theme {

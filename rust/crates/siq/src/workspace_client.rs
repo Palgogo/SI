@@ -20,6 +20,12 @@ mod media;
 #[path = "workspace_client/rounds.rs"]
 mod rounds;
 
+#[path = "workspace_client/profiles.rs"]
+mod profiles;
+
+#[path = "workspace_client/question_edit.rs"]
+mod question_edit;
+
 const DEFAULT_URL: &str = "http://127.0.0.1:4173";
 const SCHEMA_VERSION: u64 = 1;
 const MAX_PLAN: u64 = 1024 * 1024;
@@ -32,9 +38,12 @@ const AGENT_HELP: &str = include_str!("../../../docs/siq-pack-workspace.md");
 
 #[derive(Args)]
 pub struct WorkspaceArgs {
-    /// Trusted workspace origin (no path, credentials, query or fragment).
-    #[arg(long, global = true, default_value = DEFAULT_URL)]
-    url: String,
+    /// Trusted workspace origin (no path, credentials, query or fragment; loopback default without a profile).
+    #[arg(long, global = true)]
+    url: Option<String>,
+    /// Explicit named local workspace profile (or SIQ_WORKSPACE_PROFILE); no implicit global context.
+    #[arg(long, global = true)]
+    profile: Option<String>,
     /// Explicitly trust a non-loopback HTTPS origin (TLS verification remains on).
     #[arg(long, global = true)]
     allow_remote: bool,
@@ -44,6 +53,12 @@ pub struct WorkspaceArgs {
 
 #[derive(Subcommand)]
 enum WorkspaceCommand {
+    /// Manage explicitly named local workspace context (no server writes).
+    #[command(visible_alias = "p")]
+    Profile(profiles::ProfileArgs),
+    /// Revision-pinned question edits with optional explicit local profile defaults.
+    #[command(visible_alias = "q")]
+    Question(question_edit::QuestionArgs),
     /// List draft stable IDs, names, revisions and active editor context.
     List,
     /// Inspect one draft by its stable ID; output may contain private quiz data.
@@ -93,8 +108,10 @@ enum WorkspaceCommand {
     Scope(convenience::ScopeArgs),
 
     /// Insert or replace local image/audio/video files in the live workspace.
+    #[command(visible_alias = "m")]
     Media(media::MediaArgs),
     /// List, create, select, rename or delete rounds in an existing draft.
+    #[command(visible_alias = "r")]
     Round(rounds::RoundArgs),
     /// List retained prior committed revisions of a draft.
     History { id: String },
@@ -919,10 +936,36 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","round","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","round","profile","question","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
-    let origin = trusted_origin(&args.url, args.allow_remote)?;
+    let profile_name = profiles::chosen_name(args.profile.as_deref())?;
+    if let WorkspaceCommand::Profile(command) = args.command {
+        return profiles::run(
+            command,
+            profile_name,
+            args.url.as_deref(),
+            args.allow_remote,
+        );
+    }
+    let stored = profile_name
+        .as_deref()
+        .map(|name| {
+            profiles::load(name).and_then(|p| {
+                p.ok_or_else(|| err("profile_not_found", "profile not found; run profile set"))
+            })
+        })
+        .transpose()?;
+    let origin = trusted_origin(
+        args.url
+            .as_deref()
+            .or(stored.as_ref().map(|p| p.origin.as_str()))
+            .unwrap_or(DEFAULT_URL),
+        args.allow_remote,
+    )?;
+    // An explicit URL may override the saved URL but may never carry old
+    // target IDs across origins. Explicit destination arguments still work.
+    let profile = stored.as_ref().filter(|p| p.origin == origin);
     match args.command {
         WorkspaceCommand::List => {
             let body = request(&origin, "/api/workspace", "GET", None)?;
@@ -1047,13 +1090,14 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
                 !execute,
             )
         }
-        WorkspaceCommand::CopyTheme(args) => convenience::copy_theme(&origin, args),
-        WorkspaceCommand::CopyQuestion(args) => convenience::copy_question(&origin, args),
-        WorkspaceCommand::CopyRound(args) => convenience::copy_round(&origin, args),
-        WorkspaceCommand::Scope(args) => convenience::scope(&origin, args),
+        WorkspaceCommand::CopyTheme(args) => convenience::copy_theme(&origin, args, profile),
+        WorkspaceCommand::CopyQuestion(args) => convenience::copy_question(&origin, args, profile),
+        WorkspaceCommand::CopyRound(args) => convenience::copy_round(&origin, args, profile),
+        WorkspaceCommand::Scope(args) => convenience::scope(&origin, args, profile),
 
-        WorkspaceCommand::Media(args) => media::run(&origin, args),
-        WorkspaceCommand::Round(args) => rounds::run(&origin, args),
+        WorkspaceCommand::Media(args) => media::run(&origin, args, profile),
+        WorkspaceCommand::Round(args) => rounds::run(&origin, args, profile),
+        WorkspaceCommand::Question(args) => question_edit::run(&origin, args, profile),
         WorkspaceCommand::History { id } => {
             if !draft_id(&id) {
                 return Err(err(
@@ -1194,7 +1238,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
             }
             success(body)
         }
-        WorkspaceCommand::Schema | WorkspaceCommand::AgentHelp => {
+        WorkspaceCommand::Schema | WorkspaceCommand::AgentHelp | WorkspaceCommand::Profile(_) => {
             unreachable!("offline handled above")
         }
     }

@@ -56,6 +56,7 @@ enum Commands {
         dry_run: bool,
     },
     /// Connect to a trusted local editor workspace (explicit opt-in).
+    #[command(visible_alias = "ws")]
     Workspace(Box<workspace_client::WorkspaceArgs>),
     /// Print JSON Schema for the versioned composition plan.
     Schema,

@@ -922,3 +922,71 @@ fn apply_bounded_stdin_plan_retains_default_dry_run() {
     assert_eq!(body["dryRun"], true);
     assert_eq!(body["operations"], plan()["operations"]);
 }
+
+#[test]
+fn profile_storage_is_explicit_and_never_reuses_remote_permission() {
+    let tmp = tempdir().unwrap();
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_siq-pack"))
+            .args(args)
+            .arg("--json")
+            .env("SIQ_WORKSPACE_PROFILE_DIR", tmp.path())
+            .env_remove("SIQ_WORKSPACE_PROFILE")
+            .output()
+            .unwrap()
+    };
+    fail(
+        &run(&["workspace", "profile", "show", "--stored"]),
+        "invalid_workspace_plan",
+    );
+    fail(
+        &run(&["workspace", "--profile", "../escape", "profile", "set"]),
+        "invalid_workspace_plan",
+    );
+    let stored = okay(&run(&[
+        "ws",
+        "--profile",
+        "remote",
+        "--url",
+        "https://example.invalid",
+        "--allow-remote",
+        "p",
+        "set",
+    ]));
+    assert_eq!(stored["context"]["origin"], "https://example.invalid");
+    assert!(stored["context"]["pack"].is_null());
+    let file = tmp.path().join("remote.json");
+    let saved = std::fs::read_to_string(&file).unwrap();
+    assert!(!saved.contains("allow_remote"));
+    assert_eq!(
+        okay(&run(&[
+            "ws",
+            "--profile",
+            "remote",
+            "p",
+            "show",
+            "--stored"
+        ]))["context"]["origin"],
+        "https://example.invalid"
+    );
+    fail(
+        &run(&["ws", "--profile", "remote", "p", "show"]),
+        "invalid_workspace_url",
+    );
+    std::fs::write(&file, b"{\"malformed\":true}").unwrap();
+    fail(
+        &run(&["ws", "--profile", "remote", "p", "show", "--stored"]),
+        "invalid_profile",
+    );
+    #[cfg(unix)]
+    {
+        let outside = tmp.path().join("unrelated");
+        std::fs::write(&outside, b"unrelated").unwrap();
+        std::os::unix::fs::symlink(&outside, tmp.path().join("link.json")).unwrap();
+        fail(
+            &run(&["ws", "--profile", "link", "p", "set"]),
+            "invalid_profile",
+        );
+        assert_eq!(std::fs::read(&outside).unwrap(), b"unrelated");
+    }
+}

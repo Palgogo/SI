@@ -339,3 +339,86 @@ All round content mutations are preview by default and require explicit
 generic apply plan use `createRound` with `name,type`, `deleteRound` with
 `roundId`, and the existing `setRound` for renaming. Older servers reject
 unsupported create/delete operations without a write.
+
+## Shorter commands with explicitly named local profiles
+
+Store a local editing location once instead of repeating host, stable IDs and
+target selectors. Named profiles are **opt-in per invocation or per shell/agent**.
+They are local context, not browser focus, and they never change a server draft.
+
+```sh
+# On the editor host (or an established loopback SSH tunnel):
+siq-pack workspace --profile party --url http://127.0.0.1:4173 profile set --pack "Our game" --round "Round 1"
+export SIQ_WORKSPACE_PROFILE=party  # only this shell; unset to stop using it
+siq-pack ws p show                  # re-resolve live names and revision
+siq-pack ws r list                  # selected pack
+```
+
+All full command names still work. Additive aliases: `ws` = workspace,
+`p` = profile, `r` = round, `q` = question, `m` = media.
+Explicit `--profile another` overrides the environment selection for that
+invocation; assign different names to different agents/shells.
+
+```sh
+# Preview (omit --execute); execute only after reviewing or when authorized.
+siq-pack ws r create --name "Warm-up"
+siq-pack ws r create --name "Warm-up" --execute
+siq-pack ws p set --round "Warm-up"
+siq-pack ws r rename --name "Round 2" --execute
+siq-pack ws copy-theme --from-pack "Archive" --from-round "Round 1" --theme "Cinema" --execute
+siq-pack ws p set --theme "Cinema" --question price:100
+siq-pack ws q edit --answer "New answer" --text "New clue" --execute
+siq-pack ws q edit --alternative "Alternative one" --alternative "Alternative two" --execute
+siq-pack ws m insert --role question --file ./image.png --execute
+siq-pack ws m replace --step-id EXISTING_STEP_ID --file ./replacement.png --execute
+```
+
+Question edit targets one existing question, and `--text` requires exactly one
+existing pre-answer text step (otherwise pass `--step-id`). It does not create
+or delete scenario steps. Price, answer, comment, source and exact alternate/
+wrong answer lists use the existing server validators and one atomic operation
+plan. `--clear-alternatives` and `--clear-wrong` are explicit list resets.
+
+```sh
+# Selecting local context does not switch the browser tab automatically.
+siq-pack ws r select --session SESSION_ID
+# Deleting removes the entire selected round; preview first.
+siq-pack ws r delete
+siq-pack ws r delete --execute
+# A deleted selected ID is stale; choose a different round before continuing.
+siq-pack ws p set --round "Round 1"
+siq-pack ws p clear --level theme     # clears theme and question
+siq-pack ws p clear --level round     # clears round, theme and question
+siq-pack ws p set --pack "Other game" # changes pack, resets all descendants
+siq-pack ws p show --stored           # offline saved labels/IDs only
+```
+
+Profiles persist only the validated server origin and stable selection IDs,
+display labels (question clue preview is limited), and the last observed
+revision as **feedback**, never as an implicit write precondition. Every
+profile-derived mutation reads the current catalog/document and pins that live
+revision; an explicit `--revision N` still checks the exact earlier preview.
+A deleted/renamed entity is resolved by stable ID (deletion fails, rename keeps
+identity); no name fallback selects another entity. Changing ancestors clears
+descendants. Explicit pack/round/theme/question selectors override saved
+choices, but cannot reuse descendants from a different ancestor. If an
+explicit target pack differs from the profile, pass its explicit revision and
+required descendants. An explicit `--url` override to a different origin
+cannot carry selection IDs from another server. `scope` without `--pack`
+uses the selected pack but lists its hierarchy, unless explicit round/theme
+filters are supplied.
+
+Profile files are local JSON under `$XDG_CONFIG_HOME/siq-pack/profiles/` (or
+`~/.config/siq-pack/profiles/`), created with private permissions on Unix.
+Use `SIQ_WORKSPACE_PROFILE_DIR` only to select another private local directory
+(e.g. isolated tests). Names permit ASCII letters/digits/dot/underscore/hyphen
+but no path traversal; profiles contain no credentials, no stored
+`--allow-remote` bypass, no global active pointer and no telemetry. HTTPS remote
+origins still require explicit `--allow-remote` each live invocation. Changing
+a profile URL through `profile set --url ...` clears old selections.
+`profile show` performs live read-only validation without saving updated
+labels; `profile set` updates stored context, `profile clear` only clears
+local selection (not any pack/round/question). Existing explicit operations
+remain unchanged when no profile is selected. Use preview/execute as before;
+profiles do not change your agent's approval rules. Copy never deletes its
+source. Unsupported move/delete operations are not fabricated.

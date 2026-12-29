@@ -1,4 +1,5 @@
 //! Revision-pinned local media edits. Dry-run never uploads; no URL fetching.
+use super::profiles::{self, Profile};
 use super::{
     MAX_REVISION, Result, check_draft, draft_id, err, invalid_response, request, request_raw,
     stable_id, success,
@@ -48,13 +49,13 @@ pub(super) struct MediaArgs {
 #[derive(Args)]
 struct Common {
     /// Stable workspace draft ID (not the model pack ID).
-    id: String,
-    /// Exact current draft revision.
+    id: Option<String>,
+    /// Exact current draft revision (profile may supply a fresh pinned revision).
     #[arg(long)]
-    revision: u64,
-    /// Stable selected question ID.
+    revision: Option<u64>,
+    /// Stable selected question ID (profile may supply it).
     #[arg(long)]
-    question_id: String,
+    question_id: Option<String>,
     /// Local regular file, never a URL.
     #[arg(long)]
     file: PathBuf,
@@ -67,6 +68,58 @@ struct Common {
     /// Upload and commit once after read-only preflight.
     #[arg(long)]
     execute: bool,
+}
+struct ResolvedCommon {
+    id: String,
+    revision: u64,
+    question_id: String,
+    file: PathBuf,
+    kind: Option<Kind>,
+    execute: bool,
+    shorthand: bool,
+}
+fn resolve_common(
+    origin: &str,
+    common: Common,
+    profile: Option<&Profile>,
+) -> Result<ResolvedCommon> {
+    let shorthand =
+        common.id.is_none() || common.revision.is_none() || common.question_id.is_none();
+    let (id, revision, question_id) = match (common.id, common.revision, common.question_id) {
+        (Some(id), Some(revision), Some(question_id)) => (id, revision, question_id),
+        (id, revision, question_id) => {
+            let p = profiles::require(profile)?;
+            if revision.is_none()
+                && id
+                    .as_deref()
+                    .is_some_and(|id| p.pack.as_ref().is_none_or(|pack| pack.id != id))
+            {
+                return Err(err(
+                    "profile_parent_mismatch",
+                    "explicit draft differs from profile; provide --revision",
+                ));
+            }
+            profiles::question_snapshot(origin, p, id.as_deref(), revision, question_id.as_deref())?
+        }
+    };
+    Ok(ResolvedCommon {
+        id,
+        revision,
+        question_id,
+        file: common.file,
+        kind: common.kind,
+        execute: common.execute,
+        shorthand,
+    })
+}
+fn output(common: &ResolvedCommon, body: Value) -> Result<Value> {
+    if common.shorthand {
+        success(
+            json!({"id":common.id,"previousRevision":common.revision,"revision":body["revision"],"dryRun":body["dryRun"],"changes":body["changes"],"mediaUploads":body["mediaUploads"],"uploadedBlob":body["uploadedBlob"]}),
+        )
+    } else {
+        success(body)
+    }
 }
 #[derive(Subcommand)]
 enum MediaCommand {
@@ -410,7 +463,7 @@ pub(super) fn validate_operation(operation: &Value) -> std::result::Result<(), &
     }
     Ok(())
 }
-fn apply(origin: &str, common: &Common, operation: &Value, dry_run: bool) -> Result<Value> {
+fn apply(origin: &str, common: &ResolvedCommon, operation: &Value, dry_run: bool) -> Result<Value> {
     let result = request(
         origin,
         &format!("/api/workspace/drafts/{}/apply", common.id),
@@ -450,7 +503,7 @@ fn apply(origin: &str, common: &Common, operation: &Value, dry_run: bool) -> Res
     }
     Ok(result)
 }
-pub(super) fn run(origin: &str, args: MediaArgs) -> Result<Value> {
+pub(super) fn run(origin: &str, args: MediaArgs, profile: Option<&Profile>) -> Result<Value> {
     let (common, mut operation) = match args.command {
         MediaCommand::Insert {
             common,
@@ -461,6 +514,7 @@ pub(super) fn run(origin: &str, args: MediaArgs) -> Result<Value> {
             wait,
             caption,
         } => {
+            let common = resolve_common(origin, common, profile)?;
             let mut o =
                 json!({"op":"insertMedia","questionId":common.question_id,"role":role.as_str()});
             if let Some(x) = after_step_id {
@@ -485,6 +539,7 @@ pub(super) fn run(origin: &str, args: MediaArgs) -> Result<Value> {
             step_id,
             role,
         } => {
+            let common = resolve_common(origin, common, profile)?;
             let mut o =
                 json!({"op":"replaceMedia","questionId":common.question_id,"stepId":step_id});
             if let Some(x) = role {
@@ -505,7 +560,7 @@ pub(super) fn run(origin: &str, args: MediaArgs) -> Result<Value> {
     let mut preview = apply(origin, &common, &operation, true)?;
     if !common.execute {
         preview["uploadedBlob"] = json!(false);
-        return success(preview);
+        return output(&common, preview);
     }
     let present = preview["mediaUploads"][0]["present"] == true;
     let sha = descriptor["sha256"].as_str().expect("local hash");
@@ -540,7 +595,7 @@ pub(super) fn run(origin: &str, args: MediaArgs) -> Result<Value> {
         ));
     }
     final_result["uploadedBlob"] = json!(!present);
-    success(final_result)
+    output(&common, final_result)
 }
 #[cfg(test)]
 mod tests {

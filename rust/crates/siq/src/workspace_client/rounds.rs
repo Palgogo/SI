@@ -1,5 +1,6 @@
 //! Revision-pinned round management; browser focus never edits pack content.
 use super::convenience::{array, catalog, get_snapshot, id, select, selected_pack};
+use super::profiles::{self, Profile};
 use super::{
     Result, apply_operations, check_context, err, invalid_plan, invalid_response, request,
     stable_id, success,
@@ -30,9 +31,9 @@ impl RoundType {
 #[derive(Args)]
 struct Mutation {
     /// Exact pack name, id:<draft ID>, or a raw stable draft ID.
-    pack: String,
+    pack: Option<String>,
     #[arg(long)]
-    revision: u64,
+    revision: Option<u64>,
     #[arg(long, conflicts_with = "execute")]
     dry_run: bool,
     #[arg(long)]
@@ -41,7 +42,7 @@ struct Mutation {
 #[derive(Subcommand)]
 enum RoundCommand {
     /// List round IDs, names, types and theme/question counts.
-    List { pack: String },
+    List { pack: Option<String> },
     /// Add an empty round (before an existing final). Preview by default.
     Create {
         #[command(flatten)]
@@ -57,9 +58,9 @@ enum RoundCommand {
     /// Select an existing round by exact name or id:<round ID> in an explicit active editor session.
     #[command(visible_alias = "focus")]
     Select {
-        pack: String,
+        pack: Option<String>,
         #[arg(long)]
-        round: String,
+        round: Option<String>,
         #[arg(long)]
         session: String,
     },
@@ -68,7 +69,7 @@ enum RoundCommand {
         #[command(flatten)]
         common: Mutation,
         #[arg(long)]
-        round: String,
+        round: Option<String>,
         #[arg(long)]
         name: String,
     },
@@ -77,7 +78,7 @@ enum RoundCommand {
         #[command(flatten)]
         common: Mutation,
         #[arg(long)]
-        round: String,
+        round: Option<String>,
     },
 }
 fn valid_name(s: &str) -> bool {
@@ -137,13 +138,51 @@ fn snapshot(origin: &str, pack: &str, revision: Option<u64>) -> Result<Value> {
 fn selected_round<'a>(snapshot: &'a Value, selector: &str) -> Result<&'a Value> {
     entity(array(&snapshot["current"], "rounds")?, selector, "round")
 }
-fn mutate(origin: &str, common: &Mutation, snap: &Value, op: Value) -> Result<Value> {
-    apply_operations(origin, id(snap)?, common.revision, &[op], !common.execute)
+fn pack_selector(pack: Option<&str>, profile: Option<&Profile>) -> Result<String> {
+    match pack {
+        Some(v) => Ok(v.to_owned()),
+        None => profiles::require(profile)?.pack_selector(),
+    }
 }
-pub(super) fn run(origin: &str, args: RoundArgs) -> Result<Value> {
+fn round_selector(round: Option<&str>, profile: Option<&Profile>, snap: &Value) -> Result<String> {
+    match round {
+        Some(v) => Ok(v.to_owned()),
+        None => profiles::require(profile)?.round_selector(id(snap)?),
+    }
+}
+fn mutation_snapshot(origin: &str, common: &Mutation, profile: Option<&Profile>) -> Result<Value> {
+    if common.revision.is_none() && profile.is_none() {
+        return Err(invalid_plan(
+            "explicit --revision required without a configured profile",
+        ));
+    }
+    let selector = pack_selector(common.pack.as_deref(), profile)?;
+    // A profile may fill the revision only for that selected pack; a different
+    // explicitly provided pack must retain the prior explicit revision guard.
+    let snap = snapshot(origin, &selector, common.revision)?;
+    if common.revision.is_none() && profiles::require(profile)?.draft_id()? != id(&snap)? {
+        return Err(err(
+            "profile_parent_mismatch",
+            "explicit pack differs from profile; provide --revision",
+        ));
+    }
+    Ok(snap)
+}
+fn mutate(origin: &str, common: &Mutation, snap: &Value, op: Value) -> Result<Value> {
+    let revision = super::check_draft(snap, Some(id(snap)?), true)?;
+    let result = apply_operations(origin, id(snap)?, revision, &[op], !common.execute)?;
+    if common.pack.is_none() || common.revision.is_none() {
+        success(
+            json!({"id":id(snap)?,"previousRevision":revision,"revision":result["revision"],"dryRun":result["dryRun"],"changes":result["changes"]}),
+        )
+    } else {
+        Ok(result)
+    }
+}
+pub(super) fn run(origin: &str, args: RoundArgs, profile: Option<&Profile>) -> Result<Value> {
     match args.command {
         RoundCommand::List { pack } => {
-            let snap = snapshot(origin, &pack, None)?;
+            let snap = snapshot(origin, &pack_selector(pack.as_deref(), profile)?, None)?;
             let mut list = Vec::new();
             for r in array(&snap["current"], "rounds")? {
                 let themes = array(r, "themes")?;
@@ -170,7 +209,7 @@ pub(super) fn run(origin: &str, args: RoundArgs) -> Result<Value> {
                     "round name must contain 1–150 visible characters",
                 ));
             }
-            let snap = snapshot(origin, &common.pack, Some(common.revision))?;
+            let snap = mutation_snapshot(origin, &common, profile)?;
             mutate(
                 origin,
                 &common,
@@ -188,21 +227,21 @@ pub(super) fn run(origin: &str, args: RoundArgs) -> Result<Value> {
                     "round name must contain 1–150 visible characters",
                 ));
             }
-            let snap = snapshot(origin, &common.pack, Some(common.revision))?;
+            let snap = mutation_snapshot(origin, &common, profile)?;
             mutate(
                 origin,
                 &common,
                 &snap,
-                json!({"op":"setRound","roundId":id(selected_round(&snap,&round)?)?,"fields":{"name":name}}),
+                json!({"op":"setRound","roundId":id(selected_round(&snap,&round_selector(round.as_deref(),profile,&snap)?)?)?,"fields":{"name":name}}),
             )
         }
         RoundCommand::Delete { common, round } => {
-            let snap = snapshot(origin, &common.pack, Some(common.revision))?;
+            let snap = mutation_snapshot(origin, &common, profile)?;
             mutate(
                 origin,
                 &common,
                 &snap,
-                json!({"op":"deleteRound","roundId":id(selected_round(&snap,&round)?)?}),
+                json!({"op":"deleteRound","roundId":id(selected_round(&snap,&round_selector(round.as_deref(),profile,&snap)?)?)?}),
             )
         }
         RoundCommand::Select {
@@ -225,8 +264,8 @@ pub(super) fn run(origin: &str, args: RoundArgs) -> Result<Value> {
                     "select requires a registered browser session; run context after opening a pack",
                 ));
             }
-            let snap = snapshot(origin, &pack, None)?;
-            let requested = json!({"session":session,"draftId":id(&snap)?,"roundId":id(selected_round(&snap,&round)?)?,"themeId":null,"questionId":null});
+            let snap = snapshot(origin, &pack_selector(pack.as_deref(), profile)?, None)?;
+            let requested = json!({"session":session,"draftId":id(&snap)?,"roundId":id(selected_round(&snap,&round_selector(round.as_deref(),profile,&snap)?)?)?,"themeId":null,"questionId":null});
             let body = request(origin, "/api/workspace/context", "PUT", Some(&requested))?;
             check_context(&body)?;
             if body != requested {

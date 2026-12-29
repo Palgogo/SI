@@ -1,11 +1,11 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds, tools/siq-pack-workspace-profiles]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media]
-    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', 'rust/tools/check_maker_workspace_media.py', '.github/workflows/siq-pack-cli.yml']
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds]
+    paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', 'rust/tools/check_maker_workspace_media.py', 'rust/tools/check_maker_workspace_profiles.py', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -56,6 +56,10 @@ jobs:
           target/release/siq-pack workspace copy-question --help
           target/release/siq-pack workspace copy-round --help
           target/release/siq-pack workspace scope --help
+          target/release/siq-pack ws p --help
+          target/release/siq-pack ws q edit --help
+          target/release/siq-pack ws r --help
+          target/release/siq-pack ws m --help
           target/release/siq-pack workspace schema --json >/dev/null
           target/release/siq-pack workspace agent-help --json >/dev/null
           target/release/siq-pack agent-help --json >/dev/null
@@ -155,3 +159,9 @@ jobs:
           python rust/tools/check_maker_workspace_cli.py \
             --maker maker-old-reference/deploy/sigamemaker-nuc \
             --cli rust/target/debug/siq-pack --legacy
+      - name: Exercise local profile isolation and shortened round/copy/question/media CLI
+        run: |
+          python rust/tools/check_maker_workspace_profiles.py \
+            --maker maker-live-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-live-reference/si-studio/docs/siq_5.xsd
