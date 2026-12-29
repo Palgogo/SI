@@ -12,6 +12,13 @@
     "tags": {"type": "array", "items": {"type": "string"}, "default": []},
     "language": {"type": ["string", "null"]},
     "difficulty": {"type": ["integer", "null"], "minimum": 1, "maximum": 10},
+    "editor_metadata": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["mode"],
+      "properties": {
+        "mode": {"const": "preserve"},
+        "pricing_source": {"type": ["string", "null"], "description": "Selected source alias whose package pricing defaults apply when source defaults disagree."}
+      }
+    },
     "sources": {
       "type": "object", "minProperties": 1, "maxProperties": 32,
       "additionalProperties": {

@@ -84,3 +84,43 @@ composed pack in SIGameMaker may lose editor-only pricing/interlude settings or
 caption layout; use the live editor workspace workflow when preserving those
 features matters. This warning does not certify playback or other arbitrary
 custom archive metadata.
+
+### Opt-in preservation of SIGameMaker positional editor metadata
+
+Add `"editor_metadata":{"mode":"preserve"}` to a composition plan to preserve
+the two known version-1 editor-only sidecars. The CLI validates the bounded JSON
+against source rounds/questions/content and remaps caption arrays in selected
+theme/question order and pricing records in destination round order. Reordered
+rounds keep source new-cell pricing by materializing automatic (null) round
+multipliers to the original effective positive multiplier. This intentionally
+freezes that multiplier; reset it in the editor if future position-dependent
+pricing is desired. Authored XML prices and media are unchanged. Destination
+round renames update the sidecar names.
+
+If package defaults disagree, choose the output defaults explicitly:
+`"editor_metadata":{"mode":"preserve","pricing_source":"a"}` (where `a` is a
+selected alias). Each round retains its effective source settings through a
+local override. Combined rounds with incompatible pricing, multiplier, or
+interlude behavior are rejected; use separate destination rounds. Existing
+duplicate theme selections remain rejected. Invalid/unknown sidecar versions,
+fields, stale captions and interlude/XML disagreement fail in preserve mode
+rather than writing a potentially misleading output. Missing sidecars use
+the editor's default settings. Dry-run and successful compose include
+`editor_metadata` counts (not private caption text). Default behavior remains
+the explicit omission warning described above; preserve mode is opt-in.
+This is specific to the tested SIGameMaker v1 sidecars, not a claim of lossless
+arbitrary archive metadata or compatibility with every game mechanic.
+
+For the optional browser interoperability regression, use the actual Maker
+self-hosted checkout, official upstream v5 XSD, a locally built CLI, and
+Chromium (Python Playwright and lxml required):
+```sh
+python3 rust/tools/check_maker_editor_sidecars.py \
+  --maker /path/SIGameMaker/self-hosted \
+  --cli rust/target/debug/siq-pack \
+  --xsd /path/upstream/assets/siq_5.xsd \
+  --chromium /path/chromium
+```
+The neutral browser fixture includes ordinary and point-answer captions in
+question and reveal roles, an interlude, renamed and reordered rounds/themes,
+and comparison of media bytes and question XML before and after reopening.

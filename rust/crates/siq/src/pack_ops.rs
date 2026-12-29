@@ -15,6 +15,8 @@ use std::{
 use tempfile::NamedTempFile;
 use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
 
+mod editor_metadata;
+
 pub const SCHEMA_VERSION: u32 = 1;
 const MAX_INPUT: u64 = 512 * 1024 * 1024;
 const MAX_MEDIA: u64 = 128 * 1024 * 1024;
@@ -262,6 +264,7 @@ pub struct Plan {
     pub difficulty: Option<u32>,
     #[serde(deserialize_with = "unique_sources")]
     pub sources: BTreeMap<String, SourceSpec>,
+    pub editor_metadata: Option<editor_metadata::MetadataPlan>,
     pub rounds: Vec<RoundSpec>,
 }
 #[derive(Debug, Deserialize)]
@@ -325,6 +328,7 @@ pub struct Prepared {
     sources: BTreeMap<String, Source>,
     xml: String,
     assets: BTreeMap<String, Asset>,
+    editor_files: BTreeMap<&'static str, Vec<u8>>,
     summary: Value,
 }
 impl Prepared {
@@ -850,11 +854,25 @@ pub fn prepare(path: &Path) -> Result<Prepared> {
             ));
         }
     }
-    if assets.len() + 2 > MAX_ENTRIES {
+    let (editor_files, editor_summary) = if let Some(config) = &plan.editor_metadata {
+        editor_metadata::remap(config, &mut sources, &summary_rounds)?
+    } else {
+        (BTreeMap::new(), Value::Null)
+    };
+    for (id, source) in &mut sources {
+        if hash_file(&mut source.file)? != source.hash {
+            return Err(err(
+                "source_changed",
+                format!("source {id} changed during metadata remapping"),
+            ));
+        }
+    }
+    if assets.len() + editor_files.len() + 2 > MAX_ENTRIES {
         return Err(plan_error("output exceeds 4096 archive entries"));
     }
     let omitted_editor_sidecars: Vec<_> = sources
         .iter()
+        .filter(|_| editor_files.is_empty())
         .flat_map(|(id, source)| {
             source.editor_sidecars.iter().map(move |(name, purpose)| {
                 json!({"source":id,"member":name,"purpose":purpose,"reason":"positional_editor_metadata_not_remapped"})
@@ -864,13 +882,17 @@ pub fn prepare(path: &Path) -> Result<Prepared> {
     if !omitted_editor_sidecars.is_empty() {
         warnings.insert("Editor-only positional sidecars are omitted; pricing/interlude behavior or caption layout may change when reopened in the editor. Review omitted_editor_sidecars.".to_owned());
     }
-    let summary = json!({"schema_version":SCHEMA_VERSION,"ok":true,"dry_run":true,"name":plan.name,"round_count":plan.rounds.len(),"theme_count":theme_count,"question_count":question_count,
+    let mut summary = json!({"schema_version":SCHEMA_VERSION,"ok":true,"dry_run":true,"name":plan.name,"round_count":plan.rounds.len(),"theme_count":theme_count,"question_count":question_count,
         "media_count":assets.len(),"media_bytes":media_total,"rounds":summary_rounds,"warnings":warnings,"omitted_editor_sidecars":omitted_editor_sidecars,
         "sources":sources.iter().map(|(id,s)|json!({"id":id,"sha256":s.hash})).collect::<Vec<_>>()});
+    if !editor_summary.is_null() {
+        summary["editor_metadata"] = editor_summary;
+    }
     Ok(Prepared {
         sources,
         xml,
         assets,
+        editor_files,
         summary,
     })
 }
@@ -889,10 +911,19 @@ fn archive_name(name: &str) -> String {
         .collect::<Vec<_>>()
         .join("/")
 }
-fn content_types(assets: &BTreeMap<String, Asset>) -> String {
+fn content_types(
+    assets: &BTreeMap<String, Asset>,
+    editor_files: &BTreeMap<&str, Vec<u8>>,
+) -> String {
     let mut out = String::from(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"si/xml\" />",
     );
+    for name in editor_files.keys() {
+        out.push_str(&format!(
+            "<Override PartName=\"/{}\" ContentType=\"application/json\" />",
+            escape(name)
+        ));
+    }
     for name in assets.keys() {
         let ext = Path::new(name)
             .extension()
@@ -960,8 +991,12 @@ pub fn apply(mut prepared: Prepared, output: &Path) -> Result<Value> {
             .start_file("[Content_Types].xml", xml_opts)
             .map_err(io_error)?;
         writer
-            .write_all(content_types(&prepared.assets).as_bytes())
+            .write_all(content_types(&prepared.assets, &prepared.editor_files).as_bytes())
             .map_err(io_error)?;
+        for (&name, bytes) in &prepared.editor_files {
+            writer.start_file(name, xml_opts).map_err(io_error)?;
+            writer.write_all(bytes).map_err(io_error)?;
+        }
         for (id, s) in &mut prepared.sources {
             if hash_file(&mut s.file)? != s.hash {
                 return Err(err(
@@ -1015,6 +1050,7 @@ pub fn apply(mut prepared: Prepared, output: &Path) -> Result<Value> {
     }
     temp.as_file_mut().sync_all().map_err(io_error)?;
     let mut reopened = Source::open(temp.path())?;
+    editor_metadata::verify(&mut reopened, &prepared.editor_files)?;
     if !reopened.package.missing_media().is_empty() {
         return Err(invalid("output has missing referenced media"));
     }

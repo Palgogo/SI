@@ -455,3 +455,90 @@ fn editor_positional_sidecars_are_reported_but_not_copied() {
     assert!(!media(&output).keys().any(|n| n.ends_with(".json")));
     assert_eq!((sha(&a), sha(&b)), original);
 }
+
+#[test]
+fn editor_metadata_preserve_remaps_rounds_themes_and_caption_indices() {
+    let d = tempdir().unwrap();
+    let a = d.path().join("a.siq");
+    let out = d.path().join("output.siq");
+    let p = d.path().join("plan.json");
+    let theme = |name: &str, price: i32, cap: &str| {
+        format!(
+            r#"<theme name="{name}"><questions><question price="{price}"><params><param name="question" type="content"><item type="image" isRef="True" waitForFinish="False" duration="00:00:04">a.png</item><item type="text" duration="00:00:04">{cap}</item></param></params><right><answer>Neutral</answer></right></question></questions></theme>"#
+        )
+    };
+    build(&a,"Neutral","QA",&(r("First","standard",&(theme("First",140,"first caption")+&theme("Second",175,"second caption")))+&r("Break","standard",&theme("Break",175,"break caption"))),&[
+        ("SIGameMaker.json",br#"{"version":1,"pricing":{"basePrice":140,"priceStep":35,"questions":3,"multiplyPrices":false},"rounds":[{"name":"First","type":"standard","priceMultiplier":null},{"name":"Break","type":"interlude","questionPrice":175,"priceMultiplier":null}]}"#),
+        ("SIStudio-captions.json",br#"{"version":1,"captions":[[{"index":0,"text":"first caption"}],[{"index":0,"text":"second caption"}],[{"index":0,"text":"break caption"}]]}"#),
+        ("Images/a.png",b"neutral fixture"),
+    ]);
+    let original = sha(&a);
+    let mut v = json!({"schema_version":1,"name":"Neutral composition","sources":{"a":{"path":"a.siq","sha256":original}},"editor_metadata":{"mode":"preserve"},"rounds":[{"name":"Renamed break","take":[{"source":"a","round":2}]},{"take":[{"source":"a","round":1,"themes":[2,1]}]}]});
+    fs::write(&p, v.to_string()).unwrap();
+    let dry = okay(&["plan", name(&p)]);
+    assert_eq!(dry["omitted_editor_sidecars"], json!([]));
+    assert_eq!(dry["editor_metadata"]["caption_count"], 3);
+    let real = okay(&["compose", "--plan", name(&p), "--output", name(&out)]);
+    assert_eq!(real["editor_metadata"], dry["editor_metadata"]);
+    assert_eq!(sha(&a), original);
+    let files = media(&out);
+    let pricing: Value = serde_json::from_slice(&files["SIGameMaker.json"]).unwrap();
+    assert_eq!(pricing["rounds"][0]["name"], "Renamed break");
+    assert_eq!(pricing["rounds"][0]["type"], "interlude");
+    assert_eq!(pricing["rounds"][0]["questionPrice"], 175);
+    assert_eq!(pricing["rounds"][1]["priceMultiplier"], 1);
+    let caps: Value = serde_json::from_slice(&files["SIStudio-captions.json"]).unwrap();
+    assert_eq!(
+        caps["captions"],
+        json!([[{"index":0,"text":"break caption"}],[{"index":0,"text":"second caption"}],[{"index":0,"text":"first caption"}]])
+    );
+    assert_eq!(files["Images/a.png"], b"neutral fixture");
+    // Interlude cannot merge with a normal round, and duplicate selections remain rejected.
+    v["rounds"] = json!([{"take":[{"source":"a","round":1},{"source":"a","round":2}]}]);
+    fs::write(&p, v.to_string()).unwrap();
+    fail(&["plan", name(&p)], "editor_metadata_conflict");
+    v["rounds"] = json!([{"take":[{"source":"a","round":1,"themes":[1,1]}]}]);
+    fs::write(&p, v.to_string()).unwrap();
+    fail(&["plan", name(&p)], "invalid_plan");
+}
+
+#[test]
+fn editor_metadata_preserve_requires_explicit_defaults_and_rejects_stale_sidecars() {
+    let d = tempdir().unwrap();
+    let a = d.path().join("a.siq");
+    let b = d.path().join("b.siq");
+    let p = d.path().join("plan.json");
+    let out = d.path().join("output.siq");
+    build(&a,"A","QA",&r("First","standard",&t("A","Question","")),&[("SIGameMaker.json",br#"{"version":1,"pricing":{"basePrice":50,"priceStep":25,"questions":4,"multiplyPrices":true},"rounds":[{"name":"First","type":"standard","priceMultiplier":2}]}"#)]);
+    build(
+        &b,
+        "B",
+        "QA",
+        &r("Second", "standard", &t("B", "Question", "")),
+        &[],
+    );
+    let mut v = json!({"schema_version":1,"name":"Conflict","sources":{"a":{"path":"a.siq","sha256":sha(&a)},"b":{"path":"b.siq","sha256":sha(&b)}},"editor_metadata":{"mode":"preserve"},"rounds":[{"take":[{"source":"a","round":1}]},{"take":[{"source":"b","round":1}]}]});
+    fs::write(&p, v.to_string()).unwrap();
+    fail(&["plan", name(&p)], "editor_metadata_conflict");
+    v["editor_metadata"]["pricing_source"] = json!("a");
+    fs::write(&p, v.to_string()).unwrap();
+    okay(&["compose", "--plan", name(&p), "--output", name(&out)]);
+    let files = media(&out);
+    let pricing: Value = serde_json::from_slice(&files["SIGameMaker.json"]).unwrap();
+    assert_eq!(pricing["pricing"]["basePrice"], 50);
+    assert_eq!(pricing["rounds"][1]["pricing"]["basePrice"], 100);
+    assert_eq!(pricing["rounds"][1]["priceMultiplier"], 1);
+    build(
+        &b,
+        "B",
+        "QA",
+        &r("Second", "standard", &t("B", "Question", "")),
+        &[(
+            "SIStudio-captions.json",
+            br#"{"version":1,"captions":[[{"index":0,"text":"stale"}]]}"#,
+        )],
+    );
+    v["sources"]["b"]["sha256"] = json!(sha(&b));
+    fs::write(&p, v.to_string()).unwrap();
+    fail(&["plan", name(&p)], "editor_metadata_conflict");
+}
