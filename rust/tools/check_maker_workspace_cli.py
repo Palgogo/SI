@@ -211,6 +211,50 @@ with tempfile.TemporaryDirectory() as td:
             assert inspect(tid)["revision"]==6
             executed=run("apply","--plan","-","--execute",payload=json.dumps(preview["plan"]).encode())
             assert executed["revision"]==7 and inspect(sid)==source_before
+            # New independent round draft: no mutation on previews, stable
+            # IDs across commit, explicit registered focus, final constraints,
+            # copy into an empty round, full deletion counts and exact undo.
+            rd=api("/api/workspace/drafts","POST",{"name":"Lifecycle","current":pack("roundlife","Author"),"media":[]})
+            did=rd["id"];sel="id:"+did
+            run("round","select",sel,"--round","Round","--session","not-registered",error="session_not_found")
+            run("focus",did,"--session","round-life","--round-id","roundlife-r")
+            assert run("round","list",sel)["draft"]["revision"]==1
+            rcmd=("round","create",sel,"--revision",1,"--name","Fresh")
+            p=run(*rcmd);assert p["dryRun"] and inspect(did)["revision"]==1
+            c=run(*rcmd,"--execute")
+            assert c["changes"]==p["changes"] and c["revision"]==2
+            rid=c["changes"][0]["roundId"]
+            assert c["current"]["rounds"][-1]["themes"]==[]
+            run("round","select",sel,"--round","Fresh","--session","round-life")
+            assert run("context","--session","round-life")["context"]["roundId"]==rid
+            run("round","delete",sel,"--round",rid,"--revision",1,"--execute",error="revision_conflict")
+            rcmd=("round","rename",sel,"--revision",2,"--round","id:"+rid,"--name","Round")
+            assert run(*rcmd)["dryRun"]
+            assert run(*rcmd,"--execute")["revision"]==3
+            run("round","delete",sel,"--round","Round","--revision",3,error="ambiguous_selector")
+            copied_round=run("copy-theme","--from-pack","id:"+sid,"--from-round","Round","--theme","id:source-t","--to-pack",sel,"--to-round","id:"+rid,"--execute")
+            assert copied_round["target"]["revision"]==4
+            out_round=data/"round-life.siq";run("export",did,"--revision",4,"--output",out_round)
+            with zipfile.ZipFile(out_round) as archive:
+                assert archive.testzip() is None
+                if args.xsd:
+                    from lxml import etree
+                    etree.XMLSchema(etree.parse(str(args.xsd))).assertValid(etree.fromstring(archive.read("content.xml")))
+                assert all(hashlib.sha256(archive.read(n)).hexdigest()==sha for n in archive.namelist() if n.startswith("Images/"))
+            filled=inspect(did)
+            rcmd=("round","delete",sel,"--revision",4,"--round","id:"+rid)
+            p=run(*rcmd);assert p["dryRun"] and inspect(did)==filled
+            assert p["changes"][0]["questions"]==1 and p["changes"][0]["themes"]==1 and p["changes"][0]["media"]==1 and p["changes"][0]["blobsDeleted"]==0
+            c=run(*rcmd,"--execute");assert c["changes"]==p["changes"] and c["media"]==filled["media"]
+            undone=run("undo",did,"--revision",5,"--restore-revision",4,"--execute")
+            assert undone["current"]==filled["current"]
+            final=run("round","create",sel,"--revision",6,"--name","Final","--final","--execute")
+            assert final["current"]["rounds"][-1]["type"]=="final"
+            run("round","create",sel,"--revision",7,"--name","Second final","--type","final",error="incompatible_round")
+            normal=run("round","create",sel,"--revision",7,"--name","Before final","--execute")
+            assert normal["current"]["rounds"][-2]["name"]=="Before final"
+            assert inspect(sid)==source_before
+            print("PASS exact round list/create/select/rename/delete, empty drafts, final constraint, atomic theme fill/export, delete report/historical undo")
             # Duplicate pack display names are never guessed.
             api("/api/workspace/drafts","POST",{"name":"Source","current":pack("ambiguous","Other"),"media":[]})
             run(*batch,error="ambiguous_selector")

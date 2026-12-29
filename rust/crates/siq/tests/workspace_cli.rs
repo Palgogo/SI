@@ -415,6 +415,7 @@ fn schema_and_help_are_offline_and_machine_readable() {
     let h = okay(&cli(&["workspace", "--url", "invalid", "agent-help"]));
     assert_eq!(h["default_dry_run"], true);
     assert!(h["commands"].as_array().unwrap().contains(&json!("media")));
+    assert!(h["commands"].as_array().unwrap().contains(&json!("round")));
     assert_eq!(h["default_url"], "http://127.0.0.1:4173");
     assert!(h["commands"].as_array().unwrap().contains(&json!("focus")));
     let out = cli(&["workspace", "schema"]);
@@ -426,7 +427,7 @@ fn schema_and_help_are_offline_and_machine_readable() {
             .as_array()
             .unwrap()
             .len(),
-        11
+        13
     );
 }
 

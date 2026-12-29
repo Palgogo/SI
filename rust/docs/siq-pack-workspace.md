@@ -310,3 +310,32 @@ unreferenced blob; it is retained for safe reuse and older revisions rather
 than automatically deleted. On conflict inspect the latest draft; no automatic
 retry. Original local file and prior SIQ remain unchanged. Undo via workspace
 restore creates a new revision and recovers prior step/media references.
+
+### Round management
+`round list PACK --json` returns the draft revision, stable round IDs, names, types
+and theme/question counts. PACK accepts exact display name or stable ID;
+`id:<ID>` is unambiguous. Repeated names require explicit IDs.
+Use an explicitly selected active browser session with `round select PACK
+--round ROUND --session SESSION` to navigate to a round; it is not a content edit.
+Obtain the session from `context`; never guess it.
+
+```sh
+siq-pack workspace round list 'My draft' --json
+siq-pack workspace round create 'My draft' --revision 4 --name 'New round' --json
+siq-pack workspace round create 'My draft' --revision 4 --name 'New round' --execute --json
+siq-pack workspace round select 'My draft' --round 'New round' --session SESSION --json
+siq-pack workspace round rename 'My draft' --revision 5 --round 'New round' --name 'History' --json
+siq-pack workspace round delete 'My draft' --revision 5 --round 'New round' --json
+```
+
+Create is empty, with the editor's pricing defaults. Use `--type final` (or
+`--final`) for an empty final, or `--type interlude`. Final is unique and always
+last; other rounds are inserted before it. Use copy-theme or the browser to add
+questions before exporting. Empty rounds/packs are drafts and export rejects
+them until they are playable. Delete previews report theme/question/media
+counts and never remove stored blobs; undo/restore a retained revision if needed.
+All round content mutations are preview by default and require explicit
+`--execute` with the same revision; never silently retry a conflict. For a
+generic apply plan use `createRound` with `name,type`, `deleteRound` with
+`roundId`, and the existing `setRound` for renaming. Older servers reject
+unsupported create/delete operations without a write.

@@ -594,6 +594,49 @@
               "media"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "createRound"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "\\S"
+              },
+              "type": {
+                "enum": [
+                  "standard",
+                  "final",
+                  "interlude"
+                ]
+              }
+            },
+            "required": [
+              "op",
+              "name",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "deleteRound"
+              },
+              "roundId": {
+                "$ref": "#/$defs/stableId"
+              }
+            },
+            "required": [
+              "op",
+              "roundId"
+            ],
+            "additionalProperties": false
           }
         ]
       }

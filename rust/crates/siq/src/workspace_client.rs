@@ -17,6 +17,9 @@ mod convenience;
 #[path = "workspace_client/media.rs"]
 mod media;
 
+#[path = "workspace_client/rounds.rs"]
+mod rounds;
+
 const DEFAULT_URL: &str = "http://127.0.0.1:4173";
 const SCHEMA_VERSION: u64 = 1;
 const MAX_PLAN: u64 = 1024 * 1024;
@@ -91,6 +94,8 @@ enum WorkspaceCommand {
 
     /// Insert or replace local image/audio/video files in the live workspace.
     Media(media::MediaArgs),
+    /// List, create, select, rename or delete rounds in an existing draft.
+    Round(rounds::RoundArgs),
     /// List retained prior committed revisions of a draft.
     History { id: String },
     /// Compare a pinned current revision with an older retained revision, read-only.
@@ -333,6 +338,9 @@ fn read_plan(path: &Path) -> Result<Plan> {
 fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str> {
     let obj = operation.as_object().ok_or("must be an object")?;
     let op = obj.get("op").and_then(Value::as_str).ok_or("missing op")?;
+    if matches!(op, "createRound" | "deleteRound") {
+        return rounds::validate_operation(operation);
+    }
     if matches!(op, "insertMedia" | "replaceMedia") {
         return media::validate_operation(operation);
     }
@@ -911,7 +919,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","round","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
     let origin = trusted_origin(&args.url, args.allow_remote)?;
@@ -1045,6 +1053,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
         WorkspaceCommand::Scope(args) => convenience::scope(&origin, args),
 
         WorkspaceCommand::Media(args) => media::run(&origin, args),
+        WorkspaceCommand::Round(args) => rounds::run(&origin, args),
         WorkspaceCommand::History { id } => {
             if !draft_id(&id) {
                 return Err(err(

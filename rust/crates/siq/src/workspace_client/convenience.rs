@@ -87,7 +87,7 @@ pub(super) struct ScopeArgs {
     questions: bool,
 }
 
-fn select<'a>(
+pub(super) fn select<'a>(
     candidates: impl IntoIterator<Item = &'a Value>,
     selector: &str,
     kind: &str,
@@ -150,7 +150,7 @@ fn first_prompt(q: &Value) -> Option<&str> {
         .find(|s|s["type"]=="text" && s["value"].as_str().is_some_and(|v|!v.is_empty()))?
         ["value"].as_str()
 }
-fn catalog(origin: &str) -> Result<Value> {
+pub(super) fn catalog(origin: &str) -> Result<Value> {
     let v = request(origin, "/api/workspace", "GET", None)?;
     if v["schema_version"] != SCHEMA_VERSION {
         return Err(invalid_response("unsupported workspace catalog schema"));
@@ -173,14 +173,14 @@ fn catalog(origin: &str) -> Result<Value> {
     }
     Ok(v)
 }
-fn selected_pack<'a>(catalog: &'a Value, selector: &str) -> Result<&'a Value> {
+pub(super) fn selected_pack<'a>(catalog: &'a Value, selector: &str) -> Result<&'a Value> {
     select(
         catalog["drafts"].as_array().expect("checked").iter(),
         selector,
         "pack",
     )
 }
-fn get_snapshot(origin: &str, entry: &Value, expected: Option<u64>) -> Result<Value> {
+pub(super) fn get_snapshot(origin: &str, entry: &Value, expected: Option<u64>) -> Result<Value> {
     let id = entry["id"]
         .as_str()
         .filter(|id| draft_id(id))
@@ -211,12 +211,12 @@ fn get_snapshot(origin: &str, entry: &Value, expected: Option<u64>) -> Result<Va
     validate_hierarchy(&detail)?;
     Ok(detail)
 }
-fn conflict(message: &str, rev: u64) -> super::WorkspaceError {
+pub(super) fn conflict(message: &str, rev: u64) -> super::WorkspaceError {
     let mut e = err("revision_conflict", message);
     e.revision = Some(rev);
     e
 }
-fn array<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
+pub(super) fn array<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
     value
         .get(key)
         .and_then(Value::as_array)
@@ -225,7 +225,7 @@ fn array<'a>(value: &'a Value, key: &str) -> Result<&'a [Value]> {
             invalid_response("selected draft has no valid current round/theme/question hierarchy")
         })
 }
-fn id(v: &Value) -> Result<&str> {
+pub(super) fn id(v: &Value) -> Result<&str> {
     v["id"]
         .as_str()
         .filter(|v| stable_id(v))
