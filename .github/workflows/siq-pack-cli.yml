@@ -115,7 +115,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Palgogo/SIGameMaker
-          ref: 551097b4c0260907dc61e6047ff284dd69d66f11
+          ref: 3ec363a9ec7fc4a40c5882fcc590033cb7899468
           path: maker-live-reference
           persist-credentials: false
       - name: Check out old reference workspace
