@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Executes under root in disposable clean CI containers only. Never invoke
 # this script on a real NUC or workstation; it installs/removes CLI packages.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Native package smoke failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 [[ ${SIQ_PACKAGE_TEST_CONTAINER:-} == 1 && $EUID == 0 ]] || { echo 'Disposable CI container only' >&2; exit 1; }
 distro=${1:?distro}; release=$(realpath "$2"); upgrade=$(realpath "$3"); maker=$(realpath "$4"); repo=$(realpath "$5")
 [[ "$distro" == arch || "$distro" == debian || "$distro" == ubuntu ]]
@@ -13,8 +14,14 @@ meta="/usr/share/doc/siq-pack/build-info.json"
 verify_installed() {
   local target=$1 field expected installed
   expected=$(get "$target" version)
-  [[ $(run siq-pack --version) == "siq-pack $expected" ]]
-  [[ $(run sh -c 'command -v siq-pack') == /usr/bin/siq-pack ]]
+  local version actual_path
+  version=$(run siq-pack --version)
+  actual_path=$(run sh -c 'command -v siq-pack')
+  printf 'Installed version: %s; executable path: %s\n' "$version" "$actual_path"
+  [[ "$version" == "siq-pack $expected" ]]
+  # Arch's /usr/sbin and /bin are symlinks to /usr/bin; ensure the exact
+  # installed executable, not a shadow PATH binary, without rejecting aliases.
+  [[ $(readlink -f "$actual_path") == $(readlink -f /usr/bin/siq-pack) ]]
   cmp "$meta" "$target/build-info.json"
   (cd /usr; sha256sum -c share/doc/siq-pack/files.sha256 >/dev/null)
   run siq-pack --help >/dev/null
@@ -36,6 +43,17 @@ install_package() {
   fi
 }
 [[ -z $(command -v siq-pack || true) ]]
+if [[ $distro != arch ]]; then
+  # Debian/Ubuntu minimal Docker images intentionally exclude most docs in
+  # dpkg.cfg.d. This gate must inspect the full package manifest; opt only
+  # these package paths back in, inside the disposable test container.
+  cat > /etc/dpkg/dpkg.cfg.d/99siq-pack-full-test-docs <<'CONFIG'
+path-include=/usr/share/doc/siq-pack
+path-include=/usr/share/doc/siq-pack/*
+path-include=/usr/share/licenses/siq-pack
+path-include=/usr/share/licenses/siq-pack/*
+CONFIG
+fi
 # CD uses a single Debian 12-built binary, but the Arch package and installer
 # remain actual makepkg and pacman; both versions are package-manager ordered.
 if [[ $distro == arch ]]; then
