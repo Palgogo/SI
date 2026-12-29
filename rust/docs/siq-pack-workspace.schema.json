@@ -599,6 +599,43 @@
             "type": "object",
             "properties": {
               "op": {
+                "const": "insertRevealText"
+              },
+              "questionId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1048576,
+                "pattern": "\\S"
+              },
+              "afterStepId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "restoreDormant": {
+                "type": "boolean"
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 35999
+              },
+              "wait": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "op",
+              "questionId",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
                 "const": "createRound"
               },
               "name": {
