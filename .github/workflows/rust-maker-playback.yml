@@ -1,0 +1,63 @@
+name: Maker exported pack engine parity
+on:
+  push:
+    branches: [rust-experiment/maker-playback-compat]
+  pull_request:
+    branches: [rust-experiment/real-pack-integration]
+    paths: ['rust/**', '.github/workflows/rust-maker-playback.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Palgogo/SIGameMaker
+          ref: 625cd85c31598aed1b432d306639b3f3bdf9b555
+          path: maker-reference
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'playwright==1.62.0' 'lxml==6.1.1'
+      - name: Install pinned Chromium for Linux
+        run: |
+          npm install --prefix "$RUNNER_TEMP/siq-browser" --no-audit --no-fund @sparticuz/chromium@158.0.1
+          cd "$RUNNER_TEMP/siq-browser"
+          CHROME="$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')"
+          "$CHROME" --version
+          test -x "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - name: Actual browser export with schema-valid, generated media fixture
+        run: |
+          echo '9147675fbadd46ff27b8cc9b8f9475c2996eca33b6e483abf17d023bef420149  maker-reference/si-studio/docs/siq_5.xsd' | sha256sum -c -
+          python rust/tools/maker-playback-gate.py export maker-reference "$RUNNER_TEMP/packs"
+      - name: Reference C# engine callback traces
+        run: TRACE_PACKS_DIR="$RUNNER_TEMP/packs" TRACE_OUT_DIR="$RUNNER_TEMP/reference" dotnet test test/Common/SIEngine.Trace.Tests/SIEngine.Trace.Tests.csproj -c Release --filter FullyQualifiedName~ExternalPacks
+      - name: Native Rust engine callback traces
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          cargo +1.101.0 build --locked --manifest-path rust/Cargo.toml -p si-engine
+          mkdir -p "$RUNNER_TEMP/rust"
+          for name in original roundtrip; do
+            rust/target/debug/si-engine "$RUNNER_TEMP/packs/$name.siq" > "$RUNNER_TEMP/rust/$name.jsonl"
+          done
+          python rust/tools/maker-playback-gate.py compare "$RUNNER_TEMP/packs" "$RUNNER_TEMP/reference" "$RUNNER_TEMP/rust"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: maker-playback-neutral-evidence
+          path: |
+            ${{ runner.temp }}/packs/
+            ${{ runner.temp }}/reference/*.Classic.jsonl
+            ${{ runner.temp }}/rust/
+          if-no-files-found: warn
