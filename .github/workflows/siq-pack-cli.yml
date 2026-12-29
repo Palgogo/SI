@@ -1,10 +1,10 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds, tools/siq-pack-workspace-profiles]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds, tools/siq-pack-workspace-profiles, tools/siq-pack-reveal-text]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds]
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience, tools/siq-pack-workspace-media, tools/siq-pack-workspace-rounds, tools/siq-pack-workspace-profiles, tools/siq-pack-reveal-text]
     paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', 'rust/tools/check_maker_workspace_media.py', 'rust/tools/check_maker_workspace_profiles.py', 'rust/tools/check_maker_reveal_text.py', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
@@ -119,7 +119,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Palgogo/SIGameMaker
-          ref: 8aa271df2d70e6fd2d8f25aa07527a0aefc7ab54
+          ref: 38e4a5b806d192cc007fd99d9dfa444d44645bc3
           path: maker-live-reference
           persist-credentials: false
       - name: Check out old reference workspace
