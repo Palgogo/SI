@@ -182,3 +182,88 @@ For the older #61 reference checkout, pass
 test creates isolated temporary data, checks dry-run and stale revision guards,
 copies media by immutable hash, validates the new Maker export, then undoes the
 edit. It does not touch the user's NUC or any existing draft.
+
+## Shortcuts for agents: copy directly by exact labels (one invocation)
+
+These are additive commands. All existing list/inspect/context/focus/apply,
+history/diff/undo/export and offline archive commands remain available.
+
+Copy one theme between two open drafts (default safe preview):
+
+```sh
+siq-pack workspace copy-theme --from-pack "Archive" --from-round "Round 1" \
+  --theme "Cinema" --to-pack "Our game" --to-round "Round 2" --json
+```
+
+If a copy is already explicitly authorized, add `--execute` to submit exactly
+one atomic operation batch. Without it nothing is saved. Batch multiple
+themes with repeated `--theme` (up to 128, one target revision):
+
+```sh
+siq-pack workspace copy-theme --from-pack "Archive" --from-round "Round 1" \
+  --theme "Cinema" --theme "Science" --to-pack "Our game" --to-round "Round 2" --execute --json
+```
+
+To copy a question by exact first clue text, stable ID or price within a
+specified source theme:
+
+```sh
+siq-pack workspace copy-question --from-pack "Archive" --from-round "Round 1" \
+  --from-theme "Cinema" --question "price:300" \
+  --to-pack "Our game" --to-round "Round 2" --to-theme "Films" --json
+```
+
+Copy entire rounds with repeated `--round`:
+
+```sh
+siq-pack workspace copy-round --from-pack "Archive" --round "Round 1" \
+  --round "Round 2" --to-pack "Our game" --json
+```
+
+Selectors are exact, case-sensitive display names; no fuzzy matching or list
+index. Duplicate names are rejected, not silently chosen. Qualify with
+`--from-round`, `--from-theme`, `--to-round`, or use `id:<stable-id>`;
+`name:<literal>` escapes the reserved id:/price: prefixes. Use an ID for
+image-only, multiline, long or identical clue text. Identical prices must be
+narrowed to a unique question. Same source+target draft or repeated selection
+of the same source item is rejected. Copy does not delete the source.
+
+If the destination is the currently focused round/theme in a known browser
+session, replace explicit destination selectors with `--session <session-id>`.
+The CLI reads that session, captures target IDs and checks the session again
+before submitting. There is no implicit global active draft. If focus changed
+during discovery, abort and preview again; the write is always addressed to
+explicit stable target IDs and pinned revision, never whichever tab happens
+to be active at commit time.
+
+Each explicit-label copy does four HTTP calls in one invocation: catalog,
+source snapshot, target snapshot, and one existing atomic apply. Session mode
+adds two context reads. A bulk copy of 1–128 items still uses one apply and one
+target revision. There are no new service APIs, no automatic retry, no
+background tracking and no change of approval policy. The compact response
+contains resolved source/target revisions, new IDs, media/question counts,
+pricing policy and small pinned operation plan, not full draft data or answers.
+
+For preview → approved commit, preserve exact snapshot revisions with
+`--expect-source-revision N --expect-target-revision M` on the second
+invocation, or submit the returned compact `plan` unchanged using the existing
+apply command's new bounded stdin input. A user/agent can supply any valid
+multi-operation plan directly without creating a temporary file:
+
+```sh
+# Preview a previously prepared plan sent through stdin.
+siq-pack workspace apply --plan - --json < plan.json
+# After explicit approval, commit the same pinned plan once.
+siq-pack workspace apply --plan - --execute --json < plan.json
+```
+
+For compact discovery without reading the full pack/answers:
+```sh
+siq-pack workspace scope --pack "Archive" --round "Round 1" --json
+siq-pack workspace scope --pack "Archive" --round "Round 1" --theme "Cinema" --questions --json
+```
+Scope returns exact names/IDs and counts, optionally question IDs/prices and a
+short clue preview (not answers). Narrow scope if it exceeds 2,000 inspected
+entities or 1 MiB output. The clue preview may be truncated; use its stable ID
+for subsequent operations. Do not send private prompt previews outside the
+trusted workspace.

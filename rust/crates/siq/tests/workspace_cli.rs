@@ -729,3 +729,194 @@ fn inspect_retained_revision_is_explicit_and_checks_response() {
     );
     verify(m, "/api/workspace/drafts/draft-1/revisions/3", "GET");
 }
+
+fn mock_sequence(
+    responses: Vec<(&'static str, Value)>,
+) -> (String, thread::JoinHandle<Vec<Value>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    listener.set_nonblocking(true).unwrap();
+    let th = thread::spawn(move || {
+        let start = Instant::now();
+        let mut bodies = Vec::new();
+        for (expected, body) in responses {
+            let mut s = loop {
+                match listener.accept() {
+                    Ok((s, _)) => break s,
+                    Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                        assert!(start.elapsed() < Duration::from_secs(8));
+                        thread::sleep(Duration::from_millis(10));
+                    }
+                    Err(e) => panic!("{e}"),
+                }
+            };
+            s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+            let mut reader = BufReader::new(&s);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            assert_eq!(line.trim_end(), expected);
+            let mut len = 0;
+            while line != "\r\n" {
+                line.clear();
+                assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+                if let Some((name, value)) = line.split_once(':')
+                    && name.eq_ignore_ascii_case("content-length")
+                {
+                    len = value.trim().parse::<usize>().unwrap();
+                }
+            }
+            if len > 0 {
+                let mut raw = vec![0; len];
+                reader.read_exact(&mut raw).unwrap();
+                bodies.push(serde_json::from_slice(&raw).unwrap());
+            }
+            let raw = body.to_string();
+            write!(s,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",raw.len(),raw).unwrap();
+        }
+        bodies
+    });
+    (url, th)
+}
+fn convenience_fixture() -> (Value, Value, Value) {
+    let catalog = json!({"schema_version":1,"migrated":true,"drafts":[{"id":"source","name":"Source","revision":4},{"id":"target","name":"Target","revision":7}],"context":null});
+    let source = json!({"id":"source","name":"Source","revision":4,"current":{"id":"source-p","rounds":[{"id":"source-r","name":"Round","themes":[{"id":"source-a","name":"A","questions":[{"id":"source-q-a","price":100}]},{"id":"source-b","name":"B","questions":[{"id":"source-q-b","price":200}]}]}]},"media":[],"merge":null});
+    let target = json!({"id":"target","name":"Target","revision":7,"current":{"id":"target-p","rounds":[{"id":"target-r","name":"Target round","themes":[]}]},"media":[],"merge":null});
+    (catalog, source, target)
+}
+
+#[test]
+fn convenience_one_plan_resolves_exact_names_and_keeps_small_output() {
+    let (catalog, source, target) = convenience_fixture();
+    let mut res = target.clone();
+    res["dryRun"] = json!(true);
+    res["changes"] = json!([{"operationIndex":0,"op":"copyTheme","sourceDraftId":"source","sourceRevision":4,"sourceId":"source-a","targetId":"copy-a","destinationId":"target-r","ids":[{"kind":"question"}],"media":[]},
+    {"operationIndex":1,"op":"copyTheme","sourceDraftId":"source","sourceRevision":4,"sourceId":"source-b","targetId":"copy-b","destinationId":"target-r","ids":[{"kind":"question"}],"media":[]}]);
+    let (url, thread) = mock_sequence(vec![
+        ("GET /api/workspace HTTP/1.1", catalog),
+        ("GET /api/workspace/drafts/source HTTP/1.1", source),
+        ("GET /api/workspace/drafts/target HTTP/1.1", target),
+        ("POST /api/workspace/drafts/target/apply HTTP/1.1", res),
+    ]);
+    let v = okay(&cli(&[
+        "workspace",
+        "--url",
+        &url,
+        "copy-theme",
+        "--from-pack",
+        "Source",
+        "--from-round",
+        "Round",
+        "--theme",
+        "A",
+        "--theme",
+        "id:source-b",
+        "--to-pack",
+        "Target",
+        "--to-round",
+        "Target round",
+    ]));
+    assert_eq!(v["operationCount"], 2);
+    assert_eq!(v["dryRun"], true);
+    assert!(v.get("current").is_none() && v.get("media").is_none());
+    let bodies = thread.join().unwrap();
+    assert_eq!(bodies.len(), 1);
+    assert_eq!(bodies[0]["revision"], 7);
+    assert_eq!(bodies[0]["dryRun"], true);
+    assert_eq!(bodies[0]["operations"], v["plan"]["operations"]);
+    assert_eq!(bodies[0]["operations"][1]["sourceRevision"], 4);
+    assert_eq!(bodies[0]["operations"][1]["themeId"], "source-b");
+}
+
+#[test]
+fn convenience_refuses_focus_change_before_submit_and_catalog_revision_race() {
+    let (catalog, source, target) = convenience_fixture();
+    let context = json!({"session":"editor-1","draftId":"target","roundId":"target-r","themeId":null,"questionId":null});
+    let mut moved = context.clone();
+    moved["roundId"] = json!(null);
+    let (url, thread) = mock_sequence(vec![
+        (
+            "GET /api/workspace/context?session=editor%2D1 HTTP/1.1",
+            context,
+        ),
+        ("GET /api/workspace HTTP/1.1", catalog.clone()),
+        ("GET /api/workspace/drafts/source HTTP/1.1", source.clone()),
+        ("GET /api/workspace/drafts/target HTTP/1.1", target),
+        (
+            "GET /api/workspace/context?session=editor%2D1 HTTP/1.1",
+            moved,
+        ),
+    ]);
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &url,
+            "copy-theme",
+            "--from-pack",
+            "Source",
+            "--theme",
+            "A",
+            "--session",
+            "editor-1",
+            "--execute",
+        ]),
+        "focus_changed",
+    );
+    assert!(thread.join().unwrap().is_empty());
+    let mut changed = source;
+    changed["revision"] = json!(5);
+    let (url, thread) = mock_sequence(vec![
+        ("GET /api/workspace HTTP/1.1", catalog),
+        ("GET /api/workspace/drafts/source HTTP/1.1", changed),
+    ]);
+    fail(
+        &cli(&[
+            "workspace",
+            "--url",
+            &url,
+            "copy-theme",
+            "--from-pack",
+            "Source",
+            "--theme",
+            "A",
+            "--to-pack",
+            "Target",
+            "--to-round",
+            "Target round",
+            "--execute",
+        ]),
+        "revision_conflict",
+    );
+    assert!(thread.join().unwrap().is_empty());
+}
+
+#[test]
+fn apply_bounded_stdin_plan_retains_default_dry_run() {
+    let m = mock(200, result(4, true), "");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_siq-pack"))
+        .args([
+            "workspace",
+            "--url",
+            &m.url,
+            "apply",
+            "--plan",
+            "-",
+            "--json",
+        ])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(plan().to_string().as_bytes())
+        .unwrap();
+    okay(&child.wait_with_output().unwrap());
+    let req = verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+    let body: Value = serde_json::from_slice(&req.body).unwrap();
+    assert_eq!(body["dryRun"], true);
+    assert_eq!(body["operations"], plan()["operations"]);
+}

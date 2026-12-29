@@ -59,8 +59,8 @@ with tempfile.TemporaryDirectory() as td:
         with urllib.request.urlopen(request,timeout=10) as r:
             return json.loads(r.read())
 
-    def run(*cmd, error=None):
-        r=subprocess.run([cli,"workspace","--url",origin,*map(str,cmd),"--json"],capture_output=True,timeout=60)
+    def run(*cmd, error=None, payload=None):
+        r=subprocess.run([cli,"workspace","--url",origin,*map(str,cmd),"--json"],capture_output=True,timeout=60,input=payload)
         if error is not None:
             assert r.returncode==1 and not r.stdout,(r.returncode,r.stdout,r.stderr)
             e=json.loads(r.stderr)["error"];assert e["code"]==error,e
@@ -94,6 +94,9 @@ with tempfile.TemporaryDirectory() as td:
         ref={"__quizBlob":sha,"type":"image/png"}
         src_pack=pack("source","Source author",True)
         if args.legacy:src_pack["rounds"].pop()
+        else:
+            src_pack["rounds"][0]["themes"].append({"id":"source-extra-t","name":"Кино 🎬","questions":[question("extra",200,True)]})
+            src_pack["rounds"].append({"id":"source-other-r","name":"Other round","type":"standard","priceMultiplier":1,"themes":[{"id":"other-t","name":"Theme","questions":[question("other",100,True)]}]})
         source=api("/api/workspace/drafts","POST",{"name":"Source","current":src_pack,"media":[["shared",ref]]})
         target=api("/api/workspace/drafts","POST",{"name":"Target","current":pack("target","Target author"),"media":[]})
         sid,tid=source["id"],target["id"]
@@ -169,6 +172,62 @@ with tempfile.TemporaryDirectory() as td:
         restored=run("undo",tid,"--revision",2,"--restore-revision",1,"--execute")
         assert restored["revision"]==3 and restored["current"]==before["current"]
         assert inspect(tid)["current"]==before["current"] and inspect(sid)==source_before
+        if not args.legacy:
+            # One shell invocation resolves all exact selectors and pins both
+            # revisions; repeating selectors is one atomic server plan.
+            scope=run("scope","--pack","Source","--round","Round","--questions")
+            assert scope["draft"]["id"]==sid and len(scope["rounds"][0]["themes"])==2
+            assert scope["rounds"][0]["themes"][0]["questions"][0]["id"]=="source-q"
+            assert "Neutral answer" not in json.dumps(scope)
+            run("copy-theme","--from-pack","Source","--theme","Theme","--to-pack","Target","--to-round","Round",error="ambiguous_selector")
+            run("copy-theme","--from-pack","Source","--from-round","Round","--theme","missing","--to-pack","Target","--to-round","Round",error="selector_not_found")
+            run("copy-theme","--from-pack","Source","--from-round","Round","--theme","Theme","--theme","id:source-t","--to-pack","Target","--to-round","Round",error="duplicate_selector")
+            batch=("copy-theme","--from-pack","Source","--from-round","Round","--theme","Theme","--theme","Кино 🎬","--to-pack","Target","--to-round","Round")
+            before_batch=inspect(tid)
+            preview=run(*batch)
+            assert preview["dryRun"] and preview["operationCount"]==2
+            assert preview["target"]["revision"]==3 and inspect(tid)==before_batch and inspect(sid)==source_before
+            assert preview["plan"]["revision"]==3 and len(preview["plan"]["operations"])==2
+            assert len(preview["changes"])==2 and all(c["questionCount"]==1 and c["mediaCount"]==1 for c in preview["changes"])
+            committed=run(*batch,"--expect-source-revision",1,"--expect-target-revision",3,"--execute")
+            assert committed["target"]["revision"]==4 and not committed["dryRun"]
+            assert committed["changes"]==preview["changes"] and len(inspect(tid)["current"]["rounds"][0]["themes"])==3
+            after_batch=inspect(tid)
+            run(*batch,"--expect-source-revision",1,"--expect-target-revision",3,"--execute",error="revision_conflict")
+            assert inspect(tid)==after_batch
+            # Question selector ambiguity must be explicit, price selection
+            # requires a narrowed source, and IDs target duplicate names safely.
+            run("copy-question","--from-pack","Source","--from-round","Round","--question","Neutral clue","--to-pack","Target","--to-theme","id:target-t",error="ambiguous_selector")
+            copied=run("copy-question","--from-pack","id:"+sid,"--from-round","Round","--from-theme","id:source-t","--question","price:100","--to-pack","id:"+tid,"--to-round","Round","--to-theme","id:target-t","--execute")
+            assert copied["target"]["revision"]==5
+            copied=run("copy-round","--from-pack","Source","--round","Interlude","--round","Other round","--to-pack","Target","--execute")
+            assert copied["target"]["revision"]==6 and copied["operationCount"]==2
+            # Use explicit session, never implicit global context; replay the
+            # exact generated plan through stdin with no temporary plan file.
+            run("focus",tid,"--session","neutral-editor","--round-id","target-r","--theme-id","target-t")
+            preview=run("copy-theme","--from-pack","Source","--from-round","Round","--theme","id:source-extra-t","--session","neutral-editor")
+            assert preview["dryRun"] and preview["target"]["revision"]==6
+            assert run("apply","--plan","-",payload=json.dumps(preview["plan"]).encode())["dryRun"]
+            assert inspect(tid)["revision"]==6
+            executed=run("apply","--plan","-","--execute",payload=json.dumps(preview["plan"]).encode())
+            assert executed["revision"]==7 and inspect(sid)==source_before
+            # Duplicate pack display names are never guessed.
+            api("/api/workspace/drafts","POST",{"name":"Source","current":pack("ambiguous","Other"),"media":[]})
+            run(*batch,error="ambiguous_selector")
+            assert inspect(tid)["revision"]==7
+            # Export the convenience result and verify real media and editor
+            # sidecars after batch transfers.
+            out=data/"convenience.siq";run("export",tid,"--revision",7,"--output",out)
+            with zipfile.ZipFile(out) as archive:
+                assert archive.testzip() is None
+                if args.xsd:
+                    from lxml import etree
+                    etree.XMLSchema(etree.parse(str(args.xsd))).assertValid(etree.fromstring(archive.read("content.xml")))
+                assert all(hashlib.sha256(archive.read(n)).hexdigest()==sha for n in archive.namelist() if n.startswith("Images/"))
+                assert "Source author" in archive.read("content.xml").decode()
+                assert json.loads(archive.read("SIGameMaker.json"))["rounds"][1]["type"]=="interlude"
+                assert sum(map(len,json.loads(archive.read("SIStudio-captions.json"))["captions"]))==12
+            print("PASS one-invocation exact-name/ID copy theme batch, question/round copies, explicit session, pinned preview/replay stdin, ambiguity and stale rejection; source unchanged, real export valid")
         print("PASS old reference #61 CLI discovery/focus/inspect, legacy answer strings, copy question/theme/media/credits, conflict, restore" if args.legacy else "PASS real Maker API + CLI discovery/session, exact answer edit, copy question/theme/round/media/credits, conflict and dry-run, diff, revision-pinned export with CRC/SHA, restore")
     finally:
         server.terminate()

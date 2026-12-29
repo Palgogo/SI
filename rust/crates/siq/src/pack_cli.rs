@@ -56,7 +56,7 @@ enum Commands {
         dry_run: bool,
     },
     /// Connect to a trusted local editor workspace (explicit opt-in).
-    Workspace(workspace_client::WorkspaceArgs),
+    Workspace(Box<workspace_client::WorkspaceArgs>),
     /// Print JSON Schema for the versioned composition plan.
     Schema,
     /// Print concise tested instructions for an AI agent.
@@ -116,7 +116,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     match cli.command {
-        Commands::Workspace(args) => emit(workspace_client::run(args), cli.json),
+        Commands::Workspace(args) => emit(workspace_client::run(*args), cli.json),
         command => emit(run(command), cli.json),
     }
 }

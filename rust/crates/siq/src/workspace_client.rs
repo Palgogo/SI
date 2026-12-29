@@ -11,6 +11,9 @@ use std::{
     process::{Command, Stdio},
 };
 
+#[path = "workspace_client/convenience.rs"]
+mod convenience;
+
 const DEFAULT_URL: &str = "http://127.0.0.1:4173";
 const SCHEMA_VERSION: u64 = 1;
 const MAX_PLAN: u64 = 1024 * 1024;
@@ -64,6 +67,7 @@ enum WorkspaceCommand {
     },
     /// Validate or apply a revision-pinned operation plan. Defaults to dry-run.
     Apply {
+        /// Local plan path, or "-" for bounded JSON on stdin.
         #[arg(long)]
         plan: PathBuf,
         /// Explicitly preview without saving (the default).
@@ -73,6 +77,14 @@ enum WorkspaceCommand {
         #[arg(long)]
         execute: bool,
     },
+    /// Copy one or more exact themes from another open pack in one atomic plan.
+    CopyTheme(convenience::CopyThemeArgs),
+    /// Copy one or more exact questions from another open pack in one atomic plan.
+    CopyQuestion(convenience::CopyQuestionArgs),
+    /// Copy one or more exact rounds from another open pack in one atomic plan.
+    CopyRound(convenience::CopyRoundArgs),
+    /// Compact read-only discovery of one pack/round/theme without private answers.
+    Scope(convenience::ScopeArgs),
     /// List retained prior committed revisions of a draft.
     History { id: String },
     /// Compare a pinned current revision with an older retained revision, read-only.
@@ -266,22 +278,30 @@ struct Plan {
     operations: Vec<Value>,
 }
 fn read_plan(path: &Path) -> Result<Plan> {
-    let meta = fs::metadata(path).map_err(|e| invalid_plan(format!("open plan: {e}")))?;
-    if !meta.is_file() || meta.len() > MAX_PLAN {
-        return Err(invalid_plan("plan must be a regular file <= 1 MiB"));
-    }
-    let file = File::open(path).map_err(|e| invalid_plan(format!("open plan: {e}")))?;
-    if !file
-        .metadata()
-        .map_err(|e| invalid_plan(format!("inspect plan: {e}")))?
-        .is_file()
-    {
-        return Err(invalid_plan("plan must be a regular file"));
-    }
     let mut bytes = Vec::new();
-    file.take(MAX_PLAN + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|e| invalid_plan(format!("read plan: {e}")))?;
+    if path == Path::new("-") {
+        std::io::stdin()
+            .lock()
+            .take(MAX_PLAN + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| invalid_plan(format!("read stdin plan: {e}")))?;
+    } else {
+        let meta = fs::metadata(path).map_err(|e| invalid_plan(format!("open plan: {e}")))?;
+        if !meta.is_file() || meta.len() > MAX_PLAN {
+            return Err(invalid_plan("plan must be a regular file <= 1 MiB"));
+        }
+        let file = File::open(path).map_err(|e| invalid_plan(format!("open plan: {e}")))?;
+        if !file
+            .metadata()
+            .map_err(|e| invalid_plan(format!("inspect plan: {e}")))?
+            .is_file()
+        {
+            return Err(invalid_plan("plan must be a regular file"));
+        }
+        file.take(MAX_PLAN + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| invalid_plan(format!("read plan: {e}")))?;
+    }
     if bytes.len() as u64 > MAX_PLAN {
         return Err(invalid_plan("plan exceeds 1 MiB"));
     }
@@ -804,6 +824,56 @@ fn export_draft(origin: &str, id: &str, current: u64, output: &Path) -> Result<V
         json!({"id":id,"revision":current,"output":output,"sha256":validation["sha256"],"validated":true,"media_crc_and_sha256_verified":validation["media_crc_and_sha256_verified"],"host_playback_verified":false}),
     )
 }
+fn apply_operations(
+    origin: &str,
+    draft: &str,
+    current: u64,
+    operations: &[Value],
+    dry_run: bool,
+) -> Result<Value> {
+    checked_revision_target(draft, current)?;
+    if operations.is_empty() || operations.len() > 128 || (!dry_run && current == MAX_REVISION) {
+        return Err(invalid_plan(
+            "apply requires 1–128 operations and a committable revision",
+        ));
+    }
+    for (i, operation) in operations.iter().enumerate() {
+        validate_operation(operation)
+            .map_err(|e| invalid_plan(format!("operation {}: {e}", i + 1)))?;
+    }
+
+    let expected_ops: Vec<_> = operations
+        .iter()
+        .map(|op| op["op"].as_str().expect("checked op").to_owned())
+        .collect();
+    let body = request(
+        origin,
+        &format!("/api/workspace/drafts/{}/apply", draft),
+        "POST",
+        Some(&json!({"revision":current,"operations":operations,"dryRun":dry_run})),
+    )?;
+    let rev = check_draft(&body, Some(draft), true)?;
+    let expected = if dry_run { current } else { current + 1 };
+    if rev != expected
+        || body["dryRun"].as_bool() != Some(dry_run)
+        || !body
+            .get("changes")
+            .and_then(Value::as_array)
+            .is_some_and(|changes| {
+                changes.len() == expected_ops.len()
+                    && changes.iter().enumerate().all(|(i, change)| {
+                        change["operationIndex"].as_u64() == Some(i as u64)
+                            && change["op"].as_str() == Some(expected_ops[i].as_str())
+                    })
+            })
+    {
+        return Err(invalid_response(
+            "apply response does not match expected revision/dryRun/changes; inspect before retrying an execute",
+        ));
+    }
+    success(body)
+}
+
 pub fn run(args: WorkspaceArgs) -> Result<Value> {
     if matches!(args.command, WorkspaceCommand::Schema) {
         return serde_json::from_str(PLAN_SCHEMA)
@@ -811,7 +881,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
     let origin = trusted_origin(&args.url, args.allow_remote)?;
@@ -931,45 +1001,18 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
             execute,
         } => {
             let plan = read_plan(&plan)?;
-            let dry_run = !execute;
-            let expected_ops: Vec<_> = plan
-                .operations
-                .iter()
-                .map(|op| op["op"].as_str().expect("checked op").to_owned())
-                .collect();
-            let body = request(
+            apply_operations(
                 &origin,
-                &format!("/api/workspace/drafts/{}/apply", plan.draft_id),
-                "POST",
-                Some(
-                    &json!({"revision":plan.revision,"operations":plan.operations,"dryRun":dry_run}),
-                ),
-            )?;
-            let rev = check_draft(&body, Some(&plan.draft_id), true)?;
-            let expected = if dry_run {
-                plan.revision
-            } else {
-                plan.revision + 1
-            };
-            if rev != expected
-                || body["dryRun"].as_bool() != Some(dry_run)
-                || !body
-                    .get("changes")
-                    .and_then(Value::as_array)
-                    .is_some_and(|changes| {
-                        changes.len() == expected_ops.len()
-                            && changes.iter().enumerate().all(|(i, change)| {
-                                change["operationIndex"].as_u64() == Some(i as u64)
-                                    && change["op"].as_str() == Some(expected_ops[i].as_str())
-                            })
-                    })
-            {
-                return Err(invalid_response(
-                    "apply response does not match expected revision/dryRun/changes; inspect before retrying an execute",
-                ));
-            }
-            success(body)
+                &plan.draft_id,
+                plan.revision,
+                &plan.operations,
+                !execute,
+            )
         }
+        WorkspaceCommand::CopyTheme(args) => convenience::copy_theme(&origin, args),
+        WorkspaceCommand::CopyQuestion(args) => convenience::copy_question(&origin, args),
+        WorkspaceCommand::CopyRound(args) => convenience::copy_round(&origin, args),
+        WorkspaceCommand::Scope(args) => convenience::scope(&origin, args),
         WorkspaceCommand::History { id } => {
             if !draft_id(&id) {
                 return Err(err(

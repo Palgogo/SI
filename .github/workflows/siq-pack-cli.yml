@@ -1,10 +1,10 @@
 name: SIQ pack CLI
 on:
   push:
-    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live]
+    branches: [tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-sidecar-remap, tools/siq-pack-legacy-v4, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live, tools/siq-pack-workspace-convenience]
     paths: ['rust/**', '.github/workflows/siq-pack-cli.yml']
   pull_request:
-    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated]
+    branches: [linux, 'rust-experiment/**', tools/siq-pack-cli, tools/siq-pack-workspace, tools/siq-pack-editor-compat, tools/siq-pack-editor-sidecars, tools/siq-pack-compat-integrated, tools/siq-pack-maker-live]
     paths: ['rust/crates/siq/**', 'rust/crates/si-engine/**', 'rust/fixtures/legacy-v4-*.xml', 'rust/docs/siq-pack-*', 'rust/docs/siq-v4-compatibility.md', 'rust/tools/check_maker_editor_sidecars.py', 'rust/tools/check_maker_workspace_cli.py', '.github/workflows/siq-pack-cli.yml']
   workflow_dispatch:
 permissions:
@@ -52,6 +52,10 @@ jobs:
           target/release/siq-pack compose --help
           target/release/siq-pack schema --json >/dev/null
           target/release/siq-pack workspace --help
+          target/release/siq-pack workspace copy-theme --help
+          target/release/siq-pack workspace copy-question --help
+          target/release/siq-pack workspace copy-round --help
+          target/release/siq-pack workspace scope --help
           target/release/siq-pack workspace schema --json >/dev/null
           target/release/siq-pack workspace agent-help --json >/dev/null
           target/release/siq-pack agent-help --json >/dev/null
@@ -111,7 +115,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Palgogo/SIGameMaker
-          ref: f14401f2b5afbe70331782de7a346d77d7229312
+          ref: a6b92117349423939a14ce0dd1ac64cff1ea31c1
           path: maker-live-reference
           persist-credentials: false
       - name: Check out old reference workspace
