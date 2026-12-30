@@ -5,122 +5,27 @@ The executable includes offline pack tooling and the opt-in workspace API client
 
 ## Signed package feed (Arch / Omarchy and APT)
 
-The intended shared stable repository serves both `siq-pack` and
-`sigamemaker`. **Do not enable it until the repository owner announces that
-the feed is live and supplies the trusted full production key fingerprint via
-an independently authenticated channel.** At the time this guide was added,
-the production signing key/Pages activation had not yet been provisioned.
-A fingerprint downloaded from the same untrusted feed is not a trust anchor.
-Never disable signature verification or use `SigLevel = Never`.
+The shared stable repository is **live** at `https://packages.palgogo.com/palgogo` as of 2026-12-29. It serves the independently versioned `siq-pack` CLI and `sigamemaker` editor, not the SIGame gameplay host.
 
-The initially proposed feed root `https://palgogo.github.io/SIGameMaker/palgogo`
-is **blocked** by the existing user-site custom-domain redirect to HTTP.
-Do not use it as-is. The owner has selected the dedicated HTTPS endpoint
-`https://packages.palgogo.com/palgogo`, but DNS, Pages activation, HTTPS and
-production signing must be verified before use. The owner must announce the
-trusted full fingerprint and activation. Until then use reviewed manual assets below.
-The [feed repository](https://github.com/Palgogo/SIGameMaker) owns feed
-publication and trust setup; the current signed index and packages retain
-the current and previous reviewed release. Older historical versions are
-available as versioned release artifacts; those are not automatically signed
-by the feed.
+### First installation
 
-### Arch Linux / Omarchy (x86_64)
+Use the [authoritative signed-feed instructions](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/feed/README.md):
 
-1. Once the feed is live, download and inspect the key. Compare the **full**
-   fingerprint with the separately authenticated value. Stop on mismatch.
+- [Arch Linux / Omarchy](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/feed/README.md#arch--omarchy): one-time bootstrap verifies the pinned maintainer key and signed repository database from the dedicated HTTPS package host. The `--install` mode includes a **full system update**, then installation of both packages. `--setup` registers the feed only; `--check` is read-only. Once configured, use Omarchy's normal update mechanism or plain Arch's full package update. Channel changes may replace pacman.conf; use the setup helper to restore only the Palgogo repo if necessary.
+- [Debian / Ubuntu](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/feed/README.md#debian--ubuntu): verify the full production fingerprint through the separate trusted maintainer channel, then configure the dedicated APT keyring and deb822 source.
 
-   ```sh
-   KEY=$(mktemp)
-   FEED_ROOT='https://packages.palgogo.com/palgogo'
-   curl --fail --proto '=https' --tlsv1.2 \
-     "$FEED_ROOT/key.asc" -o "$KEY"
-   gpg --show-keys --with-fingerprint "$KEY"
-   # Only AFTER the out-of-band fingerprint comparison:
-   sudo pacman-key --add "$KEY"
-   sudo pacman-key --lsign-key '<TRUSTED_FULL_FINGERPRINT>'
-   rm "$KEY"
-   ```
+Do not trust a fingerprint merely because it is served alongside a key; never disable signature checks or perform a partial Arch upgrade.
 
-2. Add exactly one block after the official repositories in
-   `/etc/pacman.conf` (or its existing custom Include file). Substitute no
-   signature settings; keep this repository separate.
+Once configured, follow your distro's normal updates. The current native packages target Linux x86_64 (Debian 12+, Ubuntu 24.04+, current Arch). The feed retains the current and previous reviewed release; older exact versions and portable packages are available from the independently published [CLI releases](https://github.com/Palgogo/SI/releases), not automatically signed by the feed.
 
-   ```ini
-   [palgogo]
-   SigLevel = Required DatabaseRequired TrustedOnly
-   Server = https://packages.palgogo.com/palgogo/arch/$arch
-   ```
-
-3. Full system update, then install; never refresh databases alone and
-   partially upgrade. On standard Arch:
-
-   ```sh
-   sudo pacman -Syu palgogo/siq-pack palgogo/sigamemaker
-   # subsequent updates:
-   sudo pacman -Syu
-   ```
-
-   On Omarchy, use its [normal update workflow](https://learn.omacom.io/books/2/pages/68)
-   so config migrations accompany package updates. Its channel changes may
-   replace pacman.conf and mirrorlist ([upstream update process](https://github.com/omacom/omarchy/blob/quattro/docs/update-process.md)).
-   Recheck your custom Include/repository block after changing channels; if
-   missing, restore the reviewed block and run the full Omarchy update again.
-   Do not bypass Omarchy's direct-pacman guard.
-
-   ```sh
-   omarchy update
-   sudo pacman -S palgogo/siq-pack palgogo/sigamemaker
-   # subsequent updates:
-   omarchy update
-   ```
-
-   Inspect installed and available package versions on either distribution:
-
-   ```sh
-   pacman -Q siq-pack sigamemaker
-   pacman -Si siq-pack sigamemaker
-   pacman -Sl palgogo
-   ```
-
-### Debian / Ubuntu (amd64)
-
-Download the same signing key and independently compare the full fingerprint
-with the trusted owner-provided value before installing a dedicated keyring
-and deb822 source.
-Never trust arbitrary keys globally or allow insecure repositories.
+The editor runs on a private native loopback origin at `http://127.0.0.1:4180`; legacy source/Docker uses 4173. The CLI fallback is still 4173 for backwards compatibility, so set the intended workspace URL explicitly (or store it in a named profile).
 
 ```sh
-KEY=$(mktemp)
-FEED_ROOT='https://packages.palgogo.com/palgogo'
-curl --fail --proto '=https' --tlsv1.2 \
-  "$FEED_ROOT/key.asc" -o "$KEY"
-gpg --show-keys --with-fingerprint "$KEY"
-# Only AFTER the out-of-band fingerprint comparison:
-sudo install -d -m 0755 /etc/apt/keyrings
-gpg --dearmor < "$KEY" | sudo tee /etc/apt/keyrings/palgogo.gpg >/dev/null
-sudo chmod 0644 /etc/apt/keyrings/palgogo.gpg
-rm "$KEY"
-sudo tee /etc/apt/sources.list.d/palgogo.sources >/dev/null <<'EOF'
-Types: deb
-URIs: https://packages.palgogo.com/palgogo/apt
-Suites: stable
-Components: main
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/palgogo.gpg
-EOF
-sudo apt update
-apt-cache policy siq-pack sigamemaker
-sudo apt install siq-pack sigamemaker
-dpkg-query -W siq-pack sigamemaker
-apt list --all-versions siq-pack sigamemaker
-# subsequent updates:
-sudo apt update
-sudo apt upgrade
+siq-pack --version
+siq-pack agent-help --json
+# If Maker is running and its workspace is enabled:
+siq-pack ws --url http://127.0.0.1:4180 list --json
 ```
-
-If the key/index verification fails, stop and inspect the repo/key rotation
-announcement. Never bypass package-manager signatures.
 
 ### Version checks and rollback
 
@@ -152,7 +57,7 @@ in its dedicated state directory, so back those up separately before changes.
   See [Maker installation and state guide](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/linux/RELEASE.md)
   before migrating old previews or restoring a data backup.
 
-## Manual package install (when the feed is not yet available)
+## Manual package install (alternative to the signed feed)
 
 From the reviewed [CLI release assets](https://github.com/Palgogo/SI/releases), first compare `SHA256SUMS` against the release artifacts, then install the matching x86_64 package:
 

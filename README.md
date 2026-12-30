@@ -1,157 +1,63 @@
-# SI
+# SIGame for Linux & siq-pack
 
-> **This fork adds SIGame for Linux**: an offline quiz host with the board on a second screen.
-> [Install and use](docs/linux/README.md) · [По-русски](docs/linux/README.ru.md) · [Plans](docs/linux/ROADMAP.md)
+[Русский](README.ru.md) · [Releases](https://github.com/Palgogo/SI/releases) · [MIT license](LICENSE)
 
-> **SIQ pack editor CLI (Linux x86_64)**: inspect, validate and compose quiz
-> packages, and edit an opt-in SIGameMaker workspace from an agent or script.
-> [Install/update on Arch, Omarchy or Debian/Ubuntu](rust/cli-packaging/README.md) ·
-> [Agent commands](rust/docs/siq-pack-agent.md) · [Workspace commands](rust/docs/siq-pack-workspace.md).
-> It is independently versioned and does not replace the existing C# Linux game.
+An independent fork of [VladimirKhil/SI](https://github.com/VladimirKhil/SI) for hosting a quiz game on Linux. It also contains a separately released Rust CLI that works with local SIQ packs and the optional SIGameMaker workspace.
 
-Desktop applications and shared libraries for the SI family of projects:
+**Pick the product you need:**
 
-- **SIGame** — desktop game client and host UI
-- **SIQuester** — package editor
-- **SImulator** — offline presentation/simulator app
-- **SICore** — game/session orchestration, messaging, and runtime logic
-- **Common** — reusable engines, package APIs, UI libraries, and helpers
+| Tool | Purpose | Current distribution |
+| --- | --- | --- |
+| **SIGame Linux host** | Play an offline quiz with a second display or projector | [Linux game prerelease 0.1.7](https://github.com/Palgogo/SI/releases/tag/linux-v0.1.7) |
+| **siq-pack CLI** (Rust) | Inspect/validate/compose SIQ archives and edit live Maker drafts | [Stable CLI v2026.12.29.100](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100), x86_64 Linux |
+| [**SIGameMaker**](https://github.com/Palgogo/SIGameMaker) | Browser-based multi-pack editor with live agent integration | Separate repository and [stable native editor release](https://github.com/Palgogo/SIGameMaker/releases/tag/v2026.12.29.100) |
 
-## Requirements
+The C# game host is not replaced by the Rust CLI. Each has a separate release stream; the native package feed serves the CLI and Maker editor, **not the game host**.
 
-- **.NET 10 SDK** is required to compile the main solutions.
-- **Visual Studio 2026** is required to publish the SImulator ClickOnce application.
-- **WiX Toolset** is required to build app installers.
+## Host an offline game
 
-## Releases
+![The Linux game board](docs/linux/screenshots/board-table.png)
 
-Publishing a release with a tag `sigame-vX.Y.Z`, `siquester-vX.Y.Z`, or
-`simulator-vX.Y.Z` builds the tagged source and uploads the product's assets to
-that release. The release workflows select the .NET 10 SDK for their builds.
-SIGame and SIQuester include x86 and x64 MSIs and a setup
-bootstrapper. SImulator includes a ZIP of its x86 ClickOnce deployment; its
-contents must also be deployed to the web location configured in the publish
-profile for ClickOnce installation and updates.
+Install the Arch package or portable game build using [the Linux host guide](docs/linux/README.md). Connect the second display before launching, leave **Browser** selected as the board screen, open a pack and try a few questions before going live. Version 0.1.7 includes immediate NEXT at the board and preserved saved timer settings.
 
-The product workflows can also be run manually with an existing release tag.
-Rerunning a workflow replaces assets with the same names. Assets are uploaded
-after publication, so they will not be available immediately when a release is
-published.
+The Linux game is a **prerelease**: the build and virtual-display tests pass; a physical projector, real speakers and phone buzzer behavior still need a rehearsal. See [the hardware test checklist](https://github.com/Palgogo/SI/issues/5).
 
-## Start here
+[More host screenshots and instructions](docs/linux/README.md) · [Linux roadmap](docs/linux/ROADMAP.md)
 
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — repository-wide map, entry points, and common workflows
-- [`NAVIGABILITY_REPORT.md`](NAVIGABILITY_REPORT.md) — assessment of code structure and documentation gaps
+## Work with packs from the command line
 
-## Area guides
+The stable `siq-pack` Rust CLI runs independently of the game. Install it (and Maker if you want browser editing) from the [signed Arch/Omarchy or APT repository](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/feed/README.md). This is a one-time trust setup for native package-manager updates. The [CLI install and rollback guide](rust/cli-packaging/README.md) also documents portable builds and manual packages.
 
-- [`src/SICore/SICore/README.md`](src/SICore/SICore/README.md) — core game/session runtime guide
-- [`src/SIGame/README.md`](src/SIGame/README.md) — SIGame app and view model guide
-- [`src/SIQuester/README.md`](src/SIQuester/README.md) — SIQuester editor guide
-- [`src/SImulator/README.md`](src/SImulator/README.md) — SImulator guide
-- [`src/Common/SIEngine/DOCUMENTATION.md`](src/Common/SIEngine/DOCUMENTATION.md) — package-level engine behavior
-- [`src/Common/SIEngine.Core/DOCUMENTATION.md`](src/Common/SIEngine.Core/DOCUMENTATION.md) — question-level engine behavior
-- [`src/SICore/SICore/GAME_AGENT_DOCUMENTATION.md`](src/SICore/SICore/GAME_AGENT_DOCUMENTATION.md) — game agent messaging protocol
-- [`src/Common/SIPackages/README.md`](src/Common/SIPackages/README.md) — SIQ package format and APIs
+Read-only local archive workflow:
 
-## Repository layout
+```bash
+siq-pack --version
+siq-pack --help
+siq-pack inspect ./my-game.siq --json
+siq-pack validate ./my-game.siq --json
+siq-pack agent-help --json
+```
 
-- `src/Common` — shared libraries used by multiple apps
-- `src/SICore` — game/session runtime and network infrastructure
-- `src/SIGame` — main desktop game application
-- `src/SIQuester` — package editing tools
-- `src/SImulator` — simulator/presentation app
-- `test` — tests, generally grouped by product area
-- `assets` — schemas and supporting assets
-- `tools`, `deploy`, `web` — supporting infrastructure and packaging
+[Compose a new pack and preserve original files](rust/docs/siq-pack-agent.md). Validation checks archive/model and media references; it does not prove that every question type or codec works in a game.
 
-## Solutions
+### Edit live with an agent
 
-- **SImulator** — SIGame offline app for hosting a game with a single computer and projector
-- **SIQuester** — SIGame questions editor
-- **SIGame** — SIGame desktop app
+Start the [SIGameMaker editor](https://github.com/Palgogo/SIGameMaker), enable its workspace in the browser, and choose the correct private origin:
 
-## Key projects
+```bash
+# Native Maker uses 4180; legacy source/Docker uses 4173.
+siq-pack ws --url http://127.0.0.1:4180 list --json
+siq-pack ws agent-help --json
+siq-pack ws schema --json
+```
 
-- `src/Common/Notions` — helper methods for working with strings
-- `src/Common/SI.GameServer.Client` — client for the SIGame server
-- `src/Common/SI.GameServer.Contract` — SIGame server contract
-- `src/Common/SIEngine` — package-level SIGame engine
-- `src/Common/SIEngine.Core` — question-level engine
-- `src/Common/SIPackages` — SIQ package model and persistence APIs
-- `src/Common/SIUI` — shared SIGame table UI
-- `src/Common/Utils` — auxiliary shared classes
-- `src/SIQuester/QTxtConverter` — text-to-package conversion
-- `src/SICore/SICore` — high-level SIGame runtime
-- `src/SICore/SICore.Connections` — low-level network connection abstractions
-- `src/SICore/SICore.Network` — network nodes and client abstractions
-- `src/SICore/SIData` — shared models for client and server
+[Workspace CLI guide](rust/docs/siq-pack-workspace.md) covers local profiles, exact revision-pinned previews, question editing, copying themes/rounds, media upload/reuse, history and export. Mutations require explicit `--execute`; a stale revision is rejected, not silently replayed. Keep the workspace private.
 
-## Practical navigation tips
+## Development and contribution
 
-### If you need to change gameplay runtime behavior
-Start with:
+- [Development reference](README.development.md) — inherited C# projects, build commands and navigation.
+- [Architecture](ARCHITECTURE.md) · [Rust workspace](rust/README.md).
+- [Game release notes](docs/linux/RELEASE_NOTES.md) · [CLI changelog](rust/cli-packaging/CHANGELOG.md) · [CLI release policy](rust/cli-packaging/README.md).
+- [Security](SECURITY.md) · [Issues](https://github.com/Palgogo/SI/issues).
 
-- `src/SICore/SICore/README.md`
-- `src/SICore/SICore/GameRunner.cs`
-- `src/SICore/SICore/Clients/Game/GameController.cs`
-- `src/SICore/SICore/Clients/Game/Game.cs`
-
-### If you need to change question or package engine behavior
-Start with:
-
-- `src/Common/SIEngine/DOCUMENTATION.md`
-- `src/Common/SIEngine.Core/DOCUMENTATION.md`
-- `src/Common/SIEngine/GameEngine.cs`
-- `src/Common/SIEngine.Core/QuestionEngine.cs`
-
-### If you need to change SIGame desktop UI behavior
-Start with:
-
-- `src/SIGame/README.md`
-- `src/SIGame/SIGame/App.xaml.cs`
-- `src/SIGame/SIGame.ViewModel/ViewModel/MainViewModel.cs`
-
-### If you need to change package editing behavior
-Start with:
-
-- `src/SIQuester/README.md`
-- `src/SIQuester/SIQuester/App.xaml.cs`
-- `src/SIQuester/SIQuester.ViewModel/Workspaces/MainViewModel.cs`
-- `src/SIQuester/SIQuester.ViewModel/Workspaces/QDocument.cs`
-
-### If you need to change simulator behavior
-Start with:
-
-- `src/SImulator/README.md`
-- `src/SImulator/SImulator/App.xaml.cs`
-- `src/SImulator/SImulator.ViewModel/ViewModel/MainViewModel.cs`
-- `src/SImulator/SImulator.ViewModel/ViewModel/GameViewModel.cs`
-
-## Files to usually ignore during feature work
-
-Unless the task is specifically about build output, localization generation, or resource generation, contributors can usually ignore:
-
-- `bin/`
-- `obj/`
-- `Properties/Resources.Designer.cs`
-- generated `*.g.cs` and `*.g.i.cs` files
-- very large static resource dictionaries unless the task is about theme/resource definitions
-
-## Build
-
-- `dotnet build src\SIGame\SIGame\SIGame.csproj`
-- `dotnet build src\SIQuester\SIQuester\SIQuester.csproj`
-- `dotnet build src\SImulator\SImulator\SImulator.csproj`
-
-## Scripts
-
-- `tools/sigame-build.ps1` — builds a SIGame project in Release configuration and sets the provided version number
-- `tools/sigame-build-msi.ps1` — builds a SIGame MSI for the provided platform
-- `tools/sigame-build-setup.ps1` — builds a SIGame installer
-- `tools/sigame-publish.ps1` — publishes SIGame and sets the provided version number
-- `tools/siquester-build.ps1` — builds SIQuester in Release configuration
-- `tools/siquester-build-msi.ps1` — builds a SIQuester MSI for win-x86 and win-x64
-- `tools/siquester-publish.ps1` — publishes SIQuester
-- `tools/simulator-build.ps1` — builds SImulator in Release configuration
-- `tools/simulator-publish.ps1` — publishes SImulator in Release configuration for win-x86 as a compressed single file
+The original SI applications and format are by Vladimir Khil and contributors. This fork is separate from the official upstream project. The upstream source and license remain intact.

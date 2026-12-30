@@ -1,8 +1,24 @@
 # SIQ Pack CLI: agent workflow
 
-`siq-pack` is a deterministic local CLI. Offline archive commands never call an LLM or network service. Explicit opt-in `workspace` subcommands connect to a trusted local editor API; see [workspace agent workflow](siq-pack-workspace.md). Use it as a tool from Codex, Hermes, OpenCode or any script; let the agent choose themes, then let the CLI verify and execute a structured plan. This preview is independent from the gameplay host.
+`siq-pack` is a deterministic local CLI. Offline archive commands never call an LLM or network service. Explicit opt-in `workspace` subcommands connect to a trusted local editor API; see [workspace agent workflow](siq-pack-workspace.md). Use it as a tool from Codex, Hermes, OpenCode or any script; let the agent choose themes, then let the CLI verify and execute a structured plan. The standalone stable CLI is independent from the gameplay host. [Install or update](../cli-packaging/README.md) the native package, then use the help shipped with that executable.
 
-## Build and discover commands
+## Discover commands
+
+From the installed release:
+
+```sh
+siq-pack --version
+siq-pack --help
+siq-pack compose --help
+siq-pack agent-help --json
+siq-pack schema --json
+siq-pack ws agent-help --json
+siq-pack ws schema --json
+```
+
+If connecting to a running native Maker workspace, specify **4180** explicitly: `siq-pack ws --url http://127.0.0.1:4180 list --json`. Legacy source/Docker uses port **4173**, which remains the CLI's backwards-compatible fallback. Choose the actual origin rather than probing unrelated services.
+
+For developers building from this repository's source:
 
 ```sh
 cd rust
@@ -63,13 +79,13 @@ All operational output is versioned JSON on stdout (pretty by default, compact w
 - Whole rounds, ordered theme subsets, and cross-pack themes in a single compatible round are supported; merging different round-level metadata/attributes is rejected so no information is silently dropped. Final must be last, selected from one source round, with exactly one question per final theme.
 - Internal referenced media is copied byte-for-byte; identical path+bytes deduplicate. Same path with different bytes, including case collisions, is a hard error. Non-selected and orphan media are not included. Media types are not decoded or fetched from the internet; embedded HTML bytes can be preserved but remain inert to the CLI.
 - v4 is inspected through the existing reader but not composed; unsupported legacy registries/structures fail explicitly. Archive safety limits: 512 MiB input, 128 MiB per media, 512 MiB total selected media, 4096 entries, 2 MiB content.xml, 32 sources, 100 rounds, 512 themes, 1 MiB plan.
-- Next: targeted question/metadata editing, explicit collision rename with provable reference rewriting, optional local catalog index and editor integration. Do not implement those by dropping unknown XML or changing original packages in place.
+- Offline archive composition is separate from targeted question/metadata edits, which are already available through the live [Maker workspace API](siq-pack-workspace.md). Explicit collision rename with provable reference rewriting and an optional catalog index remain possible extensions. Do not drop unknown XML or change original packages in place.
 
 ### SIGameMaker self-hosted editor compatibility
 
 The normal-round spelling `standard` exported by SIGameMaker is accepted and normalized to the official `standart` spelling in the parsed model and composed output. Official SIQ v5 `info/showmanComments` and `info/extension` strings are retained at package, round, theme and question levels. Inspect them explicitly with `inspect --answers`; the normal and question-only summaries do not expose these optional notes. Composition preserves the round/theme/question metadata and retains package-level notes when all sources agree; different or absent-versus-present package-level values require separate compositions to prevent silent loss.
 
-A successful `validate` verifies archive/model and referenced media integrity, not runtime gameplay. This change does not add rules for secretNoQuestion or editor-only interlude sidecars, and it does not certify playback of every valid SIQ document.
+A successful `validate` verifies archive/model and referenced media integrity, not runtime gameplay. Offline validation/composition is not a full gameplay implementation for secretNoQuestion or interludes. Known editor-only sidecars can be explicitly remapped as described below, but that does not certify playback of every valid SIQ document.
 
 SIGameMaker's archive-root `SIGameMaker.json` (pricing/interlude editor settings)
 and `SIStudio-captions.json` (caption layout) are editor-only positional sidecars.
