@@ -1,5 +1,11 @@
 # siq-pack changes
 
+## Unreleased
+
+- Migrate standalone CLI CI and Linux packaging actions to pinned Node.js 24 runtime; the Rust gameplay-independent CLI remains separate from the C# host.
+- Update the live signed-feed installation guide and workspace/agent help to reflect actual round, question and media commands, native port 4180 and the legacy fallback 4173.
+- Clarify English/Russian root onboarding and keep the original C# development reference accessible.
+
 ## 2026.12.29.100 — first stable standalone native CLI packages
 
 [Published CLI release](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100) (2026-12-29); [companion editor release](https://github.com/Palgogo/SIGameMaker/releases/tag/v2026.12.29.100).
