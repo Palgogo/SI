@@ -1,5 +1,9 @@
 # siq-pack changes
 
+## Unreleased — quiz authoring
+
+- Create empty themes and plain-text or single-choice questions from the CLI; replace choice lists and select a correct answer atomically through the compatible Maker API. Existing preview/revision guards and explicit profiles are preserved.
+
 ## Unreleased — simplified stable release CD
 
 - A reviewed, annotated stable CLI tag automatically publishes after all native package tests, exact source/tag checks and upload checksum validation; existing release drafts are left untouched. The gameplay host's Latest release is preserved. Production feed signing remains separately protected.

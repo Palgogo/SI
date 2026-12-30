@@ -29,7 +29,7 @@ impl RoundType {
     }
 }
 #[derive(Args)]
-struct Mutation {
+pub(super) struct Mutation {
     /// Exact pack name, id:<draft ID>, or a raw stable draft ID.
     pack: Option<String>,
     #[arg(long)]
@@ -37,7 +37,7 @@ struct Mutation {
     #[arg(long, conflicts_with = "execute")]
     dry_run: bool,
     #[arg(long)]
-    execute: bool,
+    pub(super) execute: bool,
 }
 #[derive(Subcommand)]
 enum RoundCommand {
@@ -81,7 +81,7 @@ enum RoundCommand {
         round: Option<String>,
     },
 }
-fn valid_name(s: &str) -> bool {
+pub(super) fn valid_name(s: &str) -> bool {
     !s.trim().is_empty()
         && s.encode_utf16().count() <= 150
         && !s.chars().any(|c| c.is_ascii_control())
@@ -107,7 +107,7 @@ pub(super) fn validate_operation(op: &Value) -> std::result::Result<(), &'static
 }
 // Existing convention recognizes id: selectors, and raw stable IDs are
 // accepted only on an exact unique match (never choose between ID and name).
-fn entity<'a>(items: &'a [Value], selector: &str, kind: &str) -> Result<&'a Value> {
+pub(super) fn entity<'a>(items: &'a [Value], selector: &str, kind: &str) -> Result<&'a Value> {
     if selector.starts_with("id:") || selector.starts_with("name:") {
         return select(items, selector, kind);
     }
@@ -135,7 +135,7 @@ fn snapshot(origin: &str, pack: &str, revision: Option<u64>) -> Result<Value> {
     };
     get_snapshot(origin, entry, revision)
 }
-fn selected_round<'a>(snapshot: &'a Value, selector: &str) -> Result<&'a Value> {
+pub(super) fn selected_round<'a>(snapshot: &'a Value, selector: &str) -> Result<&'a Value> {
     entity(array(&snapshot["current"], "rounds")?, selector, "round")
 }
 fn pack_selector(pack: Option<&str>, profile: Option<&Profile>) -> Result<String> {
@@ -144,13 +144,21 @@ fn pack_selector(pack: Option<&str>, profile: Option<&Profile>) -> Result<String
         None => profiles::require(profile)?.pack_selector(),
     }
 }
-fn round_selector(round: Option<&str>, profile: Option<&Profile>, snap: &Value) -> Result<String> {
+pub(super) fn round_selector(
+    round: Option<&str>,
+    profile: Option<&Profile>,
+    snap: &Value,
+) -> Result<String> {
     match round {
         Some(v) => Ok(v.to_owned()),
         None => profiles::require(profile)?.round_selector(id(snap)?),
     }
 }
-fn mutation_snapshot(origin: &str, common: &Mutation, profile: Option<&Profile>) -> Result<Value> {
+pub(super) fn mutation_snapshot(
+    origin: &str,
+    common: &Mutation,
+    profile: Option<&Profile>,
+) -> Result<Value> {
     if common.revision.is_none() && profile.is_none() {
         return Err(invalid_plan(
             "explicit --revision required without a configured profile",

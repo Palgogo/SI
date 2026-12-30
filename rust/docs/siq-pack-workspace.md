@@ -137,7 +137,7 @@ The client never follows redirects, reads curl configuration files, supplies
 credentials or uses environment proxies. Use a trusted curl installation on
 PATH. Curl requests have timeouts and response bounds.
 
-The CLI supports 1–128 bounded plan operations (<=1 MiB JSON). Current Maker workspace supports round creation/rename/delete, question and visible-reveal edits, cross-draft copies, explicit local media insert/replace and same-question media reuse; see the sections below. Unsupported generic deletions or moves are not inferred (copy never deletes its origin); no standalone arbitrary media download, automatic discovery, public deployment or hidden writes. This is native agent workflow support, not a whole editor or game-player replacement.
+The CLI supports 1–128 bounded plan operations (<=1 MiB JSON). Current Maker workspace supports round creation/rename/delete, theme and question creation, single-choice editing and visible-reveal edits, cross-draft copies, explicit local media insert/replace and same-question media reuse; see the sections below. Unsupported generic deletions or moves are not inferred (copy never deletes its origin); no standalone arbitrary media download, automatic discovery, public deployment or hidden writes. This is native agent workflow support, not a whole editor or game-player replacement.
 
 ## New self-hosted SIGameMaker workspace
 
@@ -337,7 +337,7 @@ siq-pack workspace round delete 'My draft' --revision 5 --round 'New round' --js
 
 Create is empty, with the editor's pricing defaults. Use `--type final` (or
 `--final`) for an empty final, or `--type interlude`. Final is unique and always
-last; other rounds are inserted before it. Use copy-theme or the browser to add
+last; other rounds are inserted before it. Use theme/create-question commands below, copy-theme or the browser to add
 questions before exporting. Empty rounds/packs are drafts and export rejects
 them until they are playable. Delete previews report theme/question/media
 counts and never remove stored blobs; undo/restore a retained revision if needed.
@@ -362,7 +362,7 @@ siq-pack ws r list                  # selected pack
 ```
 
 All full command names still work. Additive aliases: `ws` = workspace,
-`p` = profile, `r` = round, `q` = question, `m` = media.
+`p` = profile, `r` = round, `t` = theme, `q` = question, `m` = media.
 Explicit `--profile another` overrides the environment selection for that
 invocation; assign different names to different agents/shells.
 
@@ -379,6 +379,56 @@ siq-pack ws q edit --alternative "Alternative one" --alternative "Alternative tw
 siq-pack ws m insert --role question --file ./image.png --execute
 siq-pack ws m replace --step-id EXISTING_STEP_ID --file ./replacement.png --execute
 ```
+
+### Build a theme and a single-choice question from an empty round
+
+Use the new Maker version supporting `createTheme`, `createQuestion` and
+`setQuestion.fields.options`. Older servers reject these new operations/fields
+without committing a partial plan. All mutations preview by default; add
+`--execute` only after review or authorization. If no profile is selected,
+provide PACK, exact round/theme names (or `id:<stable-id>`) and the revision.
+A profile may fill the current revision for its selected pack only.
+
+```sh
+# Assume a current revision of 4 and selected round "Warm-up".
+siq-pack ws t create 'My draft' --round 'Warm-up' --name 'New topic' --revision 4
+siq-pack ws t create 'My draft' --round 'Warm-up' --name 'New topic' --revision 4 --execute
+# Save stable context and discover the new theme; creation does not change it automatically.
+siq-pack ws p set --theme 'New topic'
+siq-pack ws q create --price 100 --text 'Which planet has rings?' \
+  --option 'A=Mars' --option 'B=Saturn' --option 'C=Earth' --option 'D=Mercury' --correct-option B
+siq-pack ws q create --price 100 --text 'Which planet has rings?' \
+  --option 'A=Mars' --option 'B=Saturn' --option 'C=Earth' --option 'D=Mercury' --correct-option B --execute
+siq-pack ws p set --question price:100
+siq-pack ws q edit --option 'A=Venus' --option 'B=Saturn' --option 'C=Earth' --option 'D=Mercury' --correct-option B --execute
+# Or choose an existing correct label without replacing options:
+siq-pack ws q edit --correct-option A
+# Plain text questions are also supported:
+siq-pack ws q create --price 200 --text 'Capital of Italy?' --answer 'Rome' --execute
+```
+
+The `--option LABEL=TEXT` delimiter is the first equals sign (quote shell
+arguments with spaces). It replaces the entire ordered choice list atomically;
+supply 2–100 unique, nonempty labels and distinct nonempty texts, and one exact
+label with `--correct-option`. The accepted answer is derived from that option
+by the server, not a separate `--answer`. Existing nonempty alternate/wrong
+lists must be explicitly cleared with `--clear-alternatives`/`--clear-wrong`
+before or within a text-to-choice conversion; never silently discard answers.
+The server rejects unsupported conversion scenarios, duplicate normalized
+texts and unknown choices. No change to existing clue or reveal/media steps is
+implicit. Standard questions need a price; omit price for final/interlude if
+the server can infer it. The result includes the created stable ID, exact plan,
+preview/commit revision and change evidence; select it using a profile or
+explicit ID before subsequent edits. Pin a preview's revision explicitly or
+replay its returned plan with `workspace apply` to avoid stale edits.
+
+For a generic apply plan use
+`{"op":"createTheme","roundId":"ROUND","name":"Topic"}`,
+`{"op":"createQuestion","themeId":"THEME","price":100,"text":"Question?","options":[{"label":"A","text":"One"},{"label":"B","text":"Two"}],"correctOption":"B"}`,
+or `setQuestion` with `fields:{"options":[...],"correctOption":"B"}`. JSON
+schema validates structure; CLI and Maker additionally validate cross-field
+and normalization constraints. The operations are revision-pinned and support
+undo via retained history.
 
 Question edit targets one existing question, and `--text` requires exactly one
 existing pre-answer text step (otherwise pass `--step-id`). It does not create

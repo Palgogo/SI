@@ -15,6 +15,8 @@ pub(super) struct QuestionArgs {
 enum QuestionCommand {
     /// Edit specific fields of one selected question; preview by default.
     Edit(EditArgs),
+    /// Create a text or single-choice question in a selected theme. Preview by default.
+    Create(super::creation::CreateQuestionArgs),
     /// Append visible answer text, or edit an explicit existing reveal text step.
     RevealText(RevealTextArgs),
 }
@@ -53,6 +55,12 @@ struct EditArgs {
     /// Accepted answer (not custom spectator reveal).
     #[arg(long)]
     answer: Option<String>,
+    /// Replace the ordered option list; repeat LABEL=TEXT and supply --correct-option.
+    #[arg(long = "option")]
+    options: Vec<String>,
+    /// Exact correct choice label (alone changes the existing correct option).
+    #[arg(long)]
+    correct_option: Option<String>,
     #[arg(long)]
     price: Option<u32>,
     /// Host-only comment, not visible to spectators.
@@ -185,9 +193,8 @@ pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -
     let a = match args.command {
         QuestionCommand::Edit(a) => a,
         QuestionCommand::RevealText(a) => return reveal_text(origin, profile, a),
+        QuestionCommand::Create(a) => return super::creation::create_question(origin, profile, a),
     };
-    let (draft, revision, question) =
-        resolve_target(origin, profile, a.id, a.revision, a.question_id)?;
     let mut fields = serde_json::Map::new();
     if let Some(answer) = a.answer {
         fields.insert("answer".into(), json!(answer));
@@ -207,6 +214,9 @@ pub(super) fn run(origin: &str, args: QuestionArgs, profile: Option<&Profile>) -
     if a.clear_wrong || !a.wrong.is_empty() {
         fields.insert("wrong".into(), json!(a.wrong));
     }
+    super::creation::add_choice_fields(&mut fields, &a.options, a.correct_option.as_deref())?;
+    let (draft, revision, question) =
+        resolve_target(origin, profile, a.id, a.revision, a.question_id)?;
     let mut operations = Vec::new();
     if !fields.is_empty() {
         operations.push(json!({"op":"setQuestion","questionId":question,"fields":fields}));
