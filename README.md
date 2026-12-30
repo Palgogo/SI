@@ -6,7 +6,7 @@ An independent fork of [VladimirKhil/SI](https://github.com/VladimirKhil/SI) for
 
 **Pick the product you need:**
 
-| Tool | Purpose | First Linux distribution / install |
+| Tool | Purpose | Release / installation |
 | --- | --- | --- |
 | **SIGame Linux host** | Play an offline quiz with a second display or projector | [Linux game prerelease 0.1.7](https://github.com/Palgogo/SI/releases/tag/linux-v0.1.7) |
 | **siq-pack CLI** (Rust) | Inspect/validate/compose SIQ archives and edit live Maker drafts | [First stable CLI v2026.12.29.100](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100) · [Current signed installation](rust/cli-packaging/README.md), x86_64 Linux |
