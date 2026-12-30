@@ -18,6 +18,9 @@ class Meta(unittest.TestCase):
         m.check_tag_order('siq-pack-v2026.12.29.10',['siq-pack-v2026.12.29.9','siq-pack-v2026.12.29.10','siq-pack-v2026.12.28.99','linux-v2026.12.29.99'])
         with self.assertRaises(ValueError):
             m.check_tag_order('siq-pack-v2026.12.29.9',['siq-pack-v2026.12.29.10'])
+        with self.assertRaises(ValueError):
+            m.check_tag_order('siq-pack-v2026.12.29.99',['siq-pack-v2026.12.30.1'])
+        m.check_tag_order('siq-pack-v2026.12.30.1',['siq-pack-v2026.12.29.999','siq-pack-v2026.13.01.1'])
     def test_invalid(self):
         for tag in ['v2026.12.29.1','linux-v2026.12.29.1','siq-pack-v2026.13.01.1','siq-pack-v2025.02.29.1','siq-pack-v2026.12.29.01','siq-pack-v2026.12.29.0','siq-pack-v2026.12.29.1;foo']:
             with self.subTest(tag=tag),self.assertRaises(ValueError):m.metadata(SHA,EPOCH,tag=tag)

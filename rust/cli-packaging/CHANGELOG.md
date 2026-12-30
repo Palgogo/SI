@@ -1,5 +1,9 @@
 # siq-pack changes
 
+## Unreleased — simplified stable release CD
+
+- A reviewed, annotated stable CLI tag automatically publishes after all native package tests, exact source/tag checks and upload checksum validation; existing release drafts are left untouched. The gameplay host's Latest release is preserved. Production feed signing remains separately protected.
+
 ## 2026.12.30.100 — release candidate
 
 Candidate for the next standalone CLI release; it is **not published** until the reviewed immutable tag and GitHub release exist. The signed feed is promoted separately.
