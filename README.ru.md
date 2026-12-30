@@ -4,11 +4,11 @@
 
 Независимый форк [VladimirKhil/SI](https://github.com/VladimirKhil/SI), адаптированный для ведения игры под Linux. В этом же репозитории находится отдельный Rust CLI для работы с SIQ и локальным редактором.
 
-| Инструмент | Для чего | Релиз |
+| Инструмент | Для чего | Первый Linux-релиз / установка |
 | --- | --- | --- |
 | **SIGame Linux** | Ведение игры офлайн со вторым экраном/проектором | [Предварительная версия 0.1.7](https://github.com/Palgogo/SI/releases/tag/linux-v0.1.7) |
-| **siq-pack** (Rust CLI) | Проверка, сборка паков и редактирование открытых черновиков | [Стабильный CLI v2026.12.29.100](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100), Linux x86_64 |
-| [**SIGameMaker**](https://github.com/Palgogo/SIGameMaker) | Редактор нескольких паков в браузере, совместная работа с CLI | Отдельный репозиторий и [стабильный нативный редактор](https://github.com/Palgogo/SIGameMaker/releases/tag/v2026.12.29.100) |
+| **siq-pack** (Rust CLI) | Проверка, сборка паков и редактирование открытых черновиков | [Первый стабильный CLI v2026.12.29.100](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100) · [Актуальная установка](rust/cli-packaging/README.md), Linux x86_64 |
+| [**SIGameMaker**](https://github.com/Palgogo/SIGameMaker) | Редактор нескольких паков в браузере, совместная работа с CLI | Отдельный репозиторий · [Первый стабильный нативный релиз](https://github.com/Palgogo/SIGameMaker/releases/tag/v2026.12.29.100) · [Актуальная установка](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/feed/README.md) |
 
 C# игра и Rust CLI выпускаются независимо. Подписанный пакетный репозиторий содержит CLI и Maker **не саму игру**.
 

@@ -6,11 +6,11 @@ An independent fork of [VladimirKhil/SI](https://github.com/VladimirKhil/SI) for
 
 **Pick the product you need:**
 
-| Tool | Purpose | Current distribution |
+| Tool | Purpose | First Linux distribution / install |
 | --- | --- | --- |
 | **SIGame Linux host** | Play an offline quiz with a second display or projector | [Linux game prerelease 0.1.7](https://github.com/Palgogo/SI/releases/tag/linux-v0.1.7) |
-| **siq-pack CLI** (Rust) | Inspect/validate/compose SIQ archives and edit live Maker drafts | [Stable CLI v2026.12.29.100](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100), x86_64 Linux |
-| [**SIGameMaker**](https://github.com/Palgogo/SIGameMaker) | Browser-based multi-pack editor with live agent integration | Separate repository and [stable native editor release](https://github.com/Palgogo/SIGameMaker/releases/tag/v2026.12.29.100) |
+| **siq-pack CLI** (Rust) | Inspect/validate/compose SIQ archives and edit live Maker drafts | [First stable CLI v2026.12.29.100](https://github.com/Palgogo/SI/releases/tag/siq-pack-v2026.12.29.100) · [Current signed installation](rust/cli-packaging/README.md), x86_64 Linux |
+| [**SIGameMaker**](https://github.com/Palgogo/SIGameMaker) | Browser-based multi-pack editor with live agent integration | Separate repository · [First stable native release](https://github.com/Palgogo/SIGameMaker/releases/tag/v2026.12.29.100) · [Current signed installation](https://github.com/Palgogo/SIGameMaker/blob/main/packaging/feed/README.md) |
 
 The C# game host is not replaced by the Rust CLI. Each has a separate release stream; the native package feed serves the CLI and Maker editor, **not the game host**.
 
