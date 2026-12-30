@@ -1,14 +1,26 @@
 # SIQ Pack CLI: live local workspace agent workflow
 
-Explicitly opt into the trusted local editor API. Offline archive commands
-remain independent and never connect. Install curl, start the workspace service
-(normally **127.0.0.1:4173**) and build:
+Explicitly opt into the trusted local editor API. Offline archive commands remain independent and never connect. Install the [native CLI](../cli-packaging/README.md) (includes a curl dependency), start [SIGameMaker](https://github.com/Palgogo/SIGameMaker) and enable its workspace in the browser. Native Maker uses **127.0.0.1:4180**; legacy source/Docker uses **127.0.0.1:4173**. The CLI still defaults to 4173 for backwards compatibility. Always select the actual origin or a named profile; do not silently try a different service.
 
 ```sh
-cargo build --locked --manifest-path rust/Cargo.toml -p siq --features pack-cli --release --bin siq-pack
+siq-pack --version
 siq-pack workspace --help
 siq-pack workspace agent-help --json
 siq-pack workspace schema --json
+siq-pack workspace --url http://127.0.0.1:4180 list --json
+```
+
+To follow the remaining examples using the native origin without repeating it on every command, create an explicitly named local profile in a dedicated shell. This selects only the origin, no pack or browser tab. Use a different name if already in use; substitute port 4173 only when that is your intended legacy workspace.
+
+```sh
+siq-pack ws --profile native-guide --url http://127.0.0.1:4180 p set
+export SIQ_WORKSPACE_PROFILE=native-guide
+```
+
+From source (developers only):
+
+```sh
+cargo build --locked --manifest-path rust/Cargo.toml -p siq --features pack-cli --release --bin siq-pack
 ```
 
 All operational commands emit JSON on stdout (compact with `--json`); check
@@ -110,7 +122,7 @@ A missing retained revision is `revision_not_found`; stale current revision is
 
 ```sh
 # Loopback (including an independently established SSH tunnel):
-siq-pack workspace --url http://127.0.0.1:4173 list --json
+siq-pack workspace --url http://127.0.0.1:4180 list --json
 # Only if explicitly trusting an appropriately protected HTTPS service:
 siq-pack workspace --url https://trusted.example --allow-remote list --json
 ```
@@ -125,16 +137,11 @@ The client never follows redirects, reads curl configuration files, supplies
 credentials or uses environment proxies. Use a trusted curl installation on
 PATH. Curl requests have timeouts and response bounds.
 
-The CLI supports 1–128 bounded plan operations (<=1 MiB JSON), no deletion
-operations, no automatic network discovery, no public deployment, no direct
-media download/upload and no hidden writes. This is native agent workflow
-support, not a whole editor or game-player replacement.
+The CLI supports 1–128 bounded plan operations (<=1 MiB JSON). Current Maker workspace supports round creation/rename/delete, question and visible-reveal edits, cross-draft copies, explicit local media insert/replace and same-question media reuse; see the sections below. Unsupported generic deletions or moves are not inferred (copy never deletes its origin); no standalone arbitrary media download, automatic discovery, public deployment or hidden writes. This is native agent workflow support, not a whole editor or game-player replacement.
 
 ## New self-hosted SIGameMaker workspace
 
-Compatible with the shared v1 operations API; open the editor's opt-in workspace
-preview and explicitly migrate the legacy draft first. `list` on an unmigrated
-preview returns `migrated:false` and the legacy revision without changing it.
+Compatible with the shared v1 operations API; open the editor and explicitly activate its opt-in workspace first. The native package is a separate instance and does not migrate old Docker/source data. `list` on an unmigrated workspace returns `migrated:false` and the legacy revision without changing it.
 No CLI command sends a migration request or deploys data. The older reference
 #61 server initializes its workspace during its existing GET behavior; on the
 new Maker, list is read-only before explicit migration. Newer fields are subject to
@@ -348,7 +355,7 @@ They are local context, not browser focus, and they never change a server draft.
 
 ```sh
 # On the editor host (or an established loopback SSH tunnel):
-siq-pack workspace --profile party --url http://127.0.0.1:4173 profile set --pack "Our game" --round "Round 1"
+siq-pack workspace --profile party --url http://127.0.0.1:4180 profile set --pack "Our game" --round "Round 1"
 export SIQ_WORKSPACE_PROFILE=party  # only this shell; unset to stop using it
 siq-pack ws p show                  # re-resolve live names and revision
 siq-pack ws r list                  # selected pack
@@ -421,7 +428,7 @@ labels; `profile set` updates stored context, `profile clear` only clears
 local selection (not any pack/round/question). Existing explicit operations
 remain unchanged when no profile is selected. Use preview/execute as before;
 profiles do not change your agent's approval rules. Copy never deletes its
-source. Unsupported move/delete operations are not fabricated.
+source. Round deletion is explicitly supported; unrelated move/delete commands are not fabricated. At the end of the session, `unset SIQ_WORKSPACE_PROFILE` clears the shell's profile selection without removing any pack or editing workspace data.
 
 ### Visible answer explanation and host-only comments
 
