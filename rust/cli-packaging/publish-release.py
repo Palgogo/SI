@@ -44,11 +44,14 @@ def matching_releases(tag):
 
 
 def sha(path):
+    require(path.is_file() and not path.is_symlink(), f"not a regular release file: {path.name}")
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def read_manifest(path, expected):
+    require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 65536,
+            f"invalid checksum manifest: {path.name}")
     result = {}
     for line in path.read_text().splitlines():
         match = re.fullmatch(r"([0-9a-f]{64}) [ *](?:\./)?([^/\\]+)", line)
@@ -104,18 +107,7 @@ def verify_release(tag, expected, draft):
     return item["id"]
 
 
-def publish(directory, environment):
-    tag = environment.get("GITHUB_REF_NAME", "")
-    commit = environment.get("GITHUB_SHA", "")
-    require(environment.get("GITHUB_REPOSITORY") == REPO
-            and environment.get("GITHUB_EVENT_NAME") == "push"
-            and environment.get("GITHUB_REF_TYPE") == "tag"
-            and environment.get("GITHUB_REF") == f"refs/tags/{tag}",
-            "publication requires a stable tag push in Palgogo/SI")
-    require(command("git", "rev-parse", "HEAD") == commit, "checkout is not the tested commit")
-    metadata = release_meta.metadata(commit, command("git", "log", "-1", "--format=%ct"), tag=tag)
-    verify_tag(tag, commit)
-
+def prepare_assets(directory, metadata):
     artifact_metadata = json.loads((directory / "build-info.json").read_text())
     require(all(artifact_metadata.get(k) == v for k, v in metadata.items()),
             "build-info provenance does not match the stable tag")
@@ -128,10 +120,33 @@ def publish(directory, environment):
     files.insert(1, arch)
     files.append("SHA256SUMS")
     (directory / "SHA256SUMS").write_text("".join(
-        f"{sha(directory / name)}  ./{name}\n" for name in files[:-1]
+        f"{sha(directory / name)}  {('./' if name in {deb, arch, portable} else '')}{name}\n"
+        for name in files[:-1]
     ))
     expected = {name: (sha(directory / name), (directory / name).stat().st_size)
                 for name in files}
+    return files, expected
+
+
+def publish(directory, environment):
+    tag = environment.get("GITHUB_REF_NAME", "")
+    commit = environment.get("GITHUB_SHA", "")
+    require(environment.get("GITHUB_REPOSITORY") == REPO
+            and environment.get("GITHUB_EVENT_NAME") == "push"
+            and environment.get("GITHUB_REF_TYPE") == "tag"
+            and environment.get("GITHUB_REF") == f"refs/tags/{tag}",
+            "publication requires a stable tag push in Palgogo/SI")
+    event_file = environment.get("GITHUB_EVENT_PATH")
+    require(bool(event_file), "missing push event payload")
+    event = json.loads(pathlib.Path(event_file).read_text())
+    require(event.get("created") is True and event.get("deleted") is False
+            and event.get("forced") is False and event.get("ref") == f"refs/tags/{tag}",
+            "publication requires a newly created stable tag, not a forced update or deletion")
+    require(command("git", "rev-parse", "HEAD") == commit, "checkout is not the tested commit")
+    metadata = release_meta.metadata(commit, command("git", "log", "-1", "--format=%ct"), tag=tag)
+    verify_tag(tag, commit)
+
+    files, expected = prepare_assets(directory, metadata)
     require(not matching_releases(tag), "refuse existing draft or release; review it separately")
     verify_tag(tag, commit)
     subprocess.run(["gh", "release", "create", tag,

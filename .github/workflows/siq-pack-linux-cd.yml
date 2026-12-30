@@ -197,7 +197,7 @@ jobs:
         run: bash rust/cli-packaging/installed-smoke.sh "$DISTRO" "$RUNNER_TEMP/cli-dist" "$RUNNER_TEMP/cli-upgrade-test" "$PWD/maker-reference" "$PWD"
   stable-release:
     # Only the first-party explicit stable tag push may publish.
-    if: github.repository == 'Palgogo/SI' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/siq-pack-v')
+    if: github.repository == 'Palgogo/SI' && github.event_name == 'push' && github.event.created && !github.event.deleted && !github.event.forced && startsWith(github.ref, 'refs/tags/siq-pack-v')
     concurrency:
       group: siq-pack-stable-release
       cancel-in-progress: false

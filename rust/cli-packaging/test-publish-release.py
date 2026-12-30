@@ -91,7 +91,10 @@ class Publication(unittest.TestCase):
         gh.chmod(0o755)
         self.state = self.root / "gh-state.json"
         self.reset_state()
-        self.env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}",
+        self.event_file = self.root / "event.json"
+        self.event = {"created": True, "deleted": False, "forced": False, "ref": f"refs/tags/{TAG}"}
+        self.event_file.write_text(json.dumps(self.event))
+        self.env = dict(os.environ, GITHUB_EVENT_PATH=str(self.event_file), PATH=f"{self.bin}:{os.environ['PATH']}",
                         GH_TOKEN="TEST-ONLY-NOT-A-CREDENTIAL", MOCK_GH_STATE=str(self.state),
                         GITHUB_EVENT_NAME="push", GITHUB_REF_TYPE="tag",
                         GITHUB_REF=f"refs/tags/{TAG}", GITHUB_REF_NAME=TAG,
@@ -153,6 +156,21 @@ class Publication(unittest.TestCase):
 
     def test_other_repository_is_refused(self):
         self.env["GITHUB_REPOSITORY"] = "untrusted/SI"
+        self.assertEqual(self.invoke()["calls"], [])
+
+    def test_tag_not_new_is_refused(self):
+        self.event["created"] = False
+        self.event_file.write_text(json.dumps(self.event))
+        self.assertEqual(self.invoke()["calls"], [])
+
+    def test_forced_push_is_refused(self):
+        self.event["forced"] = True
+        self.event_file.write_text(json.dumps(self.event))
+        self.assertEqual(self.invoke()["calls"], [])
+
+    def test_deleted_tag_is_refused(self):
+        self.event["deleted"] = True
+        self.event_file.write_text(json.dumps(self.event))
         self.assertEqual(self.invoke()["calls"], [])
 
     def test_build_provenance_mismatch(self):
