@@ -45,10 +45,17 @@ def check_tag_order(tag, existing):
     if not current:
         raise ValueError("invalid CLI release tag")
     date, sequence = current.groups()
+    candidate = (dt.date.fromisoformat(date.replace(".", "-")), int(sequence))
     for value in existing:
         other = TAG.fullmatch(value)
-        if other and other[1] == date and value != tag and int(other[2]) >= int(sequence):
-            raise ValueError(f"release sequence is not greater than existing {value}")
+        if other and value != tag:
+            try:
+                previous = (dt.date.fromisoformat(other[1].replace(".", "-")), int(other[2]))
+            except ValueError:
+                # A noncanonical calendar date is not a valid release.
+                continue
+            if previous >= candidate:
+                raise ValueError(f"release version is not greater than existing {value}")
 
 
 if __name__ == "__main__":

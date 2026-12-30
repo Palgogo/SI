@@ -48,6 +48,7 @@ jobs:
           cargo test --locked -p siq --features pack-cli --all-targets
           cargo clippy --locked -p siq --features pack-cli --all-targets -- -D warnings
           python3 cli-packaging/test-release-meta.py
+          python3 cli-packaging/test-publish-release.py
       - name: Build-only preview or validated tag candidate
         env:
           INPUT_SEQUENCE: ${{ inputs.sequence }}
@@ -194,9 +195,12 @@ jobs:
           SIQ_PACKAGE_TEST_CONTAINER: '1'
           DISTRO: ${{ matrix.distro }}
         run: bash rust/cli-packaging/installed-smoke.sh "$DISTRO" "$RUNNER_TEMP/cli-dist" "$RUNNER_TEMP/cli-upgrade-test" "$PWD/maker-reference" "$PWD"
-  draft-release:
-    # No release is ever created by PR, ordinary push or workflow_dispatch.
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/siq-pack-v')
+  stable-release:
+    # Only the first-party explicit stable tag push may publish.
+    if: github.repository == 'Palgogo/SI' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/siq-pack-v')
+    concurrency:
+      group: siq-pack-stable-release
+      cancel-in-progress: false
     needs: [build, arch-package, install]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -215,22 +219,7 @@ jobs:
         with:
           name: siq-pack-arch-${{ github.run_id }}-${{ github.run_attempt }}
           path: cli-release-assets
-      - name: Create immutable draft release for explicit maintainer publishing
+      - name: Validate explicit tag, upload draft, verify exact uploaded assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git tag --list 'siq-pack-v*' | python3 rust/cli-packaging/release_meta.py --commit "$GITHUB_SHA" --epoch "$(git log -1 --format=%ct)" --tag "$GITHUB_REF_NAME" --check-order >/tmp/version.json
-          python3 - <<'PY'
-          import json
-          a=json.load(open('/tmp/version.json')); b=json.load(open('cli-release-assets/build-info.json'))
-          assert all(a[k]==b[k] for k in a)
-          PY
-          cd cli-release-assets
-          sha256sum -c SHA256SUMS
-          sha256sum -c ARCH-SHA256SUMS
-          sha256sum ./*.deb ./*.pkg.tar.zst ./*.tar.gz PKGBUILD build-info.json > SHA256SUMS
-          sha256sum -c SHA256SUMS
-          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'Refuse replacing an existing release; increment tag sequence.' >&2; exit 1
-          fi
-          gh release create "$GITHUB_REF_NAME" ./*.deb ./*.pkg.tar.zst ./*.tar.gz PKGBUILD build-info.json SHA256SUMS --draft --verify-tag --title "siq-pack ${GITHUB_REF_NAME#siq-pack-v}" --notes-file ../rust/cli-packaging/CHANGELOG.md --repo "$GITHUB_REPOSITORY"
+        run: python3 rust/cli-packaging/publish-release.py cli-release-assets
