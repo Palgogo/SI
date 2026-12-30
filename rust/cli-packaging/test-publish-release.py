@@ -26,6 +26,9 @@ if args == ["api", "repos/Palgogo/SI/releases?per_page=100", "--paginate"]:
     # Exercise multiple REST pages; game release remains untouched.
     print(json.dumps([{"tag_name": "linux-v0.1.7", "id": 8, "draft": False, "prerelease": True}]))
     print(json.dumps([state["release"]] if state["release"] else []))
+    if mode == "newer-public-release":
+        print(json.dumps([{"tag_name": "siq-pack-v2027.01.01.1", "id": 9,
+                           "draft": False, "prerelease": False}]))
 elif args == ["api", "repos/Palgogo/SI/releases/123/assets?per_page=100", "--paginate"]:
     print(json.dumps(state["assets"]))
 elif args[:3] == ["release", "create", tag]:
@@ -94,7 +97,8 @@ class Publication(unittest.TestCase):
         self.event_file = self.root / "event.json"
         self.event = {"created": True, "deleted": False, "forced": False, "ref": f"refs/tags/{TAG}"}
         self.event_file.write_text(json.dumps(self.event))
-        self.env = dict(os.environ, GITHUB_EVENT_PATH=str(self.event_file), PATH=f"{self.bin}:{os.environ['PATH']}",
+        self.env = dict(os.environ, GITHUB_EVENT_PATH=str(self.event_file),
+                        SIQ_TESTED_TAG_OBJECT=self.git("rev-parse", f"refs/tags/{TAG}"), PATH=f"{self.bin}:{os.environ['PATH']}",
                         GH_TOKEN="TEST-ONLY-NOT-A-CREDENTIAL", MOCK_GH_STATE=str(self.state),
                         GITHUB_EVENT_NAME="push", GITHUB_REF_TYPE="tag",
                         GITHUB_REF=f"refs/tags/{TAG}", GITHUB_REF_NAME=TAG,
@@ -195,6 +199,11 @@ class Publication(unittest.TestCase):
         self.reset_state(release={"tag_name": TAG, "id": 123, "draft": False, "prerelease": False})
         self.assertFalse(self.invoke()["release"]["draft"])
 
+    def test_newer_public_release_refused_even_when_tag_missing(self):
+        self.reset_state(mode="newer-public-release")
+        state = self.invoke()
+        self.assertFalse(any(call[:2] == ["release", "create"] for call in state["calls"]))
+
     def test_bad_uploaded_digest_stays_draft(self):
         self.reset_state(mode="bad-digest")
         self.assertTrue(self.invoke()["release"]["draft"])
@@ -217,6 +226,15 @@ class Publication(unittest.TestCase):
         self.git("push", "-q", "--force", "origin", TAG)
         # Keep the original local object to represent the tested checkout.
         self.git("update-ref", f"refs/tags/{TAG}", original)
+        self.assertEqual(self.invoke()["calls"], [])
+
+    def test_reannotated_same_commit_before_privileged_job_refused(self):
+        self.git("tag", "-f", "-a", TAG, "-m", "retagged same commit after read-only build")
+        self.git("push", "-q", "--force", "origin", TAG)
+        self.assertEqual(self.invoke()["calls"], [])
+
+    def test_missing_pinned_tag_object_refused(self):
+        self.env.pop("SIQ_TESTED_TAG_OBJECT")
         self.assertEqual(self.invoke()["calls"], [])
 
     def test_remote_tag_moves_after_upload(self):

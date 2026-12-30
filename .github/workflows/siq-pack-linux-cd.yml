@@ -18,6 +18,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      tag_object: ${{ steps.stable_tag.outputs.tag_object }}
     timeout-minutes: 20
     container: debian:12-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
     defaults:
@@ -32,6 +34,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
+      - name: Pin exact annotated stable tag object before building
+        id: stable_tag
+        if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted && !github.event.forced
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^siq-pack-v[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[1-9][0-9]{0,8}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          tag_object=$(git rev-parse "refs/tags/$GITHUB_REF_NAME")
+          [[ "$(git cat-file -t "$tag_object")" == tag ]]
+          [[ "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" == "$GITHUB_SHA" ]]
+          printf 'tag_object=%s\n' "$tag_object" >>"$GITHUB_OUTPUT"
       - name: Install checked Rustup and pinned Rust toolchain
         run: |
           curl -fsSLo /tmp/rustup-init https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
@@ -210,6 +223,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -222,4 +236,5 @@ jobs:
       - name: Validate explicit tag, upload draft, verify exact uploaded assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          SIQ_TESTED_TAG_OBJECT: ${{ needs.build.outputs.tag_object }}
         run: python3 rust/cli-packaging/publish-release.py cli-release-assets

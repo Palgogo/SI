@@ -37,10 +37,10 @@ def gh_api(path):
 
 
 def matching_releases(tag):
-    return [
-        item for page in gh_api(f"repos/{REPO}/releases?per_page=100")
-        for item in page if item["tag_name"] == tag
-    ]
+    releases = [item for page in gh_api(f"repos/{REPO}/releases?per_page=100") for item in page]
+    release_meta.check_tag_order(tag, [item["tag_name"] for item in releases
+                                       if not item["draft"] and not item["prerelease"]])
+    return [item for item in releases if item["tag_name"] == tag]
 
 
 def sha(path):
@@ -63,11 +63,12 @@ def read_manifest(path, expected):
     require(result.keys() == set(expected), f"incomplete checksum manifest: {path.name}")
 
 
-def verify_tag(tag, commit):
+def verify_tag(tag, commit, tag_object):
     ref = f"refs/tags/{tag}"
-    tag_object = command("git", "rev-parse", ref)
-    require(command("git", "cat-file", "-t", tag_object) == "tag",
-            "stable release requires an annotated tag")
+    require(re.fullmatch(r"[0-9a-f]{40}", tag_object) is not None, "missing exact tested tag object")
+    require(command("git", "rev-parse", ref) == tag_object
+            and command("git", "cat-file", "-t", tag_object) == "tag",
+            "annotated tag object differs from the read-only package gate")
     require(command("git", "rev-parse", f"{ref}^{{commit}}") == commit,
             "tag and tested source differ")
     remote = {}
@@ -144,11 +145,12 @@ def publish(directory, environment):
             "publication requires a newly created stable tag, not a forced update or deletion")
     require(command("git", "rev-parse", "HEAD") == commit, "checkout is not the tested commit")
     metadata = release_meta.metadata(commit, command("git", "log", "-1", "--format=%ct"), tag=tag)
-    verify_tag(tag, commit)
+    tag_object = environment.get("SIQ_TESTED_TAG_OBJECT", "")
+    verify_tag(tag, commit, tag_object)
 
     files, expected = prepare_assets(directory, metadata)
     require(not matching_releases(tag), "refuse existing draft or release; review it separately")
-    verify_tag(tag, commit)
+    verify_tag(tag, commit, tag_object)
     subprocess.run(["gh", "release", "create", tag,
                     *(str(directory / name) for name in files),
                     "--draft", "--latest=false", "--verify-tag", "--target", commit,
@@ -157,7 +159,7 @@ def publish(directory, environment):
 
     # A failed upload/check leaves a nonpublic draft for manual investigation.
     release_id = verify_release(tag, expected, draft=True)
-    verify_tag(tag, commit)
+    verify_tag(tag, commit, tag_object)
     # Publish by exact release ID, not a second tag lookup. Never mark CLI latest.
     require(verify_release(tag, expected, draft=True) == release_id, "draft identity changed")
     command("gh", "api", f"repos/{REPO}/releases/{release_id}", "--method", "PATCH",
