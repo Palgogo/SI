@@ -1,10 +1,12 @@
 # siq-pack changes
 
-## Unreleased
+## 2026.12.30.100 — release candidate
 
-- Migrate standalone CLI CI and Linux packaging actions to pinned Node.js 24 runtime; the Rust gameplay-independent CLI remains separate from the C# host.
-- Update the live signed-feed installation guide and workspace/agent help to reflect actual round, question and media commands, native port 4180 and the legacy fallback 4173.
-- Clarify English/Russian root onboarding and keep the original C# development reference accessible.
+Candidate for the next standalone CLI release; it is **not published** until the reviewed immutable tag and GitHub release exist. The signed feed is promoted separately.
+
+- Migrate standalone CLI CI and Linux packaging actions to pinned Node.js 24 runtime; the Rust gameplay-independent CLI remains separate from the C# host ([#81](https://github.com/Palgogo/SI/pull/81)).
+- Update the live signed-feed installation guide and workspace/agent help to reflect actual round, question and media commands, native port 4180 and the legacy fallback 4173 ([#82](https://github.com/Palgogo/SI/pull/82)).
+- Clarify English/Russian root onboarding and keep the original C# development reference accessible ([#82](https://github.com/Palgogo/SI/pull/82)).
 
 ## 2026.12.29.100 — first stable standalone native CLI packages
 
