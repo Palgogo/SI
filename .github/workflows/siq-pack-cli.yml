@@ -60,6 +60,8 @@ jobs:
           target/release/siq-pack workspace scope --help
           target/release/siq-pack ws p --help
           target/release/siq-pack ws q edit --help
+          target/release/siq-pack ws q create --help
+          target/release/siq-pack ws t create --help
           target/release/siq-pack ws r --help
           target/release/siq-pack ws m --help
           target/release/siq-pack workspace schema --json >/dev/null
@@ -73,6 +75,46 @@ jobs:
         with:
           name: siq-pack-linux-x86_64-preview
           path: rust/cli-artifact/
+  maker-choice-authoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out exact reviewed Maker choice-authoring API
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Palgogo/SIGameMaker
+          ref: 55f5625120472e7f3c940c57c93394ac3927658d
+          path: maker-choice-reference
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Verify pinned official v5 schema
+        run: echo '9147675fbadd46ff27b8cc9b8f9475c2996eca33b6e483abf17d023bef420149  maker-choice-reference/si-studio/docs/siq_5.xsd' | sha256sum -c -
+      - run: pip install 'playwright==1.62.0' 'lxml==6.1.1'
+      - name: Install pinned Chromium for Linux
+        run: |
+          npm install --prefix "$RUNNER_TEMP/siq-choice-browser" --no-audit --no-fund @sparticuz/chromium@158.0.1
+          cd "$RUNNER_TEMP/siq-choice-browser"
+          CHROME="$(node --input-type=module -e 'import chromium from "@sparticuz/chromium"; console.log(await chromium.executablePath())')"
+          "$CHROME" --version
+          test -x "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+      - name: Build current CLI
+        working-directory: rust
+        run: cargo build --locked -p siq --features pack-cli --bin siq-pack
+      - name: Author and edit choice questions; reopen, export and re-import
+        run: |
+          python rust/tools/check_maker_choice_authoring.py \
+            --maker maker-choice-reference/self-hosted \
+            --cli rust/target/debug/siq-pack \
+            --xsd maker-choice-reference/si-studio/docs/siq_5.xsd \
+            --chromium "$CHROMIUM_PATH"
   maker-browser-roundtrip:
     runs-on: ubuntu-latest
     timeout-minutes: 15

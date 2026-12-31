@@ -425,7 +425,16 @@ fn schema_and_help_are_offline_and_machine_readable() {
     let operations = s["properties"]["operations"]["items"]["oneOf"]
         .as_array()
         .unwrap();
-    assert_eq!(operations.len(), 15);
+    assert_eq!(operations.len(), 17);
+    for name in ["createTheme", "createQuestion"] {
+        assert!(
+            operations
+                .iter()
+                .any(|op| op["properties"]["op"]["const"] == name)
+        );
+    }
+    assert!(h["commands"].as_array().unwrap().contains(&json!("theme")));
+    assert!(h["guide"].as_str().unwrap().contains("--correct-option"));
     assert!(
         operations
             .iter()
@@ -991,4 +1000,344 @@ fn profile_storage_is_explicit_and_never_reuses_remote_permission() {
         );
         assert_eq!(std::fs::read(&outside).unwrap(), b"unrelated");
     }
+}
+
+#[test]
+fn choice_question_edit_sends_ordered_replacement_and_correct_label() {
+    for execute in [false, true] {
+        let mut res = detail(if execute { 5 } else { 4 });
+        res["dryRun"] = json!(!execute);
+        res["changes"] = json!([{"operationIndex":0,"op":"setQuestion"}]);
+        let m = mock(200, res, "");
+        let mut args = vec![
+            "ws",
+            "--url",
+            &m.url,
+            "q",
+            "edit",
+            "draft-1",
+            "--revision",
+            "4",
+            "--question-id",
+            "question-α",
+            "--option",
+            "A=one=two",
+            "--option",
+            "Б=Второй\nтекст",
+            "--option",
+            "C=Third",
+            "--correct-option",
+            "Б",
+            "--clear-alternatives",
+        ];
+        if execute {
+            args.push("--execute");
+        }
+        let v = okay(&cli(&args));
+        let req = verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+        let body: Value = serde_json::from_slice(&req.body).unwrap();
+        assert_eq!(body["dryRun"], !execute);
+        assert_eq!(
+            body["operations"],
+            json!([{"op":"setQuestion","questionId":"question-α","fields":{"options":[{"label":"A","text":"one=two"},{"label":"Б","text":"Второй\nтекст"},{"label":"C","text":"Third"}],"correctOption":"Б","alternatives":[]}}])
+        );
+        assert_eq!(v["plan"]["operations"], body["operations"]);
+    }
+    let mut res = detail(4);
+    res["dryRun"] = json!(true);
+    res["changes"] = json!([{"operationIndex":0,"op":"setQuestion"}]);
+    let m = mock(200, res, "");
+    okay(&cli(&[
+        "ws",
+        "--url",
+        &m.url,
+        "q",
+        "edit",
+        "draft-1",
+        "--revision",
+        "4",
+        "--question-id",
+        "question-α",
+        "--correct-option",
+        "C",
+    ]));
+    let req = verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+    let body: Value = serde_json::from_slice(&req.body).unwrap();
+    assert_eq!(
+        body["operations"][0]["fields"],
+        json!({"correctOption":"C"})
+    );
+}
+
+#[test]
+fn choice_edit_bad_inputs_fail_before_connection() {
+    for options in [
+        vec!["--option", "A=One", "--option", "B=Two"],
+        vec!["--option", "A=One", "--correct-option", "A"],
+        vec![
+            "--option",
+            "A=One",
+            "--option",
+            "A=Two",
+            "--correct-option",
+            "A",
+        ],
+        vec![
+            "--option",
+            "A=One",
+            "--option",
+            "B= one ",
+            "--correct-option",
+            "B",
+        ],
+        vec![
+            "--option",
+            "A=",
+            "--option",
+            "B=Two",
+            "--correct-option",
+            "B",
+        ],
+        vec![
+            "--option",
+            "A:One",
+            "--option",
+            "B=Two",
+            "--correct-option",
+            "B",
+        ],
+        vec![
+            "--option",
+            "A=One",
+            "--option",
+            "B=Two",
+            "--correct-option",
+            "Z",
+        ],
+        vec![
+            "--option",
+            "A=One",
+            "--option",
+            "B=Two",
+            "--correct-option",
+            "B",
+            "--answer",
+            "Bad",
+        ],
+        vec![
+            "--option",
+            "A=One",
+            "--option",
+            "B=Two",
+            "--correct-option",
+            "B",
+            "--wrong",
+            "Bad",
+        ],
+    ] {
+        let mut args = vec![
+            "ws",
+            "--url",
+            "http://127.0.0.1:1",
+            "q",
+            "edit",
+            "draft-1",
+            "--revision",
+            "4",
+            "--question-id",
+            "question-α",
+        ];
+        args.extend(options);
+        fail(&cli(&args), "invalid_workspace_plan");
+    }
+}
+
+#[test]
+fn new_theme_and_choice_question_resolve_exact_parent_and_pin_revision() {
+    let (catalog, _, mut snap) = convenience_fixture();
+    snap["current"]["rounds"][0]["type"] = json!("standard");
+    let mut created = snap.clone();
+    created["dryRun"] = json!(true);
+    created["changes"] = json!([{"operationIndex":0,"op":"createTheme","themeId":"new-theme"}]);
+    let (url, thread) = mock_sequence(vec![
+        ("GET /api/workspace HTTP/1.1", catalog.clone()),
+        ("GET /api/workspace/drafts/target HTTP/1.1", snap.clone()),
+        ("POST /api/workspace/drafts/target/apply HTTP/1.1", created),
+    ]);
+    let v = okay(&cli(&[
+        "ws",
+        "--url",
+        &url,
+        "t",
+        "create",
+        "Target",
+        "--round",
+        "Target round",
+        "--name",
+        "New topic",
+        "--revision",
+        "7",
+    ]));
+    assert_eq!(v["themeId"], "new-theme");
+    assert_eq!(v["dryRun"], true);
+    assert_eq!(
+        thread.join().unwrap(),
+        vec![
+            json!({"revision":7,"dryRun":true,"operations":[{"op":"createTheme","roundId":"target-r","name":"New topic"}]})
+        ]
+    );
+    snap["current"]["rounds"][0]["themes"] =
+        json!([{"id":"new-theme","name":"New topic","questions":[]}]);
+
+    for execute in [false, true] {
+        let mut created = snap.clone();
+        created["revision"] = json!(if execute { 8 } else { 7 });
+        created["dryRun"] = json!(!execute);
+        created["changes"] = json!([{"operationIndex":0,"op":"createQuestion","questionId":"created-q","stepId":"created-step"}]);
+        let (url, thread) = mock_sequence(vec![
+            ("GET /api/workspace HTTP/1.1", catalog.clone()),
+            ("GET /api/workspace/drafts/target HTTP/1.1", snap.clone()),
+            ("POST /api/workspace/drafts/target/apply HTTP/1.1", created),
+        ]);
+        let mut args = vec![
+            "ws",
+            "--url",
+            &url,
+            "q",
+            "create",
+            "Target",
+            "--round",
+            "Target round",
+            "--theme",
+            "New topic",
+            "--revision",
+            "7",
+            "--price",
+            "200",
+            "--text",
+            "Prompt?",
+            "--option",
+            "A=One",
+            "--option",
+            "B=Two",
+            "--correct-option",
+            "B",
+            "--comment",
+            "Host private",
+        ];
+        if execute {
+            args.push("--execute");
+        }
+        let v = okay(&cli(&args));
+        assert_eq!(v["questionId"], "created-q");
+        assert_eq!(v["dryRun"], !execute);
+        let bodies = thread.join().unwrap();
+        assert_eq!(
+            bodies,
+            vec![
+                json!({"revision":7,"dryRun":!execute,"operations":[{"op":"createQuestion","themeId":"new-theme","price":200,"text":"Prompt?","options":[{"label":"A","text":"One"},{"label":"B","text":"Two"}],"correctOption":"B","comment":"Host private"}]})
+            ]
+        );
+        assert_eq!(v["plan"]["operations"], bodies[0]["operations"]);
+    }
+}
+
+#[test]
+fn creation_stale_revision_and_missing_price_fail_without_apply() {
+    let (catalog, _, mut snap) = convenience_fixture();
+    snap["current"]["rounds"][0]["type"] = json!("standard");
+    snap["current"]["rounds"][0]["themes"] =
+        json!([{"id":"new-theme","name":"New topic","questions":[]}]);
+    let (url, thread) = mock_sequence(vec![("GET /api/workspace HTTP/1.1", catalog.clone())]);
+    fail(
+        &cli(&[
+            "ws",
+            "--url",
+            &url,
+            "theme",
+            "create",
+            "Target",
+            "--revision",
+            "6",
+            "--round",
+            "Target round",
+            "--name",
+            "Other",
+            "--execute",
+        ]),
+        "revision_conflict",
+    );
+    assert!(thread.join().unwrap().is_empty());
+    let (url, thread) = mock_sequence(vec![
+        ("GET /api/workspace HTTP/1.1", catalog),
+        ("GET /api/workspace/drafts/target HTTP/1.1", snap),
+    ]);
+    fail(
+        &cli(&[
+            "ws",
+            "--url",
+            &url,
+            "q",
+            "create",
+            "Target",
+            "--revision",
+            "7",
+            "--round",
+            "Target round",
+            "--theme",
+            "New topic",
+            "--text",
+            "Prompt?",
+            "--answer",
+            "Plain",
+            "--execute",
+        ]),
+        "invalid_workspace_plan",
+    );
+    assert!(thread.join().unwrap().is_empty());
+}
+
+#[test]
+fn generic_choice_plan_rejects_missing_correct_label_and_supports_create_operations() {
+    let td = tempdir().unwrap();
+    let path = td.path().join("plan.json");
+    let operations = json!([
+        {"op":"createTheme","roundId":"round-1","name":"New topic"},
+        {"op":"createQuestion","themeId":"theme-1","price":100,"text":"Prompt?","answer":"Plain answer"},
+        {"op":"setQuestion","questionId":"question-α","fields":{"options":[{"label":"A","text":"One"},{"label":"B","text":"Two"}],"correctOption":"A"}},
+    ]);
+    let raw = json!({"schema_version":1,"draft_id":"draft-1","revision":4,"operations":operations});
+    std::fs::write(&path, raw.to_string()).unwrap();
+    let mut res = detail(4);
+    res["dryRun"] = json!(true);
+    res["changes"] = json!([{"operationIndex":0,"op":"createTheme"},{"operationIndex":1,"op":"createQuestion"},{"operationIndex":2,"op":"setQuestion"}]);
+    let m = mock(200, res, "");
+    okay(&cli(&[
+        "ws",
+        "--url",
+        &m.url,
+        "apply",
+        "--plan",
+        path.to_str().unwrap(),
+    ]));
+    let req = verify(m, "/api/workspace/drafts/draft-1/apply", "POST");
+    let body: Value = serde_json::from_slice(&req.body).unwrap();
+    assert_eq!(body["operations"], raw["operations"]);
+    let mut bad = raw.clone();
+    bad["operations"][2]["fields"]
+        .as_object_mut()
+        .unwrap()
+        .remove("correctOption");
+    std::fs::write(&path, bad.to_string()).unwrap();
+    fail(
+        &cli(&[
+            "ws",
+            "--url",
+            "http://127.0.0.1:1",
+            "apply",
+            "--plan",
+            path.to_str().unwrap(),
+        ]),
+        "invalid_workspace_plan",
+    );
 }

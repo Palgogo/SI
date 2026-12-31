@@ -26,6 +26,9 @@ mod profiles;
 #[path = "workspace_client/question_edit.rs"]
 mod question_edit;
 
+#[path = "workspace_client/creation.rs"]
+mod creation;
+
 const DEFAULT_URL: &str = "http://127.0.0.1:4173";
 const SCHEMA_VERSION: u64 = 1;
 const MAX_PLAN: u64 = 1024 * 1024;
@@ -59,6 +62,9 @@ enum WorkspaceCommand {
     /// Revision-pinned question edits with optional explicit local profile defaults.
     #[command(visible_alias = "q")]
     Question(question_edit::QuestionArgs),
+    /// Create an empty theme in a selected round, preview by default.
+    #[command(visible_alias = "t")]
+    Theme(creation::ThemeArgs),
     /// List draft stable IDs, names, revisions and active editor context.
     List,
     /// Inspect one draft by its stable ID; output may contain private quiz data.
@@ -358,6 +364,9 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
     if matches!(op, "createRound" | "deleteRound") {
         return rounds::validate_operation(operation);
     }
+    if matches!(op, "createTheme" | "createQuestion") {
+        return creation::validate_operation(operation);
+    }
     if op == "insertRevealText" {
         return question_edit::validate_reveal_operation(operation);
     }
@@ -417,6 +426,7 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
             "source",
             "cat",
             "correctOption",
+            "options",
             "answerDeviation",
             "pointDeviation",
             "completionMode",
@@ -432,6 +442,9 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
         .ok_or("fields must be an object")?;
     if fields.is_empty() || fields.keys().any(|k| !allowed.contains(&k.as_str())) {
         return Err("empty or unsupported edit fields");
+    }
+    if op == "setQuestion" && fields.contains_key("options") {
+        creation::validate_choice_fields(fields)?;
     }
     for (field, value) in fields {
         let valid = match field.as_str() {
@@ -464,6 +477,7 @@ fn validate_operation(operation: &Value) -> std::result::Result<(), &'static str
                         .is_some_and(|a| a.iter().all(Value::is_string))
             }
             "correctOption" => value.as_str().is_some_and(|s| !s.is_empty()),
+            "options" => value.is_array(),
             "answerDeviation" => value.as_str().is_some_and(|s| s.parse::<i64>().is_ok()),
             "pointDeviation" => value.as_f64().is_some_and(|n| n.is_finite() && n >= 0.0),
             "point" => value.as_object().is_some_and(|p| {
@@ -940,7 +954,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
     }
     if matches!(args.command, WorkspaceCommand::AgentHelp) {
         return Ok(
-            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","round","profile","question","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
+            json!({"schema_version":SCHEMA_VERSION,"ok":true,"guide":AGENT_HELP,"commands":["list","inspect","context","focus","apply","copy-theme","copy-question","copy-round","scope","media","round","profile","theme","question","history","diff","restore","export","schema","agent-help"],"default_url":DEFAULT_URL,"default_dry_run":true,"requires":["curl"]}),
         );
     }
     let profile_name = profiles::chosen_name(args.profile.as_deref())?;
@@ -1102,6 +1116,7 @@ pub fn run(args: WorkspaceArgs) -> Result<Value> {
         WorkspaceCommand::Media(args) => media::run(&origin, args, profile),
         WorkspaceCommand::Round(args) => rounds::run(&origin, args, profile),
         WorkspaceCommand::Question(args) => question_edit::run(&origin, args, profile),
+        WorkspaceCommand::Theme(args) => creation::run_theme(&origin, args, profile),
         WorkspaceCommand::History { id } => {
             if !draft_id(&id) {
                 return Err(err(

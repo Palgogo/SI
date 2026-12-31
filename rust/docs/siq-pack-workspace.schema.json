@@ -58,6 +58,35 @@
         "kind"
       ],
       "additionalProperties": false
+    },
+    "choiceOptions": {
+      "type": "array",
+      "description": "Ordered full choice replacement; labels must be unique, correctOption must name a choice, and normalized texts must be distinct (validated by CLI and server).",
+      "minItems": 2,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^\\S(?:[^\\x00-\\x1F\\x7F]*\\S)?$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
     }
   },
   "type": "object",
@@ -329,10 +358,52 @@
                       "all",
                       "firstCorrect"
                     ]
+                  },
+                  "options": {
+                    "$ref": "#/$defs/choiceOptions"
                   }
                 },
                 "additionalProperties": false,
-                "minProperties": 1
+                "minProperties": 1,
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "options"
+                      ]
+                    },
+                    "then": {
+                      "required": [
+                        "correctOption"
+                      ],
+                      "not": {
+                        "required": [
+                          "answer"
+                        ]
+                      },
+                      "properties": {
+                        "correctOption": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256,
+                          "pattern": "^\\S(?:[^\\x00-\\x1F\\x7F]*\\S)?$"
+                        },
+                        "alternatives": {
+                          "enum": [
+                            [],
+                            ""
+                          ]
+                        },
+                        "wrong": {
+                          "enum": [
+                            [],
+                            ""
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             },
             "additionalProperties": false,
@@ -719,6 +790,112 @@
               "fromStepId"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "createTheme"
+              },
+              "roundId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "op",
+              "roundId",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "createQuestion"
+              },
+              "themeId": {
+                "$ref": "#/$defs/stableId"
+              },
+              "price": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1048576,
+                "pattern": "\\S"
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1048576,
+                "pattern": "\\S"
+              },
+              "options": {
+                "$ref": "#/$defs/choiceOptions"
+              },
+              "correctOption": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^\\S(?:[^\\x00-\\x1F\\x7F]*\\S)?$"
+              },
+              "comment": {
+                "type": "string",
+                "maxLength": 1048576
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 1048576
+              }
+            },
+            "required": [
+              "op",
+              "themeId",
+              "text"
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "answer"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "options"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "correctOption"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "options",
+                  "correctOption"
+                ],
+                "not": {
+                  "required": [
+                    "answer"
+                  ]
+                }
+              }
+            ]
           }
         ]
       }
