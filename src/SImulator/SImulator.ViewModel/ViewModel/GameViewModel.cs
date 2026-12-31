@@ -423,6 +423,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     private readonly IExtendedListener _presentationListener;
 
     private int _selectedAnswerIndex = -1;
+    private bool _answerOptionsReady;
+    private bool _answerOptionRevealed;
 
     private DecisionMode _decisionMode = DecisionMode.None;
 
@@ -866,8 +868,83 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         }
     }
 
+    /// <summary>
+    /// Allows the host to check a choice directly after the options have reached the board.
+    /// </summary>
+    internal void OnAnswerOptionsShown() => _answerOptionsReady = true;
+
+    /// <summary>
+    /// Marks the authored answer and any currently selected incorrect option on both screens.
+    /// The operation is also used before a question's explicit text or media reveal.
+    /// </summary>
+    internal void RevealAnswerOption(string rightOptionLabel)
+    {
+        var options = LocalInfo.AnswerOptions.Options;
+        var rightIndex = Array.FindIndex(options, option => option.Label == rightOptionLabel);
+        if (rightIndex < 0)
+        {
+            return;
+        }
+
+        _answerOptionRevealed = true;
+        for (var index = 0; index < options.Length; index++)
+        {
+            var option = options[index];
+            var state = index == rightIndex ? ItemState.Right :
+                option.State == ItemState.Active ? ItemState.Wrong : option.State;
+            if (option.State != state)
+            {
+                option.State = state;
+                PresentationController.SetAnswerState(index, state);
+            }
+        }
+        _selectedAnswerIndex = -1;
+    }
+
+    private bool TryCheckHostChoice(ItemViewModel answer)
+    {
+        // With players the host still chooses the named option and scores it with + / −.
+        // In the offline, no-score game a host click is the actual answer attempt.
+        if (_managed || Players.Count != 0 || !_isQuestion || !_answerOptionsReady ||
+            LocalInfo.TStage != TableStage.Question || QuestionAnswers.Length != 1)
+        {
+            return false;
+        }
+
+        var options = LocalInfo.AnswerOptions.Options;
+        var index = Array.IndexOf(options, answer);
+        var rightLabel = QuestionAnswers[0];
+        if (index < 0 || !options.Any(option => option.Label == rightLabel))
+        {
+            return false;
+        }
+
+        if (_answerOptionRevealed || answer.State is ItemState.Right or ItemState.Wrong)
+        {
+            return true;
+        }
+
+        if (answer.Label != rightLabel)
+        {
+            answer.State = ItemState.Wrong;
+            PresentationController.SetAnswerState(index, ItemState.Wrong);
+            _selectedAnswerIndex = -1;
+            return true;
+        }
+
+        RevealAnswerOption(rightLabel);
+        Continuation = null;
+        _gameActions.OnRightAnswer(true);
+        return true;
+    }
+
     private void LocalInfo_AnswerSelected(ItemViewModel answer)
     {
+        if (_answerOptionRevealed || TryCheckHostChoice(answer))
+        {
+            return;
+        }
+
         if (answer.State != ItemState.Normal)
         {
             if (answer.State == ItemState.Active)
@@ -894,6 +971,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             else if (answerOptions[answerIndex].State == ItemState.Active)
             {
                 answerOptions[answerIndex].State = ItemState.Normal;
+                PresentationController.SetAnswerState(answerIndex, ItemState.Normal);
             }
         }
 
@@ -907,6 +985,11 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     private void PresentationListener_AnswerSelected(int answerIndex)
     {
+        if (_answerOptionRevealed)
+        {
+            return;
+        }
+
         var answerOptions = LocalInfo.AnswerOptions.Options;
 
         if (answerIndex < 0 || answerIndex >= answerOptions.Length)
@@ -933,6 +1016,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             if (i != answerIndex && answerOptions[i].State == ItemState.Active)
             {
                 answerOptions[i].State = ItemState.Normal;
+                PresentationController.SetAnswerState(i, ItemState.Normal);
             }
         }
 
@@ -2143,6 +2227,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         QuestionForAll = false;
 
         _selectedAnswerIndex = -1;
+        _answerOptionsReady = false;
+        _answerOptionRevealed = false;
         LocalInfo.LayoutMode = LayoutMode.Simple;
         LocalInfo.AnswerOptions.Options = Array.Empty<ItemViewModel>();
 

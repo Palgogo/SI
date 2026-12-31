@@ -7,7 +7,7 @@ using System.IO.Compression;
 namespace SImulator.ViewModel.Tests;
 
 /// <summary>
-/// A select question in a game without players: the host marks the option a person named, then reveals the answer.
+/// A select question in a game without players: the host checks a named option and reveals the authored answer.
 /// </summary>
 [TestFixture]
 public sealed class AnswerOptionsTests
@@ -62,14 +62,23 @@ public sealed class AnswerOptionsTests
     [TearDown]
     public void TearDown() => File.Delete(_pack);
 
-    private async Task<GameViewModel> OpenOptionsAsync()
+    private async Task<GameViewModel> OpenOptionsAsync(bool explicitAnswer = false)
     {
+        if (explicitAnswer)
+        {
+            using var zip = ZipFile.Open(_pack, ZipArchiveMode.Update);
+            zip.GetEntry("content.xml")!.Delete();
+            using var writer = new StreamWriter(zip.CreateEntry("content.xml").Open());
+            writer.Write(Content.Trim().Replace("</params>", """<param name="answer" type="content"><item>Explanation of the answer</item></param></params>"""));
+        }
+
         var settings = new AppSettings { UseSIGameEngine = false };
         var main = new MainViewModel(settings, (TestPlatformManager)PlatformManager.Instance) { PackageSource = new OptionsPackageSource(_pack) };
         await main.Start.ExecuteAsync(null);
         var game = main.Game!;
 
-        for (var i = 0; i < 40 && game.LocalInfo.AnswerOptions.Options.Length == 0; i++)
+        var board = (TestWebPresentationController)game.PresentationController;
+        for (var i = 0; i < 40 && (!board.Commands.Contains("ShowAnswerOptions") || game.LocalInfo.TStage != TableStage.Question); i++)
         {
             var question = game.LocalInfo.RoundInfo.SelectMany(t => t.Questions).FirstOrDefault(q => q.Price > -1);
 
@@ -87,6 +96,8 @@ public sealed class AnswerOptionsTests
 
         Assert.That(game.Players, Is.Empty, "The test is about a game without players");
         Assert.That(game.LocalInfo.AnswerOptions.Options, Has.Length.EqualTo(3), "The question should show its options");
+        Assert.That(board.Commands, Does.Contain("ShowAnswerOptions"));
+        Assert.That(game.LocalInfo.TStage, Is.EqualTo(TableStage.Question));
         return game;
     }
 
@@ -100,27 +111,55 @@ public sealed class AnswerOptionsTests
             "The right option must wait for the host");
     }
 
-    [Test]
-    public async Task HostChoice_ThenNext_ShowsChoiceAndRightAnswer()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task HostChoice_WrongStaysThenCorrectReveals(bool explicitAnswer)
     {
-        var game = await OpenOptionsAsync();
+        var game = await OpenOptionsAsync(explicitAnswer);
+        var options = game.LocalInfo.AnswerOptions.Options;
+        var board = (TestWebPresentationController)game.PresentationController;
 
-        for (var i = 0; i < 10 && game.LocalInfo.TStage != TableStage.Question; i++)
+        game.LocalInfo.SelectAnswer.Execute(options[0]);
+        Assert.That(options[0].State, Is.EqualTo(ItemState.Wrong), "Wrong choice is marked immediately");
+        Assert.That(options[1].State, Is.EqualTo(ItemState.Normal), "A wrong attempt must not reveal the correct choice");
+        Assert.That(board.Commands, Does.Contain("SetAnswerState: Answer=0, State=Wrong"));
+        Assert.That(board.Commands, Does.Not.Contain("OnComplexRightAnswer: B"));
+
+        game.LocalInfo.SelectAnswer.Execute(options[2]);
+        Assert.That(options[2].State, Is.EqualTo(ItemState.Wrong), "Another incorrect attempt is allowed");
+
+        game.LocalInfo.SelectAnswer.Execute(options[1]);
+        Assert.That(options[1].State, Is.EqualTo(ItemState.Right));
+        Assert.That(options[0].State, Is.EqualTo(ItemState.Wrong));
+        Assert.That(options[2].State, Is.EqualTo(ItemState.Wrong));
+        Assert.That(board.Commands, Does.Contain("SetAnswerState: Answer=1, State=Right"));
+
+        if (explicitAnswer)
+        {
+            Assert.That(board.Commands, Does.Contain("OnComplexRightAnswer: B"));
+            Assert.That(game.ContentItems!.Select(item => item.Value), Does.Contain("Explanation of the answer"));
+        }
+
+        var before = board.Commands.Count;
+        game.LocalInfo.SelectAnswer.Execute(options[0]);
+        Assert.That(board.Commands.Count, Is.EqualTo(before), "Repeated click must not re-score or advance");
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task NextWithoutChoice_RevealsAuthoredAnswer(bool explicitAnswer)
+    {
+        var game = await OpenOptionsAsync(explicitAnswer);
+        var options = game.LocalInfo.AnswerOptions.Options;
+        var board = (TestWebPresentationController)game.PresentationController;
+        for (var i = 0; i < 6 && options[1].State != ItemState.Right; i++)
         {
             game.Next.Execute(null);
             await Task.Delay(400);
         }
 
-        var options = game.LocalInfo.AnswerOptions.Options;
-
-        game.LocalInfo.SelectAnswer.Execute(options[0]);
-        Assert.That(options[0].State, Is.EqualTo(ItemState.Active), "A press marks the option");
-
-        game.Next.Execute(null);
-        await Task.Delay(1000);
-
-        Assert.That(options[1].State, Is.EqualTo(ItemState.Right), "NEXT reveals the right option");
-        Assert.That(options[0].State, Is.EqualTo(ItemState.Active), "The host's choice stays marked, as on the board");
-        Assert.That(options[2].State, Is.EqualTo(ItemState.Normal), "Other options stay normal");
+        Assert.That(options[1].State, Is.EqualTo(ItemState.Right));
+        Assert.That(options[0].State, Is.EqualTo(ItemState.Normal));
+        Assert.That(board.Commands, Does.Contain("SetAnswerState: Answer=1, State=Right"));
     }
 }

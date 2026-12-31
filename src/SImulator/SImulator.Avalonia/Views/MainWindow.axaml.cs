@@ -106,14 +106,22 @@ public partial class MainWindow : Window
     /// </summary>
     private static string GetPhoneAddress()
     {
-        var address = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(network => network.OperationalStatus == OperationalStatus.Up && network.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-            .Select(network => network.GetIPProperties())
-            .OrderByDescending(properties => properties.GatewayAddresses.Count)
-            .SelectMany(properties => properties.UnicastAddresses)
-            .FirstOrDefault(unicast => unicast.Address.AddressFamily == AddressFamily.InterNetwork)?.Address;
+        try
+        {
+            var address = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(network => network.OperationalStatus == OperationalStatus.Up && network.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                .Select(network => network.GetIPProperties())
+                .OrderByDescending(properties => properties.GatewayAddresses.Count)
+                .SelectMany(properties => properties.UnicastAddresses)
+                .FirstOrDefault(unicast => unicast.Address.AddressFamily == AddressFamily.InterNetwork)?.Address;
 
-        return address != null ? $"http://{address}:" : AvaloniaResources.NoNetwork + " : ";
+            return address != null ? $"http://{address}:" : AvaloniaResources.NoNetwork + " : ";
+        }
+        catch (NetworkInformationException)
+        {
+            // The offline host works even when interface enumeration is unavailable.
+            return AvaloniaResources.NoNetwork + " : ";
+        }
     }
 
     private void RecentPackage_Click(object? sender, RoutedEventArgs e)

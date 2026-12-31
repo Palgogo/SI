@@ -94,6 +94,7 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
 
             PresentationController.ShowAnswerOptions();
             _optionsShown = true;
+            GameViewModel.OnAnswerOptionsShown();
             return;
         }
 
@@ -135,10 +136,21 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         {
             PresentationController.ShowAnswerOptions();
             _optionsShown = true;
-            return true;
+            GameViewModel.OnAnswerOptionsShown();
+
+            // There is no buzzer phase in the no-score host game. Do not
+            // stop between the choices and the question content.
+            if (GameViewModel.Players.Count > 0)
+            {
+                return true;
+            }
         }
 
-        GameViewModel.AskAnswerButton();
+        if (GameViewModel.Players.Count > 0)
+        {
+            GameViewModel.AskAnswerButton();
+        }
+
         return false;
     }
 
@@ -185,6 +197,15 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         }
 
         var hasMedia = PresentationController.OnQuestionContent(content, TryGetMediaUri, textToShow);
+
+        // A no-score game has no buzzer phase. Show all the choices with the
+        // first question content, so the first host click can be checked.
+        if (GameViewModel.Players.Count == 0 && _optionsShown == false)
+        {
+            PresentationController.ShowAnswerOptions();
+            _optionsShown = true;
+            GameViewModel.OnAnswerOptionsShown();
+        }
 
         if (hasMedia)
         {
@@ -352,6 +373,9 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
     {
         if (_isAnswer && !_isAnswerSimple)
         {
+            // Explicit answer content (text, image, audio, video) bypasses the simple
+            // option fallback in the engine. Highlight the authored choice here too.
+            GameViewModel.RevealAnswerOption(_rightAnswer);
             PresentationController.OnComplexRightAnswer(_rightAnswer);
             _isAnswer = false;
         }
@@ -382,19 +406,7 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         PresentationController.SetQuestionSound(false);
         GameViewModel.OnRightAnswer();
 
-        var answerOptions = GameViewModel.LocalInfo.AnswerOptions.Options;
-
-        for (var answerIndex = 0; answerIndex < answerOptions.Length; answerIndex++)
-        {
-            if (answerOptions[answerIndex].Label == rightOptionLabel)
-            {
-                answerOptions[answerIndex].State = ItemState.Right;
-                PresentationController.SetAnswerState(answerIndex, ItemState.Right);
-                break;
-            }
-
-            // The option the host picked stays marked, as on the board, so the host sees what the audience sees
-        }
+        GameViewModel.RevealAnswerOption(rightOptionLabel);
 
         return true;
     }

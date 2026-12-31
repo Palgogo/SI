@@ -312,7 +312,7 @@ public sealed class WebPresentationController : IPresentationController, IWebInt
         Maximum = maxTime
     });
 
-    public async void ShowAnswerOptions()
+    public void ShowAnswerOptions()
     {
         if (_answerOptions == null)
         {
@@ -331,8 +331,6 @@ public sealed class WebPresentationController : IPresentationController, IWebInt
                     ContentType = _answerOptions[i].Content.Type.ToString().ToLowerInvariant(),
                     ContentValue = _answerOptions[i].Content.Value,
                 });
-
-                await Task.Delay(1000);
             }
         }
         catch (Exception exc)

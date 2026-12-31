@@ -280,6 +280,7 @@ internal sealed class StageView : ContentControl
         foreach (var option in info.AnswerOptions.Options)
         {
             var text = option.Content.Type == ContentType.Text ? $"{option.Label}. {option.Content.Value}" : $"{option.Label}. [{option.Content.Type}]";
+            var label = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
 
             var button = new Button
             {
@@ -291,7 +292,7 @@ internal sealed class StageView : ContentControl
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Margin = new Thickness(2),
                 FontSize = 18,
-                Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
+                Content = label,
             };
 
             AutomationProperties.SetName(button, option.Label);
@@ -305,6 +306,25 @@ internal sealed class StageView : ContentControl
                     ItemState.Wrong => new SolidColorBrush(Color.FromRgb(0x8B, 0x1E, 0x1E)),
                     _ => null,
                 };
+
+                label.Text = option.State switch
+                {
+                    ItemState.Right => $"✓ {text}",
+                    ItemState.Wrong => $"✕ {text}",
+                    _ => text,
+                };
+
+                // Keep the result visible even while the pointer is over the clicked option.
+                foreach (var key in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" })
+                {
+                    if (background == null) button.Resources.Remove(key);
+                    else button.Resources[key] = background;
+                }
+                foreach (var key in new[] { "ButtonForegroundPointerOver", "ButtonForegroundPressed" })
+                {
+                    if (background == null) button.Resources.Remove(key);
+                    else button.Resources[key] = Brushes.White;
+                }
 
                 // A null local value would hide the button (no fill, no text colour); clearing it brings back the theme look
                 if (background == null)
