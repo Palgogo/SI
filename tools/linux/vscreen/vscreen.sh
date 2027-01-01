@@ -15,6 +15,7 @@
 #
 # Steps:  a host button label (NEXT, A, "START GAME"...), LABEL*N (press N times),
 #         until:LABEL (press NEXT until the button LABEL appears),
+#         focus:LABEL, key:KEY, keyhold:KEY (X11 only; focus host button, send a key, hold key 1.3 s),
 #         shot:NAME (screenshot to OUT/NAME.png; on X11 also the host window to OUT/NAME-host.png), sleep:SEC, list (print the host buttons),
 #         board-closed (browser board: fail unless the board tab closed itself),
 #         expect:TEXT (browser board: press NEXT until the board shows TEXT), text:NAME (board text to OUT/NAME.txt),
@@ -24,7 +25,8 @@
 # On exit (also Ctrl+C) it stops every process it started by PID and removes the virtual monitor.
 #
 # Needs: python3-gi with Atspi, jq, node, chromium or google-chrome (browser board);
-#        Hyprland: grim; X11: xwininfo, ImageMagick (import), WebKitGTK 4.1 (window board).
+#        Hyprland: grim; X11: xwininfo, ImageMagick (import), WebKitGTK 4.1 (window board),
+#        xdotool (focus/key/keyhold steps).
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -97,7 +99,13 @@ else
 fi
 
 mkdir -p "$RUN/data/Khil-soft/SImulator/Settings"
-echo "{\"ScreenNumber\":$SCREEN}" > "$RUN/data/Khil-soft/SImulator/Settings/user.config"
+# An individual scenario can disable/override random selection for exact keyboard assertions.
+selection_setting=
+if [[ -n ${VSCREEN_SELECTION_TIME:-} ]]; then
+  [[ $VSCREEN_SELECTION_TIME =~ ^(0|[1-9][0-9]*)$ ]] || { echo "Invalid VSCREEN_SELECTION_TIME" >&2; exit 2; }
+  selection_setting=",\"SelectionTime\":$VSCREEN_SELECTION_TIME"
+fi
+echo "{\"ScreenNumber\":$SCREEN,\"PlayerCount\":0$selection_setting}" > "$RUN/data/Khil-soft/SImulator/Settings/user.config"
 printf '#!/bin/bash\necho "$1" > %s/url\n' "$RUN" > "$RUN/opener"; chmod +x "$RUN/opener"
 cat > "$RUN/go.sh" <<EOF
 #!/bin/bash
@@ -121,7 +129,7 @@ press() {
   local try
   for try in $(seq 10); do
     kill -0 "$APP_PID" 2>/dev/null || { echo "SImulator exited:" >&2; tail -5 "$RUN/log" >&2; return 1; }
-    "$HERE/ui.py" "$APP_PID" "$1" > "$RUN/ui.out" 2>&1 && return 0
+    "$HERE/ui.py" "$APP_PID" "$1" "${@:2}" > "$RUN/ui.out" 2>&1 && return 0
     sleep 1
   done
   echo "No host button '$1': $(tail -2 "$RUN/ui.out")" >&2
@@ -197,10 +205,16 @@ shot() {
     board_geo || { echo "No Game table window" >&2; return 1; }
     import -window root "$RUN/root.png"
     convert "$RUN/root.png" -crop "$BOARD_GEO" +repage "$OUT/$1.png"
-    # X11 also shows the host window, so its answer buttons are checked too
-    host=$(xwininfo -root -tree | grep '"SImulator 0\.' | grep -oE '[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+' | head -1)
-    [[ -n $host ]] && convert "$RUN/root.png" -crop "$host" +repage "$OUT/$1-host.png"
     [[ -n ${KEEP_LOG:-} ]] && convert "$RUN/root.png" -resize 50% "$OUT/$1-whole.png"
+  fi
+  # X11 also captures the host for both guest modes (the browser guest is headless).
+  # Missing host shots are a test failure: otherwise the check silently skipped them.
+  if [[ $ENV == x11 ]]; then
+    local host
+    host=$(xwininfo -root -tree | grep '"SImulator 0\.' | grep -oE '[0-9]+x[0-9]+\+-?[0-9]+\+-?[0-9]+' | head -1) || true
+    [[ -n $host ]] || { echo "No SImulator host window" >&2; return 1; }
+    [[ $BOARD != browser ]] || import -window root "$RUN/root.png"
+    convert "$RUN/root.png" -crop "$host" +repage "$OUT/$1-host.png"
   fi
   echo "shot $OUT/$1.png"
 }
@@ -210,6 +224,25 @@ for step in "$@"; do
   case $step in
     shot:*) shot "${step#shot:}" ;;
     sleep:*) sleep "${step#sleep:}" ;;
+    focus:*)
+      [[ $ENV == x11 ]] && command -v xdotool >/dev/null || { echo "focus needs X11 and xdotool" >&2; exit 2; }
+      # Focus the native host (the browser guest is headless; the WebKit guest may be frontmost).
+      host_id=$(xdotool search --onlyvisible --name '^SImulator 0\.' | head -1)
+      [[ -n $host_id ]] || { echo "No SImulator host window" >&2; exit 1; }
+      xdotool windowfocus --sync "$host_id"
+      press "${step#focus:}" --focus; sleep .2
+      echo "focused ${step#focus:}"
+      ;;
+    key:*|keyhold:*)
+      [[ $ENV == x11 ]] && command -v xdotool >/dev/null || { echo "key needs X11 and xdotool" >&2; exit 2; }
+      key=${step#*:}; [[ $key == Space ]] && key=space
+      if [[ $step == keyhold:* ]]; then
+        xdotool keydown "$key"; sleep 1.3; xdotool keyup "$key"
+      else
+        xdotool key --clearmodifiers "$key"
+      fi
+      sleep 1.5; echo "sent $step"
+      ;;
     board-closed)
       # The browser board must close its own tab when the game ends
       for n in $(seq 20); do

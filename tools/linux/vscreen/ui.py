@@ -1,9 +1,14 @@
 #!/usr/bin/python3
-"""Press SImulator host buttons through AT-SPI. ui.py <pid> list | <label> [n]  (n = which match, default 0; 'Path' 1 = Next)"""
+"""Activate or focus SImulator host buttons through AT-SPI.
+ui.py <pid> list | <label> [n] [--focus] (n = which match, default 0; 'Path' 1 = Next)
+"""
 import sys, gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
-pid, want = int(sys.argv[1]), sys.argv[2]; n = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+args = sys.argv[1:]
+focus = "--focus" in args
+if focus: args.remove("--focus")
+pid, want = int(args[0]), args[1]; n = int(args[2]) if len(args) > 2 else 0
 def walk(o, d=0):
     if o is None or d > 40: return
     yield o
@@ -26,4 +31,6 @@ for i in range(desk.get_child_count()):
             elif name == want or name.endswith("." + want): hits.append(o)
 if want == "list": sys.exit()
 if len(hits) <= n: print(f"not found: {want} (matches {len(hits)})"); sys.exit(1)
-print("ok" if hits[n].get_action_iface().do_action(0) else "failed")
+ok = hits[n].get_component_iface().grab_focus() if focus else hits[n].get_action_iface().do_action(0)
+print("ok" if ok else "failed")
+sys.exit(0 if ok else 1)

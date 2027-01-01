@@ -38,8 +38,8 @@ jobs:
       run: dotnet test test/Common/SIEngine.Trace.Tests/SIEngine.Trace.Tests.csproj
 
   board:
-    # The board on a virtual second screen: the host picks an option, NEXT reveals the right one.
-    # Screenshots of both boards (built-in window and browser) are checked by colour.
+    # Offline choices: wrong A, then NEXT or direct correct B with an authored image.
+    # Check guest colours and host buttons in both built-in and browser modes.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,12 +53,14 @@ jobs:
     - name: Install the virtual screen
       run: |
         sudo apt-get update -q
-        sudo apt-get install -yq --no-install-recommends xvfb x11-xserver-utils x11-utils imagemagick dbus-x11 at-spi2-core \
+        sudo apt-get install -yq --no-install-recommends xvfb x11-xserver-utils x11-utils xdotool imagemagick dbus-x11 at-spi2-core \
           python3-gi gir1.2-atspi-2.0 python3-pil libwebkit2gtk-4.1-0 fonts-dejavu-core
     - name: Build SImulator
       run: dotnet build src/SImulator/SImulator.Avalonia/SImulator.Avalonia.csproj -c Release -o "$RUNNER_TEMP/app"
     - name: Shell syntax
       run: bash -n tools/linux/vscreen/vscreen.sh tools/linux/vscreen/check.sh tools/linux/vscreen/types.sh
+    - name: Visual assertion unit tests
+      run: /usr/bin/python3 tools/linux/vscreen/test_checks.py
     - name: Board check
       run: |
         dbus-run-session -- xvfb-run -a -s "-screen 0 3840x1080x24" \

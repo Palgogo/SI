@@ -2,18 +2,29 @@
 
 ## check.sh: answer options and closing the game
 
-A select question (B is right): the host picks A, presses NEXT, then ends the game.
+Two independent no-score select-question runs (four options, B is correct):
+
+1. Pick wrong A, then press NEXT (the manual reveal/skip regression case).
+2. Pick wrong A, then pick B directly, with no NEXT after the choices are shown. The generated SIQ
+   includes a synthetic 16:9 image as the explicit answer, so a simple text fallback cannot pass.
+
 Both boards (built-in window and browser) are checked by colour:
 
 | Moment | A | B (right) | C, D |
 |---|---|---|---|
 | Options shown | grey | grey | grey |
-| Host picked A | orange | grey | grey |
-| After NEXT | orange | green | grey |
+| Host picked A | red | grey | grey |
+| After NEXT / direct B | red | green | grey |
 
-On X11 (CI) the host window is checked the same way: every option button is drawn and the host's pick stays
-marked after the reveal. After "End game" the browser board must close its own tab
-(before 0.1.6 it stayed open with "Connection to SImulator is lost").
+In the direct-B scenario the authored marker image must be absent in the first two screenshots and
+visible in the left media pane after B. `choice_media.py` builds the image from two solid colour bands;
+no external media is needed. On X11 (CI), the host window is required and checked in both guest modes:
+every option button is drawn and wrong/right picks remain marked after reveal. After "End game" the
+browser board must close its own tab (before 0.1.6 it stayed open with "Connection to SImulator is lost").
+The direct-choice screenshots and logs are stored in the `direct/` subdirectory of each board mode.
+
+`test_checks.py` exercises the colour classifier (including overlapping red/orange ranges) and the
+synthetic image absence/presence assertion without a virtual screen.
 
 ## types.sh: every question type
 
