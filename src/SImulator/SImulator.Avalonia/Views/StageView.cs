@@ -5,6 +5,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using SIPackages;
+using SIPackages.Core;
 using Avalonia.Media.TextFormatting;
 using SImulator.Properties;
 using SImulator.ViewModel;
@@ -31,6 +34,7 @@ internal sealed class StageView : ContentControl
         if (_localInfo != null)
         {
             _localInfo.PropertyChanged -= LocalInfo_PropertyChanged;
+            _localInfo.AnswerOptions.PropertyChanged -= Options_PropertyChanged;
         }
 
         _game = game;
@@ -39,6 +43,7 @@ internal sealed class StageView : ContentControl
         if (_localInfo != null)
         {
             _localInfo.PropertyChanged += LocalInfo_PropertyChanged;
+            _localInfo.AnswerOptions.PropertyChanged += Options_PropertyChanged;
         }
 
         Rebuild();
@@ -47,6 +52,16 @@ internal sealed class StageView : ContentControl
     private void LocalInfo_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(TableInfoViewModel.TStage) or nameof(TableInfoViewModel.LayoutMode))
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(Rebuild);
+        }
+    }
+
+    private void Options_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // LayoutMode can stay AnswerOptions throughout a transition. Rebuild when the actual
+        // option set arrives as well, including when the UI dispatcher sees the layout first.
+        if (e.PropertyName == nameof(AnswerOptionsViewModel.Options))
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(Rebuild);
         }
@@ -248,38 +263,158 @@ internal sealed class StageView : ContentControl
 
         var content = new ItemsControl();
         content.Bind(ItemsControl.ItemsSourceProperty, new Binding(nameof(GameViewModel.ContentItems)) { Source = game });
-        content.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<SIPackages.ContentItem>((item, _) =>
-            new TextBlock
-            {
-                TextWrapping = TextWrapping.Wrap,
-                FontSize = 20,
-                Text = item == null ? "" : item.Type == SIPackages.Core.ContentTypes.Text ? item.Value : $"[{item.Type}] {item.Value}",
-            });
+        content.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<ContentItem>((item, _) =>
+            item == null ? new TextBlock() : HostContent(game, item));
         panel.Children.Add(content);
 
         // The board is display only, so the host picks the option a player named here: any option, not only the right one
         if (info.LayoutMode == LayoutMode.AnswerOptions && info.AnswerOptions.Options.Length > 0)
         {
             panel.Children.Add(new TextBlock { Text = Properties.Resources.AnswerOptions, Foreground = Brushes.Gray, Margin = new Thickness(0, 8, 0, 0) });
-            panel.Children.Add(AnswerOptions(info));
+            panel.Children.Add(AnswerOptions(game, info));
         }
 
         panel.Children.Add(new TextBlock { Text = Properties.Resources.Answer, Foreground = Brushes.Gray, Margin = new Thickness(0, 8, 0, 0) });
 
         var answers = new TextBlock { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.SemiBold, FontSize = 24 };
-        answers.Bind(TextBlock.TextProperty, new Binding(nameof(GameViewModel.QuestionAnswers)) { Source = game, Converter = Converters.JoinLines });
+        answers.Bind(TextBlock.TextProperty, new Binding(nameof(GameViewModel.HostQuestionAnswers)) { Source = game, Converter = Converters.JoinLines });
         panel.Children.Add(answers);
+
+        var notes = new StackPanel { Spacing = 3, Margin = new Thickness(0, 8, 0, 0) };
+        notes.Children.Add(new TextBlock { Text = AvaloniaResources.HostPrivateNotes, Foreground = Brushes.Gray });
+        var noteText = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 18, Padding = new Thickness(8) };
+        noteText.Bind(TextBlock.TextProperty, new Binding(nameof(GameViewModel.HostQuestionComments)) { Source = game });
+        notes.Children.Add(new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(32, 255, 190, 65)),
+            CornerRadius = new CornerRadius(5),
+            Child = noteText,
+        });
+        notes.Bind(IsVisibleProperty, new Binding(nameof(GameViewModel.HostQuestionComments)) { Source = game, Converter = Converters.NotEmpty });
+        panel.Children.Add(notes);
 
         return new ScrollViewer { Content = panel };
     }
 
-    private static Control AnswerOptions(TableInfoViewModel info)
+    private static Control HostContent(GameViewModel game, ContentItem item)
+    {
+        var panel = new StackPanel { Spacing = 4, Margin = new Thickness(0, 2) };
+        var description = new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap,
+            FontSize = item.Type == ContentTypes.Text ? 20 : 16,
+            Text = item.Type switch
+            {
+                ContentTypes.Text => item.Value,
+                ContentTypes.Image => AvaloniaResources.HostImage,
+                ContentTypes.Audio => AvaloniaResources.HostAudio,
+                ContentTypes.Video => AvaloniaResources.HostVideo,
+                _ => AvaloniaResources.HostMedia,
+            },
+        };
+        panel.Children.Add(description);
+
+        // The moderator controls playback on the audience screen. This panel never starts
+        // a separate audio/video player or opens a remote URL.
+        var play = new Button
+        {
+            Content = $"▶ {Properties.Resources.PlayContent}",
+            Command = game.MoveToContent,
+            CommandParameter = item,
+            FontSize = 14,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        play.Bind(IsVisibleProperty, new Binding(nameof(IsEnabled)) { Source = play });
+        panel.Children.Add(play);
+
+        if (item.Type == ContentTypes.Image && item.IsRef)
+        {
+            panel.Children.Add(Thumbnail(() => game.TryGetHostMedia(item), 340, 210));
+        }
+
+        var border = new Border { Child = panel, Padding = new Thickness(4), CornerRadius = new CornerRadius(4) };
+        border.Bind(Border.BackgroundProperty, new Binding(nameof(GameViewModel.ActiveContent))
+        {
+            Source = game,
+            Converter = new Avalonia.Data.Converters.FuncValueConverter<IReadOnlyCollection<ContentItem>?, IBrush?>(
+                active => active?.Contains(item) == true ? new SolidColorBrush(Color.FromArgb(24, 80, 145, 255)) : null),
+        });
+        return border;
+    }
+
+    // Keep thumbnails local and bounded. Unsupported or missing images should not stop the game.
+    private static Image Thumbnail(Func<MediaInfo?> getMedia, int maxWidth, double maxHeight)
+    {
+        var image = new Image
+        {
+            MaxWidth = maxWidth,
+            MaxHeight = maxHeight,
+            Stretch = Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            IsVisible = false,
+        };
+        var generation = 0;
+        image.AttachedToVisualTree += async (_, _) =>
+        {
+            var request = ++generation;
+            Bitmap? bitmap = null;
+            try
+            {
+                // Decoding even a small preview can take time for large source images.
+                bitmap = await Task.Run(() =>
+                {
+                    var media = getMedia();
+                    if (media is not { HasStream: true, StreamLength: > 0 and <= 16 * 1024 * 1024 })
+                    {
+                        return null;
+                    }
+
+                    using var stream = media.Value.Stream;
+                    return stream == null ? null : Bitmap.DecodeToWidth(stream, maxWidth);
+                });
+            }
+            catch (Exception)
+            {
+                // Malformed or unsupported image. The question and other controls remain available.
+            }
+
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (request != generation)
+                {
+                    bitmap?.Dispose();
+                    return;
+                }
+
+                image.Source = bitmap;
+                image.IsVisible = bitmap != null;
+            });
+        };
+        image.DetachedFromVisualTree += (_, _) =>
+        {
+            generation++;
+            var bitmap = image.Source as Bitmap;
+            image.Source = null;
+            image.IsVisible = false;
+            bitmap?.Dispose();
+        };
+        return image;
+    }
+
+    private static Control AnswerOptions(GameViewModel game, TableInfoViewModel info)
     {
         var grid = new UniformGrid { Columns = 2 };
 
         foreach (var option in info.AnswerOptions.Options)
         {
-            var text = option.Content.Type == ContentType.Text ? $"{option.Label}. {option.Content.Value}" : $"{option.Label}. [{option.Content.Type}]";
+            var text = option.Content.Type == ContentType.Text ? $"{option.Label}. {option.Content.Value}" : option.Label;
+            var label = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap };
+            var optionPanel = new StackPanel { Spacing = 3 };
+            optionPanel.Children.Add(label);
+            if (option.Content.Type != ContentType.Text)
+            {
+                optionPanel.Children.Add(Thumbnail(() => game.TryGetHostOptionMedia(option.Label), 180, 90));
+            }
 
             var button = new Button
             {
@@ -291,10 +426,12 @@ internal sealed class StageView : ContentControl
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Margin = new Thickness(2),
                 FontSize = 18,
-                Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap },
+                Content = optionPanel,
             };
 
             AutomationProperties.SetName(button, option.Label);
+            AutomationProperties.SetHelpText(button, text);
+            button.Bind(IsEnabledProperty, new Binding(nameof(GameViewModel.HostAnswerOptionsReady)) { Source = game });
 
             void update()
             {
@@ -305,6 +442,25 @@ internal sealed class StageView : ContentControl
                     ItemState.Wrong => new SolidColorBrush(Color.FromRgb(0x8B, 0x1E, 0x1E)),
                     _ => null,
                 };
+
+                label.Text = option.State switch
+                {
+                    ItemState.Right => $"✓ {text}",
+                    ItemState.Wrong => $"✕ {text}",
+                    _ => text,
+                };
+
+                // Keep the result visible even while the pointer is over the clicked option.
+                foreach (var key in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" })
+                {
+                    if (background == null) button.Resources.Remove(key);
+                    else button.Resources[key] = background;
+                }
+                foreach (var key in new[] { "ButtonForegroundPointerOver", "ButtonForegroundPressed" })
+                {
+                    if (background == null) button.Resources.Remove(key);
+                    else button.Resources[key] = Brushes.White;
+                }
 
                 // A null local value would hide the button (no fill, no text colour); clearing it brings back the theme look
                 if (background == null)
@@ -319,8 +475,10 @@ internal sealed class StageView : ContentControl
                 }
             }
 
+            void onOptionChanged(object? sender, PropertyChangedEventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(update);
             update();
-            option.PropertyChanged += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(update);
+            button.AttachedToVisualTree += (_, _) => { option.PropertyChanged += onOptionChanged; update(); };
+            button.DetachedFromVisualTree += (_, _) => option.PropertyChanged -= onOptionChanged;
             grid.Children.Add(button);
         }
 

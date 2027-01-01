@@ -24,7 +24,7 @@ public partial class MainWindow : Window
     private bool _closeConfirmed;
     private bool _isMediaPlaying;
     private bool _isUpdatingPosition;
-    private bool _isNextKeyDown;
+    private readonly HashSet<Key> _nextKeysDown = new();
     private DateTime _lastSeek;
     private (bool, bool, bool)? _layout;
 
@@ -40,6 +40,8 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(KeyUpEvent, OnKeyUp, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
+        Deactivated += (_, _) => _nextKeysDown.Clear();
         Closing += OnClosing;
         SizeChanged += (_, e) => ApplyLayout(e.NewSize);
         ApplyLayout(new Size(Width, Height));
@@ -106,14 +108,22 @@ public partial class MainWindow : Window
     /// </summary>
     private static string GetPhoneAddress()
     {
-        var address = NetworkInterface.GetAllNetworkInterfaces()
-            .Where(network => network.OperationalStatus == OperationalStatus.Up && network.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-            .Select(network => network.GetIPProperties())
-            .OrderByDescending(properties => properties.GatewayAddresses.Count)
-            .SelectMany(properties => properties.UnicastAddresses)
-            .FirstOrDefault(unicast => unicast.Address.AddressFamily == AddressFamily.InterNetwork)?.Address;
+        try
+        {
+            var address = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(network => network.OperationalStatus == OperationalStatus.Up && network.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                .Select(network => network.GetIPProperties())
+                .OrderByDescending(properties => properties.GatewayAddresses.Count)
+                .SelectMany(properties => properties.UnicastAddresses)
+                .FirstOrDefault(unicast => unicast.Address.AddressFamily == AddressFamily.InterNetwork)?.Address;
 
-        return address != null ? $"http://{address}:" : AvaloniaResources.NoNetwork + " : ";
+            return address != null ? $"http://{address}:" : AvaloniaResources.NoNetwork + " : ";
+        }
+        catch (NetworkInformationException)
+        {
+            // The offline host works even when interface enumeration is unavailable.
+            return AvaloniaResources.NoNetwork + " : ";
+        }
     }
 
     private void RecentPackage_Click(object? sender, RoutedEventArgs e)
@@ -125,6 +135,14 @@ public partial class MainWindow : Window
         if (path != null && DataContext is MainViewModel main)
         {
             main.SelectPackage.Execute(path);
+        }
+    }
+
+    private void SelectionTimePreset_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string value } && int.TryParse(value, out var seconds) && DataContext is MainViewModel main)
+        {
+            main.Settings.SelectionTime = seconds;
         }
     }
 
@@ -204,10 +222,11 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
 
-            // A held key must not skip several steps
-            if (!_isNextKeyDown && game.Next.CanExecute(null))
+            // A held key must not skip several steps, even if Next was disabled on the first press.
+            var firstPress = _nextKeysDown.Count == 0;
+            _nextKeysDown.Add(e.Key);
+            if (firstPress && game.Next.CanExecute(null))
             {
-                _isNextKeyDown = true;
                 game.Next.Execute(null);
             }
 
@@ -221,9 +240,23 @@ public partial class MainWindow : Window
 
     private void OnKeyUp(object? sender, KeyEventArgs e)
     {
-        if (IsNextKey(e.Key))
+        // Avalonia buttons can activate on Space release. Consume it before a focused
+        // Next Round button sees it, even when focus has changed since KeyDown.
+        if (_nextKeysDown.Remove(e.Key)
+            || (IsNextKey(e.Key) && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox
+                && DataContext is MainViewModel { Mode: GameMode.Moderator }))
         {
-            _isNextKeyDown = false;
+            e.Handled = true;
+        }
+    }
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (e.Pointer.Type == PointerType.Mouse
+            && (e.Source as Visual)?.FindAncestorOfType<StageView>(true) != null
+            && DataContext is MainViewModel { Mode: GameMode.Moderator, Game: { } game })
+        {
+            game.ResetQuestionSelectionCountdown();
         }
     }
 

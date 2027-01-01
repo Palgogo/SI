@@ -129,9 +129,26 @@ public sealed class ItemViewModel : INotifyPropertyChanged
 /// <summary>
 /// Defines answer options view model.
 /// </summary>
-public sealed class AnswerOptionsViewModel
+public sealed class AnswerOptionsViewModel : INotifyPropertyChanged
 {
-    public ItemViewModel[] Options { get; set; } = Array.Empty<ItemViewModel>();
+    private ItemViewModel[] _options = Array.Empty<ItemViewModel>();
+
+    public ItemViewModel[] Options
+    {
+        get => _options;
+        set
+        {
+            if (_options == value)
+            {
+                return;
+            }
+
+            _options = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Options)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
 /// <summary>

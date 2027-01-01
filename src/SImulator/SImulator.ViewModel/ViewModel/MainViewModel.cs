@@ -714,7 +714,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IButtonManagerListen
             _platformService,
             false)
         {
-            RoundTimeMax = Settings.RoundTime
+            RoundTimeMax = Settings.RoundTime,
+            HostMediaProvider = mediaProvider
         };
 
         gameEngineController.GameViewModel = game;

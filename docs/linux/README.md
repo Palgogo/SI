@@ -32,9 +32,18 @@ Chromium and `jq` are required. This way has not been tested.
    With 0 players the game is just questions: no points, secrets or stakes, and **NEXT** shows the answer at once.
    At the table **NEXT** immediately selects a random remaining question. Pressing **NEXT** during the round-theme
    introduction or to finish the previous question also selects the next question without another click.
-   *Random question if none is chosen* in the time settings defaults to 3 seconds; the button shows the countdown,
-   **Pause game** stops it, 0 turns it off. Existing saved settings are kept.
-4. Press **+** or **−** next to a player to give or take the points.
+   *Random question after* in the time settings defaults to 3 seconds; the 2 and 3 presets are available both
+   before and during the game. The countdown starts only once the table accepts a choice, not during the
+   question or answer. Moving the mouse over the question table restarts the delay, a manual choice cancels
+   it, and **NEXT** chooses immediately. **Pause game** stops the clock, 0 disables automatic selection.
+   Existing saved settings (including 30 seconds) are kept; select 2 or 3 to change an older profile.
+4. For multiple-choice questions, in a game without players click the answer on the host screen:
+   a wrong choice turns red; a correct choice turns green and reveals the authored answer (including media).
+   **NEXT** can reveal an unanswered question. With players, choose the named option and press **+** or **−**
+   next to the answering player to give or take points. The correct choice is highlighted when the answer is revealed.
+   Exactly four choices stay in a compact right-hand column, leaving the large left area for the image or video, without cropping.
+   The host sees the complete option text and the full correct answer, local image thumbnails, and controls for media playback on the board.
+   In offline games with 0 players, both question comment fields are shown only to the host while the question is open; they do not add another NEXT screen.
 5. In the final, click themes to remove them until one is left. **NEXT** or the same countdown removes a random one.
 
 | During the game | |
@@ -44,7 +53,7 @@ Chromium and `jq` are required. This way has not been tested.
 | +10 s to answer | More time for the timer that is running now |
 | Timers | Times for the next questions |
 | Sound | Board volume up to 300% for quiet videos, sound test: left speaker, right speaker, music |
-| Space or → | The same as NEXT |
+| Space or → | NEXT only, even after clicking a round button; hold does not repeat |
 | Bottom bar | Pause and rewind video or music |
 
 ## Changes compared with upstream

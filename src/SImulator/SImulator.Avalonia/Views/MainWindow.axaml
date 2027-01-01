@@ -122,7 +122,11 @@
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.RoundTimeLabel}" />
                                 <NumericUpDown Value="{Binding Settings.RoundTime}" Minimum="0" Maximum="7200" Increment="60" FormatString="0.#" />
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.SelectionTimeLabel}" />
-                                <NumericUpDown Value="{Binding Settings.SelectionTime}" Minimum="0" Maximum="600" Increment="1" FormatString="0.#" />
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                    <NumericUpDown Value="{Binding Settings.SelectionTime}" Minimum="0" Maximum="600" Increment="1" FormatString="0" />
+                                    <Button Grid.Column="1" Content="2" Tag="2" FontSize="14" Padding="6,4" MinHeight="32" Click="SelectionTimePreset_Click" />
+                                    <Button Grid.Column="2" Content="3" Tag="3" FontSize="14" Padding="6,4" MinHeight="32" Click="SelectionTimePreset_Click" />
+                                </Grid>
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.PressTimeLabel}" />
                                 <NumericUpDown Value="{Binding Settings.ThinkingTime}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.AnswerTimeLabel}" />
@@ -175,7 +179,11 @@
                                 <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.TimeHint}" />
                                 <UniformGrid Columns="2" RowSpacing="6">
                                     <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.SelectionTimeLabel}" />
-                                    <NumericUpDown Value="{Binding Settings.Model.SelectionTime}" Minimum="0" Maximum="600" Increment="1" FormatString="0.#" />
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                    <NumericUpDown Value="{Binding Settings.Model.SelectionTime}" Minimum="0" Maximum="600" Increment="1" FormatString="0" />
+                                    <Button Grid.Column="1" Content="2" Tag="2" FontSize="14" Padding="6,4" MinHeight="32" Click="SelectionTimePreset_Click" />
+                                    <Button Grid.Column="2" Content="3" Tag="3" FontSize="14" Padding="6,4" MinHeight="32" Click="SelectionTimePreset_Click" />
+                                </Grid>
                                     <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.PressTimeLabel}" />
                                     <NumericUpDown Value="{Binding Settings.Model.ThinkingTime}" Minimum="1" Maximum="120" Increment="1" FormatString="0.#" />
                                     <TextBlock Classes="label" Text="{x:Static p:AvaloniaResources.AnswerTimeLabel}" />

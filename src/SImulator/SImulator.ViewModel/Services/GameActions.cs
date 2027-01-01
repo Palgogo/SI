@@ -69,9 +69,25 @@ internal sealed class GameActions : IGameActions, ITaskRunHandler<Tasks>
         _engine.MoveNext();
     }
 
-    public void MoveNextRound() => _engine.MoveNextRound();
+    public void MoveNextRound()
+    {
+        // An animation or media callback may have scheduled NEXT for the outgoing
+        // round. Do not apply that queued action to the round the host just entered.
+        if (_engine.CanMoveNextRound)
+        {
+            _taskRunner.ScheduleExecution(Tasks.NoTask, 0, runTimer: false);
+            _engine.MoveNextRound();
+        }
+    }
 
-    public void MoveBackRound() => _engine.MoveBackRound();
+    public void MoveBackRound()
+    {
+        if (_engine.CanMoveBackRound)
+        {
+            _taskRunner.ScheduleExecution(Tasks.NoTask, 0, runTimer: false);
+            _engine.MoveBackRound();
+        }
+    }
 
     public void OnRightAnswer(bool moveToAnswer)
     {
