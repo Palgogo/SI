@@ -41,6 +41,9 @@ Chromium and `jq` are required. This way has not been tested.
    a wrong choice turns red; a correct choice turns green and reveals the authored answer (including media).
    **NEXT** can reveal an unanswered question. With players, choose the named option and press **+** or **−**
    next to the answering player to give or take points. The correct choice is highlighted when the answer is revealed.
+   Exactly four choices stay in a compact right-hand column, leaving the large left area for the image or video, without cropping.
+   The host sees the complete option text and the full correct answer, local image thumbnails, and controls for media playback on the board.
+   In offline games with 0 players, both question comment fields are shown only to the host while the question is open; they do not add another NEXT screen.
 5. In the final, click themes to remove them until one is left. **NEXT** or the same countdown removes a random one.
 
 | During the game | |

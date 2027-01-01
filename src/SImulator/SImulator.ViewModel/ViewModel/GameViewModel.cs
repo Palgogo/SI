@@ -343,8 +343,73 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     public string[] QuestionAnswers
     {
         get => _questionAnswers;
-        set { _questionAnswers = value; OnPropertyChanged(); }
+        set
+        {
+            _questionAnswers = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HostQuestionAnswers));
+        }
     }
+
+    /// <summary>
+    /// Formatted answers for the host only. Keep the engine's original labels in QuestionAnswers.
+    /// </summary>
+    public string[] HostQuestionAnswers => QuestionAnswers.Select(answer =>
+    {
+        var index = ResolveRightOptionIndex(answer, allowLegacy: true);
+        if (index < 0)
+        {
+            return answer;
+        }
+
+        var option = LocalInfo.AnswerOptions.Options[index];
+        return option.Content.Type == ContentType.Text && !string.IsNullOrWhiteSpace(option.Content.Value)
+            ? $"{option.Label}. {option.Content.Value}"
+            : option.Label;
+    }).ToArray();
+
+    private string _hostQuestionComments = "";
+
+    /// <summary>
+    /// Authored comments available privately while the host is moderating a question.
+    /// Never pass this combined text to the presentation controller.
+    /// </summary>
+    public string HostQuestionComments
+    {
+        get => _hostQuestionComments;
+        private set { _hostQuestionComments = value; OnPropertyChanged(); }
+    }
+
+    internal void SetHostQuestionComments(Question question) => HostQuestionComments = string.Join(
+        Environment.NewLine + Environment.NewLine,
+        new[] { question.Info.Comments.Text, question.Info.ShowmanComments?.Text }
+            .Where(comment => !string.IsNullOrWhiteSpace(comment)).Distinct());
+
+    /// <summary>
+    /// Only resolve media already embedded in the current package, never access remote or authored file URLs.
+    /// </summary>
+    internal IMediaProvider? HostMediaProvider { get; set; }
+
+    public MediaInfo? TryGetHostMedia(ContentItem item)
+    {
+        if (!item.IsRef || item.Type != ContentTypes.Image || Path.IsPathRooted(item.Value) ||
+            Uri.TryCreate(item.Value, UriKind.Absolute, out _) ||
+            item.Value.Replace('\\', '/').Split('/').Any(segment => segment is ".." or "."))
+        {
+            return null;
+        }
+
+        return HostMediaProvider?.TryGetMedia(item);
+    }
+
+    private IReadOnlyDictionary<string, ContentItem> _hostOptionContent = new Dictionary<string, ContentItem>();
+
+    internal void SetHostOptionContent(IEnumerable<KeyValuePair<string, ContentItem>> content) =>
+        _hostOptionContent = content.GroupBy(pair => pair.Key).ToDictionary(group => group.Key, group => group.First().Value);
+
+    public MediaInfo? TryGetHostOptionMedia(string label) => _hostOptionContent.TryGetValue(label, out var item)
+        ? TryGetHostMedia(item)
+        : null;
 
     private IReadOnlyList<ContentItem>? _contentItems = null;
 
@@ -686,11 +751,14 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         _managed = managed;
 
         LocalInfo = new TableInfoViewModel();
-        Players = new ObservableCollection<PlayerInfo>();
+        var players = new ObservableCollection<PlayerInfo>();
+        Players = players;
+        players.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HostAnswerOptionsReady));
 
         LocalInfo.QuestionSelected += QuestionInfo_Selected;
         LocalInfo.ThemeSelected += ThemeInfo_Selected;
         LocalInfo.AnswerSelected += LocalInfo_AnswerSelected;
+        LocalInfo.AnswerOptions.PropertyChanged += (_, _) => OnPropertyChanged(nameof(HostQuestionAnswers));
 
         _presentationListener.Next = _next = new SimpleUICommand(Next_Executed) { Name = Resources.Next };
         _presentationListener.Back = _back = new SimpleCommand(Back_Executed);
@@ -874,19 +942,29 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     /// <summary>
     /// Allows the host to check a choice directly after the options have reached the board.
     /// </summary>
-    internal void OnAnswerOptionsShown() => _answerOptionsReady = true;
+    internal void OnAnswerOptionsShown()
+    {
+        _answerOptionsReady = true;
+        OnPropertyChanged(nameof(HostAnswerOptionsReady));
+    }
+
+    /// <summary>
+    /// A no-score host must wait until the choices are on the spectator screen before choosing.
+    /// </summary>
+    public bool HostAnswerOptionsReady => _managed || Players.Count > 0 || _answerOptionsReady;
 
     /// <summary>
     /// Marks the authored answer and any currently selected incorrect option on both screens.
     /// The operation is also used before a question's explicit text or media reveal.
     /// </summary>
-    internal void RevealAnswerOption(string rightOptionLabel)
+    internal string? RevealAnswerOption(string rightOptionLabel)
     {
         var options = LocalInfo.AnswerOptions.Options;
-        var rightIndex = Array.FindIndex(options, option => option.Label == rightOptionLabel);
-        if (rightIndex < 0)
+        var noScore = !_managed && Players.Count == 0;
+        var rightIndex = ResolveRightOptionIndex(rightOptionLabel, noScore);
+        if (rightIndex < 0 || (noScore && QuestionAnswers.Length != 1))
         {
-            return;
+            return null;
         }
 
         _answerOptionRevealed = true;
@@ -902,6 +980,40 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             }
         }
         _selectedAnswerIndex = -1;
+        return options[rightIndex].Label;
+    }
+
+    /// <summary>
+    /// A valid SIQ select answer is a label. Some older/imported packs instead store the option text
+    /// or extra whitespace. Accept only unambiguous matches, with exact labels taking precedence.
+    /// Do not transliterate visually similar Cyrillic/Latin letters (e.g. В may mean a different option).
+    /// </summary>
+    private int ResolveRightOptionIndex(string answer, bool allowLegacy)
+    {
+        if (string.IsNullOrWhiteSpace(answer))
+        {
+            return -1;
+        }
+
+        var options = LocalInfo.AnswerOptions.Options;
+        int[] Matches(Func<ItemViewModel, bool> predicate) => Enumerable.Range(0, options.Length)
+            .Where(index => predicate(options[index])).Take(2).ToArray();
+
+        var matches = Matches(option => option.Label == answer);
+        if (matches.Length != 0 || !allowLegacy)
+        {
+            return matches.Length == 1 ? matches[0] : -1;
+        }
+
+        matches = Matches(option => string.Equals(option.Label.Trim(), answer.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (matches.Length != 0)
+        {
+            return matches.Length == 1 ? matches[0] : -1;
+        }
+
+        matches = Matches(option => option.Content.Type == ContentType.Text &&
+            string.Equals(option.Content.Value.Trim(), answer.Trim(), StringComparison.Ordinal));
+        return matches.Length == 1 ? matches[0] : -1;
     }
 
     private bool TryCheckHostChoice(ItemViewModel answer)
@@ -917,7 +1029,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         var options = LocalInfo.AnswerOptions.Options;
         var index = Array.IndexOf(options, answer);
         var rightLabel = QuestionAnswers[0];
-        if (index < 0 || !options.Any(option => option.Label == rightLabel))
+        var rightIndex = ResolveRightOptionIndex(rightLabel, allowLegacy: true);
+        if (index < 0 || rightIndex < 0)
         {
             return false;
         }
@@ -927,7 +1040,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             return true;
         }
 
-        if (answer.Label != rightLabel)
+        if (index != rightIndex)
         {
             answer.State = ItemState.Wrong;
             PresentationController.SetAnswerState(index, ItemState.Wrong);
@@ -1062,7 +1175,10 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
     internal bool OnQuestionEnd(string comments)
     {
-        if (comments.Length > 0)
+        // In offline no-score games both authored comment fields are already visible to the host
+        // while the question is active. Do not expose ordinary comments (often used for private hints)
+        // on the TV or add an otherwise invisible Next step. Keep existing scored-game behavior.
+        if (comments.Length > 0 && (_managed || Players.Count > 0))
         {
             PresentationController.SetQuestionComments(comments);
             Continuation = EndQuestion;
@@ -2282,9 +2398,14 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
 
         _selectedAnswerIndex = -1;
         _answerOptionsReady = false;
+        OnPropertyChanged(nameof(HostAnswerOptionsReady));
         _answerOptionRevealed = false;
         LocalInfo.LayoutMode = LayoutMode.Simple;
         LocalInfo.AnswerOptions.Options = Array.Empty<ItemViewModel>();
+        _hostOptionContent = new Dictionary<string, ContentItem>();
+        HostQuestionComments = "";
+        QuestionAnswers = Array.Empty<string>();
+        ContentItems = Array.Empty<ContentItem>();
 
         DecisionMode = DecisionMode.None;
         NegativePrice = null;

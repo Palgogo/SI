@@ -20,6 +20,7 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
     public IPresentationController PresentationController => GameViewModel!.PresentationController;
 
     private readonly IMediaProvider _mediaProvider;
+    private Round? _activeRound;
 
     private bool? _optionsShown = null;
 
@@ -67,8 +68,9 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
 
         if (GameViewModel != null)
         {
-            GameViewModel.LocalInfo.LayoutMode = LayoutMode.AnswerOptions;
+            GameViewModel.SetHostOptionContent(answerOptions.Select(option => new KeyValuePair<string, ContentItem>(option.Label, option.Content)));
             GameViewModel.LocalInfo.AnswerOptions.Options = optionsArray;
+            GameViewModel.LocalInfo.LayoutMode = LayoutMode.AnswerOptions;
             _optionsShown = false;
         }
 
@@ -375,8 +377,8 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
         {
             // Explicit answer content (text, image, audio, video) bypasses the simple
             // option fallback in the engine. Highlight the authored choice here too.
-            GameViewModel.RevealAnswerOption(_rightAnswer);
-            PresentationController.OnComplexRightAnswer(_rightAnswer);
+            var displayAnswer = GameViewModel.RevealAnswerOption(_rightAnswer) ?? _rightAnswer;
+            PresentationController.OnComplexRightAnswer(displayAnswer);
             _isAnswer = false;
         }
 
@@ -456,7 +458,23 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
 
     public void AskForThemeSelection(IReadOnlyCollection<int> options, Action<int> selectCallback) => selectCallback(options.Min());
 
-    public void OnQuestionSelected(int themeIndex, int questionIndex) => GameViewModel.OnQuestionSelected(themeIndex, questionIndex);
+    public void OnQuestionSelected(int themeIndex, int questionIndex)
+    {
+        SetHostQuestionComments(themeIndex, questionIndex);
+        GameViewModel.OnQuestionSelected(themeIndex, questionIndex);
+    }
+
+    private void SetHostQuestionComments(int themeIndex, int questionIndex)
+    {
+        if (_activeRound != null && themeIndex >= 0 && themeIndex < _activeRound.Themes.Count)
+        {
+            var theme = _activeRound.Themes[themeIndex];
+            if (questionIndex >= 0 && questionIndex < theme.Questions.Count)
+            {
+                GameViewModel.SetHostQuestionComments(theme.Questions[questionIndex]);
+            }
+        }
+    }
 
     public void OnThemeList(IReadOnlyList<Theme> themes, bool willPlayAllThemes, bool isFirstPlay)
     {
@@ -477,14 +495,23 @@ internal sealed class GameEngineController : IQuestionEnginePlayHandler, ISIEngi
 
     public void OnThemeDeleted(int themeIndex) => GameViewModel.OnThemeDeleted(themeIndex);
 
-    public void OnThemeSelected(int themeIndex, int questionIndex) => GameViewModel.OnThemeSelected(themeIndex);
+    public void OnThemeSelected(int themeIndex, int questionIndex)
+    {
+        SetHostQuestionComments(themeIndex, questionIndex);
+        GameViewModel.OnThemeSelected(themeIndex);
+    }
 
     public void OnTheme(Theme theme) => GameViewModel.OnTheme(theme.Name, theme.Info.Comments.Text);
 
-    public void OnQuestion(Question question) => GameViewModel.OnQuestion(question.Price);
+    public void OnQuestion(Question question)
+    {
+        GameViewModel.SetHostQuestionComments(question);
+        GameViewModel.OnQuestion(question.Price);
+    }
 
     public void OnRound(Round round, QuestionSelectionStrategyType strategyType)
     {
+        _activeRound = round;
         GameViewModel.OnRound(round.Name, strategyType);
 
         if (round.Type == RoundTypes.Standart)
