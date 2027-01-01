@@ -211,6 +211,95 @@ public sealed class SimulatorViewModelTests
         Assert.That(CountQuestions(game), Is.EqualTo(count - 1));
     }
 
+    [TestCase(2)]
+    [TestCase(3)]
+    public async Task SelectionTime_ShouldWaitUntilTableAndCancelOnManualChoice(int seconds)
+    {
+        _appSettings.SelectionTime = seconds;
+        var game = await OpenRoundThemesAsync();
+        var count = CountQuestions(game);
+
+        // The moderator may already see the table during theme animation. No random
+        // question is selected until the engine actually accepts a selection.
+        await Task.Delay(TimeSpan.FromSeconds(seconds + 0.3));
+        Assert.That(CountQuestions(game), Is.EqualTo(count));
+        Assert.That(game.PresentationController.SelectionCallback, Is.Null);
+
+        _platformManager.PresentationListener.OnRoundThemesFinished();
+        for (var i = 0; i < 20 && !game.IsRandomSelection; i++)
+        {
+            await Task.Delay(50);
+        }
+        Assert.That(game.IsRandomSelection, Is.True);
+
+        var question = game.LocalInfo.RoundInfo.SelectMany(theme => theme.Questions).First(q => q.Price > -1);
+        game.LocalInfo.SelectQuestion.Execute(question);
+        Assert.That(game.SelectionTimeLeft, Is.Zero, "A manual click cancels the countdown immediately");
+        await Task.Delay(TimeSpan.FromSeconds(seconds + 0.3));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(question.Price, Is.EqualTo(-1));
+            Assert.That(CountQuestions(game), Is.EqualTo(count - 1), "The timer must not take another question");
+            Assert.That(game.IsRandomSelection, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task SelectionTime_MouseActivityShouldRestartTheFullDelay()
+    {
+        _appSettings.SelectionTime = 2;
+        var game = await OpenTableAsync();
+        var count = CountQuestions(game);
+
+        await Task.Delay(1200);
+        game.ResetQuestionSelectionCountdown();
+        Assert.That(game.SelectionTimeLeft, Is.EqualTo(2));
+
+        await Task.Delay(1200);
+        Assert.That(CountQuestions(game), Is.EqualTo(count), "The old deadline must not trigger");
+        for (var i = 0; i < 20 && CountQuestions(game) == count; i++)
+        {
+            await Task.Delay(100);
+        }
+
+        Assert.That(CountQuestions(game), Is.EqualTo(count - 1), "A new period of inactivity selects once");
+    }
+
+    [Test]
+    public async Task NextRound_ShouldCancelOutgoingSelectionAndNextShouldRemainInNewRound()
+    {
+        _appSettings.SelectionTime = 0;
+        var game = await OpenTableAsync();
+        Assert.That(game.NextRound.CanExecute(null), Is.True);
+        Assert.That(game.ActiveRoundName, Is.Not.Null.And.Not.Empty);
+        var originalRound = game.ActiveRoundName;
+
+        // A selected question schedules a delayed engine step (selection animation).
+        // Jump before that step executes; the jump must cancel the old task.
+        game.Next.Execute(null);
+        game.NextRound.Execute(null);
+
+        await Task.Delay(1900);
+        Assert.That(game.ActiveRoundName, Is.EqualTo(originalRound), "Outgoing delayed Next cannot enter the new round");
+        Assert.That(game.IsRandomSelection, Is.False);
+
+        game.Next.Execute(null);
+        for (var i = 0; i < 20 && game.ActiveRoundName == originalRound; i++)
+        {
+            await Task.Delay(100);
+        }
+        Assert.That(game.ActiveRoundName, Is.Not.EqualTo(originalRound));
+        var newRound = game.ActiveRoundName;
+
+        for (var i = 0; i < 3; i++)
+        {
+            game.Next.Execute(null);
+            await Task.Delay(150);
+            Assert.That(game.ActiveRoundName, Is.EqualTo(newRound), "NEXT cannot jump past the explicitly selected round");
+        }
+    }
+
     [Test]
     public async Task Next_InFinal_ShouldRemoveRandomThemesUntilOneIsLeft()
     {

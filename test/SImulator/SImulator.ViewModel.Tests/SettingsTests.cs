@@ -19,6 +19,7 @@ public sealed class SettingsTests
     }
 
     [TestCase(0)]
+    [TestCase(2)]
     [TestCase(3)]
     [TestCase(30)]
     public void JsonSettings_RoundTripSelectionTime(int selectionTime)
@@ -39,6 +40,7 @@ public sealed class SettingsTests
     }
 
     [TestCase(0)]
+    [TestCase(2)]
     [TestCase(3)]
     [TestCase(30)]
     public void XmlSettings_RoundTripWritesSelectionTimeExplicitly(int selectionTime)

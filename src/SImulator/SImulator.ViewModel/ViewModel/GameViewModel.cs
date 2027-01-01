@@ -439,6 +439,8 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             if (_decisionMode != value)
             {
                 _decisionMode = value;
+                // Discard the interval straddling a decision/pause transition.
+                _selectionLastTick = Environment.TickCount64;
                 OnPropertyChanged();
             }
         }
@@ -615,6 +617,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
                 }
 
                 _isPaused = value;
+                _selectionLastTick = Environment.TickCount64;
                 OnPropertyChanged();
                 OnIsPausedChanged();
             }
@@ -1036,8 +1039,7 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         switch (e.PropertyName)
         {
             case nameof(AppSettings.SelectionTime):
-                _selectionTime = 0;
-                UpdateSelectionTimeLeft();
+                ResetSelectionCountdown();
                 break;
 
             case nameof(AppSettings.ShowPlayers):
@@ -1244,7 +1246,19 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             }
         }
 
-        PresentationController.DeletionCallback?.Invoke(themeIndex);
+        if (themeIndex >= LocalInfo.RoundInfo.Count || string.IsNullOrEmpty(theme.Name))
+        {
+            return;
+        }
+
+        // Release the callback before invoking it so a second click or a timer tick
+        // cannot remove another theme during the animation.
+        var callback = PresentationController.DeletionCallback;
+        if (callback != null)
+        {
+            StopSelection();
+            callback(themeIndex);
+        }
     }
 
     /// <summary>
@@ -1310,7 +1324,12 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     /// When final theme removal started or Next was last pressed there.
     /// </summary>
     private DateTime _selectionStart;
-    private int _selectionTime;
+    private long _selectionElapsedMilliseconds;
+    private long _selectionLastTick;
+
+    // Keep short selection delays precise, even if the UI is busy. The visible
+    // countdown still updates only when a whole second changes.
+    private const int SelectionTimerInterval = 100;
 
     /// <summary>
     /// Questions returned to the table with Back. Next opens them again, so nothing is random until then.
@@ -1367,10 +1386,9 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     internal void OnSelectionStart(IReadOnlyCollection<(int, int)> options)
     {
         _selectionOptions = options;
-        _selectionTime = 0;
-        IsRandomSelection = _restoredQuestionCount == 0;
-        UpdateSelectionTimeLeft();
-        _selectionTimer.Change(1000, 1000);
+        IsRandomSelection = options.Count > 0 && _restoredQuestionCount == 0;
+        ResetSelectionCountdown();
+        _selectionTimer.Change(SelectionTimerInterval, SelectionTimerInterval);
     }
 
     /// <summary>
@@ -1379,11 +1397,10 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
     internal void OnThemeRemovalStart()
     {
         _selectionStart = DateTime.UtcNow;
-        _selectionTime = 0;
         IsThemeRemoval = true;
         IsRandomSelection = true;
-        UpdateSelectionTimeLeft();
-        _selectionTimer.Change(1000, 1000);
+        ResetSelectionCountdown();
+        _selectionTimer.Change(SelectionTimerInterval, SelectionTimerInterval);
     }
 
     private void StopSelection()
@@ -1392,24 +1409,59 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
         _selectionOptions = null;
         _pendingSelection = null;
         PresentationController.SelectionCallback = null;
+        PresentationController.DeletionCallback = null;
         IsRandomSelection = false;
         IsThemeRemoval = false;
         UpdateSelectionTimeLeft();
     }
 
-    private void UpdateSelectionTimeLeft() =>
-        SelectionTimeLeft = IsRandomSelection ? Math.Max(0, Settings.Model.SelectionTime - _selectionTime) : 0;
+    private void ResetSelectionCountdown()
+    {
+        _selectionLastTick = Environment.TickCount64;
+        _selectionElapsedMilliseconds = 0;
+        UpdateSelectionTimeLeft();
+    }
+
+    private bool IsWaitingForQuestionSelection =>
+        IsRandomSelection && !IsThemeRemoval && LocalInfo.TStage == TableStage.RoundTable
+        && _selectionOptions is { Count: > 0 } && PresentationController.SelectionCallback != null;
+
+    /// <summary>
+    /// Moving the mouse over the question table gives the host the full configured
+    /// selection delay again. It never advances an active question or the final.
+    /// </summary>
+    public void ResetQuestionSelectionCountdown()
+    {
+        if (IsWaitingForQuestionSelection && !IsPaused && DecisionMode == DecisionMode.None)
+        {
+            ResetSelectionCountdown();
+        }
+    }
+
+    private void UpdateSelectionTimeLeft()
+    {
+        var remaining = Math.Max(0L, Settings.Model.SelectionTime * 1000L - _selectionElapsedMilliseconds);
+        SelectionTimeLeft = IsRandomSelection ? (int)((remaining + 999) / 1000) : 0;
+    }
 
     private void SelectionTimer_Elapsed(object? state) => UI.Execute(
         () =>
         {
-            // A question returned with Back, a pause and the choice of the first player stop the countdown
-            if (!IsRandomSelection || _pendingSelection != null || IsPaused || DecisionMode != DecisionMode.None || Settings.Model.SelectionTime == 0)
+            var now = Environment.TickCount64;
+            var elapsed = Math.Max(0, now - _selectionLastTick);
+            _selectionLastTick = now;
+            var waitingForThemeRemoval = IsRandomSelection && IsThemeRemoval && PresentationController.DeletionCallback != null;
+
+            // Only count idle time while the engine is actually waiting for a choice.
+            // A paused or restored question, starter decision, or pending manual choice
+            // must not run down the selection clock.
+            if ((!IsWaitingForQuestionSelection && !waitingForThemeRemoval)
+                || _pendingSelection != null || IsPaused || DecisionMode != DecisionMode.None || Settings.Model.SelectionTime == 0)
             {
                 return;
             }
 
-            _selectionTime++;
+            _selectionElapsedMilliseconds += elapsed;
             UpdateSelectionTimeLeft();
 
             if (SelectionTimeLeft == 0)
@@ -1453,7 +1505,9 @@ public sealed class GameViewModel : INotifyPropertyChanged, IButtonManagerListen
             return;
         }
 
-        PresentationController.SelectionCallback = null;
+        // Stop the clock immediately; the selection animation can last considerably
+        // longer than the configured two or three seconds.
+        StopSelection();
         selectionCallback(themeIndex, questionIndex);
     }
 
